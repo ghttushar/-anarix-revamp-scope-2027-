@@ -14,6 +14,7 @@ import { BulkUploadDialog } from "./BulkUploadDialog";
 import { useTags } from "@/contexts/TagsContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { Campaign } from "@/types/campaign";
+import { ScrubInput } from "@/components/motion/ScrubInput";
 
 export type CampaignBulkUpdate = Partial<Campaign> | ((campaign: Campaign) => Partial<Campaign>);
 
@@ -125,10 +126,10 @@ export function CampaignBulkActions({ selectedIds, onBulkUpdate }: CampaignBulkA
         </SelectContent>
       </Select>
       <div className="relative">
-        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+        <span className="pointer-events-none absolute left-6 top-1/2 z-[1] -translate-y-1/2 text-xs text-muted-foreground">
           {how.endsWith("pct") ? "%" : currencyConfig.symbol}
         </span>
-        <Input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" className="h-8 pl-6 text-xs" autoFocus />
+        <ScrubInput value={amount === "" ? undefined : parseFloat(amount)} onChange={(v) => setAmount(v === undefined ? "" : String(v))} step={how.endsWith("pct") ? 1 : 0.5} min={0} placeholder="0.00" aria-label="Amount" className="[&_input]:pl-10" />
       </div>
       <p className="text-2xs text-muted-foreground">Changing budgets can affect spend.</p>
     </div>

@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/dialog";
 import { ProfitabilityProduct } from "@/types/profitability";
 import { useCurrency } from "@/contexts/CurrencyContext";
+import { ScrubInput } from "@/components/motion/ScrubInput";
+import { MorphButton } from "@/components/motion/MorphButton";
 
 interface COGSEditModalProps {
   product: ProfitabilityProduct | null;
@@ -67,22 +69,20 @@ export function COGSEditModal({ product, isOpen, onClose, onSave }: COGSEditModa
 
           <div>
             <label className="text-sm text-muted-foreground mb-1 block">New COGS Value</label>
-            <Input
-              type="number"
-              step="0.01"
-              min="0"
-              value={cogsValue}
-              onChange={(e) => setCogsValue(e.target.value)}
+            <ScrubInput
+              value={cogsValue === "" ? undefined : parseFloat(cogsValue)}
+              onChange={(v) => setCogsValue(v === undefined ? "" : String(v))}
+              step={0.01}
+              pxPerStep={3}
+              min={0}
               placeholder="Enter new COGS..."
-              className="h-10"
+              aria-label="New COGS value"
             />
           </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSave} disabled={!cogsValue || parseFloat(cogsValue) < 0}>
-            Change Cost
-          </Button>
+          <MorphButton label="Change Cost" workingLabel="Saving" doneLabel="Saved" doneMs={700} onAction={() => undefined} onDone={handleSave} disabled={!cogsValue || parseFloat(cogsValue) < 0} />
         </DialogFooter>
       </DialogContent>
     </Dialog>

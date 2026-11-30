@@ -10,6 +10,7 @@ import { Search, Filter, Plus, Trash2, X } from "lucide-react";
 import { mockCampaigns } from "@/data/mockCampaigns";
 import { Campaign } from "@/types/campaign";
 import { cn } from "@/lib/utils";
+import { HoldButton } from "@/components/motion/HoldButton";
 
 interface RuleCampaignSelectorProps {
   onBack: () => void;
@@ -214,16 +215,10 @@ export function RuleCampaignSelector({ onBack, onSaveDraft: _onSaveDraft, onAppl
               <h3 className="font-heading text-sm font-semibold text-foreground">Added Campaigns</h3>
               <Badge variant="secondary" className="text-xs">{addedIds.size}</Badge>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-7 text-xs gap-1 text-destructive hover:text-destructive"
-              onClick={removeSelected}
-              disabled={selectedRight.size === 0}
-            >
+            <HoldButton onConfirm={removeSelected} disabled={selectedRight.size === 0} aria-label="Hold to remove the selected campaigns">
               <Trash2 className="h-3 w-3" />
               Remove ({selectedRight.size})
-            </Button>
+            </HoldButton>
           </div>
 
           <div className="px-4 pb-2 space-y-2">
@@ -306,6 +301,7 @@ export function RuleCampaignSelector({ onBack, onSaveDraft: _onSaveDraft, onAppl
         onNext={onApplyRule}
         nextDisabled={addedIds.size === 0}
         nextLabel={isEdit ? "Update Campaigns" : "Apply Rule"}
+        nextMorph={isEdit ? { working: "Updating", done: "Updated" } : { working: "Activating", done: "Activated" }}
       />
     </div>
   );

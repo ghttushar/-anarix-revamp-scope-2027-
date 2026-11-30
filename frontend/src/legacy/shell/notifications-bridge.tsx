@@ -57,3 +57,38 @@ export function LegacyNotificationsDrawer({ open, onClose }: { open: boolean; on
     </Provider>
   );
 }
+
+const selectArrival = () => legacyStore.getState().notificationCenter.lastArrival;
+
+/** The newest arrival (id + time) and its notification, for the island's incoming-notification toast. */
+export function useLegacyNotificationArrival() {
+  const arrival = useSyncExternalStore(legacyStore.subscribe, selectArrival);
+  const items = useSyncExternalStore(legacyStore.subscribe, selectItems);
+  const item = arrival ? items.find((n) => n.id === arrival.id) ?? null : null;
+  return { arrival, item };
+}
+
+/**
+ * So the arrival can be seen without the drawer's Incoming preview: one sample notification lands a few seconds after
+ * the app first opens in a session.
+ */
+export function useDemoNotificationArrival(delayMs = 8000) {
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("anx-demo-arrival")) return undefined;
+    } catch {
+      /* storage blocked: still show it once per load */
+    }
+    const t = window.setTimeout(() => {
+      try {
+        sessionStorage.setItem("anx-demo-arrival", "1");
+      } catch {
+        /* ignore */
+      }
+      const template = SIMULATED_NOTIFICATIONS[0];
+      const createdAt = Date.now();
+      legacyStore.dispatch(addNotification({ ...template, id: `live-${createdAt}`, createdAt, read: false }));
+    }, delayMs);
+    return () => window.clearTimeout(t);
+  }, [delayMs]);
+}

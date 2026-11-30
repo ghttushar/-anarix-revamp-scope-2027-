@@ -355,7 +355,7 @@ function CampaignManagerInner() {
             ) : undefined}
             primaryPlacement="search"
             primaryAction={viewMode === "edit"
-              ? { label: "Save changes", icon: Check, write: true, onClick: () => { saveEdits(); setViewMode("view"); } }
+              ? { label: "Save changes", icon: Check, write: true, onClick: saveEdits, morph: { working: "Saving", done: "Saved", onDone: () => setViewMode("view") } }
               : { label: "Create campaign", write: true, onClick: () => navigate("/advertising/campaign-creator") }}
           />
 

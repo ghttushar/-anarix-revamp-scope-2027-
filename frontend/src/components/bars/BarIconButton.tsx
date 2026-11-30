@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useBarDensity } from "./density";
+import { useInGlideGroup } from "@/components/motion/GlideTooltip";
 
 interface Props extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   icon: LucideIcon | AnxIcon;
@@ -31,9 +32,8 @@ export const BarIconButton = forwardRef<HTMLButtonElement, Props>(function BarIc
   ref,
 ) {
   const compact = useBarDensity() === "compact";
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
+  const glide = useInGlideGroup();
+  const button = (
         <Button
           ref={ref}
           type="button"
@@ -41,6 +41,8 @@ export const BarIconButton = forwardRef<HTMLButtonElement, Props>(function BarIc
           size={name ? "xs" : "icon-sm"}
           aria-label={label}
           aria-pressed={active}
+          data-glide-tip={label}
+          data-glide-hint={typeof hint === "string" ? hint : undefined}
           className={cn(
             compact && (name ? "h-7 [&_svg]:size-3.5" : "h-7 w-7 [&_svg]:size-3.5"),
             name && "gap-1.5 px-2 text-xs font-medium",
@@ -64,7 +66,12 @@ export const BarIconButton = forwardRef<HTMLButtonElement, Props>(function BarIc
             </span>
           )}
         </Button>
-      </TooltipTrigger>
+  );
+  // In a GlideTooltipGroup one shared tooltip glides from button to button instead of each having its own.
+  if (glide) return button;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{button}</TooltipTrigger>
       <TooltipContent side={tooltipSide} className="text-xs">
         <p className="font-medium">{label}</p>
         {hint && <p className="text-muted-foreground">{hint}</p>}

@@ -17,6 +17,8 @@ import { ruleTemplates, metricOptions, operatorOptions, actionOptions, lookbackO
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { RuleCampaignSelector } from "@/components/advertising/RuleCampaignSelector";
+import { HoldButton } from "@/components/motion/HoldButton";
+import { cloneFlight } from "@/components/motion/cloneFlight";
 
 function generateId() {
   return Math.random().toString(36).slice(2, 9);
@@ -298,7 +300,7 @@ function CriteriaBlock({
   canDelete: boolean;
 }) {
   return (
-    <div className="rounded-lg border border-border bg-muted/10 p-4 space-y-3">
+    <div data-criteria className="rounded-lg border border-border bg-card p-4 space-y-3">
       {/* Header */}
       <div className="flex items-center gap-3">
         <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/10 text-xs font-semibold text-primary">
@@ -311,13 +313,13 @@ function CriteriaBlock({
           placeholder="Criteria name"
         />
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onDuplicate} title="Duplicate Criteria">
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={(e) => { cloneFlight(e.currentTarget.closest<HTMLElement>("[data-criteria]")); onDuplicate(); }} title="Duplicate Criteria">
             <Copy className="h-3.5 w-3.5" />
           </Button>
           {canDelete && (
-            <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" onClick={onDelete} title="Delete Criteria">
+            <HoldButton variant="icon" onConfirm={onDelete} aria-label="Hold to delete this criteria">
               <Trash2 className="h-3.5 w-3.5" />
-            </Button>
+            </HoldButton>
           )}
         </div>
       </div>

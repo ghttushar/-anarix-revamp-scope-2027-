@@ -14,6 +14,7 @@ import {
   type BlockKey, type DryRun, type RuleDraft,
 } from "@/data/ruleDraft";
 import { cn } from "@/lib/utils";
+import { MorphButton } from "@/components/motion/MorphButton";
 
 const PHASE_MS = 2000; // Aan shows "Thinking…" then "Working…" for 2s each before it answers
 const NO_FLASH: Record<BlockKey, number> = { when: 0, scope: 0, if: 0, then: 0, guard: 0 };
@@ -171,17 +172,13 @@ export default function RuleCanvas() {
                   <Button variant="ghost" size="xs" className="gap-1.5" onClick={runPreview} disabled={!ready || !!phase}>
                     <Eye className="h-3.5 w-3.5" /> Preview impact
                   </Button>
-                  <Button variant="outline" size="xs" className="gap-1.5" onClick={saveDraft} disabled={empty}>
-                    <Save className="h-3.5 w-3.5" /> Save draft
-                  </Button>
+                  <MorphButton variant="outline" size="xs" className="gap-1.5" icon={<Save className="h-3.5 w-3.5" />} label="Save draft" workingLabel="Saving" doneLabel="Saved" doneMs={800} disabled={empty} onAction={() => undefined} onDone={saveDraft} />
                   <Button size="xs" className="gap-1.5" onClick={() => setStep("campaigns")} disabled={!ready} title={ready ? undefined : "Add a condition and an action first"}>
                     Continue <ArrowRight className="h-3.5 w-3.5" />
                   </Button>
                 </>
               ) : (
-                <Button variant="outline" size="xs" className="gap-1.5" onClick={saveDraft}>
-                  <Save className="h-3.5 w-3.5" /> Save draft
-                </Button>
+                <MorphButton variant="outline" size="xs" className="gap-1.5" icon={<Save className="h-3.5 w-3.5" />} label="Save draft" workingLabel="Saving" doneLabel="Saved" doneMs={800} onAction={() => undefined} onDone={saveDraft} />
               )}
             </div>
           </div>

@@ -70,7 +70,7 @@ export function SortableTableHead({
       )}
       title={isPinned ? "Unpin column" : "Pin column"}
     >
-      <Pin className={cn("h-3 w-3", isPinned && "fill-primary")} />
+      <Pin key={isPinned ? "on" : "off"} className={cn("h-3 w-3", isPinned && "k-squish fill-primary")} />
     </button>
   );
 

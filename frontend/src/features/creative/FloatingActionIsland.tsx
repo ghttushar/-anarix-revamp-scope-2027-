@@ -18,6 +18,8 @@ import { useActivePanel } from "@/contexts/ActivePanelContext";
 import { useAan } from "@/components/aan/AanContext";
 import { KeyboardShortcutsDialog } from "@/components/shortcuts/KeyboardShortcutsDialog";
 import { LegacyNotificationsDrawer, useLegacyUnreadNotifications } from "@legacy/shell/notifications-bridge";
+import { IslandBell } from "@/components/notifications/IslandBell";
+import { GlideTooltipGroup } from "@/components/motion/GlideTooltip";
 
 interface ActionItem {
   icon: React.ComponentType<{ className?: string }>;
@@ -136,8 +138,9 @@ export function FloatingActionIsland() {
     badge: unreadNotifications,
   };
 
+  // The notification bell is its own component (IslandBell): it plays the incoming-notification animation and toast.
+  void notificationsAction;
   const appActions: ActionItem[] = [
-    notificationsAction,
     { icon: RefreshCw, label: "Refresh", onClick: () => toast.info("Refreshing data...") },
     themeAction,
   ];
@@ -203,7 +206,14 @@ export function FloatingActionIsland() {
                 <span className="text-sm font-medium text-foreground whitespace-nowrap">Ask Aan</span>
               </button>
             )}
-            <div className="flex items-center gap-0.5">
+            <GlideTooltipGroup side="top" className="flex items-center gap-0.5">
+              <IslandBell
+                unread={unreadNotifications}
+                open={notificationsOpen}
+                onToggle={() => { setNotificationsOpen((v) => !v); scheduleTabletCollapse(); }}
+                onOpen={() => setNotificationsOpen(true)}
+                showLabel={isExpanded}
+              />
               {actions.map((action, index) => {
                 return (
                 <Button
@@ -211,6 +221,7 @@ export function FloatingActionIsland() {
                   variant="ghost"
                   size="sm"
                   onClick={(e) => { action.onClick(e); scheduleTabletCollapse(); }}
+                  data-glide-tip={action.label}
                   className={cn(
                     "rounded-full transition-all duration-200 relative h-8",
                     (isExpanded || action.alwaysShowLabel) ? "px-3 gap-1.5" : "px-2",
@@ -229,7 +240,7 @@ export function FloatingActionIsland() {
                 </Button>
                 );
               })}
-            </div>
+            </GlideTooltipGroup>
 
             {isExpanded && (
               <div className="pl-1.5 border-l border-border" data-tour-id="island-shortcuts">

@@ -8,6 +8,7 @@ import { AanGlyph } from "@/components/aan/AanGlyph";
 import { format, subDays, startOfWeek, endOfWeek, subWeeks, startOfMonth, endOfMonth, subMonths, startOfQuarter, endOfQuarter, subQuarters } from "date-fns";
 
 import { cn } from "@/lib/utils";
+import { MorphButton } from "@/components/motion/MorphButton";
 import { useFilter } from "@/contexts/FilterContext";
 import { useVisualEffects } from "@/contexts/VisualEffectsContext";
 import { useMarketplace } from "@/contexts/MarketplaceContext";
@@ -290,10 +291,7 @@ export function AppTaskbar({ breadcrumbs, showAdType = false, showFrequency = fa
         {children}
         {/* Run applies the settings, so it always sits right after the last one. */}
         {showRunButton && (
-          <Button size="xs" className="ml-0.5 gap-1.5" onClick={onRun} data-bar-run>
-            <Play />
-            Run
-          </Button>
+          <MorphButton size="xs" className="ml-0.5 gap-1.5" icon={<Play />} label="Run" workingLabel="Running" doneLabel="Updated" doneMs={1200} onAction={() => onRun?.()} data-bar-run />
         )}
         {search && <BarSearch value={search.value} onChange={search.onChange} placeholder={search.placeholder} className="ml-auto" />}
       </div>

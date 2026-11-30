@@ -8,6 +8,7 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { SortableTableHead, sortData, usePinning } from "@/components/tables/SortableTableHead";
+import { HoldButton } from "@/components/motion/HoldButton";
 
 interface ScheduledJobsTableProps {
   schedules: DayPartingSchedule[];
@@ -117,9 +118,9 @@ export function ScheduledJobsTable({ schedules, onPauseResume, onDelete }: Sched
                       {schedule.status === "active" ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                     </Button>
                   )}
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive/80 hover:bg-destructive/10" onClick={() => onDelete?.(schedule.id)}>
+                  <HoldButton variant="icon" onConfirm={() => onDelete?.(schedule.id)} aria-label="Hold to delete this schedule">
                     <Trash2 className="h-4 w-4" />
-                  </Button>
+                  </HoldButton>
                 </div>
               </TableCell>
             </TableRow>

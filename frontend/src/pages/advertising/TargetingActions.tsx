@@ -27,6 +27,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { HoldButton } from "@/components/motion/HoldButton";
 
 type AmazonTab = "product-action" | "keyword-negation" | "product-negation" | "history" | "archive";
 type WalmartTab = "keyword-action" | "history" | "archive";
@@ -204,7 +205,11 @@ export default function TargetingActions() {
             onClear: () => setSelectedRowIds(new Set()),
             actions: (
               <>
-                {activeTab !== "archive" && <BarIconButton icon={Archive} label="Archive" onClick={archiveSelected} />}
+                {activeTab !== "archive" && (
+                  <HoldButton onConfirm={archiveSelected} aria-label="Hold to archive the selected rows">
+                    <Archive /> Archive
+                  </HoldButton>
+                )}
                 <Popover>
                   <PopoverTrigger asChild>
                     <BarIconButton icon={DollarSign} label="Custom bid" />

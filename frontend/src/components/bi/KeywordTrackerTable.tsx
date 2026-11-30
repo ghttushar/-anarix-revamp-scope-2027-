@@ -8,6 +8,7 @@ import { format } from "date-fns";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { SortableTableHead, sortData, usePinning } from "@/components/tables/SortableTableHead";
 import { cn } from "@/lib/utils";
+import { HoldButton } from "@/components/motion/HoldButton";
 
 interface KeywordTrackerTableProps {
   keywords: TrackedKeyword[];
@@ -80,9 +81,9 @@ export function KeywordTrackerTable({ keywords, onStatusChange, onDelete }: Keyw
                 <Switch checked={keyword.status === "active"} onCheckedChange={(checked) => onStatusChange?.(keyword.id, checked ? "active" : "inactive")} />
               </TableCell>
               <TableCell className="text-center">
-                <Button variant="ghost" size="icon" onClick={() => onDelete?.(keyword.id)} className="h-8 w-8 text-destructive hover:text-destructive/80 hover:bg-destructive/10">
+                <HoldButton variant="icon" onConfirm={() => onDelete?.(keyword.id)} aria-label="Hold to delete this keyword">
                   <Trash2 className="h-4 w-4" />
-                </Button>
+                </HoldButton>
               </TableCell>
             </TableRow>
           ))}

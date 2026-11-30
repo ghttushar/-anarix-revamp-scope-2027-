@@ -23,6 +23,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { UploadDialog } from "@/components/advertising/UploadDialog";
 import { cn } from "@/lib/utils";
+import { Check as CheckIcon, Loader2 } from "lucide-react";
+import { GlideTooltipGroup } from "@/components/motion/GlideTooltip";
+import { MorphButton } from "@/components/motion/MorphButton";
+import { RollingNumber } from "@/components/motion/RollingNumber";
 
 interface FilterRule {
   id: string;
@@ -104,6 +108,8 @@ export interface TablePrimaryAction {
   hint?: string;
   /** A write action: hidden on mobile, like the other write actions. */
   write?: boolean;
+  /** Morph through working → done (e.g. Save changes → Saving → Saved ✓); onDone runs after "done" has shown. */
+  morph?: { working: string; done: string; onDone?: () => void };
 }
 
 const OPERATORS = [
@@ -230,7 +236,34 @@ export function DataTableToolbar({
   );
 
 
-  const primaryButton = primaryAction && (
+  // Export → Exporting ↻ → Exported ✓, then back
+  const [exportPhase, setExportPhase] = useState<"idle" | "working" | "done">("idle");
+  const runExport = () => {
+    if (exportPhase !== "idle") return;
+    setExportPhase("working");
+    window.setTimeout(() => {
+      onDownload?.();
+      setExportPhase("done");
+      window.setTimeout(() => setExportPhase("idle"), 1400);
+    }, 900);
+  };
+
+  const primaryButton = primaryAction && primaryAction.morph ? (
+    <MorphButton
+      size="xs"
+      className="gap-1.5"
+      label={primaryAction.label}
+      workingLabel={primaryAction.morph.working}
+      doneLabel={primaryAction.morph.done}
+      icon={primaryAction.icon ? <primaryAction.icon /> : <Plus />}
+      onAction={() => primaryAction.onClick?.()}
+      onDone={primaryAction.morph.onDone}
+      disabled={primaryAction.disabled}
+      title={primaryAction.hint}
+      data-write-action={primaryAction.write || undefined}
+      data-tb-primary
+    />
+  ) : primaryAction && (
     <Button
       size="xs"
       className="gap-1.5"
@@ -260,7 +293,7 @@ export function DataTableToolbar({
               {selection && (
                 <div className="flex h-7 items-center gap-1 text-xs text-muted-foreground" data-tb-selection>
                   <span>
-                    <span className={cn("font-medium tabular-nums", selection.count > 0 ? "text-primary" : "text-foreground")}>{selection.count}</span>
+                    <RollingNumber value={selection.count} className={cn("font-medium", selection.count > 0 ? "text-primary" : "text-foreground")} />
                     {selection.total !== undefined && <> of {selection.total}</>} selected
                   </span>
                   {selection.count > 0 && (
@@ -271,7 +304,7 @@ export function DataTableToolbar({
             </>
           ) : selection && selection.count > 0 ? (
             <div className="flex h-8 items-center gap-1 rounded-md bg-primary/[0.08] pl-2.5 pr-1 text-xs">
-              <span className="font-medium text-primary">{selection.count} selected</span>
+              <span className="font-medium text-primary"><RollingNumber value={selection.count} /> selected</span>
               <Button variant="ghost" size="xs" className="h-6 px-2 text-muted-foreground" onClick={selection.onClear}>Clear</Button>
               {selection.actions && <><BarDivider />{selection.actions}</>}
             </div>
@@ -498,19 +531,30 @@ export function DataTableToolbar({
                     onClick={() => (onUploadClick ? onUploadClick() : setUploadOpen(true))}
                   />
                 ),
-                onDownload && <BarIconButton key="export" data-write-action icon={Download} name="Export" label="Export CSV" onClick={onDownload} />,
+                onDownload && (
+                  <BarIconButton
+                    key="export"
+                    data-write-action
+                    icon={exportPhase === "working" ? Loader2 : exportPhase === "done" ? CheckIcon : Download}
+                    name={exportPhase === "working" ? "Exporting" : exportPhase === "done" ? "Exported" : "Export"}
+                    label="Export CSV"
+                    className={cn(exportPhase === "working" && "[&_svg]:animate-spin", exportPhase === "done" && "text-success hover:text-success")}
+                    disabled={exportPhase !== "idle"}
+                    onClick={runExport}
+                  />
+                ),
               ],
             ].map((g) => g.filter(Boolean)).filter((g) => g.length > 0);
             // One grouped strip: related actions read as a set, divided by hairlines between groups.
             return groups.length > 0 ? (
-              <div className="k-group">
+              <GlideTooltipGroup className="k-group">
                 {groups.map((g, i) => (
                   <div key={i} className="flex items-center gap-0.5">
                     {i > 0 && <BarDivider className="mx-0.5" />}
                     {g}
                   </div>
                 ))}
-              </div>
+              </GlideTooltipGroup>
             ) : null;
           })()}
 

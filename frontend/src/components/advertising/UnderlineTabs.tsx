@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { RollingNumber } from "@/components/motion/RollingNumber";
 import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -42,7 +43,7 @@ export function UnderlineTabs({ tabs, value, onChange }: UnderlineTabsProps) {
                     active ? "bg-tint text-primary" : "bg-field text-muted-foreground"
                   )}
                 >
-                  {tab.count}
+                  <RollingNumber value={tab.count} />
                 </span>
               )}
               {active && (

@@ -8,6 +8,7 @@ import {
   ACTIONS, ENTITIES, METRICS, OPERATORS, uid,
   type ActionType, type AdType, type BlockKey, type Days, type Entity, type Frequency, type Operator, type RuleDraft,
 } from "@/data/ruleDraft";
+import { ScrubInput } from "@/components/motion/ScrubInput";
 
 interface EditorProps {
   draft: RuleDraft;
@@ -17,7 +18,11 @@ interface EditorProps {
 const Label = ({ children }: { children: React.ReactNode }) => (
   <p className="mb-1 text-2xs font-medium uppercase tracking-wide text-faint">{children}</p>
 );
-const numOrUndef = (v: string) => (v.trim() === "" || Number.isNaN(parseFloat(v)) ? undefined : parseFloat(v));
+/** Scrub step per metric: whole percents, nickels, tenths of ROAS, whole counts. */
+const stepFor = (metric: string) => {
+  const u = METRICS.find((m) => m.key === metric)?.unit;
+  return u === "$" ? 0.05 : u === "x" ? 0.1 : 1;
+};
 const clone = (d: RuleDraft): RuleDraft => JSON.parse(JSON.stringify(d));
 
 function WhenEditor({ draft, onChange }: EditorProps) {
@@ -129,9 +134,9 @@ function IfEditor({ draft, onChange }: EditorProps) {
               <SelectTrigger className="h-8 w-[110px] text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>{OPERATORS.map((o) => <SelectItem key={o.key} value={o.key} className="text-xs">{o.label}</SelectItem>)}</SelectContent>
             </Select>
-            <Input type="number" value={c.value} onChange={(e) => update(i, { value: parseFloat(e.target.value) || 0 })} className="h-8 w-[70px] text-xs" />
+            <ScrubInput value={c.value} onChange={(v) => update(i, { value: v ?? 0 })} step={stepFor(c.metric)} min={0} aria-label="Threshold" className="w-[84px]" />
             {c.operator === "between" && (
-              <Input type="number" value={c.maxValue ?? ""} onChange={(e) => update(i, { maxValue: numOrUndef(e.target.value) })} className="h-8 w-[70px] text-xs" placeholder="to" />
+              <ScrubInput value={c.maxValue} onChange={(v) => update(i, { maxValue: v })} step={stepFor(c.metric)} min={0} placeholder="to" aria-label="Upper threshold" className="w-[84px]" />
             )}
             <button type="button" aria-label="Remove condition" onClick={() => onChange({ ...draft, conditions: draft.conditions.filter((x) => x.id !== c.id) })} className="rounded p-1 text-muted-foreground hover:bg-hover hover:text-foreground">
               <X className="h-3.5 w-3.5" />
@@ -184,7 +189,7 @@ function ThenEditor({ draft, onChange }: EditorProps) {
             </Select>
             {def?.takes && (
               <>
-                <Input type="number" value={a.value ?? ""} onChange={(e) => update(i, { value: numOrUndef(e.target.value) })} className="h-8 w-[70px] text-xs" />
+                <ScrubInput value={a.value} onChange={(v) => update(i, { value: v })} step={a.unit === "$" ? 0.05 : 1} min={0} aria-label="Amount" className="w-[84px]" />
                 {def.takes === "%$" ? (
                   <BarSegmented<"%" | "$">
                     value={a.unit ?? "%"}
@@ -216,12 +221,14 @@ function GuardEditor({ draft, onChange }: EditorProps) {
       <span className="text-xs text-body">{label}</span>
       <div className="flex items-center gap-1">
         {prefix && <span className="text-xs text-muted-foreground">{prefix}</span>}
-        <Input
-          type="number"
-          value={g[key] ?? ""}
+        <ScrubInput
+          value={g[key]}
           placeholder="off"
-          onChange={(e) => onChange({ ...draft, guardrails: { ...g, [key]: numOrUndef(e.target.value) } })}
-          className="h-8 w-20 text-xs"
+          step={key === "minBid" || key === "maxBid" ? 0.05 : key === "maxBudget" ? 10 : 1}
+          min={0}
+          aria-label={label}
+          onChange={(v) => onChange({ ...draft, guardrails: { ...g, [key]: v } })}
+          className="w-24"
         />
         {suffix && <span className="text-xs text-muted-foreground">{suffix}</span>}
       </div>
