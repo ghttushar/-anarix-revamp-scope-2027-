@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { metricHeadClass } from "@/lib/metricTone";
 
 /**
  * The app's one table style: "Pulse".
@@ -128,6 +129,8 @@ const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<
       ref={ref}
       className={cn(
         "h-10 px-2 py-2 first:pl-3 last:pr-3 text-left align-middle text-caption font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap [&:has([role=checkbox])]:pr-2",
+        // a metric column wears its mood as a 2px line on top (lib/metricTone), unless the table set one itself
+        !className?.includes("pf-head") && metricHeadClass(props.children),
         className,
       )}
       {...props}

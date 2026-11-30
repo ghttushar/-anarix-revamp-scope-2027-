@@ -49,7 +49,7 @@ export default function KeywordSOV() {
       <div className="space-y-6">
         <PageHeader
           title="Keyword Share of Voice"
-          subtitle="Track SOV performance by keyword"
+          subtitle="Where you show up for the searches that matter"
         />
         <AppTaskbar />
 

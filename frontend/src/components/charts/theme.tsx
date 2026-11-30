@@ -5,7 +5,8 @@ import type { ReactNode } from "react";
  *  - quiet axes: no axis or tick lines, small muted labels
  *  - horizontal-only dashed grid
  *  - smooth 2px lines without dots (a ringed dot only on hover)
- *  - areas filled with a soft top-to-bottom gradient
+ *  - areas filled with a flat, light wash of the series colour (no gradients)
+ *  - series draw in once, gently (900ms ease-out)
  *  - rounded, slim bars
  *  - one tooltip card (ChartTooltip) and a dashed hover guide
  * Spread these into the Recharts components: <XAxis {...AXIS} dataKey="date" />, <Line {...lineSeries(color)} … />.
@@ -32,7 +33,11 @@ export const CURSOR_LINE = { stroke: "hsl(var(--primary))", strokeOpacity: 0.45,
 /** The hover band for bar charts. */
 export const CURSOR_BAND = { fill: "hsl(var(--primary))", fillOpacity: 0.07 };
 
+/** Every series draws in the same way. */
+const DRAW_IN = { isAnimationActive: true, animationDuration: 900, animationEasing: "ease-out" as const };
+
 export const lineSeries = (color: string) => ({
+  ...DRAW_IN,
   type: "monotone" as const,
   stroke: color,
   strokeWidth: 2,
@@ -48,6 +53,7 @@ export const areaSeries = (color: string, gradientId: string) => ({
 });
 
 export const barSeries = (color: string) => ({
+  ...DRAW_IN,
   fill: color,
   radius: [4, 4, 0, 0] as [number, number, number, number],
   maxBarSize: 22,
@@ -60,8 +66,8 @@ export function seriesGradients(series: { id: string; color: string }[]) {
     <defs>
       {series.map((s) => (
         <linearGradient key={s.id} id={s.id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={s.color} stopOpacity={0.22} />
-          <stop offset="100%" stopColor={s.color} stopOpacity={0} />
+          <stop offset="0%" stopColor={s.color} stopOpacity={0.12} />
+          <stop offset="100%" stopColor={s.color} stopOpacity={0.12} />
         </linearGradient>
       ))}
     </defs>

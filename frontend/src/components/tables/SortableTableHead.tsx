@@ -2,6 +2,7 @@ import { ReactNode, CSSProperties, useState } from "react";
 import { TableHead } from "@/components/ui/table";
 import { ArrowUp, ArrowDown, ArrowUpDown, Pin } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { metricHeadClass } from "@/lib/metricTone";
 import { toast } from "sonner";
 
 const MAX_PINNED_COLUMNS = 3;
@@ -90,7 +91,7 @@ export function SortableTableHead({
 
   return (
     <TableHead
-      className={cn("group/sort relative select-none", isSorted && "text-primary", className)}
+      className={cn("group/sort relative select-none", isSorted && "text-primary", !className?.includes("pf-head") && metricHeadClass(children), className)}
       style={style}
       aria-sort={isSorted ? (sortDirection === "asc" ? "ascending" : "descending") : undefined}
     >

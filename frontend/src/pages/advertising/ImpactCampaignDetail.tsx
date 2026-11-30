@@ -54,7 +54,7 @@ export default function ImpactCampaignDetail() {
       <div className="space-y-6">
         <PageHeader
           title={campaign?.name ?? "Campaign"}
-          subtitle="Ad groups within this campaign — compare impact across time periods"
+          subtitle="Ad groups in this campaign — before and after, side by side"
         />
         <AppTaskbar
           breadcrumbs={[{ label: "Impact Analysis", href: "/advertising/impact" }, { label: campaign?.name ?? "Campaign" }]}

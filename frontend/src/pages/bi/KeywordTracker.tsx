@@ -46,7 +46,7 @@ export default function KeywordTracker() {
       <div className="space-y-6">
         <PageHeader
           title="Keyword Tracker"
-          subtitle="Manage keywords for share of voice tracking"
+          subtitle="The searches you're keeping an eye on"
         />
         <AppTaskbar />
 

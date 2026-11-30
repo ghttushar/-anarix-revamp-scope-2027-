@@ -29,7 +29,7 @@ export default function BrandSOV() {
       <div className="space-y-6">
         <PageHeader
           title="Brand Share of Voice"
-          subtitle="Track brand visibility across search results"
+          subtitle="How often shoppers see your brand — and who's beside you"
         />
 
         <AppTaskbar

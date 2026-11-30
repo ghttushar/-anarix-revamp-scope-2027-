@@ -205,7 +205,7 @@ export default function HourlyData() {
         <div className="flex-1 min-w-0 space-y-6 overflow-auto">
           <PageHeader
             title="Day Parting"
-            subtitle="Analyze hourly performance and manage campaign schedules"
+            subtitle="When your shoppers buy — and when your ads should be awake"
           />
           <AppTaskbar
             showDateRange

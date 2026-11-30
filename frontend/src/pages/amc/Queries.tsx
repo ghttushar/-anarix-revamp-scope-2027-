@@ -83,7 +83,7 @@ export default function AMCQueries() {
         <div className="flex items-center justify-between">
           <PageHeader
             title="Queries"
-            subtitle="Create and manage Amazon Marketing Cloud queries"
+            subtitle="Ask Amazon Marketing Cloud the questions reports can't answer"
           />
           <div className="flex items-center gap-3">
             {activeTab === "default" && (

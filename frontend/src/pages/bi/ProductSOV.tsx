@@ -40,7 +40,7 @@ export default function ProductSOV() {
       <div className="space-y-6">
         <PageHeader
           title="Product Share of Voice"
-          subtitle="Track SOV performance by product"
+          subtitle="How visible each product is on the shelf"
         />
         <AppTaskbar />
 

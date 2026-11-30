@@ -61,7 +61,7 @@ export default function Team() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-4xl space-y-6">
-        <PageHeader title="Team" subtitle="Manage members and invitations" />
+        <PageHeader title="Team" subtitle="Who's on the team, and who's still to join" />
         <AppTaskbar />
 
         <Tabs defaultValue="members">

@@ -62,7 +62,7 @@ export default function CatalogProducts() {
       <div className="space-y-6">
         <PageHeader
           title="Products Catalog"
-          subtitle="Manage your product catalog and inventory"
+          subtitle="Every product, its price, its cost and what's left in stock"
         />
         <AppTaskbar showDateRange showRunButton onRun={() => toast.info("Refreshing catalog...")} />
 

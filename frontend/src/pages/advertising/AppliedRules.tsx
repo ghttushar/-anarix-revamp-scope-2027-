@@ -93,7 +93,7 @@ export default function AppliedRules() {
       <div className="space-y-6">
         <PageHeader
           title="Applied Rules"
-          subtitle="Manage and monitor all active automation rules"
+          subtitle="Every rule you've switched on — and what each one is up to"
         />
         <AppTaskbar />
 

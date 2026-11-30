@@ -30,7 +30,7 @@ export default function AMCExecutedQueries() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <PageHeader title="Executed Queries" subtitle="View query execution history and results" />
+        <PageHeader title="Executed Queries" subtitle="Every query you've run, and what came back" />
         <AppTaskbar />
 
         <div className="space-y-2">

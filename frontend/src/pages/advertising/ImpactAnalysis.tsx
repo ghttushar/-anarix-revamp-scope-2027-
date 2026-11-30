@@ -89,7 +89,7 @@ export default function ImpactAnalysis() {
       <div className="space-y-6">
         <PageHeader
           title="Impact Analysis"
-          subtitle="Compare performance across time periods to measure campaign impact"
+          subtitle="Did that change work? Compare before and after, side by side"
         />
         <AppTaskbar
           showRunButton

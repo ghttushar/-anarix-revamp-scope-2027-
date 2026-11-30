@@ -286,7 +286,7 @@ function CampaignManagerInner() {
         <div className="flex-1 min-w-0 space-y-6">
         <PageHeader
             title="Campaign Manager"
-            subtitle="Manage and optimize your advertising campaigns"
+            subtitle="Every campaign in one place — what it spends, what it earns"
           />
           <IntegrationsBanner />
           <AppTaskbar

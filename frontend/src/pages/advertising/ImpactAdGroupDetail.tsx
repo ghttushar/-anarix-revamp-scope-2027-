@@ -54,7 +54,7 @@ export default function ImpactAdGroupDetail() {
       <div className="space-y-6">
         <PageHeader
           title={adGroup?.name ?? "Ad Group"}
-          subtitle="Products within this ad group — compare impact across time periods"
+          subtitle="Products in this ad group — before and after, side by side"
         />
         <AppTaskbar
           breadcrumbs={[

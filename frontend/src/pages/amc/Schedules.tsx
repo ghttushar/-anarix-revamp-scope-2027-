@@ -33,7 +33,7 @@ export default function AMCSchedules() {
       <div className="space-y-6">
         <PageHeader
           title="AMC Schedules"
-          subtitle="Manage automated query execution schedules"
+          subtitle="Queries that run themselves, on your timetable"
         />
         <AppTaskbar />
 

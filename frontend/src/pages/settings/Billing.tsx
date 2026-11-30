@@ -73,7 +73,7 @@ export default function Billing() {
     <AppLayout>
       <div className="flex flex-1 h-full min-h-0 min-w-0">
         <div className="flex-1 min-w-0 space-y-6">
-          <PageHeader title="Billing" subtitle="Manage invoices, payment methods, and your plan." />
+          <PageHeader title="Billing" subtitle="Your plan, your invoices and how you pay" />
           <div className="inline-flex items-center gap-1 border-b border-border">
             {TABS.map((t) => (
               <button

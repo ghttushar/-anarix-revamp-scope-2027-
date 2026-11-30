@@ -34,7 +34,7 @@ export default function AMCCreatedAudiences() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <PageHeader title="Created Audiences" subtitle="Audiences created for activation in DSP campaigns" />
+        <PageHeader title="Created Audiences" subtitle="Audiences ready to reach in your DSP campaigns" />
         <AppTaskbar />
 
         <div className="space-y-2">

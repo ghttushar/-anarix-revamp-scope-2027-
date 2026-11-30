@@ -30,7 +30,7 @@ export default function AMCInstances() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <PageHeader title="AMC Instances" subtitle="Manage your Amazon Marketing Cloud instances" />
+        <PageHeader title="AMC Instances" subtitle="Your Amazon Marketing Cloud workspaces, connected and ready" />
         <AppTaskbar />
 
         <div className="space-y-2">

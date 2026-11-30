@@ -30,7 +30,7 @@ export default function AMCAudiences() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <PageHeader title="AMC Audiences" subtitle="Audiences generated from AMC query results" />
+        <PageHeader title="AMC Audiences" subtitle="The shoppers your AMC queries found" />
         <AppTaskbar />
 
         <div className="space-y-2">

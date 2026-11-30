@@ -83,12 +83,13 @@ const accentDots: Record<string, string> = {
   accent: "bg-accent",
 };
 
-const accentColors: Record<string, string> = {
-  primary: "border-l-primary",
-  success: "border-l-success",
-  warning: "border-l-warning",
-  destructive: "border-l-destructive",
-  accent: "border-l-accent",
+/** KPI accents map onto the Profitability moods (profit-kit.css): a 3px side bar and a dot, nothing louder. */
+const accentTones: Record<string, string> = {
+  primary: "pf-tone-lilac",
+  success: "pf-tone-mint",
+  warning: "pf-tone-peach",
+  destructive: "pf-tone-rose",
+  accent: "pf-tone-sky",
 };
 
 export function InlineKPIStrip({ items, availableMetrics, onMetricChange, variant = "cards" }: InlineKPIStripProps) {
@@ -104,13 +105,15 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
         const delta = calculateDelta(item.value, item.previousValue);
         const isPositive = delta > 0;
         const isNeutral = delta === 0;
-        const colorClass = accentColors[item.accentColor || "primary"] || "border-l-primary";
+        const tone = accentTones[item.accentColor || "primary"] || "pf-tone-lilac";
 
         const cardContent = (
           <div
+            style={{ ["--pf-i" as string]: index }}
             className={cn(
               "flex flex-1 flex-col gap-0.5 min-w-0",
-              zone ? "px-4 py-3" : cn("border-l-4 bg-card px-3 py-2.5 first:rounded-l-md last:rounded-r-md", colorClass),
+              tone,
+              zone ? "px-4 py-3" : "pf-bar pf-rise bg-card px-3 py-2.5 first:rounded-l-md last:rounded-r-md",
               isSwappable && "cursor-pointer hover:bg-hover transition-colors"
             )}
           >
@@ -119,7 +122,7 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button className="flex items-center gap-1 text-2xs font-medium uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
-                      {zone && <span className={cn("mr-0.5 h-1.5 w-1.5 rounded-full", accentDots[item.accentColor || "primary"])} />}
+                      <span className="pf-dot mr-0.5 !h-1.5 !w-1.5" />
                       {item.label}
                       <ChevronDown className="h-2.5 w-2.5" />
                     </button>
@@ -138,7 +141,7 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
                 </DropdownMenu>
               ) : (
                 <span className="flex items-center gap-1 text-2xs font-medium uppercase tracking-wider text-muted-foreground">
-                  {zone && <span className={cn("mr-0.5 h-1.5 w-1.5 rounded-full", accentDots[item.accentColor || "primary"])} />}
+                  <span className="pf-dot mr-0.5 !h-1.5 !w-1.5" />
                   {item.label}
                 </span>
               )}
