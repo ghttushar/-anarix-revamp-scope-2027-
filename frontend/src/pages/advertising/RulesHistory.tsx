@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { format, startOfDay, endOfDay, subDays } from "date-fns";
 import { ChevronRight } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -35,9 +36,11 @@ const TRIGGER_OPTIONS = [
  * date / status / trigger filters in the page bar), then open a run to see every entity it touched (RunDetailDialog).
  */
 export default function RulesHistory() {
-  const [typeId, setTypeId] = useState(ruleTypes[0].id);
+  const [params] = useSearchParams();
+  // Deep links from the Rules home: ?type=<rule type>&status=<failed|partial|success>
+  const [typeId, setTypeId] = useState(() => (ruleTypes.some((t) => t.id === params.get("type")) ? params.get("type")! : ruleTypes[0].id));
   const [range, setRange] = useState(() => ({ from: subDays(new Date(), 90), to: new Date() }));
-  const [status, setStatus] = useState("all");
+  const [status, setStatus] = useState(() => params.get("status") ?? "all");
   const [trigger, setTrigger] = useState("all");
   const [sortField, setSortField] = useState<SortField | null>("executedAt");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");

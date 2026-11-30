@@ -190,6 +190,7 @@ export function RuleCampaignSelector({ onBack, onSaveDraft: _onSaveDraft, onAppl
                   <Checkbox
                     checked={selectedLeft.has(campaign.id)}
                     onCheckedChange={() => toggleLeftSelect(campaign.id)}
+                    onClick={(e) => e.stopPropagation()} // the row toggles too; don't toggle twice
                     className="h-3.5 w-3.5"
                   />
                   <div className="flex-1 min-w-0">
@@ -269,6 +270,7 @@ export function RuleCampaignSelector({ onBack, onSaveDraft: _onSaveDraft, onAppl
                   <Checkbox
                     checked={selectedRight.has(campaign.id)}
                     onCheckedChange={() => toggleRightSelect(campaign.id)}
+                    onClick={(e) => e.stopPropagation()}
                     className="h-3.5 w-3.5"
                   />
                   <div className="flex-1 min-w-0">

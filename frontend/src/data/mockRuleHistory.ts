@@ -56,7 +56,7 @@ export const ruleTypes: RuleTypeInfo[] = [
 ];
 
 /** Small deterministic PRNG (mulberry32). */
-function rng(seed: number) {
+export function rng(seed: number) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -66,10 +66,11 @@ function rng(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-const hash = (s: string) => Array.from(s).reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7);
-const pick = <T,>(r: () => number, xs: T[]) => xs[Math.floor(r() * xs.length)];
+export const hash = (s: string) => Array.from(s).reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7);
+export const pick = <T,>(r: () => number, xs: T[]) => xs[Math.floor(r() * xs.length)];
 
-const NOW = new Date(2026, 10, 26, 22, 30);
+// Runs are generated back from today, so the history always looks current.
+const NOW = new Date();
 const runCache = new Map<string, RuleRun[]>();
 
 /** Every run of a rule type, newest first. */

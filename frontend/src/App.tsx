@@ -42,6 +42,7 @@ import RuleAgents from "./pages/advertising/RuleAgents";
 import RuleCreation from "./pages/advertising/RuleCreation";
 import AppliedRules from "./pages/advertising/AppliedRules";
 import RulesHistory from "./pages/advertising/RulesHistory";
+import RuleCanvas from "./pages/advertising/RuleCanvas";
 
 // Profitability
 import ProfitabilityDashboard from "./pages/profitability/Dashboard";
@@ -183,6 +184,7 @@ function AppRoutes() {
       <Route path="/advertising/rules/agents" element={<RuleAgents />} />
       <Route path="/advertising/rules/applied" element={<AppliedRules />} />
       <Route path="/advertising/rules/history" element={<RulesHistory />} />
+      <Route path="/advertising/rules/new" element={<RuleCanvas />} />
       <Route path="/advertising/rules/create" element={<RuleCreation />} />
       <Route path="/advertising/rules/create/:templateId" element={<RuleCreation />} />
       <Route path="/advertising/rules/edit/:ruleId" element={<RuleCreation />} />
