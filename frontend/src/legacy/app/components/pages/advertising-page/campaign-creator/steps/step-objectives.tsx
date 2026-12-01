@@ -76,15 +76,18 @@ function GoalCard({ icon, title, htmlFor, optional, hint, error, note, wide, chi
   error?: string | null; note?: React.ReactNode; wide?: boolean; children: React.ReactNode;
 }) {
   const heading = <>{title}{optional && <span className="ccd-gc-optional"> (Optional)</span>}</>;
+  // Validate once they've finished (§11.4): while the field is being typed in, the error waits; it shows on blur.
+  const [typing, setTyping] = useState(false);
+  const shown = typing ? null : error;
   return (
-    <Panel pad={18} className={`ccd-goal-card${wide ? ' ccd-goal-card--span3' : ''}${error ? ' is-error' : ''}`}>
+    <Panel pad={18} className={`ccd-goal-card${wide ? ' ccd-goal-card--span3' : ''}${shown ? ' is-error' : ''}`}>
       <div className="ccd-gc-head">
         <span className="ccd-gc-icon"><svg width={16} height={16} viewBox="0 0 16 16" aria-hidden {...glyph}>{icons[icon]}</svg></span>
         {htmlFor ? <label htmlFor={htmlFor}>{heading}</label> : <h2>{heading}</h2>}
       </div>
       <p className="ccd-gc-hint">{hint}</p>
-      <div className="ccd-gc-body">{children}</div>
-      <p className={`ccd-gc-note${error ? ' is-error' : ''}`} role={error ? 'alert' : undefined}>{error ?? note ?? ''}</p>
+      <div className="ccd-gc-body" onKeyDownCapture={(e) => { if (e.key.length === 1 || e.key === 'Backspace') setTyping(true); }} onBlurCapture={() => setTyping(false)}>{children}</div>
+      <p className={`ccd-gc-note${shown ? ' is-error' : ''}`} role={shown ? 'alert' : undefined}>{shown ?? note ?? ''}</p>
     </Panel>
   );
 }
@@ -206,7 +209,7 @@ function BiddingCard({ draft, onChange }: { draft: CcDraft; onChange: Patch }) {
 function AmazonObjectives({ draft, onChange, issue }: { draft: CcDraft; onChange: Patch; issue: Issue }) {
   const cap = MARKETPLACE_CAPABILITY.amazon;
   const budgetError = issue && draft.dailyBudget < issue.min ? issue.message
-    : draft.dailyBudget < cap.minDailyBudget ? `The minimum for this marketplace is ${formatCurrency(cap.minDailyBudget)}.` : null;
+    : draft.dailyBudget < cap.minDailyBudget ? `Enter at least ${formatCurrency(cap.minDailyBudget)} a day.` : null;
   const badPlacement = PLACEMENT_FIELDS.some(([key]) => { const v = draft.placementAdjust[key]; return v !== null && (v < 0 || v > 900); });
   return (
     <div className="ccd-goal-grid">
@@ -222,7 +225,7 @@ function AmazonObjectives({ draft, onChange, issue }: { draft: CcDraft; onChange
       <AcosCard draft={draft} onChange={onChange} />
       <BiddingCard draft={draft} onChange={onChange} />
       <GoalCard
-        icon="layout" title="Adjust Placement Bids" optional error={badPlacement ? 'Enter a value from 0 to 900.' : null}
+        icon="layout" title="Adjust Placement Bids" optional error={badPlacement ? 'Use a value from 0% to 900%.' : null}
         hint="Raise your bid where ads show, from 0% to 900%. Leave a field empty for no change."
       >
         <div className="ccd-field-list">
@@ -248,7 +251,7 @@ function WalmartBudgetCard({ draft, onChange, issue }: { draft: CcDraft; onChang
   const usesTotal = draft.budgetType !== 'daily';
   const dailyError = !usesDaily ? null
     : issue && draft.dailyBudget < issue.min ? issue.message
-    : draft.dailyBudget < cap.minDailyBudget ? `The minimum for this marketplace is ${formatCurrency(cap.minDailyBudget)}.` : null;
+    : draft.dailyBudget < cap.minDailyBudget ? `Enter at least ${formatCurrency(cap.minDailyBudget)} a day.` : null;
   const totalError = !usesTotal ? null
     : !draft.totalBudget ? 'Enter a total budget.'
     : usesDaily && draft.totalBudget < draft.dailyBudget ? 'The total budget is below the daily budget.' : null;
@@ -309,7 +312,7 @@ function MultipliersCard({ draft, onChange, hasAuto, hasManual }: { draft: CcDra
   const bad = groups.some((g) => g.fields.some(([field]) => { const v = bm[g.key][field]; return v < 0 || v > 900; }));
   return (
     <GoalCard
-      icon="multiply" title="Bid Multipliers" optional wide error={bad ? 'Enter a value from 0 to 900.' : null}
+      icon="multiply" title="Bid Multipliers" optional wide error={bad ? 'Use a value from 0% to 900%.' : null}
       hint="Raise bids for a placement or a device, from 0% to 900%. 0% leaves the bid as it is."
     >
       {/* One row a group: its name on the left, its fields across, each label over its box. */}

@@ -3,6 +3,7 @@ import { MEETING_LIST, COMPLETED_MEETINGS, type MeetingListItem, type CompletedM
 import { ChevronDownIcon } from '../alerts/icons';
 import scrollStyles from '../alerts/alerts-scroll.module.scss';
 import motion from '../alerts/motion.module.scss';
+import { SearchField } from '@/components/bars';
 
 interface Props {
   selectedMeetingId: string | null;
@@ -127,13 +128,7 @@ export function MeetingListPanel({ selectedMeetingId, onSelectMeeting, initialFi
     <div style={{ flex: width ? `0 0 ${width}px` : '0 0 35%', maxWidth: width ? 'none' : '35%', minWidth: 0, minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column', background: '#ffffff', border: '1px solid #e6e8ec', borderRadius: 10, overflow: 'visible', position: 'relative' }}>
       <div style={{ padding: '14px 16px', borderBottom: '1px solid #e6e8ec', display: 'flex', flexDirection: 'column', gap: 9, flex: 'none', position: 'relative' }}>
         <div style={{ display: 'flex', gap: 8, position: 'relative' }}>
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search meetings or accounts"
-            className={motion.focusRing}
-            style={{ flex: 1, minWidth: 0, padding: '9px 12px', border: '1px solid #e1e3e8', borderRadius: 7, font: '400 12px/1 Inter,sans-serif', color: '#3d424b', outline: 'none' }}
-          />
+          <SearchField size="fill" className="flex-1" value={search} onChange={setSearch} placeholder="Search meetings or accounts" />
           <span
             onClick={() => setFilterOpen(!filterOpen)}
             className={motion.pressable}

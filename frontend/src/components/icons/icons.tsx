@@ -41,6 +41,16 @@ export const AnxExport = createIcon("AnxExport", <path d={`M8 2.5v6.75M5.25 6.5 
 
 export const AnxUpload = createIcon("AnxUpload", <path d={`M8 9.25V2.5M5.25 5.25 8 2.5l2.75 2.75${TRAY}`} />);
 
+/** Upload COGS: a stack of coins (cost of goods) with an arrow rising beside it. */
+export const AnxUploadCogs = createIcon(
+  "AnxUploadCogs",
+  <>
+    <ellipse cx="6" cy="7.75" rx="3.75" ry="1.5" />
+    <path d="M2.25 7.75v4.25c0 .83 1.68 1.5 3.75 1.5s3.75-.67 3.75-1.5V7.75M2.25 9.9c0 .83 1.68 1.5 3.75 1.5s3.75-.67 3.75-1.5" />
+    <path d="M12.75 10V2.5M10.6 4.65l2.15-2.15 2.15 2.15" />
+  </>,
+);
+
 export const AnxEdit = createIcon(
   "AnxEdit",
   <path d="M3 13l.55-2.75 7.2-7.2a1.4 1.4 0 0 1 2 0l.2.2a1.4 1.4 0 0 1 0 2l-7.2 7.2zM9.5 4.3l2.2 2.2" />,

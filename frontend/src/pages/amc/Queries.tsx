@@ -1,4 +1,11 @@
+import { DateField } from "@/components/kit/DatePicker";
 import { useState } from "react";
+import { useLeaveGuard } from "@/hooks/useLeaveGuard";
+import { mockRequest } from "@/lib/mockApi";
+import { removeWithUndo, insertAt } from "@/lib/undo";
+import { Field, useFieldValidation } from "@/components/kit/Field";
+import { TableEmpty } from "@/components/kit/EmptyState";
+import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
@@ -12,7 +19,7 @@ import { mockQueries } from "@/data/mockAMC";
 import { Plus, Play, MoreHorizontal, Calendar, Clock } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { format } from "date-fns";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 
@@ -39,21 +46,35 @@ export default function AMCQueries() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [queryToDelete, setQueryToDelete] = useState<string | null>(null);
 
-  const filteredQueries = mockQueries.filter((q) =>
+  const [queries, setQueries] = useState(mockQueries);
+  const filteredQueries = queries.filter((q) =>
     q.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     q.createdBy.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleSubmitRequest = () => {
-    if (!queryTitle.trim() || !description.trim()) {
-      toast.error("Query Title and Description are required.");
-      return;
+  // Errors sit beside the field and say the fix; checked once the field is left or on submit (§11).
+  const v = useFieldValidation({
+    title: (x) => (x.trim() ? null : "Give the request a short title, like “New-to-brand by campaign”"),
+    description: (x) => (x.trim().length >= 10 ? null : x.trim() ? "Add a little more detail — what should the query answer?" : "Describe what you want the query to answer"),
+  });
+  const [sending, setSending] = useState(false);
+  useLeaveGuard(activeTab === "custom" && Boolean(queryTitle.trim() || description.trim()), "Your custom query request hasn't been sent and will be cleared if you leave.");
+  const handleSubmitRequest = async () => {
+    if (!v.validateAll({ title: queryTitle, description })) return;
+    setSending(true);
+    try {
+      await mockRequest();
+      toast.success("Request sent to the Anarix team", { description: `We'll reach out around ${selectedDate} ${selectedTime}.` });
+      setQueryTitle("");
+      setDescription("");
+      v.clear();
+      setSelectedDate(format(new Date(), "yyyy-MM-dd"));
+      setSelectedTime(format(new Date(), "HH:mm"));
+    } catch {
+      toast.error("Request wasn't sent", { description: "Your details are still here — try again." });
+    } finally {
+      setSending(false);
     }
-    toast.success("Custom query request submitted successfully.");
-    setQueryTitle("");
-    setDescription("");
-    setSelectedDate(format(new Date(), "yyyy-MM-dd"));
-    setSelectedTime(format(new Date(), "HH:mm"));
   };
 
   const handleEdit = (queryId: string) => {
@@ -61,12 +82,26 @@ export default function AMCQueries() {
   };
 
   const handleDuplicate = (queryId: string) => {
-    toast.success("Query duplicated successfully");
+    const index = queries.findIndex((q) => q.id === queryId);
+    const src = queries[index];
+    if (!src) return;
+    const copy = { ...src, id: `${src.id}-copy-${Date.now().toString(36)}`, name: `${src.name} (copy)` };
+    setQueries((prev) => insertAt(prev, index + 1, copy));
+    toast.success("Query duplicated", { description: copy.name });
   };
 
+  // Deleting a saved query is reversible here, so it happens at once with an Undo (§23) — no confirm needed.
   const handleDeleteClick = (queryId: string) => {
-    setQueryToDelete(queryId);
-    setDeleteDialogOpen(true);
+    const index = queries.findIndex((q) => q.id === queryId);
+    const item = queries[index];
+    if (!item) return;
+    removeWithUndo({
+      label: "Query deleted",
+      detail: item.name,
+      remove: () => setQueries((prev) => prev.filter((q) => q.id !== queryId)),
+      restore: () => setQueries((prev) => insertAt(prev, index, item)),
+      restoredLabel: "Query restored",
+    });
   };
 
   const handleConfirmDelete = () => {
@@ -80,23 +115,10 @@ export default function AMCQueries() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <PageHeader
-            title="Queries"
-            subtitle="Ask Amazon Marketing Cloud the questions reports can't answer"
-          />
-          <div className="flex items-center gap-3">
-            {activeTab === "default" && (
-              <span className="text-sm text-muted-foreground">Looking for Custom Query?</span>
-            )}
-            <Button
-              variant={activeTab === "custom" ? "default" : "outline"}
-              onClick={() => setActiveTab(activeTab === "custom" ? "default" : "custom")}
-            >
-              {activeTab === "custom" ? "Back to Queries" : "Create"}
-            </Button>
-          </div>
-        </div>
+        <PageHeader
+          title="Queries"
+          subtitle="Ask Amazon Marketing Cloud the questions reports can't answer"
+        />
         <AppTaskbar />
 
         {/* Tabs */}
@@ -135,7 +157,8 @@ export default function AMCQueries() {
               searchValue={searchQuery}
               onSearchChange={setSearchQuery}
               searchPlaceholder="Search queries..."
-              onDownload={() => toast.success("Exporting queries...")}
+              primaryAction={{ label: "Create custom query", onClick: () => setActiveTab("custom") }}
+              onDownload={() => exportVisibleTable(null, "queries.csv", "queries")}
             />
             <div data-table-frame className="rounded-lg border border-border bg-card">
             <Table>
@@ -171,9 +194,11 @@ export default function AMCQueries() {
                   </TableRow>
                 ))}
                 {filteredQueries.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={6} className="h-32 text-center text-muted-foreground">No queries found</TableCell>
-                  </TableRow>
+                  (searchQuery ? (
+                  <TableEmpty colSpan={6} kind="no-results" query={searchQuery} action={{ label: "Clear search", onClick: () => setSearchQuery("") }} />
+                ) : (
+                  <TableEmpty colSpan={6} title="No saved queries yet" tip="Create a query to start exploring your AMC data." />
+                ))
                 )}
               </TableBody>
             </Table>
@@ -198,30 +223,27 @@ export default function AMCQueries() {
                 <h3 className="text-sm font-semibold text-foreground mb-5">Send Request</h3>
 
                 <div className="space-y-4 max-w-xl">
-                  <div className="space-y-1.5">
-                    <Label className="text-sm font-medium text-foreground">
-                      Query Title <span className="text-destructive">*</span>
-                    </Label>
+                  <Field label="Query title" error={v.error("title")}>
                     <Input
-                      placeholder="Name of the Query title"
+                      placeholder="e.g. New-to-brand sales by campaign"
                       value={queryTitle}
                       onChange={(e) => setQueryTitle(e.target.value)}
                       className="h-10"
+                      {...v.bind("title", queryTitle)}
                     />
-                  </div>
+                  </Field>
 
-                  <div className="space-y-1.5">
-                    <Label className="text-sm font-medium text-foreground">
-                      Description <span className="text-destructive">*</span>
-                    </Label>
+                  <Field label="Description" hint="What should the query answer, and over which period?" error={v.error("description")}>
                     <Textarea
-                      placeholder="Some Description about the request you're looking for..."
+                      placeholder="e.g. Which campaigns bring the most first-time buyers in the last 90 days?"
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       rows={4}
                       className="resize-none"
+                      onBlur={v.bind("description", description).onBlur}
+                      onInput={v.bind("description", description).onInput}
                     />
-                  </div>
+                  </Field>
 
                   <div className="space-y-1.5">
                     <Label className="text-sm font-medium text-foreground">
@@ -229,13 +251,7 @@ export default function AMCQueries() {
                     </Label>
                     <div className="flex gap-3">
                       <div className="relative flex-1">
-                        <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                        <Input
-                          type="date"
-                          value={selectedDate}
-                          onChange={(e) => setSelectedDate(e.target.value)}
-                          className="pl-10 h-10"
-                        />
+                        <DateField value={selectedDate} onChange={setSelectedDate} className="h-10" aria-label="Date" />
                       </div>
                       <div className="relative flex-1">
                         <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
@@ -250,8 +266,8 @@ export default function AMCQueries() {
                   </div>
 
                   <div className="pt-2">
-                    <Button onClick={handleSubmitRequest} className="h-10">
-                      Submit
+                    <Button onClick={handleSubmitRequest} loading={sending} className="h-10">
+                      Send request
                     </Button>
                   </div>
                 </div>

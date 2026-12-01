@@ -11,7 +11,7 @@ import {
 import { rowFilters } from '@legacy/utils/row-filter.utils';
 import DownloadTableButton from '../../common/download-button/download-table-button';
 import RowFilterWrapper from '../../common/row-filter/row-filter-wrapper';
-import SearchText from '../../common/search/debounce-search';
+import { SearchField } from '@/components/bars';
 import SecondaryButton from '../../common/secondary-button/secondary-button';
 import styles from './logs-filter-wrapper.module.scss';
 
@@ -46,11 +46,10 @@ export default function LogsFilterWrapper({
   return (
     <div className={styles.filterContainer}>
       <div className={styles.actionContainer}>
-        <SearchText
+        <SearchField
           placeholder="Search logs"
-          height="calc(3 * var(--np-rem))"
-          searchText={searchText}
-          setSearchText={setSearchText}
+          value={searchText}
+          onChange={setSearchText}
         />
         <div className={styles.filterAnchor} ref={filterRef}>
           {showFilterModal && (

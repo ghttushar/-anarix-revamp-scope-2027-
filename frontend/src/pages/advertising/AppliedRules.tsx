@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { SortLabel } from "@/components/tables/SortGlyph";
+import { TableEmpty } from "@/components/kit/EmptyState";
+import { usePersistentState } from "@/hooks/usePersistentState";
+import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
@@ -39,12 +42,13 @@ export default function AppliedRules() {
   const [searchParams] = useSearchParams();
   const initialTab = searchParams.get("tab") || "all";
 
+  const viewKey = useLocation().pathname; // this view's saved state (§15)
   const [activeTab, setActiveTab] = useState(initialTab);
-  const [search, setSearch] = useState("");
-  const [rowsPerPage, setRowsPerPage] = useState("10");
-  const [page, setPage] = useState(0);
-  const [sortKey, setSortKey] = useState<SortKey>("name");
-  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [search, setSearch] = usePersistentState(`${viewKey}:search`, "");
+  const [rowsPerPage, setRowsPerPage] = usePersistentState(`${viewKey}:rows`, "10");
+  const [page, setPage] = usePersistentState(`${viewKey}:page`, 0);
+  const [sortKey, setSortKey] = usePersistentState<SortKey>(`${viewKey}:sortKey`, "name");
+  const [sortDir, setSortDir] = usePersistentState<"asc" | "desc">(`${viewKey}:sortDir`, "asc");
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -77,14 +81,8 @@ export default function AppliedRules() {
   const pageData = sorted.slice(page * perPage, (page + 1) * perPage);
 
   const SortHeader = ({ label, field }: { label: string; field: SortKey }) => (
-    <TableHead
-      className="cursor-pointer select-none hover:text-foreground transition-colors"
-      onClick={() => handleSort(field)}
-    >
-      <span className="flex items-center gap-1">
-        {label}
-        {sortKey === field && <span className="text-2xs">{sortDir === "asc" ? "▲" : "▼"}</span>}
-      </span>
+    <TableHead className="select-none" aria-sort={sortKey === field ? (sortDir === "asc" ? "ascending" : "descending") : undefined}>
+      <SortLabel active={sortKey === field} dir={sortDir} onClick={() => handleSort(field)}>{label}</SortLabel>
     </TableHead>
   );
 
@@ -122,11 +120,13 @@ export default function AppliedRules() {
             </TableHeader>
             <TableBody>
               {pageData.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
-                    No {activeTab === "all" ? "" : activeTab} rules found.
-                  </TableCell>
-                </TableRow>
+                search ? (
+                  <TableEmpty colSpan={7} kind="no-results" query={search} tip="Try part of the rule's name." action={{ label: "Clear search", onClick: () => setSearch("") }} />
+                ) : activeTab === "all" ? (
+                  <TableEmpty colSpan={7} title="No rules yet" tip="Rules watch your campaigns and adjust bids and budgets for you. Start from a template or describe one to Aan." action={{ label: "Create rule", onClick: () => navigate("/advertising/rules/agents") }} />
+                ) : (
+                  <TableEmpty colSpan={7} kind="filtered" title={`No ${activeTab} rules`} tip="Rules move here when their status changes." action={{ label: "Show all rules", onClick: () => setActiveTab("all") }} />
+                )
               ) : (
                 pageData.map((rule) => (
                   <TableRow key={rule.id}>

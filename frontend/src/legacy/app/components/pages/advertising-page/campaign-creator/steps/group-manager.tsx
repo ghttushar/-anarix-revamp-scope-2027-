@@ -3,6 +3,7 @@ import { createPortal } from '@legacy/shell/legacy-portal';
 import type { ProductGroup } from '../campaign-creator.types';
 import { searchGroups } from '../product-groups';
 import VirtualList from '../virtual-list';
+import { SearchField } from '@/components/bars';
 
 // The place to look after groups once there are many: search, rename, delete, and show one group's products in the table.
 
@@ -69,10 +70,9 @@ export default function GroupManager({ anchor, groups, viewingId, onRename, onDe
         <button type="button" className="ccd-gm-close" onClick={onClose} aria-label="Close">×</button>
       </div>
       <div className="ccd-gm-tools">
-        <span className="ccd-gp-search ccd-gm-search">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden><circle cx="7" cy="7" r="4.6" stroke="currentColor" strokeWidth="1.5" /><path d="M10.6 10.6L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-          <input autoFocus value={query} placeholder="Search groups" aria-label="Search groups" onChange={(e) => setQuery(e.target.value)} />
-        </span>
+        <div className="ccd-gm-search p-2">
+          <SearchField size="fill" autoFocus value={query} placeholder="Search groups" ariaLabel="Search groups" onChange={setQuery} />
+        </div>
       </div>
 
       {rows.length === 0 ? (

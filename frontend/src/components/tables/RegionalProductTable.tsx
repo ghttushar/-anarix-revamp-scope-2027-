@@ -2,7 +2,7 @@ import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
 import { useState } from "react";
 import {
-  Table, TableBody, TableCell, TableHeader, TableRow, TableTotalsRow } from "@/components/ui/table";
+  Table, TableBody, TableCell, TableHeader, TableRow, TableTotalsRow, TableFooter } from "@/components/ui/table";
 import { profitabilityProducts } from "@/data/mockProfitability";
 import { cn } from "@/lib/utils";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -81,15 +81,6 @@ export function RegionalProductTable({ searchValue = "", showDeltas = false, sor
               <SortableTableHead field="netProfit" {...sp} className={cn("text-right pf-tone-mint pf-head", pc("netProfit", true))} style={ps("netProfit")} align="right">Net Profit</SortableTableHead>
               <SortableTableHead field="margin" {...sp} className={cn("text-right pf-tone-mint pf-head", pc("margin", true))} style={ps("margin")} align="right">Margin</SortableTableHead>
             </TableRow>
-            <TableTotalsRow>
-              <TableCell className="sticky left-0 z-10 bg-card border-r border-border">Total ({filtered.length} products)</TableCell>
-              <TableCell className="text-right text-foreground">{formatNumber(totals.units)}</TableCell>
-              <TableCell className="text-right text-foreground">{formatCurrency(totals.gmv)}</TableCell>
-              <TableCell className="text-right text-foreground">{formatCurrency(totals.authSales)}</TableCell>
-              <TableCell className="text-right text-foreground">{formatCurrency(totals.adSpend)}</TableCell>
-              <TableCell className={cn("text-right font-semibold", totals.netProfit < 0 ? "text-destructive" : "text-success")}>{formatCurrency(totals.netProfit)}</TableCell>
-              <TableCell className="text-right text-foreground">{totalMargin.toFixed(1)}%</TableCell>
-            </TableTotalsRow>
           </TableHeader>
           <TableBody>
             {paginated.map((product) => {
@@ -121,6 +112,17 @@ export function RegionalProductTable({ searchValue = "", showDeltas = false, sor
               );
             })}
           </TableBody>
+          <TableFooter data-totals-foot>
+              <TableTotalsRow>
+                <TableCell className="sticky left-0 z-10 bg-card border-r border-border">Total ({filtered.length} products)</TableCell>
+                <TableCell className="text-right text-foreground">{formatNumber(totals.units)}</TableCell>
+                <TableCell className="text-right text-foreground">{formatCurrency(totals.gmv)}</TableCell>
+                <TableCell className="text-right text-foreground">{formatCurrency(totals.authSales)}</TableCell>
+                <TableCell className="text-right text-foreground">{formatCurrency(totals.adSpend)}</TableCell>
+                <TableCell className={cn("text-right font-semibold", totals.netProfit < 0 ? "text-destructive" : "text-success")}>{formatCurrency(totals.netProfit)}</TableCell>
+                <TableCell className="text-right text-foreground">{totalMargin.toFixed(1)}%</TableCell>
+              </TableTotalsRow>
+          </TableFooter>
         </Table>
       </div>
       <TablePagination page={currentPage} pageSize={pageSize} totalItems={filtered.length} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />

@@ -1,10 +1,9 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, ChevronDown, Download, FileText, Info, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { AnxUpload } from "@/components/icons";
+import { UploadMorph, type UploadPhase } from "@/components/motion/UploadMorph";
 import { cn } from "@/lib/utils";
 
 /*
@@ -89,17 +88,17 @@ interface BulkUploadDialogProps {
 export function BulkUploadDialog({ open, onOpenChange, onDownloadAll, onDownloadFiltered }: BulkUploadDialogProps) {
   const [items, setItems] = useState<UploadItem[]>(DEMO_SEED);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const [dragActive, setDragActive] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const reduce = useReducedMotion();
-  // While files upload the drop zone morphs into one progress bar ("Processing 3 files"), then "3 files uploaded ✓".
-  const [batch, setBatch] = useState<{ n: number; ms: number; done: boolean } | null>(null);
-
+  // The drop zone morphs: drop → uploading (percent, time left, 1 of N) → processing → done ✓ → Upload more.
+  const [run, setRun] = useState<{ phase: UploadPhase; ids: string[]; names: string[]; percent: number } | null>(null);
+  const timer = useRef<number>();
+  const stop = () => window.clearInterval(timer.current);
+  useEffect(() => stop, []);
   const validatedCount = useMemo(() => items.filter((i) => i.status === "validated").length, [items]);
-  const busy = items.some((i) => i.status === "uploading");
+  const busy = run?.phase === "uploading" || run?.phase === "processing";
 
   const close = () => {
     if (busy) return;
+    setRun(null);
     setItems(DEMO_SEED);
     setExpanded(new Set());
     onOpenChange(false);
@@ -117,20 +116,35 @@ export function BulkUploadDialog({ open, onOpenChange, onDownloadAll, onDownload
   }, []);
 
   const uploadAll = () => {
-    const ready = items.filter((i) => i.status === "validated").map((i) => i.id);
+    const ready = items.filter((i) => i.status === "validated");
     if (ready.length === 0) return;
-    setItems((prev) => prev.map((i) => (ready.includes(i.id) ? { ...i, status: "uploading" } : i)));
-    setBatch({ n: ready.length, ms: 900 + (ready.length - 1) * 500, done: false });
-    ready.forEach((id, i) => {
-      window.setTimeout(() => {
-        setItems((prev) => prev.map((it) => (it.id === id ? { ...it, status: "uploaded" } : it)));
-        if (i === ready.length - 1) {
-          setBatch((b) => (b ? { ...b, done: true } : b));
-          window.setTimeout(() => setBatch(null), 2600);
-          toast.success("Upload complete", { description: `${ready.length} file${ready.length === 1 ? "" : "s"} submitted for processing.` });
-        }
-      }, 900 + i * 500);
-    });
+    const ids = ready.map((i) => i.id);
+    setItems((prev) => prev.map((i) => (ids.includes(i.id) ? { ...i, status: "uploading" } : i)));
+    setRun({ phase: "uploading", ids, names: ready.map((i) => i.name), percent: 0 });
+    const total = 1400 + ready.length * 700; // ms of "uploading"
+    const t0 = performance.now();
+    stop();
+    timer.current = window.setInterval(() => {
+      const k = Math.min(1, (performance.now() - t0) / total);
+      // ease-out so it slows near the end, like a real upload
+      const pct = 100 * (1 - Math.pow(1 - k, 1.6));
+      setRun((r) => (r ? { ...r, percent: pct } : r));
+      if (k < 1) return;
+      stop();
+      setRun((r) => (r ? { ...r, phase: "processing", percent: 100 } : r));
+      timer.current = window.setTimeout(() => {
+        setItems((prev) => prev.map((it) => (ids.includes(it.id) ? { ...it, status: "uploaded" } : it)));
+        setRun((r) => (r ? { ...r, phase: "done" } : r));
+        toast.success("Upload complete", { description: `${ids.length} file${ids.length === 1 ? "" : "s"} submitted for processing.` });
+      }, 1600);
+    }, 80);
+  };
+
+  const cancelUpload = () => {
+    stop();
+    window.clearTimeout(timer.current);
+    if (run) setItems((prev) => prev.map((it) => (run.ids.includes(it.id) && it.status === "uploading" ? { ...it, status: "validated" } : it)));
+    setRun(null);
   };
 
   const toggleExpanded = (id: string) =>
@@ -163,70 +177,19 @@ export function BulkUploadDialog({ open, onOpenChange, onDownloadAll, onDownload
             </div>
           </div>
 
-          <AnimatePresence mode="wait" initial={false}>
-            {batch ? (
-              <motion.div
-                key="batch"
-                initial={reduce ? false : { opacity: 0, scaleY: 0.6 }}
-                animate={{ opacity: 1, scaleY: 1 }}
-                exit={reduce ? undefined : { opacity: 0, scaleY: 0.6 }}
-                transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                className="rounded-lg border border-border bg-card px-4 py-3"
-                data-upload-morph
-              >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-foreground">
-                    {batch.done ? `${batch.n} file${batch.n === 1 ? "" : "s"} uploaded` : `Processing ${batch.n} file${batch.n === 1 ? "" : "s"}`}
-                  </span>
-                  {batch.done ? (
-                    <motion.span initial={reduce ? false : { scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 520, damping: 16 }} className="flex h-5 w-5 items-center justify-center rounded-full bg-success text-success-foreground">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                    </motion.span>
-                  ) : (
-                    <span className="text-muted-foreground">Uploading…</span>
-                  )}
-                </div>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-track">
-                  <motion.div
-                    className={cn("h-full rounded-full", batch.done ? "bg-success" : "bg-primary")}
-                    initial={{ width: "4%" }}
-                    animate={{ width: "100%" }}
-                    transition={{ duration: reduce ? 0 : batch.ms / 1000, ease: [0.4, 0, 0.2, 1] }}
-                  />
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div key="zone" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduce ? undefined : { opacity: 0, scaleY: 0.85 }} transition={{ duration: 0.18 }}>
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
-            onDragLeave={() => setDragActive(false)}
-            onDrop={(e) => { e.preventDefault(); setDragActive(false); addFiles(Array.from(e.dataTransfer.files)); }}
-            className={cn(
-              "flex w-full flex-col items-center gap-2 rounded-lg border border-dashed px-6 py-8 text-center transition-colors",
-              dragActive ? "border-primary bg-primary/[0.06]" : "border-border bg-field hover:border-primary/50",
-            )}
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <AnxUpload className="h-5 w-5" />
-            </span>
-            <span className="text-sm text-foreground">
-              Drag and drop CSV files here, or <span className="font-medium text-primary">browse</span>
-            </span>
-            <span className="text-2xs text-muted-foreground">CSV only · max 10 MB · up to 25,000 rows per file</span>
-            <input
-              ref={inputRef}
-              type="file"
-              accept=".csv,text/csv"
-              multiple
-              className="hidden"
-              onChange={(e) => { addFiles(Array.from(e.target.files ?? [])); e.target.value = ""; }}
-            />
-          </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <UploadMorph
+            phase={run?.phase ?? "drop"}
+            percent={run?.percent ?? 0}
+            files={run?.names ?? []}
+            current={run ? Math.min(run.names.length, 1 + Math.floor((run.percent / 100) * run.names.length)) : 1}
+            secondsLeft={run ? Math.max(1, Math.ceil(((100 - run.percent) / 100) * (1.4 + run.names.length * 0.7))) : undefined}
+            doneNote="Added to bulk edits, we'll email you when it's applied"
+            accept=".csv,text/csv"
+            hint="CSV only, up to 10 MB and 25,000 rows"
+            onFiles={addFiles}
+            onCancel={cancelUpload}
+            onMore={() => setRun(null)}
+          />
 
           <p className="flex items-start gap-2 rounded-md bg-caution-50 px-3 py-2 text-2xs text-body dark:bg-warning/10">
             <Info className="mt-px h-3.5 w-3.5 shrink-0 text-warning" />

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useLeaveGuard } from "@/hooks/useLeaveGuard";
+import { DisabledReason } from "@/components/kit/DisabledReason";
 import { useNavigate } from "react-router-dom";
 import { Store, ShoppingCart, Tag, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -8,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { PageBreadcrumb } from "@/components/layout/PageBreadcrumb";
 import { useAccounts } from "@/contexts/AccountContext";
 import { useTheme } from "@/contexts/ThemeContext";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import logoFull from "@/assets/branding/anarix-full-light.svg";
 import logoWhite from "@/assets/branding/anarix-full-dark.svg";
 const connectionOptions = [
@@ -54,6 +56,8 @@ export default function ConnectAmazon() {
   const [merchantName, setMerchantName] = useState("");
   const [merchantId, setMerchantId] = useState("");
   const [isConnecting, setIsConnecting] = useState(false);
+  // Half-typed merchant details aren't lost to a stray nav click (§12.3).
+  useLeaveGuard(Boolean(merchantName || merchantId) && !isConnecting, "Your Amazon details aren't connected yet and will be cleared if you leave.");
 
   const logoSrc = resolvedTheme === "dark" ? logoWhite : logoFull;
 
@@ -78,7 +82,7 @@ export default function ConnectAmazon() {
       bidAutomation: "ai",
     });
 
-    toast.success("Amazon account connected successfully!");
+    toast.success("Amazon account connected", { description: `${merchantName} · the first data sync starts now` });
 
     if (isOnboarding) {
       navigate("/onboarding/connect");
@@ -184,13 +188,17 @@ export default function ConnectAmazon() {
               </p>
             </div>
 
+            <DisabledReason id="connect-why" reason={!merchantName ? "Enter the merchant name to connect" : !merchantId ? "Enter the merchant ID to connect" : null} />
+
             <Button
               className="w-full"
               size="lg"
               onClick={handleConnect}
-              disabled={!merchantName || !merchantId || isConnecting}
+              disabled={!merchantName || !merchantId}
+              loading={isConnecting}
+              aria-describedby={!merchantName || !merchantId ? "connect-why" : undefined}
             >
-              {isConnecting ? "Connecting..." : "Connect Amazon Account"}
+              Connect Amazon account
             </Button>
           </div>
         )}

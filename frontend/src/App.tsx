@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -7,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { MarketplaceProvider } from "@/contexts/MarketplaceContext";
 import { FilterProvider } from "@/contexts/FilterContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { LeaveGuardProvider } from "@/hooks/useLeaveGuard";
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import { AccountProvider, useAccounts } from "@/contexts/AccountContext";
 import { IntegrationsProvider } from "@/contexts/IntegrationsContext";
@@ -20,7 +20,7 @@ import { AanPanelProvider } from "@/contexts/AanPanelContext";
 import UnderMaintenance from "./pages/system/UnderMaintenance";
 import { InsightsProvider } from "@/components/insights";
 import { CreativeFeatures } from "@/features/creative";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import NotFound from "./pages/NotFound";
 import Signals from "./pages/signals/Signals";
 
@@ -71,6 +71,7 @@ import AMCInstances from "./pages/amc/Instances";
 import HourlyData from "./pages/dayparting/HourlyData";
 import Glance from "./pages/glance/Glance";
 import Kit from "./pages/kit/Kit";
+import TabsLab from "./pages/lab/TabsLab";
 
 // Aan
 import AanWorkspacePage from "./pages/aan/Workspace";
@@ -163,6 +164,7 @@ function AppRoutes() {
       <Route path="/dashboard" element={<Navigate to="/glance" replace />} />
       {/* The "pro" UI kit showcase (pilot) */}
       <Route path="/kit" element={<Kit />} />
+      <Route path="/lab/tabs" element={<TabsLab />} />
 
       {/* Profitability */}
       <Route path="/profitability/dashboard" element={<ProfitabilityDashboard />} />
@@ -275,13 +277,15 @@ const App = () => (
                     <TrialProvider>
                     <MaintenanceProvider>
                     <TooltipProvider>
-                      <Toaster />
-                      <Sonner position="bottom-left" />
+                      {/* every toast grows out of the action island (components/toast/LiquidToaster) */}
+                      <Sonner />
                       <BrowserRouter>
+                          <LeaveGuardProvider>
                             <CreativeFeatures>
                               <WelcomeToasts />
                               <MaintenanceGate />
                             </CreativeFeatures>
+                          </LeaveGuardProvider>
                       </BrowserRouter>
                     </TooltipProvider>
                     </MaintenanceProvider>

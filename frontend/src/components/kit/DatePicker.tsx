@@ -1,0 +1,287 @@
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  differenceInCalendarDays, endOfMonth, endOfQuarter, endOfWeek, format, isSameDay, isSameYear, isValid, parseISO, startOfMonth, startOfQuarter,
+  startOfWeek, subDays, subMonths, subQuarters, subWeeks,
+} from "date-fns";
+import type { DateRange as RDRange, Matcher } from "react-day-picker";
+import { AnxCalendar } from "@/components/icons";
+import { BarChipTrigger } from "@/components/bars";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+
+/*
+  The app's date pickers, compact: one month (28px days), a short preset rail for ranges, and the choice spelled out
+  in the footer. Three shapes:
+   - DateRangePicker  — a range, as a bar chip (page bars) or a field (forms); DateRangePanel is its popover body.
+   - DatePicker       — one date (Date in, Date out).
+   - DateField        — one date as a "yyyy-MM-dd" string, a drop-in for <input type="date">.
+*/
+
+export type Range = { from: Date; to: Date };
+
+const today = () => new Date();
+/** A quick range for the preset rail. Pages with their own definitions (legacy presets ending yesterday, the
+ *  creator's 90-day option) pass their own list. */
+export type DatePreset = { label: string; group?: string; get: () => Range };
+
+export const DATE_PRESETS: DatePreset[] = [
+  { group: "Days", label: "Today", get: () => ({ from: today(), to: today() }) },
+  { group: "Days", label: "Yesterday", get: () => { const d = subDays(today(), 1); return { from: d, to: d }; } },
+  { group: "Days", label: "Last 7 days", get: () => ({ from: subDays(today(), 6), to: today() }) },
+  { group: "Days", label: "Last 14 days", get: () => ({ from: subDays(today(), 13), to: today() }) },
+  { group: "Days", label: "Last 30 days", get: () => ({ from: subDays(today(), 29), to: today() }) },
+  { group: "Days", label: "Last 60 days", get: () => ({ from: subDays(today(), 59), to: today() }) },
+  { group: "Weeks", label: "This week", get: () => ({ from: startOfWeek(today()), to: today() }) },
+  { group: "Weeks", label: "Last week", get: () => { const s = startOfWeek(subWeeks(today(), 1)); return { from: s, to: endOfWeek(s) }; } },
+  { group: "Months", label: "This month", get: () => ({ from: startOfMonth(today()), to: today() }) },
+  { group: "Months", label: "Last month", get: () => { const s = startOfMonth(subMonths(today(), 1)); return { from: s, to: endOfMonth(s) }; } },
+  { group: "Months", label: "Last 3 months", get: () => ({ from: subMonths(today(), 3), to: today() }) },
+  { group: "Quarters", label: "This quarter", get: () => ({ from: startOfQuarter(today()), to: today() }) },
+  { group: "Quarters", label: "Last quarter", get: () => { const s = startOfQuarter(subQuarters(today(), 1)); return { from: s, to: endOfQuarter(s) }; } },
+];
+
+/** "Nov 12 – 30", "Nov 12 – Dec 3", "Dec 28, 2025 – Jan 4, 2026", or one day — the year only when it isn't this one. */
+export function formatRange(r: Range) {
+  const now = today();
+  const y = (d: Date) => (isSameYear(d, now) ? "" : `, ${format(d, "yyyy")}`);
+  if (isSameDay(r.from, r.to)) return `${format(r.from, "MMM d")}${y(r.from)}`;
+  if (isSameYear(r.from, r.to) && r.from.getMonth() === r.to.getMonth()) return `${format(r.from, "MMM d")} – ${format(r.to, "d")}${y(r.to)}`;
+  if (isSameYear(r.from, r.to)) return `${format(r.from, "MMM d")} – ${format(r.to, "MMM d")}${y(r.to)}`;
+  return `${format(r.from, "MMM d, yyyy")} – ${format(r.to, "MMM d, yyyy")}`;
+}
+export const formatDay = (d: Date) => format(d, isSameYear(d, today()) ? "MMM d" : "MMM d, yyyy");
+
+const sameRange = (a: Range, b: Range) => isSameDay(a.from, b.from) && isSameDay(a.to, b.to);
+
+/** The range picker's body: presets on the left, one month on the right, the choice and Apply underneath. */
+export function DateRangePanel({
+  value,
+  onApply,
+  onCancel,
+  presets = true,
+  disabled,
+  maxDays,
+  hint,
+}: {
+  value: Range;
+  onApply: (r: Range) => void;
+  onCancel?: () => void;
+  /** true = the standard list, false = none, or this page's own list. */
+  presets?: boolean | DatePreset[];
+  disabled?: Matcher | Matcher[];
+  /** Longest allowed range (both ends counted); a longer pick says so and can't be applied. */
+  maxDays?: number;
+  /** A quiet note under the footer ("Inventory is always today's stock…"). */
+  hint?: ReactNode;
+}) {
+  const list = presets === true ? DATE_PRESETS : presets === false ? [] : presets;
+  const [draft, setDraft] = useState<RDRange | undefined>({ from: value.from, to: value.to });
+  const [month, setMonth] = useState<Date>(value.to);
+  useEffect(() => {
+    setDraft({ from: value.from, to: value.to });
+    setMonth(value.to);
+  }, [value.from, value.to]);
+  const complete = draft?.from && draft?.to ? { from: draft.from, to: draft.to } : draft?.from ? { from: draft.from, to: draft.from } : null;
+  const span = complete ? differenceInCalendarDays(complete.to, complete.from) + 1 : 0;
+  const tooLong = !!maxDays && span > maxDays;
+  let lastGroup = "";
+  return (
+    <div className="flex" data-date-range-panel>
+      {list.length > 0 && (
+        <div className="w-[118px] shrink-0 border-r border-border p-1" role="listbox" aria-label="Quick ranges">
+          {list.map((p) => {
+            const on = complete ? sameRange(complete, p.get()) : false;
+            const divider = !!p.group && !!lastGroup && lastGroup !== p.group;
+            lastGroup = p.group ?? lastGroup;
+            return (
+              <div key={p.label}>
+                {divider && <div aria-hidden className="mx-1.5 my-1 h-px bg-border" />}
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={on}
+                  onClick={() => {
+                    const r = p.get();
+                    setDraft(r);
+                    setMonth(r.to);
+                  }}
+                  className={cn(
+                    "flex h-6 w-full items-center rounded px-2 text-left text-xs transition-colors duration-press",
+                    on ? "bg-tint font-medium text-primary" : "text-foreground hover:bg-hover",
+                  )}
+                >
+                  {p.label}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <div className="flex flex-col">
+        <Calendar
+          mode="range"
+          month={month}
+          onMonthChange={setMonth}
+          selected={draft}
+          onSelect={(r) => setDraft(r)}
+          disabled={disabled}
+          numberOfMonths={1}
+          className="pointer-events-auto"
+        />
+        <div className="flex items-center gap-2 border-t border-border px-2.5 py-2">
+          <span className={cn("min-w-0 flex-1 truncate text-xs tabular-nums", tooLong ? "text-destructive" : "text-muted-foreground")} aria-live="polite">
+            {!complete ? "Pick a start date" : tooLong ? `${span} days · up to ${maxDays}` : formatRange(complete)}
+          </span>
+          {onCancel && (
+            <Button variant="ghost" size="xs" onClick={onCancel}>Cancel</Button>
+          )}
+          <Button size="xs" disabled={!complete || tooLong} onClick={() => complete && !tooLong && onApply(complete)}>Apply</Button>
+        </div>
+        {hint && <p className="max-w-[252px] border-t border-border px-2.5 py-1.5 text-2xs leading-snug text-muted-foreground">{hint}</p>}
+      </div>
+    </div>
+  );
+}
+
+/** A range picker. `variant="chip"` for page bars (BarChipTrigger), `"field"` for forms. */
+export function DateRangePicker({
+  value,
+  onChange,
+  label,
+  variant = "chip",
+  presets = true,
+  align = "start",
+  disabled,
+  maxDays,
+  hint,
+  className,
+  trigger,
+}: {
+  value: Range;
+  onChange: (r: Range) => void;
+  label?: string;
+  variant?: "chip" | "field";
+  presets?: boolean | DatePreset[];
+  align?: "start" | "center" | "end";
+  disabled?: Matcher | Matcher[];
+  maxDays?: number;
+  hint?: ReactNode;
+  className?: string;
+  /** Replace the trigger entirely (it must forward a ref, e.g. a Button). */
+  trigger?: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const text = formatRange(value);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        {trigger ??
+          (variant === "chip" ? (
+            <BarChipTrigger icon={<AnxCalendar />} label={label} value={text} aria-label={label ?? "Date range"} className={className} />
+          ) : (
+            <FieldTrigger className={className} aria-label={label ?? "Date range"}>{text}</FieldTrigger>
+          ))}
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0" align={align} side="bottom">
+        <DateRangePanel
+          value={value}
+          presets={presets}
+          disabled={disabled}
+          maxDays={maxDays}
+          hint={hint}
+          onCancel={() => setOpen(false)}
+          onApply={(r) => {
+            onChange(r);
+            setOpen(false);
+          }}
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function FieldTrigger({ children, className, placeholder, ...rest }: { children?: ReactNode; className?: string; placeholder?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button"
+      {...rest}
+      className={cn(
+        "flex h-8 w-full items-center gap-2 rounded-md border border-input bg-field px-2.5 text-left text-xs transition-colors duration-press hover:bg-hover",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+        "data-[state=open]:border-primary/50 data-[state=open]:ring-2 data-[state=open]:ring-primary/15",
+        className,
+      )}
+    >
+      <AnxCalendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+      <span className={cn("min-w-0 flex-1 truncate tabular-nums", placeholder ? "text-muted-foreground" : "text-foreground")}>{children}</span>
+    </button>
+  );
+}
+
+/** One date. */
+export function DatePicker({
+  value,
+  onChange,
+  placeholder = "Pick a date",
+  clearable = false,
+  disabled,
+  disabledDays,
+  className,
+  id,
+  align = "start",
+  "aria-label": ariaLabel,
+}: {
+  value?: Date;
+  onChange: (d: Date | undefined) => void;
+  placeholder?: string;
+  clearable?: boolean;
+  disabled?: boolean;
+  disabledDays?: Matcher | Matcher[];
+  className?: string;
+  id?: string;
+  align?: "start" | "center" | "end";
+  "aria-label"?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <FieldTrigger id={id} className={className} disabled={disabled} placeholder={!value} aria-label={ariaLabel}>
+          {value ? formatDay(value) : placeholder}
+        </FieldTrigger>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0" align={align}>
+        <Calendar
+          mode="single"
+          selected={value}
+          defaultMonth={value}
+          disabled={disabledDays}
+          onSelect={(d) => {
+            onChange(d ?? undefined);
+            setOpen(false);
+          }}
+          initialFocus
+          className="pointer-events-auto"
+        />
+        <div className="flex items-center justify-between border-t border-border px-2 py-1.5">
+          <Button variant="ghost" size="xs" onClick={() => { onChange(today()); setOpen(false); }}>Today</Button>
+          {clearable && value && (
+            <Button variant="ghost" size="xs" className="text-muted-foreground" onClick={() => { onChange(undefined); setOpen(false); }}>Clear</Button>
+          )}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** A drop-in for <input type="date">: value and onChange use "yyyy-MM-dd" strings ("" = empty). */
+export function DateField({
+  value,
+  onChange,
+  ...rest
+}: Omit<Parameters<typeof DatePicker>[0], "value" | "onChange"> & { value: string; onChange: (iso: string) => void }) {
+  const d = value ? parseISO(value) : undefined;
+  return <DatePicker value={d && isValid(d) ? d : undefined} onChange={(n) => onChange(n ? format(n, "yyyy-MM-dd") : "")} {...rest} />;
+}

@@ -9,6 +9,7 @@ import { StatusTag, alertTaskStatus } from '../common/status-tag';
 import scrollStyles from './alerts-scroll.module.scss';
 import motion from './motion.module.scss';
 import rowStyles from './alert-row.module.scss';
+import { SearchField } from '@/components/bars';
 
 interface Props {
   selectedAlertId: string | null;
@@ -103,7 +104,7 @@ export function AlertListPanel({ selectedAlertId, alertStatusMap, actionedCounts
     <div style={{ flex: width ? `0 0 ${width}px` : '0 0 35%', maxWidth: width ? 'none' : '35%', minWidth: 0, minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column', background: '#ffffff', border: '1px solid #e6e8ec', borderRadius: 10, overflow: 'visible', position: 'relative' }}>
       <div style={{ padding: '14px 16px', borderBottom: '1px solid #e6e8ec', display: 'flex', flexDirection: 'column', gap: 9, flex: 'none', position: 'relative' }}>
         <div style={{ display: 'flex', gap: 8, position: 'relative' }}>
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search alerts, ASINs, campaigns" className={motion.focusRing} style={{ flex: 1, minWidth: 0, padding: '9px 12px', border: '1px solid #e1e3e8', borderRadius: 7, font: '400 12px/1 Inter,sans-serif', color: '#3d424b', outline: 'none' }} />
+          <SearchField size="fill" className="flex-1" ariaLabel="Search alerts, ASINs, campaigns" value={search} onChange={setSearch} placeholder="Search alerts, ASINs, campaigns" />
           <span
             onClick={() => setFilterOpen(!filterOpen)}
             className={motion.pressable}
@@ -124,7 +125,7 @@ export function AlertListPanel({ selectedAlertId, alertStatusMap, actionedCounts
                 ))}
                 <span style={{ width: 1, height: 20, background: '#e6e8ec' }} />
                 <span style={{ paddingLeft: 8, font: '600 12px/1 Inter,sans-serif', color: '#9a9fa8' }}>$</span>
-                <input value={valueThreshold} onChange={(e) => setValueThreshold(e.target.value)} placeholder="1,000" style={{ flex: 1, minWidth: 0, padding: '8px 9px 8px 2px', border: 'none', font: '400 12px/1 Inter,sans-serif', outline: 'none' }} />
+                <input aria-label="Minimum value at stake" value={valueThreshold} onChange={(e) => setValueThreshold(e.target.value)} placeholder="1,000" style={{ flex: 1, minWidth: 0, padding: '8px 9px 8px 2px', border: 'none', font: '400 12px/1 Inter,sans-serif', outline: 'none' }} />
               </div>
             </FilterSection>
             <FilterSection label="Category">
@@ -292,6 +293,8 @@ function AlertRow({ al, selected, status, actioned = 0, unread, onSelect, onOpen
           <MoreVertIcon size={13} />
         </span>
       </div>
+      {/* new (unread): a small coral dot on the card's left edge */}
+      {unread && <span aria-label="New" style={{ position: 'absolute', left: 6, top: 22, width: 6, height: 6, borderRadius: 999, background: 'hsl(var(--highlight))' }} />}
       <div onClick={onSelect} style={{ marginTop: 22 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           {!al.hideValue && (

@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { mockRequest } from "@/lib/mockApi";
+import { useLeaveGuard } from "@/hooks/useLeaveGuard";
+import { DisabledReason } from "@/components/kit/DisabledReason";
+import { StepIndicator } from "@/components/kit/StepIndicator";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Eye, Save } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { RuleCampaignSelector } from "@/components/advertising/RuleCampaignSelector";
@@ -128,16 +132,22 @@ export default function RuleCanvas() {
   };
 
   const saveDraft = () => {
-    toast.success("Saved as a draft", { description: draft.name });
+    setSaved(true);
+    toast.success("Draft saved", { description: `${draft.name} · find it under Rules › Drafts` });
     navigate("/advertising/rules/applied?tab=draft");
   };
   const activate = () => {
-    toast.success("Rule activated", { description: `${draft.name} — first run ${draft.schedule.frequency === "hourly" ? "within the hour" : `at ${draft.schedule.time ?? "09:00"}`}` });
+    setSaved(true);
+    toast.success("Rule is live", { description: `${draft.name} — first run ${draft.schedule.frequency === "hourly" ? "within the hour" : `at ${draft.schedule.time ?? "09:00"}`}` });
     navigate("/advertising/rules/applied");
   };
 
   const ready = isReady(draft);
   const empty = !draft.conditions.length && !draft.actions.length && !draft.schedule.frequency && !draft.scope.entity;
+  // Leaving a half-built rule asks first (§12.3); saving or activating clears it.
+  const [saved, setSaved] = useState(false);
+  const guard = useLeaveGuard(!empty && !saved, "This rule isn't saved yet — the canvas and your chat with Aan will be lost if you leave.");
+  const continueWhy = !draft.conditions.length ? "Add a condition to continue" : !draft.actions.length ? "Add an action to continue" : "Finish the rule to continue";
 
   return (
     <AppLayout fullBleed>
@@ -146,7 +156,7 @@ export default function RuleCanvas() {
         <section className="flex min-w-0 flex-1 flex-col">
           {/* Top bar */}
           <div className="flex flex-wrap items-center gap-3 border-b border-border bg-card px-5 py-2.5">
-            <Button variant="ghost" size="xs" className="gap-1 text-muted-foreground" onClick={() => (step === "campaigns" ? setStep("build") : navigate("/advertising/rules/agents"))}>
+            <Button variant="ghost" size="xs" className="gap-1 text-muted-foreground" onClick={() => (step === "campaigns" ? setStep("build") : guard(() => navigate("/advertising/rules/agents")))}>
               <ArrowLeft className="h-3.5 w-3.5" /> {step === "campaigns" ? "Back to rule" : "Rules"}
             </Button>
             <span className="h-4 w-px bg-border" aria-hidden />
@@ -166,19 +176,21 @@ export default function RuleCanvas() {
               </button>
             )}
             <span className="rounded-full bg-muted px-2 py-0.5 text-2xs font-medium text-muted-foreground">Draft</span>
+            <StepIndicator current={step === "build" ? 1 : 2} total={2} label={step === "build" ? "Build the rule" : "Choose campaigns"} className="ml-2 w-48" />
             <div className="ml-auto flex items-center gap-1.5">
               {step === "build" ? (
                 <>
+                  <DisabledReason id="canvas-why" reason={empty ? "Describe the rule to Aan, or click a block to start" : !ready ? continueWhy : null} className="mr-1" />
                   <Button variant="ghost" size="xs" className="gap-1.5" onClick={runPreview} disabled={!ready || !!phase}>
                     <Eye className="h-3.5 w-3.5" /> Preview impact
                   </Button>
-                  <MorphButton variant="outline" size="xs" className="gap-1.5" icon={<Save className="h-3.5 w-3.5" />} label="Save draft" workingLabel="Saving" doneLabel="Saved" doneMs={800} disabled={empty} onAction={() => undefined} onDone={saveDraft} />
-                  <Button size="xs" className="gap-1.5" onClick={() => setStep("campaigns")} disabled={!ready} title={ready ? undefined : "Add a condition and an action first"}>
+                  <MorphButton variant="outline" size="xs" className="gap-1.5" icon={<Save className="h-3.5 w-3.5" />} label="Save draft" workingLabel="Saving" doneLabel="Draft saved" doneMs={800} disabled={empty} aria-describedby={empty ? "canvas-why" : undefined} onAction={() => mockRequest()} onDone={saveDraft} />
+                  <Button size="xs" className="gap-1.5" onClick={() => setStep("campaigns")} disabled={!ready} aria-describedby={ready ? undefined : "canvas-why"}>
                     Continue <ArrowRight className="h-3.5 w-3.5" />
                   </Button>
                 </>
               ) : (
-                <MorphButton variant="outline" size="xs" className="gap-1.5" icon={<Save className="h-3.5 w-3.5" />} label="Save draft" workingLabel="Saving" doneLabel="Saved" doneMs={800} onAction={() => undefined} onDone={saveDraft} />
+                <MorphButton variant="outline" size="xs" className="gap-1.5" icon={<Save className="h-3.5 w-3.5" />} label="Save draft" workingLabel="Saving" doneLabel="Draft saved" doneMs={800} onAction={() => mockRequest()} onDone={saveDraft} />
               )}
             </div>
           </div>

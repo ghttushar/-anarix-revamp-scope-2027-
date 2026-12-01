@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { Input } from "@/components/ui/input";
 import {
-  Table, TableBody, TableCell, TableHeader, TableRow, TableTotalsRow } from "@/components/ui/table";
+  Table, TableBody, TableCell, TableHeader, TableRow, TableTotalsRow, TableFooter } from "@/components/ui/table";
 import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
 import { mockPageTypes, pageTypesTotals } from "@/data/mockPageTypePlatform";
@@ -80,18 +80,6 @@ export function PageTypeTable({ searchQuery = "", showDeltas = false }: PageType
               <SortableTableHead field="roas" {...sp} className={cn("text-right", pc("roas", true))} style={ps("roas")} align="right">ROAS</SortableTableHead>
               <SortableTableHead field="acos" {...sp} className={cn("text-right", pc("acos", true))} style={ps("acos")} align="right">ACOS</SortableTableHead>
             </TableRow>
-            <TableTotalsRow>
-              <TableCell className="sticky z-10 bg-card">Total ({filteredTypes.length} page types)</TableCell>
-              <TableCell />
-              <TableCell className="text-right"><TotalCell value={formatNumber(pageTypesTotals.impressions)} metric="impressions" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatNumber(pageTypesTotals.clicks)} metric="clicks" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatPercent(pageTypesTotals.ctr)} metric="ctr" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatCurrency(pageTypesTotals.cpc)} metric="cpc" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatCurrency(pageTypesTotals.adSpend)} metric="adSpend" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatCurrency(pageTypesTotals.adSales)} metric="adSales" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={pageTypesTotals.roas.toFixed(2)} metric="roas" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatPercent(pageTypesTotals.acos)} metric="acos" /></TableCell>
-            </TableTotalsRow>
           </TableHeader>
           <TableBody>
             {paginatedTypes.map((pageType) => (
@@ -114,6 +102,20 @@ export function PageTypeTable({ searchQuery = "", showDeltas = false }: PageType
               </TableRow>
             ))}
           </TableBody>
+          <TableFooter data-totals-foot>
+              <TableTotalsRow>
+                <TableCell className="sticky z-10 bg-card">Total ({filteredTypes.length} page types)</TableCell>
+                <TableCell />
+                <TableCell className="text-right"><TotalCell value={formatNumber(pageTypesTotals.impressions)} metric="impressions" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatNumber(pageTypesTotals.clicks)} metric="clicks" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatPercent(pageTypesTotals.ctr)} metric="ctr" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatCurrency(pageTypesTotals.cpc)} metric="cpc" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatCurrency(pageTypesTotals.adSpend)} metric="adSpend" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatCurrency(pageTypesTotals.adSales)} metric="adSales" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={pageTypesTotals.roas.toFixed(2)} metric="roas" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatPercent(pageTypesTotals.acos)} metric="acos" /></TableCell>
+              </TableTotalsRow>
+          </TableFooter>
         </Table>
       </div>
       <TablePagination page={currentPage} pageSize={pageSize} totalItems={filteredTypes.length} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />

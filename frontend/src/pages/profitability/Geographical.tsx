@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { mockRequest } from "@/lib/mockApi";
+import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
@@ -10,7 +12,7 @@ import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { geographicalData } from "@/data/mockProfitability";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
 
 const byId = (id: string) => geographicalData.find((g) => g.id === id);
@@ -76,7 +78,7 @@ export default function Geographical() {
     setColumns((prev) => prev.map((c) => c.id === id ? { ...c, visible: !c.visible } : c));
   };
 
-  const handleDownload = () => toast.success("Exporting geographical data...");
+  const handleDownload = () => exportVisibleTable(null, "geographical.csv", "rows");
 
   return (
     <AppLayout>
@@ -86,7 +88,7 @@ export default function Geographical() {
           accent="Data"
           subtitle="Where your shoppers are — and what each market earns"
         />
-        <AppTaskbar showDateRange showRunButton onRun={() => toast.info("Refreshing data...")} />
+        <AppTaskbar showDateRange showRunButton onRun={() => mockRequest()} />
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2 h-full">

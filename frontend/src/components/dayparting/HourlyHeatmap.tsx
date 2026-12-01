@@ -209,7 +209,7 @@ export function HourlyHeatmap({ data, metric, onCellClick, selectedCells }: Hour
                         {metric}: {formatValue(value, metric)}
                       </div>
                     ) : (
-                      <div className="text-muted-foreground">No data</div>
+                      <div className="text-muted-foreground">No activity recorded this hour</div>
                     )}
                     {onCellClick && <div className="text-muted-foreground mt-0.5">Click to select</div>}
                   </TooltipContent>

@@ -1,11 +1,13 @@
 import { useState } from "react";
+import { TableEmpty } from "@/components/kit/EmptyState";
+import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { mockAudiences } from "@/data/mockAMC";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 
 const statusColors: Record<string, string> = {
@@ -38,7 +40,7 @@ export default function AMCAudiences() {
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder="Search audiences..."
-            onDownload={() => toast.success("Exporting audiences...")}
+            onDownload={() => exportVisibleTable(null, "audiences.csv", "audiences")}
           />
           <div data-table-frame className="rounded-lg border border-border bg-card">
           <Table>
@@ -62,7 +64,11 @@ export default function AMCAudiences() {
                 </TableRow>
               ))}
               {filtered.length === 0 && (
-                <TableRow><TableCell colSpan={5} className="h-32 text-center text-muted-foreground">No audiences found</TableCell></TableRow>
+                (searchQuery ? (
+                  <TableEmpty colSpan={5} kind="no-results" query={searchQuery} action={{ label: "Clear search", onClick: () => setSearchQuery("") }} />
+                ) : (
+                  <TableEmpty colSpan={5} title="No audiences yet" tip="Audiences from your AMC instance appear here after the next sync." />
+                ))
               )}
             </TableBody>
           </Table>

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { TableEmpty } from "@/components/kit/EmptyState";
+import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SOVChart } from "@/components/bi/SOVChart";
@@ -7,7 +9,7 @@ import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { keywordSOVData, sovTrendData } from "@/data/mockBrandSOV";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { DeltaBadge } from "@/components/ui/delta-badge";
@@ -60,7 +62,7 @@ export default function KeywordSOV() {
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder="Search keyword..."
-            onDownload={() => toast.success("Exporting keyword SOV...")}
+            onDownload={() => exportVisibleTable(null, "keyword-sov.csv", "rows")}
             showDeltas={showDeltas}
             onShowDeltasChange={setShowDeltas}
           />
@@ -95,7 +97,11 @@ export default function KeywordSOV() {
                 </TableRow>
               ))}
               {filteredKeywords.length === 0 && (
-                <TableRow><TableCell colSpan={6} className="h-32 text-center text-muted-foreground">No keywords found</TableCell></TableRow>
+                (searchQuery ? (
+                  <TableEmpty colSpan={6} kind="no-results" query={searchQuery} action={{ label: "Clear search", onClick: () => setSearchQuery("") }} />
+                ) : (
+                  <TableEmpty colSpan={6} title="No keywords tracked yet" tip="Add keywords in Keyword Tracker to see their share of voice here." />
+                ))
               )}
             </TableBody>
           </Table>

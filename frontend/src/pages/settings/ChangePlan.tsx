@@ -7,7 +7,7 @@ import { CheckoutDialog, type CheckoutPlan } from "@/components/billing/Checkout
 import { Button } from "@/components/ui/button";
 import { pricingMajors } from "@/data/pricingPlans";
 import { useTrial } from "@/contexts/TrialContext";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 /**
  * Settings → Billing plan picker.

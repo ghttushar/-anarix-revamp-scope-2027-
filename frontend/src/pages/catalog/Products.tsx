@@ -1,11 +1,15 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
+import { usePersistentState } from "@/hooks/usePersistentState";
+import { mockRequest } from "@/lib/mockApi";
+import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { CatalogProductsTable } from "@/components/catalog/CatalogProductsTable";
 import { catalogProducts } from "@/data/mockCatalog";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
 const COLUMN_DEFS = [
   { id: "status", label: "Status", visible: true },
@@ -43,12 +47,13 @@ const breadcrumbItems = [
   { label: "Products" },
 ];
 export default function CatalogProducts() {
-  const [searchQuery, setSearchQuery] = useState("");
+  const viewKey = useLocation().pathname; // this view's saved state (§15)
+  const [searchQuery, setSearchQuery] = usePersistentState(`${viewKey}:searchQuery`, "");
   const [columns, setColumns] = useState(COLUMN_DEFS);
-  const [activeFilters, setActiveFilters] = useState<any[]>([]);
-  const [showDeltas, setShowDeltas] = useState(false);
-  const [sortField, setSortField] = useState<string | null>(null);
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+  const [activeFilters, setActiveFilters] = usePersistentState<any[]>(`${viewKey}:activeFilters`, []);
+  const [showDeltas, setShowDeltas] = usePersistentState(`${viewKey}:showDeltas`, false);
+  const [sortField, setSortField] = usePersistentState<string | null>(`${viewKey}:sortField`, null);
+  const [sortDirection, setSortDirection] = usePersistentState<"asc" | "desc">(`${viewKey}:sortDirection`, "asc");
   const { formatCurrency } = useCurrency();
   const filteredProducts = catalogProducts.filter((p) =>
     p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -64,7 +69,7 @@ export default function CatalogProducts() {
           title="Products Catalog"
           subtitle="Every product, its price, its cost and what's left in stock"
         />
-        <AppTaskbar showDateRange showRunButton onRun={() => toast.info("Refreshing catalog...")} />
+        <AppTaskbar showDateRange showRunButton onRun={() => mockRequest()} />
 
         <DataTableToolbar
           searchValue={searchQuery}
@@ -77,7 +82,7 @@ export default function CatalogProducts() {
           activeFilters={activeFilters}
           onFiltersChange={setActiveFilters}
           filterFields={FILTER_FIELDS}
-          onDownload={() => toast.success("Exporting catalog data...")}
+          onDownload={() => exportVisibleTable(null, "products.csv", "products")}
           showDeltas={showDeltas}
           onShowDeltasChange={setShowDeltas}
           showUpload

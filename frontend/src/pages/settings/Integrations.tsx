@@ -23,7 +23,7 @@ import { McpConnectFlow } from "@/components/integrations/McpConnectFlow";
 import { WorkspaceConnectFlow } from "@/components/integrations/WorkspaceConnectFlow";
 import { ChatGptLogo, ClaudeLogo, WORKSPACE_APPS, WorkspaceStack } from "@/components/integrations/BrandLogos";
 import { AanMascot } from "@/components/aan/AanMascot";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 const breadcrumbItems = [
   { label: "Settings", href: "/settings/integrations" },
@@ -71,7 +71,7 @@ export default function Integrations() {
   const confirmDelete = () => {
     if (pendingDelete) {
       removeIntegration(pendingDelete);
-      toast.success("Integration removed");
+      toast.success("Integration removed", { description: "Alerts stop going to it. Add it again any time." });
       setPendingDelete(null);
     }
   };

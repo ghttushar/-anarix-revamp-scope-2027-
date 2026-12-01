@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
+import { removeWithUndo } from '@/lib/undo';
 import { CaretDown, CaretLeft, CaretRight } from '@phosphor-icons/react';
 import { useSearchParams } from 'react-router-dom';
 import styles from './signals-page.module.scss';
@@ -226,11 +227,25 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
     if (!alert || !selectedAlertId) return;
     const id = selectedAlertId;
     const rest = pendingItems(alert, itemLog[id]);
-    if ((itemLog[id] ?? []).length > 0 && rest.length > 0) {
-      setItemLog((prev) => ({ ...prev, [id]: [...(prev[id] ?? []), { id: `b-${Date.now()}`, label: 'Dismissed', keys: rest.map((it) => it.sku), dismissed: true }] }));
-    }
-    markResolved(id);
-  }, [selectedAlertId, itemLog, markResolved]);
+    const prevLog = itemLog[id];
+    const prevStatus = alertStatusMap[id];
+    // Dismissing is reversible: it happens now and the toast offers Undo (§23).
+    removeWithUndo({
+      label: 'Alert dismissed',
+      detail: alert.title,
+      remove: () => {
+        if ((itemLog[id] ?? []).length > 0 && rest.length > 0) {
+          setItemLog((prev) => ({ ...prev, [id]: [...(prev[id] ?? []), { id: `b-${Date.now()}`, label: 'Dismissed', keys: rest.map((it) => it.sku), dismissed: true }] }));
+        }
+        markResolved(id);
+      },
+      restore: () => {
+        setItemLog((prev) => { const next = { ...prev }; if (prevLog) next[id] = prevLog; else delete next[id]; return next; });
+        setAlertStatusMap((prev) => { const next = { ...prev }; if (prevStatus) next[id] = prevStatus; else delete next[id]; return next; });
+      },
+      restoredLabel: 'Alert back in your list',
+    });
+  }, [selectedAlertId, itemLog, markResolved, alertStatusMap]);
 
   const handleUndoExecute = useCallback(() => {
     if (executeTimerRef.current !== null) {
@@ -275,6 +290,7 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
     const detailPanel = (
       <AlertDetailPanel
         alert={selectedAlert}
+        isResolved={selectedAlertId ? alertStatusMap[selectedAlertId] === 'resolved' : false}
         phase={alertPhase}
         execProgress={execProgress}
         onExecuteItems={handleExecute}

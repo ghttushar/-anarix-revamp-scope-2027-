@@ -56,33 +56,31 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* Glance's rise; --pf-i staggers (set inline), or use .pf-stagger on a parent. */
-  .pf-rise { animation: pf-rise 520ms cubic-bezier(0.22, 0.8, 0.3, 1) both; animation-delay: calc(var(--pf-i, 0) * 55ms); }
-  .pf-stagger > * { animation: pf-rise 480ms cubic-bezier(0.22, 0.8, 0.3, 1) both; }
-  .pf-stagger > :nth-child(2) { animation-delay: 40ms; }
-  .pf-stagger > :nth-child(3) { animation-delay: 80ms; }
-  .pf-stagger > :nth-child(4) { animation-delay: 120ms; }
-  .pf-stagger > :nth-child(5) { animation-delay: 160ms; }
-  .pf-stagger > :nth-child(6) { animation-delay: 200ms; }
-  .pf-stagger > :nth-child(7) { animation-delay: 240ms; }
-  .pf-stagger > :nth-child(8) { animation-delay: 280ms; }
-  .pf-stagger > :nth-child(n + 9) { animation-delay: 320ms; }
+  .pf-rise { animation: pf-rise 520ms var(--motion-ease) both; animation-delay: min(calc(var(--pf-i, 0) * 50ms), 200ms); }
+  .pf-stagger > * { animation: pf-rise 480ms var(--motion-ease) both; }
+  /* Stagger (§17): 60, 50, 40, 30, 20ms apart, then everything else together. */
+  .pf-stagger > :nth-child(2) { animation-delay: 60ms; }
+  .pf-stagger > :nth-child(3) { animation-delay: 110ms; }
+  .pf-stagger > :nth-child(4) { animation-delay: 150ms; }
+  .pf-stagger > :nth-child(5) { animation-delay: 180ms; }
+  .pf-stagger > :nth-child(n + 6) { animation-delay: 200ms; }
   /* Creator's overshoot pop (chips, dots, bubbles); --pf-i staggers. */
   .pf-pop { animation: pf-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(var(--pf-i, 0) * 30ms); transform-box: fill-box; transform-origin: center; }
-  .pf-grow-x { animation: pf-grow-x 900ms cubic-bezier(0.22, 0.8, 0.3, 1) both; transform-origin: left center; }
-  .pf-grow-y { animation: pf-grow-y 700ms cubic-bezier(0.22, 0.8, 0.3, 1) both; transform-origin: center bottom; }
+  .pf-grow-x { animation: pf-grow-x 900ms var(--motion-ease) both; transform-origin: left center; }
+  .pf-grow-y { animation: pf-grow-y 700ms var(--motion-ease) both; transform-origin: center bottom; }
   .pf-float { animation: pf-float 4.2s ease-in-out infinite; }
   /* Signals' ping rings around a live / selected marker (SVG or HTML). */
-  .pf-ping { animation: pf-ping 1.8s cubic-bezier(0.22, 0.8, 0.3, 1) infinite; transform-box: fill-box; transform-origin: center; }
+  .pf-ping { animation: pf-ping 1.8s var(--motion-ease) infinite; transform-box: fill-box; transform-origin: center; }
   .pf-ping-late { animation-delay: 0.9s; }
 }
 
 /* Glance's card lift. */
-.pf-lift { transition: transform 240ms cubic-bezier(0.22, 0.8, 0.3, 1), box-shadow 240ms cubic-bezier(0.22, 0.8, 0.3, 1); }
+.pf-lift { transition: transform 240ms var(--motion-ease), box-shadow 240ms var(--motion-ease); }
 .pf-lift:hover { transform: translateY(-2px); box-shadow: 0 1px 2px rgb(16 20 40 / 0.05), 0 14px 32px -18px rgb(16 20 40 / 0.28); }
 @media (prefers-reduced-motion: reduce) { .pf-lift:hover { transform: none; } }
 
 /* Accordion rows (P&L tree): grid-rows 0fr ↔ 1fr. */
-.pf-accordion { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 320ms cubic-bezier(0.22, 0.8, 0.3, 1); }
+.pf-accordion { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 320ms var(--motion-ease); }
 .pf-accordion[data-open="true"] { grid-template-rows: 1fr; }
 .pf-accordion > * { min-height: 0; overflow: hidden; }
 

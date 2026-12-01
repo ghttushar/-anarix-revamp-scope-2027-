@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { usePersistentState } from "@/hooks/usePersistentState";
+import { mockRequest } from "@/lib/mockApi";
+import { exportVisibleTable } from "@/lib/exportCsv";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
@@ -18,17 +21,18 @@ import { Play, Pencil, Plus } from "lucide-react";
 import { useFilter } from "@/contexts/FilterContext";
 import { useActivePanel } from "@/contexts/ActivePanelContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 export default function ProductAdDetail() {
   const { campaignId, adGroupId, productAdId } = useParams();
   const navigate = useNavigate();
   const { adType } = useFilter();
   const { formatCurrency } = useCurrency();
   const { setDataPanel } = useActivePanel();
-  const [searchQuery, setSearchQuery] = useState("");
+  const viewKey = useLocation().pathname; // this view's saved state (§15)
+  const [searchQuery, setSearchQuery] = usePersistentState(`${viewKey}:searchQuery`, "");
   const [showImpact, setShowImpact] = useState(false);
-  const [showDeltas, setShowDeltas] = useState(false);
-  const [activeFilters, setActiveFilters] = useState<any[]>([]);
+  const [showDeltas, setShowDeltas] = usePersistentState(`${viewKey}:showDeltas`, false);
+  const [activeFilters, setActiveFilters] = usePersistentState<any[]>(`${viewKey}:activeFilters`, []);
 
 
   const campaign = mockCampaigns.find((c) => c.id === campaignId);
@@ -61,7 +65,7 @@ export default function ProductAdDetail() {
               { label: adGroupName, href: `/advertising/campaigns/${campaignId}/${adGroupId}` },
               { label: productAdName },
             ]}
-            showDateRange showFrequency showRunButton onRun={() => toast.info("Refreshing data...")} />
+            showDateRange showFrequency showRunButton onRun={() => mockRequest()} />
 
           {productAd && (
             <div className="rounded-lg border border-border bg-card p-4">
@@ -96,7 +100,7 @@ export default function ProductAdDetail() {
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder="Search search terms..."
-            onDownload={() => toast.success("Exporting data as CSV...")}
+            onDownload={() => exportVisibleTable(null, "product-ad-detail.csv", "targets")}
             showDeltas={showDeltas}
             onShowDeltasChange={setShowDeltas}
             activeFilters={activeFilters}

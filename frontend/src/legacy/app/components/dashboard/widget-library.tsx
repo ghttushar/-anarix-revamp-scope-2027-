@@ -1,4 +1,5 @@
-import { CheckIcon, ConfettiIcon, FloppyDiskIcon, InfoIcon, LayoutIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, SquaresFourIcon, TrashIcon, XIcon, type Icon } from '@phosphor-icons/react';
+import { CheckIcon, ConfettiIcon, FloppyDiskIcon, InfoIcon, LayoutIcon, PencilSimpleIcon, PlusIcon, SquaresFourIcon, TrashIcon, XIcon, type Icon } from '@phosphor-icons/react';
+import { SearchField } from '@/components/bars';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from '@legacy/shell/legacy-portal';
@@ -410,10 +411,7 @@ function LibraryBody({ initialView, widgets, templates, currentName, onAdd, onCl
       >
         <aside className={styles.rail}>
           <h2 className={styles.railTitle}>Add to dashboard</h2>
-          <label className={styles.search}>
-            <MagnifyingGlassIcon size={15} />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search nuggets" aria-label="Search nuggets" />
-          </label>
+          <SearchField size="fill" value={query} onChange={setQuery} placeholder="Search nuggets" ariaLabel="Search nuggets" />
           <nav className={styles.railNav} aria-label="Library">
             <span className={styles.railLabel}>Nuggets</span>
             {railItem('all', 'All nuggets', WIDGET_ORDER.length, SquaresFourIcon)}

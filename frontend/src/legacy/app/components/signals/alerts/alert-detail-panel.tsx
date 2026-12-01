@@ -40,6 +40,8 @@ interface Props {
   onCloseItems: () => void;
   onLogAction: (item: LoggedActionItem) => void;
   onDismiss: () => void;
+  /** The alert's live status: when Undo un-dismisses it, the Dismiss button wakes again. */
+  isResolved?: boolean;
   /** Reverses an in-progress Execute — clears the running progress and un-resolves the alert. */
   onUndoExecute?: () => void;
   /** Unused — every alert now renders the same detail layout. Kept optional so existing call sites don't need to change. */
@@ -79,7 +81,7 @@ const CATEGORY_METRICS: { category: string; count: number; topAlertId: string }[
     .sort((a, b) => b.count - a.count);
 })();
 
-export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteItems, batches = [], inlineRun = null, onUndoBatch, onViewReport, onBackToAlerts, onGenReview, onOpenItems, itemsModalOpen, onCloseItems, onLogAction, onDismiss, onUndoExecute, onOpenAskJiva, onFilterCategory, onBack }: Props) {
+export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteItems, batches = [], inlineRun = null, onUndoBatch, onViewReport, onBackToAlerts, onGenReview, onOpenItems, itemsModalOpen, onCloseItems, onLogAction, onDismiss, isResolved, onUndoExecute, onOpenAskJiva, onFilterCategory, onBack }: Props) {
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [detailMenu, setDetailMenu] = useState<'assign' | 'share' | null>(null);
   const [thumb, setThumb] = useState<'up' | 'down' | null>(null);
@@ -89,6 +91,8 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
   const [emailFor, setEmailFor] = useState<ActionType | null>(null);
   const [imageStudioOpen, setImageStudioOpen] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  // Undo from the toast brings the alert back: the Dismiss button wakes again.
+  useEffect(() => { if (isResolved === false) setDismissed(false); }, [isResolved]);
   const [lastLogged, setLastLogged] = useState<{ label: string; sent: boolean } | null>(null);
   // Execute first asks which items to act on; a generative action keeps that choice until its draft is approved.
   const [picker, setPicker] = useState<AlertOption | null>(null);
@@ -440,11 +444,15 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
               </div>
             ))}
             <div key="action" className={motion.contentFadeIn} style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 9, background: '#fbfbfc' }}>
-              <span onClick={() => { if (!inlineRun) handleExecute(); }} className={inlineRun ? undefined : motion.btnPrimary} aria-disabled={Boolean(inlineRun)} style={{ padding: '10px 16px', borderRadius: 7, background: '#3f4fda', color: '#ffffff', font: '600 12px/1 Inter,sans-serif', cursor: inlineRun ? 'wait' : 'pointer', opacity: inlineRun ? 0.6 : 1, display: 'flex', alignItems: 'center', gap: 7 }}>
+              <span role="button" tabIndex={inlineRun ? -1 : 0} onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !inlineRun) { e.preventDefault(); handleExecute(); } }} onClick={() => { if (!inlineRun) handleExecute(); }} className={inlineRun ? undefined : motion.btnPrimary} aria-disabled={Boolean(inlineRun)} style={{ padding: '10px 16px', borderRadius: 7, background: '#3f4fda', color: '#ffffff', font: '600 12px/1 Inter,sans-serif', cursor: inlineRun ? 'wait' : 'pointer', opacity: inlineRun ? 0.6 : 1, display: 'flex', alignItems: 'center', gap: 7 }}>
                 <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 4.5" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 {executeLabel}
               </span>
               <span
+                role="button"
+                tabIndex={dismissed ? -1 : 0}
+                aria-disabled={dismissed || undefined}
+                onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !dismissed) { e.preventDefault(); (e.currentTarget as HTMLElement).click(); } }}
                 onClick={() => { if (dismissed) return; setDismissed(true); onDismiss(); setLastLogged({ label: 'Dismissed', sent: false }); window.setTimeout(() => setLastLogged(null), 3200); }}
                 className={dismissed ? undefined : motion.btnSecondary}
                 style={{ padding: '9px 14px', border: '1px solid #e1e3e8', borderRadius: 7, font: '500 12px/1 Inter,sans-serif', color: dismissed ? '#9a9fa8' : '#3d424b', cursor: dismissed ? 'default' : 'pointer', transition: 'color 150ms ease-out' }}

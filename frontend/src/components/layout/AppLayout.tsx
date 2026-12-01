@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useRef, lazy, Suspense, useCallback } from "react";
+import { useScrollRestore } from "@/hooks/useScrollRestore";
 import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
 import { AanInboxPanel } from "@/components/aan/autonomous/AanInboxPanel";
@@ -80,11 +81,16 @@ function LayoutInner({ children, fullBleed = false, showWhenLapsed = false }: { 
     }
   }, [isClosableDataPanel, showInboxPanel, closeDataPanel]);
 
+  // Back returns to where you were in the page (§15).
+  const mainRef = useRef<HTMLElement>(null);
+  useScrollRestore(mainRef);
+
   return (
     <div className="flex min-h-screen w-full overflow-x-hidden">
       <AppSidebar />
       <div data-panel-host className="relative flex flex-1 min-w-0 h-screen overflow-hidden">
         <main
+          ref={mainRef}
           className={cn(
             "flex-1 overflow-auto bg-background min-h-0 min-w-0",
             !fullBleed && "p-6"

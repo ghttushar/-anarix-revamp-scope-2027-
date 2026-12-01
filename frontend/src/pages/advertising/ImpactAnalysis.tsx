@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { usePersistentState } from "@/hooks/usePersistentState";
+import { mockRequest } from "@/lib/mockApi";
+import { exportVisibleTable } from "@/lib/exportCsv";
+import { useNavigate, useLocation } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
@@ -8,7 +11,7 @@ import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { ImpactTable } from "@/components/tables/ImpactTable";
 import { Button } from "@/components/ui/button";
 import { Download, Maximize2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { ImpactDateRangePair } from "@/components/advertising/ImpactDateRangePair";
 import { ImpactMetricMultiSelect } from "@/components/advertising/ImpactMetricMultiSelect";
 import { ImpactLegend, ImpactLineChart } from "@/components/charts/ImpactLineChart";
@@ -59,13 +62,14 @@ function defaultRanges(): { previous: DateRange; impact: DateRange } {
 
 export default function ImpactAnalysis() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<ImpactTab>("campaigns");
-  const [searchQuery, setSearchQuery] = useState("");
+  const viewKey = useLocation().pathname; // this view's saved state (§15)
+  const [activeTab, setActiveTab] = usePersistentState<ImpactTab>(`${viewKey}:activeTab`, "campaigns");
+  const [searchQuery, setSearchQuery] = usePersistentState(`${viewKey}:searchQuery`, "");
   const [selectedMetrics, setSelectedMetrics] = useState<ImpactMetricKey[]>(["adSpend", "adSales"]);
   const [{ previous, impact }, setRanges] = useState(defaultRanges());
-  const [sortField, setSortField] = useState<string | null>(null);
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
-  const [activeFilters, setActiveFilters] = useState<{ id: string; field: string; operator: string; value: string }[]>([]);
+  const [sortField, setSortField] = usePersistentState<string | null>(`${viewKey}:sortField`, null);
+  const [sortDirection, setSortDirection] = usePersistentState<"asc" | "desc">(`${viewKey}:sortDirection`, "asc");
+  const [activeFilters, setActiveFilters] = usePersistentState<{ id: string; field: string; operator: string; value: string }[]>(`${viewKey}:activeFilters`, []);
 
   const data = useMemo(() => {
     switch (activeTab) {
@@ -81,7 +85,7 @@ export default function ImpactAnalysis() {
   const selectedItems = data;
 
   const handleDownload = () => {
-    toast.success("Exporting impact data as CSV...");
+    exportVisibleTable(null, "impact-analysis.csv", "rows");
   };
 
   return (
@@ -93,7 +97,7 @@ export default function ImpactAnalysis() {
         />
         <AppTaskbar
           showRunButton
-          onRun={() => toast.info("Analyzing impact comparison...")}
+          onRun={() => mockRequest()}
         >
           <ImpactDateRangePair
             previous={previous}

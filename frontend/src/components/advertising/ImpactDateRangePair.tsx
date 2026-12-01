@@ -5,7 +5,7 @@ import type { DateRange as RDDateRange } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
+import { DateRangePanel, formatRange } from "@/components/kit/DatePicker";
 import { DateRange, formatShort, pairShift } from "@/lib/utils/impactSeries";
 
 interface ImpactDateRangePairProps {
@@ -42,29 +42,18 @@ function RangePill({
         }}
       >
         <PopoverTrigger asChild>
-          <BarChipTrigger icon={<CalendarIcon />} label={label} value={`${formatShort(range.from)} – ${formatShort(range.to)}`} />
+          <BarChipTrigger icon={<CalendarIcon />} label={label} value={formatRange(range)} />
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">
-          <Calendar
-            mode="range"
-            selected={draft}
-            onSelect={setDraft}
-            numberOfMonths={2}
-            initialFocus
-            className={cn("p-3 pointer-events-auto")}
+          <DateRangePanel
+            value={range}
+            presets={false}
+            onCancel={() => setOpen(false)}
+            onApply={(r) => {
+              onApply(r);
+              setOpen(false);
+            }}
           />
-          <div className="flex items-center justify-end gap-2 border-t border-border p-2">
-            <Button variant="outline" size="xs" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-            <Button
-              size="xs"
-              disabled={!draft?.from || !draft?.to}
-              onClick={apply}
-            >
-              Apply
-            </Button>
-          </div>
         </PopoverContent>
       </Popover>
   );

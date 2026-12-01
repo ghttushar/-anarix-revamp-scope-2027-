@@ -1,10 +1,13 @@
 import { useState } from "react";
+import { mockRequest } from "@/lib/mockApi";
+import { cardRules } from "./AddCardModal";
+import { Field, useFieldValidation } from "@/components/kit/Field";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Lock, Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export interface CheckoutPlan {
   name: string;
@@ -29,19 +32,22 @@ export function CheckoutDialog({ plan, onClose, onPaid }: CheckoutDialogProps) {
   const [cvc, setCvc] = useState("");
   const [paying, setPaying] = useState(false);
 
-  const reset = () => { setNumber(""); setName(""); setExp(""); setCvc(""); setPaying(false); };
+  const v = useFieldValidation(cardRules);
+  const reset = () => { setNumber(""); setName(""); setExp(""); setCvc(""); setPaying(false); v.clear(); };
 
-  const handlePay = () => {
-    if (!plan) return;
-    if (number.replace(/\s/g, "").length < 12 || !name || !exp || cvc.length < 3) {
-      toast.error("Please complete all card details.");
-      return;
-    }
+  // Errors appear beside the field that needs fixing; the button spins until the (mock) payment actually settles.
+  const handlePay = async () => {
+    if (!plan || paying) return;
+    if (!v.validateAll({ number, name, exp, cvc })) return;
     setPaying(true);
-    window.setTimeout(() => {
+    try {
+      await mockRequest(undefined, 1100);
       onPaid(plan);
       reset();
-    }, 1200);
+    } catch {
+      setPaying(false);
+      toast.error("Payment didn't go through", { description: "You weren't charged. Check the card details and try again." });
+    }
   };
 
   const price = plan?.monthly != null ? `$${plan.monthly}/mo` : "Custom pricing";
@@ -65,31 +71,27 @@ export function CheckoutDialog({ plan, onClose, onPaid }: CheckoutDialogProps) {
         )}
 
         <div className="space-y-4 py-1">
-          <div className="space-y-2">
-            <Label htmlFor="checkout-card-number">Card number</Label>
-            <Input id="checkout-card-number" placeholder="4242 4242 4242 4242" value={number} onChange={(e) => setNumber(e.target.value)} disabled={paying} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="checkout-card-name">Name on card</Label>
-            <Input id="checkout-card-name" placeholder="Jane Doe" value={name} onChange={(e) => setName(e.target.value)} disabled={paying} />
-          </div>
+          <Field label="Card number" error={v.error("number")}>
+            <Input id="checkout-card-number" inputMode="numeric" autoComplete="cc-number" placeholder="4242 4242 4242 4242" value={number} onChange={(e) => setNumber(e.target.value)} disabled={paying} {...v.bind("number", number)} />
+          </Field>
+          <Field label="Name on card" error={v.error("name")}>
+            <Input id="checkout-card-name" autoComplete="cc-name" placeholder="Jane Doe" value={name} onChange={(e) => setName(e.target.value)} disabled={paying} {...v.bind("name", name)} />
+          </Field>
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <Label htmlFor="checkout-card-exp">Expiry</Label>
-              <Input id="checkout-card-exp" placeholder="MM/YY" value={exp} onChange={(e) => setExp(e.target.value)} disabled={paying} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="checkout-card-cvc">CVC</Label>
-              <Input id="checkout-card-cvc" placeholder="123" value={cvc} onChange={(e) => setCvc(e.target.value)} disabled={paying} />
-            </div>
+            <Field label="Expiry" hint="MM/YY" error={v.error("exp")}>
+              <Input id="checkout-card-exp" autoComplete="cc-exp" placeholder="04/28" value={exp} onChange={(e) => setExp(e.target.value)} disabled={paying} {...v.bind("exp", exp)} />
+            </Field>
+            <Field label="CVC" hint="3–4 digits on the back" error={v.error("cvc")}>
+              <Input id="checkout-card-cvc" inputMode="numeric" autoComplete="cc-csc" placeholder="123" value={cvc} onChange={(e) => setCvc(e.target.value)} disabled={paying} {...v.bind("cvc", cvc)} />
+            </Field>
           </div>
         </div>
 
         <DialogFooter className="gap-2 sm:gap-0">
           <Button variant="outline" onClick={() => { reset(); onClose(); }} disabled={paying}>Cancel</Button>
-          <Button onClick={handlePay} disabled={paying}>
+          <Button onClick={handlePay} disabled={paying} aria-busy={paying || undefined}>
             {paying ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Lock className="h-3.5 w-3.5 mr-1.5" />}
-            {paying ? "Processing…" : `Pay ${price}`}
+            {paying ? "Processing payment…" : `Pay ${price}`}
           </Button>
         </DialogFooter>
       </DialogContent>

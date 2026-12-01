@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { mockRequest } from "@/lib/mockApi";
+import { exportVisibleTable } from "@/lib/exportCsv";
 import { useParams, useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -16,7 +18,7 @@ import { profitabilitySummaries, profitabilityProducts, profitabilityOrders, tre
 import { ProfitabilityProduct, ProfitabilitySummary } from "@/types/profitability";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useActivePanel } from "@/contexts/ActivePanelContext";
 
 
@@ -116,7 +118,7 @@ export default function ProfitabilityDashboard() {
   };
 
   const handleDownload = () => {
-    toast.success("Exporting data as CSV...");
+    exportVisibleTable(null, "dashboard.csv", "rows");
   };
 
   const filteredProducts = products.filter((p) =>
@@ -144,7 +146,7 @@ export default function ProfitabilityDashboard() {
             subtitle="Where your money came from — and where it went"
           />
           <IntegrationsBanner />
-          <AppTaskbar showDateRange showRunButton onRun={() => toast.info("Refreshing data...")} />
+          <AppTaskbar showDateRange showRunButton onRun={() => mockRequest()} />
 
           <ProfitabilityPeriodBoard
             summaries={profitabilitySummaries}

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { mockRequest } from "@/lib/mockApi";
+import { DisabledReason } from "@/components/kit/DisabledReason";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -68,21 +70,22 @@ export function COGSEditModal({ product, isOpen, onClose, onSave }: COGSEditModa
           </div>
 
           <div>
-            <label className="text-sm text-muted-foreground mb-1 block">New COGS Value</label>
+            <label htmlFor="cogs-new" className="text-sm text-muted-foreground mb-1 block">New COGS value</label>
             <ScrubInput
               value={cogsValue === "" ? undefined : parseFloat(cogsValue)}
               onChange={(v) => setCogsValue(v === undefined ? "" : String(v))}
               step={0.01}
               pxPerStep={3}
               min={0}
-              placeholder="Enter new COGS..."
-              aria-label="New COGS value"
+              placeholder="e.g. 4.20"
+              id="cogs-new"
             />
           </div>
         </div>
-        <DialogFooter>
+        <DialogFooter className="items-center sm:space-x-0 gap-2">
+          <DisabledReason id="cogs-why" className="mr-auto" reason={!cogsValue ? "Enter the new cost to save" : parseFloat(cogsValue) < 0 ? "Cost can't be below zero" : null} />
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <MorphButton label="Change Cost" workingLabel="Saving" doneLabel="Saved" doneMs={700} onAction={() => undefined} onDone={handleSave} disabled={!cogsValue || parseFloat(cogsValue) < 0} />
+          <MorphButton label="Save COGS" workingLabel="Saving" doneLabel="COGS saved" doneMs={700} onAction={() => mockRequest()} onDone={handleSave} disabled={!cogsValue || parseFloat(cogsValue) < 0} aria-describedby="cogs-why" />
         </DialogFooter>
       </DialogContent>
     </Dialog>

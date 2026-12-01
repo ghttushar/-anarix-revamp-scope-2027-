@@ -75,15 +75,8 @@ function calculateDelta(current: number, previous: number): number {
   return ((current - previous) / previous) * 100;
 }
 
-const accentDots: Record<string, string> = {
-  primary: "bg-primary",
-  success: "bg-success",
-  warning: "bg-warning",
-  destructive: "bg-destructive",
-  accent: "bg-accent",
-};
 
-/** KPI accents map onto the Profitability moods (profit-kit.css): a 3px side bar and a dot, nothing louder. */
+/** KPI accents map onto the Profitability moods (profit-kit.css): a 3px side bar, nothing louder (colour dots belong to charts only). */
 const accentTones: Record<string, string> = {
   primary: "pf-tone-lilac",
   success: "pf-tone-mint",
@@ -122,7 +115,7 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button className="flex items-center gap-1 text-2xs font-medium uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
-                      <span className="pf-dot mr-0.5 !h-1.5 !w-1.5" />
+                      
                       {item.label}
                       <ChevronDown className="h-2.5 w-2.5" />
                     </button>
@@ -141,7 +134,7 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
                 </DropdownMenu>
               ) : (
                 <span className="flex items-center gap-1 text-2xs font-medium uppercase tracking-wider text-muted-foreground">
-                  <span className="pf-dot mr-0.5 !h-1.5 !w-1.5" />
+                  
                   {item.label}
                 </span>
               )}

@@ -15,7 +15,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useAan } from "@/components/aan/AanContext";
 import { buildClusters, tierColor, tierOf, ClusterItem } from "./scatterCluster";
 import { ScatterTooltipCard } from "./ScatterTooltipCard";

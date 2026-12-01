@@ -1,3 +1,4 @@
+import { DateField } from "@/components/kit/DatePicker";
 import { useState } from "react";
 import { X, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useActivePanel } from "@/contexts/ActivePanelContext";
 import { dayPartingCampaigns } from "@/data/mockDayParting";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 const DAYS_OF_WEEK = [
   { label: "Sun", value: 0 },
@@ -99,8 +100,8 @@ export function CreateSchedulePanel() {
           <div className="space-y-1.5">
             <Label className="text-xs">Date Range</Label>
             <div className="grid grid-cols-2 gap-2">
-              <Input type="date" value={schedStartDate} onChange={(e) => setSchedStartDate(e.target.value)} className="h-7 text-xs" />
-              <Input type="date" value={schedEndDate} onChange={(e) => setSchedEndDate(e.target.value)} className="h-7 text-xs" disabled={noEndDate} />
+              <DateField value={schedStartDate} onChange={setSchedStartDate} className="h-7" />
+              <DateField value={schedEndDate} onChange={setSchedEndDate} className="h-7" disabled={noEndDate} />
             </div>
             <label className="flex items-center gap-1.5 text-2xs text-muted-foreground cursor-pointer">
               <Checkbox checked={noEndDate} onCheckedChange={(v) => setNoEndDate(!!v)} className="h-3 w-3" />

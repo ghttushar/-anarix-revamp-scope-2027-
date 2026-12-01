@@ -23,6 +23,9 @@ import { allocationMatches } from './steps/budget-math';
 import StepCreating from './steps/step-creating';
 import CampaignModeDialog from './steps/campaign-mode-dialog';
 import ResetProgressDialog from './steps/reset-progress-dialog';
+import { DisabledReason } from '@/components/kit/DisabledReason';
+import { StepIndicator } from '@/components/kit/StepIndicator';
+import { useLeaveGuard } from '@/hooks/useLeaveGuard';
 import NoRulesDialog from './steps/no-rules-dialog';
 import MarketplaceHeader from './marketplace-header';
 import StepResult from './steps/step-result';
@@ -262,19 +265,24 @@ export default function CampaignCreator() {
     setDir('fwd'); setStep('creating');
   }
 
-  const footers: Partial<Record<CcStepId, { back?: () => void; backLabel?: string; next?: () => void; nextLabel?: string; disabled?: boolean }>> = {
-    entry: { next: () => setModeOpen(true), nextLabel: 'Get started', disabled: !draft.adType },
+  // Every blocked Continue says what's missing, right beside it (§8).
+  const comboIssue = walmartComboIssue(previewCampaigns, draft.marketplace);
+  const objectivesWhy = issueOpen ? `Raise the daily budget to at least $${issue?.min} to continue` : 'Set a budget and bid for every group to continue';
+  const structureWhy = !limitCheck.ok ? 'This plan is over your account\'s campaign limit — merge groups or pick a leaner structure' : 'Choose a campaign structure for every group to continue';
+  const footers: Partial<Record<CcStepId, { back?: () => void; backLabel?: string; next?: () => void; nextLabel?: string; disabled?: boolean; why?: string }>> = {
+    entry: { next: () => setModeOpen(true), nextLabel: 'Get started', disabled: !draft.adType, why: 'Pick an ad format to get started' },
     activity: { back: () => goTo('entry'), backLabel: 'Create campaign' },
-    products: { back: () => goTo('entry'), next: () => advance('targeting'), nextLabel: 'Continue', disabled: draft.productIds.length === 0 },
-    keywords: { back: () => goTo('objectives'), next: () => advance('preview'), nextLabel: 'Continue', disabled: Boolean(walmartComboIssue(previewCampaigns, draft.marketplace)) },
-    objectives: { back: () => goTo('structure'), next: () => advance('keywords'), nextLabel: 'Continue', disabled: issueOpen || gateScopes.some((g) => objectivesBlocked(g.settings, draft.marketplace)) },
-    targeting: { back: () => goTo('products'), next: () => advance('structure'), nextLabel: 'Continue', disabled: gateScopes.some((g) => targetingBlocked(g.settings, draft.marketplace)) },
-    structure: { back: () => goTo('targeting'), next: () => advance('objectives'), nextLabel: 'Continue', disabled: structureBlocked },
+    products: { back: () => goTo('entry'), next: () => advance('targeting'), nextLabel: 'Continue', disabled: draft.productIds.length === 0, why: 'Select at least one product to continue' },
+    keywords: { back: () => goTo('objectives'), next: () => advance('preview'), nextLabel: 'Continue', disabled: Boolean(comboIssue), why: comboIssue ?? undefined },
+    objectives: { back: () => goTo('structure'), next: () => advance('keywords'), nextLabel: 'Continue', disabled: issueOpen || gateScopes.some((g) => objectivesBlocked(g.settings, draft.marketplace)), why: objectivesWhy },
+    targeting: { back: () => goTo('products'), next: () => advance('structure'), nextLabel: 'Continue', disabled: gateScopes.some((g) => targetingBlocked(g.settings, draft.marketplace)), why: 'Pick how every group targets shoppers to continue' },
+    structure: { back: () => goTo('targeting'), next: () => advance('objectives'), nextLabel: 'Continue', disabled: structureBlocked, why: structureWhy },
     preview: {
       back: () => goTo('keywords'),
       next: () => (anyRule ? createCampaigns() : setNoRulesOpen(true)),
       nextLabel: previewCount > 0 ? `Create ${previewCount} campaign${previewCount === 1 ? '' : 's'}` : 'Create campaigns',
       disabled: previewCount === 0 || !previewBudgetOk,
+      why: previewCount === 0 ? 'No campaigns in this plan yet — go back and add products' : 'Campaign budgets must add up to the plan budget',
     },
     result: {
       back: () => { setDraft(EMPTY_DRAFT); setFurthestIndex(0); setStep('entry'); }, backLabel: 'Create another',
@@ -282,6 +290,9 @@ export default function CampaignCreator() {
     },
   };
   const footer = footers[step];
+  // A half-built plan isn't lost by a stray click on the nav (§12.3).
+  const inProgress = draft.productIds.length > 0 && step !== 'result' && step !== 'creating';
+  useLeaveGuard(inProgress, `Your campaign plan (${draft.productIds.length} product${draft.productIds.length === 1 ? '' : 's'}) isn't created yet and will be lost if you leave.`);
   const framed = numberedIndex >= 0;
   const slide = dir === 'fwd' ? 28 : -28;
   const focusWidth = step === 'result' ? 880 : step === 'creating' ? 720 : 760;
@@ -343,12 +354,13 @@ export default function CampaignCreator() {
           <div>
             {footer.back && <GhostButton onClick={footer.back}>{footer.backLabel ?? 'Back'}</GhostButton>}
           </div>
-          <div />
+          <div>{numberedIndex >= 0 && <StepIndicator current={numberedIndex + 1} total={NUMBERED_STEPS.length} label={NUMBERED_STEPS[numberedIndex].label} />}</div>
           <div className="ccd-footer__end">
+            {footer.next && <DisabledReason id="cc-next-why" reason={footer.disabled ? footer.why : null} />}
             {scopes.length > 0 && ['objectives', 'targeting', 'structure'].includes(step) && (
               <span className={`ccd-footer__groups${completedScopes === scopes.length ? ' is-done' : ''}`}><small>Groups completed</small><strong>{completedScopes} of {scopes.length}</strong></span>
             )}
-            {footer.next && <PrimaryButton onClick={footer.next} disabled={footer.disabled}>{footer.nextLabel} {step !== 'result' && <ArrowRightIcon size={14} />}</PrimaryButton>}
+            {footer.next && <PrimaryButton onClick={footer.next} disabled={footer.disabled} aria-describedby={footer.disabled && footer.why ? 'cc-next-why' : undefined}>{footer.nextLabel} {step !== 'result' && <ArrowRightIcon size={14} />}</PrimaryButton>}
           </div>
         </footer>
       )}

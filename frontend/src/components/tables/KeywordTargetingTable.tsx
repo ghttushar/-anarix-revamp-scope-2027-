@@ -4,7 +4,7 @@ import { CampaignTypeMark } from "@/components/advertising/CampaignTypeMark";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableTotalsRow } from "@/components/ui/table";
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableTotalsRow, TableFooter } from "@/components/ui/table";
 import { StatusBadge } from "@/components/status/StatusBadge";
 import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
@@ -93,17 +93,6 @@ export function KeywordTargetingTable({ searchQuery = "", showDeltas = false }: 
               <SortableTableHead field="cpc" {...sp} className={cn("text-right", pc("cpc", true))} style={ps("cpc")} align="right">CPC</SortableTableHead>
               <SortableTableHead field="adSpend" {...sp} className={cn("text-right", pc("adSpend", true))} style={ps("adSpend")} align="right">Ad Spend</SortableTableHead>
             </TableRow>
-            <TableTotalsRow>
-              <TableCell colSpan={2} className="sticky z-10 bg-card">Total ({filteredKeywords.length} keywords)</TableCell>
-              <TableCell colSpan={7} />
-              <TableCell className="text-right"><TotalCell value={formatNumber(keywordsTotals.impressions)} metric="impressions" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatNumber(keywordsTotals.clicks)} metric="clicks" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatPercent(keywordsTotals.ctr)} metric="ctr" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatNumber(keywordsTotals.adUnits)} metric="adUnits" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatPercent(keywordsTotals.cvr)} metric="cvr" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatCurrency(keywordsTotals.cpc)} metric="cpc" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatCurrency(keywordsTotals.adSpend)} metric="adSpend" /></TableCell>
-            </TableTotalsRow>
           </TableHeader>
           <TableBody>
             {paginatedKeywords.map((keyword) => (
@@ -132,6 +121,19 @@ export function KeywordTargetingTable({ searchQuery = "", showDeltas = false }: 
               </TableRow>
             ))}
           </TableBody>
+          <TableFooter data-totals-foot>
+              <TableTotalsRow>
+                <TableCell colSpan={2} className="sticky z-10 bg-card">Total ({filteredKeywords.length} keywords)</TableCell>
+                <TableCell colSpan={7} />
+                <TableCell className="text-right"><TotalCell value={formatNumber(keywordsTotals.impressions)} metric="impressions" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatNumber(keywordsTotals.clicks)} metric="clicks" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatPercent(keywordsTotals.ctr)} metric="ctr" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatNumber(keywordsTotals.adUnits)} metric="adUnits" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatPercent(keywordsTotals.cvr)} metric="cvr" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatCurrency(keywordsTotals.cpc)} metric="cpc" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatCurrency(keywordsTotals.adSpend)} metric="adSpend" /></TableCell>
+              </TableTotalsRow>
+          </TableFooter>
         </Table>
       </div>
       <TablePagination page={currentPage} pageSize={pageSize} totalItems={filteredKeywords.length} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />

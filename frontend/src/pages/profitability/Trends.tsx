@@ -1,7 +1,10 @@
 import { useMemo, useState, useEffect } from "react";
+import { removeWithUndo } from "@/lib/undo";
+import { mockRequest } from "@/lib/mockApi";
+import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { BarChipTrigger } from "@/components/bars";
+import { BarChipTrigger, SearchField } from "@/components/bars";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { ScatterPlotChart } from "@/components/profitability/ScatterPlotChart";
 import { ProductTrendsModal } from "@/components/profitability/ProductTrendsModal";
@@ -15,9 +18,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableTotalsRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableTotalsRow, TableFooter } from "@/components/ui/table";
 import { Info, TrendingUp, ChevronDown, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
 
 
@@ -97,9 +100,13 @@ export default function ProfitabilityTrends() {
   const toggleProduct = (id: string) =>
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
-  const clearSelection = () => setSelectedIds([]);
+  // Clearing the picked products is reversible: Undo puts them all back (§23).
+  const clearSelection = () => {
+    const before = selectedIds;
+    removeWithUndo({ label: `${before.length} product${before.length === 1 ? "" : "s"} cleared`, remove: () => setSelectedIds([]), restore: () => setSelectedIds(before), restoredLabel: "Products restored" });
+  };
 
-  const handleDownload = () => toast.success("Exporting data as CSV...");
+  const handleDownload = () => exportVisibleTable(null, "trends.csv", "rows");
 
   return (
     <AppLayout>
@@ -119,7 +126,7 @@ export default function ProfitabilityTrends() {
             ] },
           ]}
           showRunButton
-          onRun={() => toast.info("Refreshing data...")}
+          onRun={() => mockRequest()}
         >
 <Popover open={productPickerOpen} onOpenChange={setProductPickerOpen}>
             <PopoverTrigger asChild>
@@ -127,12 +134,7 @@ export default function ProfitabilityTrends() {
             </PopoverTrigger>
             <PopoverContent align="start" className="w-[320px] p-0">
               <div className="p-2 border-b border-border">
-                <input
-                  value={productSearch}
-                  onChange={(e) => setProductSearch(e.target.value)}
-                  placeholder="Search products..."
-                  className="w-full h-8 px-2 text-xs rounded border border-border bg-card outline-none focus:ring-1 focus:ring-primary"
-                />
+                <SearchField size="fill" ariaLabel="Search products" value={productSearch} onChange={setProductSearch} placeholder="Search products..." />
               </div>
               <div className="max-h-[280px] overflow-y-auto p-1">
                 {pickerProducts.map((p) => {
@@ -233,25 +235,6 @@ export default function ProfitabilityTrends() {
                     <TableHead className="pf-tone-mint pf-head text-right min-w-[120px] font-semibold whitespace-nowrap">Total</TableHead>
                     <TableHead className="text-center min-w-[90px]">More Info</TableHead>
                   </TableRow>
-                  <TableTotalsRow>
-                    <TableCell className="sticky left-0 z-10 bg-card">Total</TableCell>
-                    {columns.map((c, idx) => (
-                      <TableCell key={c} className="text-right whitespace-nowrap">
-                        {formatCurrency(
-                          filteredProducts.reduce((sum, p) => sum + valueForColumn(p, c, idx), 0)
-                        )}
-                      </TableCell>
-                    ))}
-                    <TableCell className="text-right whitespace-nowrap">
-                      {formatCurrency(
-                        filteredProducts.reduce(
-                          (sum, p) => sum + columns.reduce((s, c, idx) => s + valueForColumn(p, c, idx), 0),
-                          0
-                        )
-                      )}
-                    </TableCell>
-                    <TableCell />
-                  </TableTotalsRow>
                 </TableHeader>
                 <TableBody>
                   {paginatedProducts.map((product) => {
@@ -312,6 +295,27 @@ export default function ProfitabilityTrends() {
                     );
                   })}
                 </TableBody>
+                <TableFooter data-totals-foot>
+                    <TableTotalsRow>
+                      <TableCell className="sticky left-0 z-10 bg-card">Total</TableCell>
+                      {columns.map((c, idx) => (
+                        <TableCell key={c} className="text-right whitespace-nowrap">
+                          {formatCurrency(
+                            filteredProducts.reduce((sum, p) => sum + valueForColumn(p, c, idx), 0)
+                          )}
+                        </TableCell>
+                      ))}
+                      <TableCell className="text-right whitespace-nowrap">
+                        {formatCurrency(
+                          filteredProducts.reduce(
+                            (sum, p) => sum + columns.reduce((s, c, idx) => s + valueForColumn(p, c, idx), 0),
+                            0
+                          )
+                        )}
+                      </TableCell>
+                      <TableCell />
+                    </TableTotalsRow>
+                </TableFooter>
               </Table>
             </div>
             <TablePagination

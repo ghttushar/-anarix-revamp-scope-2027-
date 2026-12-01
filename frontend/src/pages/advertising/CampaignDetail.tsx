@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { usePersistentState } from "@/hooks/usePersistentState";
+import { mockRequest } from "@/lib/mockApi";
+import { exportVisibleTable } from "@/lib/exportCsv";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
@@ -17,7 +20,7 @@ import { mockCampaigns, mockChartData, mockKPIData } from "@/data/mockCampaigns"
 import { Button } from "@/components/ui/button";
 import { Play } from "lucide-react";
 import { useFilter } from "@/contexts/FilterContext";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 type TabValue = "ad-groups" | "product-ads" | "keywords" | "search-terms";
 
 const tabs = [
@@ -36,10 +39,11 @@ export default function CampaignDetail() {
   const { campaignId } = useParams();
   const navigate = useNavigate();
   const { adType } = useFilter();
-  const [activeTab, setActiveTab] = useState<TabValue>("ad-groups");
-  const [searchQuery, setSearchQuery] = useState("");
+  const viewKey = useLocation().pathname; // this view's saved state (§15)
+  const [activeTab, setActiveTab] = usePersistentState<TabValue>(`${viewKey}:activeTab`, "ad-groups");
+  const [searchQuery, setSearchQuery] = usePersistentState(`${viewKey}:searchQuery`, "");
   const [showImpact, setShowImpact] = useState(false);
-  const [showDeltas, setShowDeltas] = useState(false);
+  const [showDeltas, setShowDeltas] = usePersistentState(`${viewKey}:showDeltas`, false);
 
   const campaign = mockCampaigns.find((c) => c.id === campaignId);
   const campaignName = campaign?.name || `Campaign ${campaignId}`;
@@ -71,7 +75,7 @@ export default function CampaignDetail() {
 
           <AppTaskbar
             breadcrumbs={[{ label: "Campaign Manager", href: "/advertising/campaigns" }, { label: campaignName }]}
-            showDateRange showFrequency showRunButton onRun={() => toast.info("Refreshing data...")} />
+            showDateRange showFrequency showRunButton onRun={() => mockRequest()} />
 
           {campaign && <CampaignInfoCard campaign={campaign} />}
 
@@ -87,7 +91,7 @@ export default function CampaignDetail() {
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder={`Search ${activeTab.replace("-", " ")}...`}
-            onDownload={() => toast.success("Exporting data as CSV...")}
+            onDownload={() => exportVisibleTable(null, "campaign-detail.csv", "ad groups")}
             showDeltas={showDeltas}
             onShowDeltasChange={setShowDeltas}
           />

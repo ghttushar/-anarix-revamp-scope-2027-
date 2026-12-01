@@ -1,10 +1,11 @@
 import { forwardRef, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, Loader2 } from "lucide-react";
+import { AlertCircle, Check, Loader2 } from "lucide-react";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-type Phase = "idle" | "working" | "done";
+type Phase = "idle" | "working" | "done" | "error";
 
 interface Props extends Omit<ComponentProps<typeof Button>, "onClick" | "children"> {
   /** Idle label, e.g. "Publish" / "Export" / "Save changes". */
@@ -14,10 +15,15 @@ interface Props extends Omit<ComponentProps<typeof Button>, "onClick" | "childre
   /** When it's done, e.g. "Exported". */
   doneLabel?: ReactNode;
   icon?: ReactNode;
-  /** The action. A returned promise keeps the button working until it settles. */
+  /**
+   * The real operation. Return its promise: the button stays "working" until it resolves, shows "done ✓" only on
+   * success, and on rejection shows "Try again" and toasts the error (the click can be retried).
+   */
   onAction: () => unknown | Promise<unknown>;
-  /** Shortest time the working state shows, so it reads (ms). */
+  /** Shortest time the spinner shows so it doesn't flicker on very fast work (ms). Not a fake delay: done still waits for the promise. */
   minWorkMs?: number;
+  /** Label after a failure (default "Try again"). */
+  errorLabel?: ReactNode;
   /** How long "done ✓" stays before the button returns to idle (ms). Set 0 to stay done. */
   doneMs?: number;
   /** Runs once "done ✓" has shown (e.g. leave edit mode, navigate away). */
@@ -29,7 +35,7 @@ interface Props extends Omit<ComponentProps<typeof Button>, "onClick" | "childre
  * the labels and the labels slide in and out, so nothing jumps. Instant with reduced motion.
  */
 export const MorphButton = forwardRef<HTMLButtonElement, Props>(function MorphButton(
-  { label, workingLabel, doneLabel, icon, onAction, onDone, minWorkMs = 900, doneMs = 1500, className, disabled, ...rest },
+  { label, workingLabel, doneLabel, errorLabel = "Try again", icon, onAction, onDone, minWorkMs = 350, doneMs = 1500, className, disabled, ...rest },
   ref,
 ) {
   const reduce = useReducedMotion();
@@ -38,22 +44,30 @@ export const MorphButton = forwardRef<HTMLButtonElement, Props>(function MorphBu
   useEffect(() => () => void (alive.current = false), []);
 
   const run = async () => {
-    if (phase !== "idle") return;
+    if (phase === "working" || phase === "done") return; // one press, one request
     setPhase("working");
     const started = Date.now();
+    let failed: unknown = null;
     try {
       await onAction();
-    } finally {
-      const wait = Math.max(0, minWorkMs - (Date.now() - started));
-      await new Promise((r) => setTimeout(r, reduce ? 0 : wait));
-      if (!alive.current) return;
-      setPhase("done");
-      if (doneMs > 0) {
-        await new Promise((r) => setTimeout(r, doneMs));
-        if (alive.current) setPhase("idle");
-      }
-      onDone?.();
+    } catch (e) {
+      failed = e ?? new Error("Something went wrong");
     }
+    const wait = Math.max(0, minWorkMs - (Date.now() - started));
+    await new Promise((r) => setTimeout(r, reduce ? 0 : wait));
+    if (!alive.current) return;
+    if (failed) {
+      setPhase("error");
+      const msg = failed instanceof Error ? failed.message : String(failed);
+      toast.error("That didn't go through", { description: `${msg} — nothing was changed. Try again.` });
+      return;
+    }
+    setPhase("done");
+    if (doneMs > 0) {
+      await new Promise((r) => setTimeout(r, doneMs));
+      if (alive.current) setPhase("idle");
+    }
+    onDone?.();
   };
 
   const content =
@@ -68,6 +82,11 @@ export const MorphButton = forwardRef<HTMLButtonElement, Props>(function MorphBu
           <Check />
         </motion.span>
         {doneLabel ?? label}
+      </>
+    ) : phase === "error" ? (
+      <>
+        <AlertCircle />
+        {errorLabel}
       </>
     ) : (
       <>
@@ -85,7 +104,8 @@ export const MorphButton = forwardRef<HTMLButtonElement, Props>(function MorphBu
       aria-live="polite"
       data-phase={phase}
       onClick={run}
-      className={cn("overflow-hidden", phase === "done" && "bg-success text-success-foreground hover:bg-success/90", className)}
+      aria-busy={phase === "working" || undefined}
+      className={cn("overflow-hidden", phase === "done" && "bg-success text-success-foreground hover:bg-success/90", phase === "error" && "bg-destructive text-destructive-foreground hover:bg-destructive/90", className)}
     >
       <motion.span layout={!reduce} className="inline-flex items-center gap-1.5" transition={{ type: "spring", stiffness: 420, damping: 32 }}>
         <AnimatePresence mode="popLayout" initial={false}>

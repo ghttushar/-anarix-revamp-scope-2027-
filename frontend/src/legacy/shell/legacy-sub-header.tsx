@@ -2,12 +2,20 @@ import CustomBadge from '@legacy/app/components/common/custom-badge/custom-badge
 import Dropdown, { type IDropdownItem } from '@legacy/app/components/common/dropdown/dropdown';
 import InfoIcon from '@legacy/app/components/common/info-icon/info-icon';
 import styles from '@legacy/app/components/common/sub-header/sub-header.module.scss';
-import CustomDateRangePickerWrapper from '@legacy/app/components/shared/custom-daterange-picker/custom-date-range-picker-wrapper';
+import { DateRangePicker } from '@/components/kit/DatePicker';
+import { customRangeFilterOption } from '@legacy/constants';
+import { range as defaultRangeOptions } from '@legacy/constants/advertising-filter.constants';
 import { DropdownLabelEnum } from '@legacy/enums/index.enums';
+import { MarketplaceEnum, Range } from '@legacy/enums/serp.enums';
 import type { TimezoneEnum } from '@legacy/enums/timezone.enums';
 import { TooltipPlacement } from '@legacy/enums/tooltip-texts.enums';
 import type { IDateRange } from '@legacy/interfaces/serp.interface';
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { useAppSelector } from '@legacy/redux/hooks';
+import { selectAdvertisingAccount } from '@legacy/redux/slices/auth/auth.slice';
+import { formatDate, isIndefiniteDate } from '@legacy/utils';
+import { getTodayByTimeZone } from '@legacy/utils/datetime.utils';
+import { format, isValid, parseISO } from 'date-fns';
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 
 /**
  * The page header strip from anarix-ui (`common/sub-header`): page title, its info tooltip and the header dropdowns.
@@ -97,17 +105,11 @@ export function LegacySubHeader() {
             {isDropdownRequired
               ? dropdownOptions.map((item, index) =>
                   item.label === DropdownLabelEnum.DATE_RANGE && item.handleSetCustomDateRangeForModal ? (
-                    <CustomDateRangePickerWrapper
+                    <LegacyDateRangeChip
                       key={`${item.label}-${index}`}
-                      title={'Date Range'}
-                      handleDateChange={item.setSelectedItem}
-                      setCustomDateRange={item.handleSetCustomDateRangeForModal}
-                      rangeOptions={item.options}
-                      dropShadow={true}
-                      height="calc(3.2 * var(--np-rem))"
+                      item={item}
                       defaultPreset={defaultPreset}
                       selectedCustomDateRange={selectedCustomDateRange}
-                      timeZone={item.timeZone}
                     />
                   ) : (
                   <div key={`${item.label}-${index}`} data-test={`marketplace-header-${item.label}`} className={styles.singleDropdown}>
@@ -131,6 +133,106 @@ export function LegacySubHeader() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* ---------- Date range: the app's compact range picker, fed by the legacy IDateRange / preset data ---------- */
+
+type KitRange = { from: Date; to: Date };
+
+const ISO = 'yyyy-MM-dd';
+/** "YYYY-MM-DD" (legacy IDateRange) -> local Date; an unparsable string falls back to `fallback`. */
+const toDate = (s: string | undefined, fallback: Date): Date => {
+  if (!s) return fallback;
+  const d = parseISO(s.slice(0, 10));
+  return isValid(d) ? d : fallback;
+};
+const toIDateRange = (r: KitRange): IDateRange => ({ startDate: format(r.from, ISO), endDate: format(r.to, ISO) });
+const toKitRange = (r: IDateRange): KitRange => {
+  const from = toDate(r.startDate, new Date());
+  // No end date (or the indefinite 9999-12-31 marker) shows as a one-day range: a kit range always has an end.
+  const to = isIndefiniteDate(r.endDate) ? from : toDate(r.endDate, from);
+  return { from, to };
+};
+
+/**
+ * Replaces CustomDateRangePickerWrapper in the sub-header. The shown value follows the old wrapper's rule (no
+ * storage): the preset is the option matching `defaultPreset` (else `defaultPreset` itself); a custom preset shows
+ * `selectedCustomDateRange`, any other preset is resolved with `formatDate`. On Apply, a range equal to one of the
+ * item's presets goes to `setSelectedItem(preset)` (as picking that preset did); anything else goes to
+ * `handleSetCustomDateRangeForModal`, as the old custom-range Apply did.
+ */
+function LegacyDateRangeChip({
+  item,
+  defaultPreset = defaultRangeOptions[2],
+  selectedCustomDateRange,
+}: {
+  item: ISubHeaderDataItem;
+  defaultPreset?: IDropdownItem<string>;
+  selectedCustomDateRange?: IDateRange;
+}) {
+  const account = useAppSelector(selectAdvertisingAccount);
+  const marketplace = (account?.marketplace ?? MarketplaceEnum.AMAZON) as MarketplaceEnum;
+  const { options, timeZone } = item;
+
+  const current = useMemo(() => {
+    if (options.length === 0) {
+      const r = selectedCustomDateRange ?? formatDate(defaultPreset.value, marketplace, timeZone);
+      return { preset: customRangeFilterOption as IDropdownItem<string>, range: r };
+    }
+    const match = options.find((o) => o.value === defaultPreset.value) ?? defaultPreset;
+    if (match.value === Range.CUSTOM_RANGE && selectedCustomDateRange?.startDate) {
+      return { preset: match, range: selectedCustomDateRange };
+    }
+    const preset = match.isDisabled ? defaultPreset : match;
+    return { preset, range: formatDate(preset.value, marketplace, timeZone) };
+  }, [options, defaultPreset, selectedCustomDateRange, marketplace, timeZone]);
+
+  const value = useMemo(() => toKitRange(current.range), [current.range]);
+
+  const onChange = (r: KitRange) => {
+    const next = toIDateRange(r);
+    const preset = options.find((o) => {
+      if (o.value === Range.CUSTOM_RANGE || o.isDisabled) return false;
+      const p = formatDate(o.value, marketplace, timeZone);
+      return p.startDate === next.startDate && p.endDate === next.endDate;
+    });
+    if (preset) item.setSelectedItem(preset);
+    else item.handleSetCustomDateRangeForModal?.(next);
+  };
+
+  const presetLabel = current.preset.value === Range.CUSTOM_RANGE ? undefined : current.preset.label;
+  // the page's own presets (they end yesterday, as the data does), so picking one goes back as that preset
+  const legacyPresets = useMemo(
+    () =>
+      options
+        .filter((o) => o.value !== Range.CUSTOM_RANGE && !o.isDisabled)
+        .map((o) => ({ label: o.label, get: () => toKitRange(formatDate(o.value, marketplace, timeZone)) })),
+    [options, marketplace, timeZone],
+  );
+
+  return (
+    <div data-test="custom-date-range-picker-wrapper" style={{ display: 'flex', flexDirection: 'column' }}>
+      <span
+        style={{
+          fontWeight: 400,
+          fontSize: 'calc(1.2 * var(--np-rem))',
+          marginBottom: 'calc(0.2 * var(--np-rem))',
+          color: item.disabled ? '#bbbbbb' : 'initial',
+        }}
+      >
+        Date Range
+      </span>
+      <DateRangePicker
+        variant="chip"
+        value={value}
+        onChange={onChange}
+        label={presetLabel}
+        align="end"
+        disabled={{ after: getTodayByTimeZone(timeZone) }}
+        presets={legacyPresets}
+      />
     </div>
   );
 }

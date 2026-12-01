@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { TableEmpty } from "@/components/kit/EmptyState";
+import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
@@ -7,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { mockSchedules } from "@/data/mockAMC";
 import { Plus } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 
 const statusColors: Record<string, string> = {
@@ -43,7 +45,7 @@ export default function AMCSchedules() {
             onSearchChange={setSearchQuery}
             searchPlaceholder="Search schedules..."
             primaryAction={{ label: "New schedule", write: true, onClick: () => toast.info("New schedule") }}
-            onDownload={() => toast.success("Exporting schedules...")}
+            onDownload={() => exportVisibleTable(null, "schedules.csv", "schedules")}
           />
           <div data-table-frame className="rounded-lg border border-border bg-card">
           <Table>
@@ -67,7 +69,11 @@ export default function AMCSchedules() {
                 </TableRow>
               ))}
               {filtered.length === 0 && (
-                <TableRow><TableCell colSpan={5} className="h-32 text-center text-muted-foreground">No schedules found</TableCell></TableRow>
+                (searchQuery ? (
+                  <TableEmpty colSpan={5} kind="no-results" query={searchQuery} action={{ label: "Clear search", onClick: () => setSearchQuery("") }} />
+                ) : (
+                  <TableEmpty colSpan={5} title="Nothing scheduled yet" tip="Schedule a saved query to have it run automatically." />
+                ))
               )}
             </TableBody>
           </Table>

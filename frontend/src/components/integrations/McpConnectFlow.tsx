@@ -7,7 +7,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { AanMascot } from "@/components/aan/AanMascot";
 import { useIntegrations } from "@/contexts/IntegrationsContext";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { ChatGptLogo, ClaudeLogo } from "./BrandLogos";
 import { FlowStepper } from "./FlowStepper";
 

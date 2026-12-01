@@ -1,7 +1,10 @@
+import { removeWithUndo } from "@/lib/undo";
 import { useMemo, useState } from "react";
+import { mockRequest } from "@/lib/mockApi";
+import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { BarChipTrigger } from "@/components/bars";
+import { BarChipTrigger, SearchField } from "@/components/bars";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { PnLParameterTable } from "@/components/profitability/PnLParameterTable";
 import { ProductsPnLTable } from "@/components/profitability/ProductsPnLTable";
@@ -15,7 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { ChevronDown, X } from "lucide-react";
 import { pnlData, profitabilityProducts } from "@/data/mockProfitability";
 import { PnLRow, ProfitabilityProduct } from "@/types/profitability";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useActivePanel } from "@/contexts/ActivePanelContext";
 
 const COLUMN_DEFS = [
@@ -136,7 +139,7 @@ export default function ProfitLoss() {
     closeDataPanel();
   };
 
-  const handleDownload = () => toast.success("Exporting data as CSV...");
+  const handleDownload = () => exportVisibleTable(null, "profit-loss.csv", "rows");
 
   const showDetail = dataPanel === "productDetail" && detailProduct;
 
@@ -156,7 +159,7 @@ export default function ProfitLoss() {
             ] },
             ]}
             showRunButton
-            onRun={() => toast.info("Refreshing data...")}
+            onRun={() => mockRequest()}
           >
 <Popover open={productPickerOpen} onOpenChange={setProductPickerOpen}>
               <PopoverTrigger asChild>
@@ -164,12 +167,7 @@ export default function ProfitLoss() {
             </PopoverTrigger>
               <PopoverContent align="start" className="w-[320px] p-0">
                 <div className="p-2 border-b border-border">
-                  <input
-                    value={productSearch}
-                    onChange={(e) => setProductSearch(e.target.value)}
-                    placeholder="Search products..."
-                    className="w-full h-8 px-2 text-xs rounded border border-border bg-surface outline-none focus:ring-1 focus:ring-primary"
-                  />
+                  <SearchField size="fill" ariaLabel="Search products" value={productSearch} onChange={setProductSearch} placeholder="Search products..." />
                 </div>
                 <div className="max-h-[280px] overflow-y-auto p-1">
                   {pickerProducts.map((p) => (
@@ -189,7 +187,7 @@ export default function ProfitLoss() {
                   )}
                 </div>
                 <div className="flex items-center justify-between p-2 border-t border-border">
-                  <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setSelectedProductIds([])}>
+                  <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => { const before = selectedProductIds; removeWithUndo({ label: `${before.length} product${before.length === 1 ? "" : "s"} cleared`, remove: () => setSelectedProductIds([]), restore: () => setSelectedProductIds(before), restoredLabel: "Products restored" }); }}>
                     Clear
                   </Button>
                   <Button size="sm" className="h-7 text-xs" onClick={() => setProductPickerOpen(false)}>
@@ -219,7 +217,7 @@ export default function ProfitLoss() {
                   </Badge>
                 );
               })}
-              <Button variant="ghost" size="sm" className="h-6 text-2xs" onClick={() => setSelectedProductIds([])}>
+              <Button variant="ghost" size="sm" className="h-6 text-2xs" onClick={() => { const before = selectedProductIds; removeWithUndo({ label: `${before.length} product${before.length === 1 ? "" : "s"} cleared`, remove: () => setSelectedProductIds([]), restore: () => setSelectedProductIds(before), restoredLabel: "Products restored" }); }}>
                 Clear all
               </Button>
             </div>

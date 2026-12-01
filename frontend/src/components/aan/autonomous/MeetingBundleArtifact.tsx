@@ -9,7 +9,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { cn } from "@/lib/utils";
 import { MeetingTaskBundle } from "@/data/mockMeetingTasks";
 import { useAanEvents } from "./AanEventsContext";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 interface Props {
   bundle: MeetingTaskBundle;

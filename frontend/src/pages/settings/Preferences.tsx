@@ -12,7 +12,7 @@ import { useMaintenance } from "@/contexts/MaintenanceContext";
 import { useVisualEffects } from "@/contexts/VisualEffectsContext";
 import { cn } from "@/lib/utils";
 import { Pencil, RotateCcw, Globe, Monitor, Tablet, Smartphone, Sparkles, Hand, Play, Keyboard, Bell, Shield, Zap, AlertTriangle, ChevronDown, ShoppingCart, AlertOctagon, Wallet, KeyRound, Target, Clock, Rocket, TrendingDown, Star, Calendar, Video, Sun, MessageSquare, Mail, Users, FileText, Plug } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { useNavigate } from "react-router-dom";
 import { ShortcutEditor } from "@/features/shortcuts/ShortcutEditor";

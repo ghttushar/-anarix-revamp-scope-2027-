@@ -1,4 +1,12 @@
 import { useState } from "react";
+import { useRef } from "react";
+import { mockRequest } from "@/lib/mockApi";
+import { removeWithUndo, insertAt } from "@/lib/undo";
+import { useLeaveGuard } from "@/hooks/useLeaveGuard";
+import { useRequirementFocus } from "@/components/kit/DisabledReason";
+import { StepIndicator } from "@/components/kit/StepIndicator";
+import { itemMotion } from "@/components/kit/AnimatedList";
+import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate, useParams } from "react-router-dom";
 import { StepFooter } from "@/components/kit";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -14,7 +22,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Separator } from "@/components/ui/separator";
 import { Plus, Copy, Trash2, ChevronDown, ChevronRight, Info, Home, X, Save } from "lucide-react";
 import { ruleTemplates, metricOptions, operatorOptions, actionOptions, lookbackOptions, frequencyOptions, dateRangeOptions, type RuleCriteria, type RuleCondition } from "@/data/mockRules";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { RuleCampaignSelector } from "@/components/advertising/RuleCampaignSelector";
 import { HoldButton } from "@/components/motion/HoldButton";
@@ -61,10 +69,18 @@ export default function RuleCreation() {
     setCriteria((prev) => [...prev, createCriteria(prev.length + 1)]);
   };
 
+  const renumber = (list: RuleCriteria[]) => list.map((c, i) => ({ ...c, priority: i + 1 }));
+  // Reversible: remove it, offer Undo that puts it back in the same place (§23).
   const removeCriteria = (id: string) => {
-    setCriteria((prev) => {
-      const filtered = prev.filter((c) => c.id !== id);
-      return filtered.map((c, i) => ({ ...c, priority: i + 1 }));
+    const index = criteria.findIndex((c) => c.id === id);
+    const item = criteria[index];
+    if (!item) return;
+    removeWithUndo({
+      label: "Criteria removed",
+      detail: item.name || `Criteria ${item.priority}`,
+      remove: () => setCriteria((prev) => renumber(prev.filter((c) => c.id !== id))),
+      restore: () => setCriteria((prev) => renumber(insertAt(prev, index, item))),
+      restoredLabel: "Criteria restored",
     });
   };
 
@@ -94,11 +110,19 @@ export default function RuleCreation() {
   };
 
   const removeCondition = (criteriaId: string, conditionId: string) => {
-    setCriteria((prev) =>
-      prev.map((c) =>
-        c.id === criteriaId ? { ...c, conditions: c.conditions.filter((co) => co.id !== conditionId) } : c
-      )
-    );
+    const crit = criteria.find((c) => c.id === criteriaId);
+    const index = crit?.conditions.findIndex((co) => co.id === conditionId) ?? -1;
+    const cond = crit?.conditions[index];
+    if (!crit || !cond) return;
+    const set = (fn: (list: RuleCondition[]) => RuleCondition[]) =>
+      setCriteria((prev) => prev.map((c) => (c.id === criteriaId ? { ...c, conditions: fn(c.conditions) } : c)));
+    removeWithUndo({
+      label: "Condition removed",
+      detail: `${cond.metric.toUpperCase()} ${cond.operator.replace(/_/g, " ")} ${cond.value}`,
+      remove: () => set((list) => list.filter((co) => co.id !== conditionId)),
+      restore: () => set((list) => insertAt(list, index, cond)),
+      restoredLabel: "Condition restored",
+    });
   };
 
   const updateCondition = (criteriaId: string, conditionId: string, updates: Partial<RuleCondition>) => {
@@ -111,9 +135,26 @@ export default function RuleCreation() {
     );
   };
 
-  const handleSaveDraft = () => {
-    toast.success("Rule saved as draft");
-    navigate("/advertising/rules/applied?tab=draft");
+  // Unsaved work is guarded (§12.3): anything typed here asks before a stray click takes you away.
+  const initial = useRef(JSON.stringify({ ruleName, criteria }));
+  const dirty = JSON.stringify({ ruleName, criteria }) !== initial.current;
+  const guard = useLeaveGuard(dirty, "This rule isn't saved yet — its name and criteria will be lost if you leave.");
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const point = useRequirementFocus();
+  const handleSaveDraft = async () => {
+    if (savingDraft) return;
+    setSavingDraft(true);
+    try {
+      await mockRequest();
+      toast.success("Draft saved", { description: `${ruleName || "Untitled rule"} · find it under Rules › Drafts` });
+      initial.current = JSON.stringify({ ruleName, criteria });
+      navigate("/advertising/rules/applied?tab=draft");
+    } catch {
+      toast.error("Draft wasn't saved", { description: "Nothing was lost — try again." });
+    } finally {
+      setSavingDraft(false);
+    }
   };
 
   // Build breadcrumb items
@@ -125,7 +166,7 @@ export default function RuleCreation() {
   ];
 
   const handleApplyRule = () => {
-    toast.success("Rule applied successfully");
+    toast.success(isEdit ? "Rule updated" : "Rule is live", { description: `${ruleName || "Untitled rule"} · first run at the next scheduled time` });
     navigate("/advertising/rules/applied");
   };
 
@@ -143,10 +184,13 @@ export default function RuleCreation() {
           }
           actions={
             step === "builder" && !isEdit ? (
-              <Button variant="outline" size="sm" onClick={handleSaveDraft}>
-                <Save className="mr-1.5 h-3.5 w-3.5" />
-                Save Draft
-              </Button>
+              <div className="flex items-center gap-4">
+                <StepIndicator current={1} total={2} label="Build the rule" className="w-52" />
+                <Button variant="outline" size="sm" onClick={handleSaveDraft} loading={savingDraft}>
+                  <Save className="mr-1.5 h-3.5 w-3.5" />
+                  Save draft
+                </Button>
+              </div>
             ) : undefined
           }
         />
@@ -160,8 +204,17 @@ export default function RuleCreation() {
                 <h3 className="font-heading text-sm font-semibold text-foreground">Basic Information</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="space-y-1.5 lg:col-span-2">
-                    <Label className="text-xs">Rule Name</Label>
-                    <Input value={ruleName} onChange={(e) => setRuleName(e.target.value)} placeholder="Enter rule name" />
+                    <Label htmlFor="rule-name" className="text-xs">Rule name</Label>
+                    <Input
+                      id="rule-name"
+                      value={ruleName}
+                      onChange={(e) => { setRuleName(e.target.value); if (nameError && e.target.value.trim()) setNameError(null); }}
+                      onBlur={() => setNameError(ruleName.trim() ? null : "Give the rule a name, like “Cut bids on high ACOS”")}
+                      placeholder="e.g. Cut bids on high ACOS"
+                      aria-invalid={nameError ? true : undefined}
+                      aria-describedby={nameError ? "rule-name-error" : undefined}
+                    />
+                    {nameError && <p id="rule-name-error" className="text-2xs text-destructive">{nameError}</p>}
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-sm font-semibold text-foreground">Status</Label>
@@ -230,16 +283,17 @@ export default function RuleCreation() {
                 {/* Info banner */}
                 <div className="flex items-start gap-2 rounded-md border border-primary/20 bg-primary/[0.08] px-3 py-2.5">
                   <Info className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                  <p className="text-xs text-muted-foreground leading-relaxed">
+                  <p className="prose-ui text-xs text-muted-foreground">
                     Define criteria with conditions and actions. Criteria are evaluated in priority order — the first matching criteria's action will be executed.
                   </p>
                 </div>
 
                 {/* Criteria Blocks */}
                 <div className="space-y-4">
+                  <AnimatePresence initial={false}>
                   {criteria.map((crit) => (
+                    <motion.div key={crit.id} {...itemMotion}>
                     <CriteriaBlock
-                      key={crit.id}
                       criteria={crit}
                       onUpdate={(updates) => updateCriteria(crit.id, updates)}
                       onDuplicate={() => duplicateCriteria(crit.id)}
@@ -249,7 +303,9 @@ export default function RuleCreation() {
                       onUpdateCondition={(condId, updates) => updateCondition(crit.id, condId, updates)}
                       canDelete={criteria.length > 1}
                     />
+                    </motion.div>
                   ))}
+                  </AnimatePresence>
                 </div>
 
                 <Button variant="outline" size="sm" onClick={addCriteria}>
@@ -261,9 +317,12 @@ export default function RuleCreation() {
 
             {/* Flow footer, as in the Campaign Creator: Back on the left, the next step on the right. */}
             <StepFooter
-              onBack={() => (window.history.length > 1 ? navigate(-1) : navigate("/advertising/rules/applied"))}
+              onBack={() => guard(() => (window.history.length > 1 ? navigate(-1) : navigate("/advertising/rules/applied")))}
               onNext={() => setStep("campaigns")}
-              nextLabel={isEdit ? "Update Campaigns" : "Select Campaigns"}
+              nextLabel={isEdit ? "Update campaigns" : "Choose campaigns"}
+              nextDisabled={!ruleName.trim()}
+              reason="Name the rule to continue"
+              onPointReason={() => { setNameError("Give the rule a name, like “Cut bids on high ACOS”"); point("#rule-name"); }}
             />
           </>
         ) : (
@@ -310,7 +369,8 @@ function CriteriaBlock({
           value={criteria.name}
           onChange={(e) => onUpdate({ name: e.target.value })}
           className="h-8 flex-1 text-sm"
-          placeholder="Criteria name"
+          aria-label={`Criteria ${criteria.priority} name`}
+          placeholder="e.g. High ACOS, low orders"
         />
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={(e) => { cloneFlight(e.currentTarget.closest<HTMLElement>("[data-criteria]")); onDuplicate(); }} title="Duplicate Criteria">
@@ -357,6 +417,7 @@ function CriteriaBlock({
               value={cond.value}
               onChange={(e) => onUpdateCondition(cond.id, { value: parseFloat(e.target.value) || 0 })}
               className="h-8 w-20 text-xs"
+              aria-label={cond.operator === "between" ? "Minimum value" : "Value"}
               placeholder={cond.operator === "between" ? "Min" : undefined}
             />
             {cond.operator === "between" && (
@@ -367,12 +428,13 @@ function CriteriaBlock({
                   value={cond.maxValue ?? 0}
                   onChange={(e) => onUpdateCondition(cond.id, { maxValue: parseFloat(e.target.value) || 0 })}
                   className="h-8 w-20 text-xs"
+                  aria-label="Maximum value"
                   placeholder="Max"
                 />
               </>
             )}
             {criteria.conditions.length > 1 && (
-              <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => onRemoveCondition(cond.id)} title="Remove condition">
+              <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => onRemoveCondition(cond.id)} aria-label="Remove condition">
                 <X className="h-3.5 w-3.5" />
               </Button>
             )}
@@ -403,6 +465,7 @@ function CriteriaBlock({
               value={criteria.action.value}
               onChange={(e) => onUpdate({ action: { ...criteria.action, value: parseFloat(e.target.value) || 0 } })}
               className="h-8 w-20 text-xs"
+              aria-label="Action amount"
             />
           )}
         </div>

@@ -180,14 +180,16 @@ export function Radio({ checked, disabled }: { checked: boolean; disabled?: bool
   );
 }
 
-export function PrimaryButton({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) {
+export function PrimaryButton({ children, onClick, disabled, 'aria-describedby': describedBy }: { children: React.ReactNode; onClick: () => void; disabled?: boolean; 'aria-describedby'?: string }) {
   return (
     <button
-      type="button" className="ccd-btn ccd-primary" onClick={onClick} disabled={disabled}
+      type="button" className="ccd-btn ccd-primary" onClick={onClick} disabled={disabled} aria-describedby={describedBy}
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 8, padding: '11px 20px', borderRadius: 10, border: 'none',
         background: disabled ? '#e9ecfc' : BRAND, color: disabled ? '#b2bae9' : '#ffffff', font: `600 13.5px/1 ${FONT}`,
         letterSpacing: '-0.005em', cursor: disabled ? 'not-allowed' : 'pointer',
+        // wakes the moment its requirement is met (§8)
+        transition: 'background-color 160ms var(--motion-ease), color 160ms var(--motion-ease), transform 160ms var(--motion-ease)',
       }}
     >
       {children}

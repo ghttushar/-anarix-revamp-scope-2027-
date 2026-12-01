@@ -1,4 +1,7 @@
 import { useState, useEffect } from "react";
+import { removeWithUndo, insertAt } from "@/lib/undo";
+import { mockRequest } from "@/lib/mockApi";
+import { exportVisibleTable } from "@/lib/exportCsv";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -17,7 +20,7 @@ import { Calendar, Plus, Pause, Play, Trash2 } from "lucide-react";
 import { hourlyData, calculateHourlySummary, dayPartingCampaigns, schedules as initialSchedules, executionHistory } from "@/data/mockDayParting";
 import { MetricType, DayPartingSchedule } from "@/types/dayparting";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useActivePanel } from "@/contexts/ActivePanelContext";
 import { useFilter } from "@/contexts/FilterContext";
 import { SortableTableHead, usePinning, sortData, getSortHandler } from "@/components/tables/SortableTableHead";
@@ -157,15 +160,24 @@ export default function HourlyData() {
   const sp = { sortField, sortDirection, onSort: handleSort, pinnedColumns, onPinToggle: handlePinToggle };
 
   const handlePauseResume = (scheduleId: string) => {
+    const was = schedules.find((s) => s.id === scheduleId);
     setSchedules((prev) =>
       prev.map((s) => s.id === scheduleId ? { ...s, status: s.status === "active" ? "paused" : "active", updatedAt: new Date().toISOString() } : s)
     );
-    toast.success("Schedule updated");
+    toast.success(was?.status === "active" ? "Schedule paused" : "Schedule resumed", { description: was?.status === "active" ? "Bids stay at their base value until you resume." : "Hourly bid changes start again from the next hour." });
   };
 
   const handleDeleteClick = (scheduleId: string) => {
-    setScheduleToDelete(scheduleId);
-    setDeleteDialogOpen(true);
+    const index = schedules.findIndex((s) => s.id === scheduleId);
+    const item = schedules[index];
+    if (!item) return;
+    removeWithUndo({
+      label: "Schedule deleted",
+      detail: (item as { name?: string }).name,
+      remove: () => setSchedules((prev) => prev.filter((s) => s.id !== scheduleId)),
+      restore: () => setSchedules((prev) => insertAt(prev, index, item)),
+      restoredLabel: "Schedule restored",
+    });
   };
 
   const handleConfirmDelete = () => {
@@ -228,7 +240,7 @@ export default function HourlyData() {
               ] },
             ]}
             showRunButton
-            onRun={() => toast.info("Refreshing data...")}
+            onRun={() => mockRequest()}
           />
 
           <Tabs value={activeTab} onValueChange={(v) => { setActiveTab(v); nav(v === "history" ? "/dayparting/history" : "/dayparting", { replace: true }); }}>
@@ -276,7 +288,7 @@ export default function HourlyData() {
                   searchValue={searchQuery}
                   onSearchChange={setSearchQuery}
                   searchPlaceholder="Search campaigns..."
-                  onDownload={() => toast.success("Exporting data...")}
+                  onDownload={() => exportVisibleTable(null, "hourly-data.csv", "rows")}
                   showDeltas={showDeltas}
                   onShowDeltasChange={setShowDeltas}
                   primaryAction={{ label: "Create schedule", write: true, onClick: () => setDataPanel("createSchedule") }}
@@ -336,12 +348,12 @@ export default function HourlyData() {
                           <TableCell className="text-center">
                             <div className="flex items-center justify-center gap-0.5" onClick={(e) => e.stopPropagation()}>
                               {row.scheduleId && row.scheduleStatus !== "draft" && (
-                                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handlePauseResume(row.scheduleId!)} title={row.scheduleStatus === "active" ? "Pause schedule" : "Resume schedule"}>
+                                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handlePauseResume(row.scheduleId!)} aria-label={row.scheduleStatus === "active" ? "Pause schedule" : "Resume schedule"}>
                                   {row.scheduleStatus === "active" ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                                 </Button>
                               )}
                               {row.scheduleId && (
-                                <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive/80 hover:bg-destructive/10" onClick={() => handleDeleteClick(row.scheduleId!)} title="Delete schedule">
+                                <Button variant="ghost" size="icon" className="ml-2 h-7 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10" onClick={() => handleDeleteClick(row.scheduleId!)} aria-label="Delete schedule">
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </Button>
                               )}
@@ -373,7 +385,7 @@ export default function HourlyData() {
                 searchValue={historySearch}
                 onSearchChange={setHistorySearch}
                 searchPlaceholder="Search by schedule or campaign..."
-                onDownload={() => toast.success("Exporting history...")}
+                onDownload={() => exportVisibleTable(null, "hourly-data.csv", "rows")}
               />
               <Tabs value={historyStatusFilter} onValueChange={setHistoryStatusFilter}>
                 <TabsList>

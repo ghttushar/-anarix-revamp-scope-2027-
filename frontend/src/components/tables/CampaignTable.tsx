@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { SortGlyph } from "@/components/tables/SortGlyph";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table";
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFooter } from "@/components/ui/table";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,6 +24,8 @@ import { CampaignTypeMark } from "@/components/advertising/CampaignTypeMark";
 import { format, parse } from "date-fns";
 
 interface CampaignTableProps {
+  /** Edit mode: campaigns with unsaved changes (marked in coral). */
+  editedIds?: Set<string>;
   campaigns: Campaign[];
   onActiveToggle?: (id: string, isActive: boolean) => void;
   onCampaignUpdate?: (id: string, updates: Partial<Campaign>) => void;
@@ -109,6 +111,7 @@ export function CampaignTable({
   hiddenColumns,
   showDeltas = false,
   selectedIds,
+  editedIds,
   onSelectionChange,
 }: CampaignTableProps) {
   const { formatCurrency } = useCurrency();
@@ -140,12 +143,12 @@ export function CampaignTable({
   const paginatedCampaigns = sortedCampaigns.slice((page - 1) * pageSize, page * pageSize);
 
   const SortIcon = ({ field }: { field: SortField }) => {
-    if (sortField !== field) return <ArrowUpDown className="h-3 w-3 text-muted-foreground opacity-0 transition-opacity group-hover/sort:opacity-40" />;
-    return sortDirection === "asc" ? <ArrowUp className="h-3 w-3 text-primary" /> : <ArrowDown className="h-3 w-3 text-primary" />;
+    const on = sortField === field;
+    return <SortGlyph active={on} dir={sortDirection} className={on ? undefined : "opacity-0 transition-opacity group-hover/sort:opacity-60"} />;
   };
 
   return (
-    <div data-table-frame className="rounded-lg border border-border bg-card">
+    <div data-table-frame data-edit-mode={isEdit || undefined} className="rounded-lg border border-border bg-card">
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>
@@ -179,13 +182,13 @@ export function CampaignTable({
               {show("ctr") && <TableHead className="text-right">CTR</TableHead>}
               {show("acos") && <TableHead className="text-right">ACOS</TableHead>}
             </TableRow>
-            <CampaignTableTotalRow campaigns={campaigns} showTotalBudget={showTotalBudget} viewMode={viewMode} selectable={isEdit && !!onSelectionChange} />
           </TableHeader>
           <TableBody>
             {paginatedCampaigns.map((campaign) => (
               <Tooltip key={campaign.id}>
                 <TooltipTrigger asChild>
                   <TableRow
+                    data-edited={isEdit && editedIds?.has(campaign.id) ? "" : undefined}
                     className={cn(
                       "group transition-colors",
                       onRowClick && "cursor-pointer hover:bg-hover"
@@ -334,6 +337,9 @@ export function CampaignTable({
               </Tooltip>
             ))}
           </TableBody>
+          <TableFooter data-totals-foot>
+              <CampaignTableTotalRow campaigns={campaigns} showTotalBudget={showTotalBudget} viewMode={viewMode} selectable={isEdit && !!onSelectionChange} />
+          </TableFooter>
         </Table>
       </div>
       <CampaignTablePagination

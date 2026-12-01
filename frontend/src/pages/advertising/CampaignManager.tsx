@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { useLeaveGuard } from "@/hooks/useLeaveGuard";
+import { usePersistentState } from "@/hooks/usePersistentState";
+import { mockRequest } from "@/lib/mockApi";
+import { exportVisibleTable } from "@/lib/exportCsv";
 import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -25,7 +29,7 @@ import { Campaign } from "@/types/campaign";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Check, Plus } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useActivePanel } from "@/contexts/ActivePanelContext";
 import { TagsProvider, useTags } from "@/contexts/TagsContext";
 import { CampaignBulkActions, type CampaignBulkUpdate } from "@/components/advertising/CampaignBulkActionsBar";
@@ -181,24 +185,36 @@ function CampaignManagerInner() {
   const { adType, setAdType } = useFilter();
   const { setDataPanel } = useActivePanel();
   const [campaigns, setCampaigns] = useState<Campaign[]>(mockCampaigns);
-  const [activeTab, setActiveTab] = useState<TabValue>("campaigns");
-  const [searchQuery, setSearchQuery] = useState("");
+  // Tab, search, filters, columns and sort survive opening a campaign and coming Back (§15).
+  const [activeTab, setActiveTab] = usePersistentState<TabValue>("cm:tab", "campaigns");
+  const [searchQuery, setSearchQuery] = usePersistentState("cm:search", "");
   const [viewMode, setViewMode] = useState<"view" | "edit">("view");
-  const [activeFilters, setActiveFilters] = useState<FilterRule[]>([]);
-  const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set());
+  const [activeFilters, setActiveFilters] = usePersistentState<FilterRule[]>("cm:filters", []);
+  const [hiddenColumns, setHiddenColumns] = usePersistentState<Set<string>>("cm:hidden", new Set());
   const [selectedKPIs, setSelectedKPIs] = useState<string[]>(
     mockKPIData.slice(0, 5).map((k) => k.label)
   );
   const [showImpact, setShowImpact] = useState(false);
-  const [showDeltas, setShowDeltas] = useState(false);
-  const [sortField, setSortField] = useState<string | null>(null);
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+  const [showDeltas, setShowDeltas] = usePersistentState("cm:deltas", false);
+  const [sortField, setSortField] = usePersistentState<string | null>("cm:sortField", null);
+  const [sortDirection, setSortDirection] = usePersistentState<"asc" | "desc">("cm:sortDir", "asc");
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const { commitDrafts, discardDrafts } = useTags();
+  // Campaigns changed in this edit session: drives the leave guard and the "what was saved" message.
+  const [edited, setEdited] = useState<Set<string>>(new Set());
+  const markEdited = (ids: string[]) => viewMode === "edit" && setEdited((prev) => new Set([...prev, ...ids]));
+  const guard = useLeaveGuard(viewMode === "edit" && edited.size > 0, `Your edits to ${edited.size} campaign${edited.size === 1 ? "" : "s"} haven't been saved and will be lost.`);
   // Leaving edit mode: Save changes (the toolbar's primary action) or the Edit toggle's Save / Discard dialog.
-  const saveEdits = () => { commitDrafts(); setSelectedIds(new Set()); toast.success("Changes saved"); };
-  const discardEdits = () => { discardDrafts(); setSelectedIds(new Set()); };
+  const saveEdits = async () => {
+    await mockRequest();
+    commitDrafts();
+    const n = edited.size;
+    setSelectedIds(new Set());
+    setEdited(new Set());
+    toast.success(n ? `Changes saved · ${n} campaign${n === 1 ? "" : "s"} updated` : "Nothing changed", { description: n ? "They're live on Amazon within a few minutes." : undefined });
+  };
+  const discardEdits = () => { discardDrafts(); setSelectedIds(new Set()); setEdited(new Set()); };
   const { formatCurrency } = useCurrency();
 
   const kpiItems = mockKPIData
@@ -226,18 +242,21 @@ function CampaignManagerInner() {
   const handleClearAllColumns = () => setHiddenColumns(new Set(currentColumnDefs.map((c) => c.id)));
 
   const handleActiveToggle = (id: string, isActive: boolean) => {
+    markEdited([id]);
     setCampaigns((prev) =>
       prev.map((c) => c.id === id ? { ...c, isActive, status: isActive ? "live" : "paused" } : c)
     );
   };
 
   const handleCampaignUpdate = (id: string, updates: Partial<Campaign>) => {
+    markEdited([id]);
     setCampaigns((prev) =>
       prev.map((c) => c.id === id ? { ...c, ...updates } : c)
     );
   };
 
   const handleBulkUpdate = (update: CampaignBulkUpdate) => {
+    markEdited(Array.from(selectedIds));
     setCampaigns((prev) =>
       prev.map((c) => (selectedIds.has(c.id) ? { ...c, ...(typeof update === "function" ? update(c) : update) } : c))
     );
@@ -268,7 +287,7 @@ function CampaignManagerInner() {
     // Mobile uses the same desktop tables — CSS handles the horizontal
     // scroll + sticky first column. Drill-down detail screens keep their
     switch (activeTab) {
-      case "campaigns": return <CampaignTable campaigns={campaigns} onActiveToggle={handleActiveToggle} onCampaignUpdate={handleCampaignUpdate} showTotalBudget={isWalmart} searchQuery={searchQuery} viewMode={viewMode} onRowClick={(id) => navigate(`/advertising/campaigns/${id}`)} hiddenColumns={hiddenColumns} showDeltas={showDeltas} selectedIds={selectedIds} onSelectionChange={setSelectedIds} />;
+      case "campaigns": return <CampaignTable campaigns={campaigns} onActiveToggle={handleActiveToggle} onCampaignUpdate={handleCampaignUpdate} showTotalBudget={isWalmart} searchQuery={searchQuery} viewMode={viewMode} onRowClick={(id) => guard(() => navigate(`/advertising/campaigns/${id}`))} hiddenColumns={hiddenColumns} showDeltas={showDeltas} selectedIds={selectedIds} onSelectionChange={setSelectedIds} editedIds={edited} />;
       case "ad-groups": return <AdGroupsTable searchQuery={searchQuery} showDeltas={showDeltas} />;
       case "product-ads": return <ProductAdsTable searchQuery={searchQuery} showDeltas={showDeltas} />;
       case "keywords": return <KeywordTargetingTable searchQuery={searchQuery} showDeltas={showDeltas} />;
@@ -294,7 +313,7 @@ function CampaignManagerInner() {
             showAdType
             showFrequency
             showRunButton
-            onRun={() => toast.info("Refreshing data...")}
+            onRun={() => mockRequest()}
             search={{ value: searchQuery, onChange: setSearchQuery, placeholder: `Search ${(tabs.find((t) => t.value === activeTab)?.label ?? "").toLowerCase()}…` }}
           />
 
@@ -336,7 +355,7 @@ function CampaignManagerInner() {
             activeFilters={activeFilters}
             onFiltersChange={setActiveFilters}
             filterFields={FILTER_FIELDS[activeTab] || []}
-            onDownload={() => toast.success("Exporting data as CSV...")}
+            onDownload={() => exportVisibleTable(null, "campaign-manager.csv", "campaigns")}
             showDeltas={showDeltas}
             onShowDeltasChange={setShowDeltas}
             sortableFields={SORTABLE_FIELDS[activeTab] || []}
@@ -353,7 +372,6 @@ function CampaignManagerInner() {
             editActions={activeTab === "campaigns" ? (
               <CampaignBulkActions selectedIds={Array.from(selectedIds)} onBulkUpdate={handleBulkUpdate} />
             ) : undefined}
-            primaryPlacement="search"
             primaryAction={viewMode === "edit"
               ? { label: "Save changes", icon: Check, write: true, onClick: saveEdits, morph: { working: "Saving", done: "Saved", onDone: () => setViewMode("view") } }
               : { label: "Create campaign", write: true, onClick: () => navigate("/advertising/campaign-creator") }}

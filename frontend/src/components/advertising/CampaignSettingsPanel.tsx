@@ -1,3 +1,4 @@
+import { DateField } from "@/components/kit/DatePicker";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -111,11 +112,11 @@ export function CampaignSettingsPanel({ campaign, onSave }: CampaignSettingsPane
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="text-xs">Start Date</Label>
-              <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="h-8 text-sm" />
+              <DateField value={startDate} onChange={setStartDate} className="h-8" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs">End Date</Label>
-              <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="h-8 text-sm" placeholder="No end date" />
+              <DateField value={endDate} onChange={setEndDate} className="h-8" placeholder="No end date" clearable />
             </div>
           </div>
 

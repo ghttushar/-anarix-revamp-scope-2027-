@@ -1,6 +1,7 @@
 import { useState, useMemo, ReactNode } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
+import { SearchField } from "@/components/bars";
 import { Check, Pencil, Trash2, Plus } from "lucide-react";
 import { useTags } from "@/contexts/TagsContext";
 import { cn } from "@/lib/utils";
@@ -71,19 +72,24 @@ export function TagPopover({
             {title}
           </p>
         )}
-        <Input
-          autoFocus
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search the tags to create a tag"
-          className="h-7 text-xs mb-1.5"
+        <div
+          className="mb-1.5"
           onKeyDown={(e) => {
             if (e.key === "Enter" && query.trim() && !exactMatch) {
               e.preventDefault();
               handleCreate();
             }
           }}
-        />
+        >
+          <SearchField
+            size="fill"
+            autoFocus
+            ariaLabel="Search the tags to create a tag"
+            value={query}
+            onChange={setQuery}
+            placeholder="Search the tags to create a tag"
+          />
+        </div>
         {query.trim() && !exactMatch && (
           <button
             onClick={handleCreate}

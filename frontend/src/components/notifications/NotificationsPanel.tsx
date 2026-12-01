@@ -85,7 +85,7 @@ export function NotificationsPanel() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <h4 className="font-medium text-xs text-foreground leading-tight line-clamp-1">{notification.title}</h4>
-                      {!notification.read && <div className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />}
+                      {!notification.read && <div aria-label="New" className="h-1.5 w-1.5 rounded-full bg-highlight shrink-0" />}
                     </div>
                     <p className="mt-0.5 text-2xs text-muted-foreground leading-relaxed line-clamp-2">{notification.description}</p>
                     <span className="mt-1 text-2xs text-muted-foreground/60">{formatTimeAgo(notification.timestamp)}</span>

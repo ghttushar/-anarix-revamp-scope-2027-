@@ -3,6 +3,7 @@ import type { AssigneeOption } from '@legacy/constants/signals/prototype-data';
 import { SparkleIcon, BackArrowIcon, CloseIcon } from './icons';
 import scrollStyles from './alerts-scroll.module.scss';
 import motion from './motion.module.scss';
+import { SearchField } from '@/components/bars';
 
 export const DEFAULT_ASSIGNEES: AssigneeOption[] = [
   { id: 'jiva', name: 'Aan', role: 'AI' },
@@ -52,16 +53,8 @@ export function AssignDropdownList({ assignees, onSelect }: { assignees: Assigne
 
   return (
     <>
-      <div style={{ padding: '4px 4px 8px' }}>
-        <input
-          autoFocus
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onClick={(e) => e.stopPropagation()}
-          placeholder="Search people…"
-          className={motion.focusRing}
-          style={{ width: '100%', padding: '7px 9px', border: '1px solid #e1e3e8', borderRadius: 6, font: '400 11px/1 Inter,sans-serif', color: '#3d424b', outline: 'none' }}
-        />
+      <div style={{ padding: '4px 4px 8px' }} onClick={(e) => e.stopPropagation()}>
+        <SearchField size="fill" autoFocus value={q} onChange={setQ} placeholder="Search people…" />
       </div>
       <div style={{ maxHeight: 200, overflowY: 'auto' }}>
         {filtered.map((a) => (
@@ -113,14 +106,7 @@ export function AssignPopupModal({ assignees, variant = 'overlay', onSelect, onC
           <span style={{ font: '400 12px/1 Inter,sans-serif', color: '#6b6f78' }}>{assignees.length} people</span>
           {variant === 'overlay' && <span onClick={onClose} className={motion.pressable} style={{ display: 'flex', marginLeft: 'auto', cursor: 'pointer', padding: '0 4px' }}><CloseIcon size={13} /></span>}
         </div>
-        <input
-          autoFocus
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search people or role…"
-          className={motion.focusRing}
-          style={{ width: '100%', marginTop: 12, padding: '9px 12px', border: '1px solid #e1e3e8', borderRadius: 7, font: '400 12px/1 Inter,sans-serif', color: '#3d424b', outline: 'none' }}
-        />
+        <SearchField size="fill" className="mt-3" autoFocus value={q} onChange={setQ} placeholder="Search people or role…" />
       </div>
       <div className={scrollStyles.sleekScroll} style={{ overflowY: 'auto', flex: 1, minHeight: 0, padding: '8px' }}>
         {filtered.map((a) => (

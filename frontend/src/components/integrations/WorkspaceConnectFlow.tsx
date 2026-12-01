@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useIntegrations } from "@/contexts/IntegrationsContext";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { WORKSPACE_APPS, WorkspaceStack, type WorkspaceApp } from "./BrandLogos";
 
 /** Connecting is a mock: it waits a moment and the workspace counts as connected. */

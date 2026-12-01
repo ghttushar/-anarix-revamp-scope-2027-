@@ -4,7 +4,7 @@ import { CampaignTypeMark } from "@/components/advertising/CampaignTypeMark";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableTotalsRow } from "@/components/ui/table";
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableTotalsRow, TableFooter } from "@/components/ui/table";
 import { StatusBadge } from "@/components/status/StatusBadge";
 import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
@@ -96,20 +96,6 @@ export function ProductTargetingTable({ searchQuery = "", showDeltas = false }: 
               <SortableTableHead field="roas" {...sp} className={cn("text-right", pc("roas", true))} style={ps("roas")} align="right">ROAS</SortableTableHead>
               <SortableTableHead field="acos" {...sp} className={cn("text-right", pc("acos", true))} style={ps("acos")} align="right">ACOS</SortableTableHead>
             </TableRow>
-            <TableTotalsRow>
-              <TableCell colSpan={2} className="sticky z-10 bg-card">Total ({filteredTargets.length} targets)</TableCell>
-              <TableCell colSpan={7} />
-              <TableCell className="text-right"><TotalCell value={formatNumber(productTargetsTotals.impressions)} metric="impressions" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatNumber(productTargetsTotals.clicks)} metric="clicks" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatPercent(productTargetsTotals.ctr)} metric="ctr" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatNumber(productTargetsTotals.adUnits)} metric="adUnits" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatPercent(productTargetsTotals.cvr)} metric="cvr" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatCurrency(productTargetsTotals.cpc)} metric="cpc" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatCurrency(productTargetsTotals.adSpend)} metric="adSpend" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatCurrency(productTargetsTotals.adSales)} metric="adSales" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={productTargetsTotals.roas.toFixed(2)} metric="roas" /></TableCell>
-              <TableCell className="text-right"><TotalCell value={formatPercent(productTargetsTotals.acos)} metric="acos" /></TableCell>
-            </TableTotalsRow>
           </TableHeader>
           <TableBody>
             {paginatedTargets.map((target) => (
@@ -146,6 +132,22 @@ export function ProductTargetingTable({ searchQuery = "", showDeltas = false }: 
               </TableRow>
             ))}
           </TableBody>
+          <TableFooter data-totals-foot>
+              <TableTotalsRow>
+                <TableCell colSpan={2} className="sticky z-10 bg-card">Total ({filteredTargets.length} targets)</TableCell>
+                <TableCell colSpan={7} />
+                <TableCell className="text-right"><TotalCell value={formatNumber(productTargetsTotals.impressions)} metric="impressions" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatNumber(productTargetsTotals.clicks)} metric="clicks" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatPercent(productTargetsTotals.ctr)} metric="ctr" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatNumber(productTargetsTotals.adUnits)} metric="adUnits" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatPercent(productTargetsTotals.cvr)} metric="cvr" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatCurrency(productTargetsTotals.cpc)} metric="cpc" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatCurrency(productTargetsTotals.adSpend)} metric="adSpend" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatCurrency(productTargetsTotals.adSales)} metric="adSales" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={productTargetsTotals.roas.toFixed(2)} metric="roas" /></TableCell>
+                <TableCell className="text-right"><TotalCell value={formatPercent(productTargetsTotals.acos)} metric="acos" /></TableCell>
+              </TableTotalsRow>
+          </TableFooter>
         </Table>
       </div>
       <TablePagination page={currentPage} pageSize={pageSize} totalItems={filteredTargets.length} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />

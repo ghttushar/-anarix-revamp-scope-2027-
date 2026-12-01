@@ -29,6 +29,8 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
       // Pages ported from anarix-ui (Campaign Creator, Dashboard, Signals) keep their own import tree.
       "@legacy": path.resolve(__dirname, "./src/legacy"),
+      // One toast system: any "sonner" import resolves to the liquid toaster's API (src/lib/toast).
+      sonner: path.resolve(__dirname, "./src/lib/toast/index.ts"),
     },
   },
 }));

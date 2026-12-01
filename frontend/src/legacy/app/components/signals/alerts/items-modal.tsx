@@ -7,6 +7,7 @@ import { deriveSku } from './items-util';
 import { CloseIcon, DownloadIcon } from './icons';
 import motion from './motion.module.scss';
 import tableCompact from './items-table-compact.module.scss';
+import { SearchField } from '@/components/bars';
 
 interface Props {
   items: AlertItem[];
@@ -134,7 +135,7 @@ export function ItemsModal({ items, itemCount, breakdown, onClose, mode = 'view'
         <div style={{ padding: '16px 22px', borderBottom: '1px solid #e6e8ec', display: 'flex', alignItems: 'center', gap: 12, flex: 'none' }}>
           <span style={{ font: '700 15px/1 Inter,sans-serif', color: '#23232d' }}>{title ?? (selecting ? `Choose items · ${actionLabel ?? 'Execute'}` : 'All affected items')}</span>
           <span style={{ font: '400 12px/1 Inter,sans-serif', color: '#6b6f78' }}>{breakdown}</span>
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search ASIN, listing or campaign" className={motion.focusRing} style={{ marginLeft: 'auto', width: 240, padding: '9px 12px', border: '1px solid #e1e3e8', borderRadius: 7, font: '400 12px/1 Inter,sans-serif', outline: 'none' }} />
+          <SearchField className="ml-auto w-60" value={search} onChange={setSearch} placeholder="Search ASIN, listing or campaign" />
           <div style={{ display: 'flex', alignItems: 'center', gap: 5, border: '1px solid #e1e3e8', borderRadius: 7, overflow: 'hidden' }}>
             <span onClick={() => setOp('>')} className={motion.pressable} style={{ padding: '9px 10px', background: op === '>' ? '#e9ecfc' : '#ffffff', font: '700 12px/1 Inter,sans-serif', color: '#3d424b', cursor: 'pointer', transition: 'background 120ms ease-out' }}>{'>'}</span>
             <span onClick={() => setOp('<')} className={motion.pressable} style={{ padding: '9px 10px', background: op === '<' ? '#e9ecfc' : '#ffffff', font: '700 12px/1 Inter,sans-serif', color: '#3d424b', cursor: 'pointer', transition: 'background 120ms ease-out' }}>{'<'}</span>

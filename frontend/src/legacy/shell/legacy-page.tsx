@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Provider } from 'react-redux';
 import '@legacy/scope.css';
-import ToastMessageQueue from '@legacy/app/components/common/toast-message-queue/toast-message-queue';
+import { LegacyToastBridge } from './legacy-toast-bridge';
 import { legacyStore } from '@legacy/redux/store';
 import { LegacyMuiTheme } from './legacy-mui-theme';
 import { LegacySubHeader, LegacySubHeaderProvider } from './legacy-sub-header';
@@ -18,7 +18,7 @@ export function LegacyPage({ children, subHeader = true, fill = false }: { child
       <LegacyMuiTheme>
         <LegacySubHeaderProvider>
           <div className="np-scope np-page" style={fill ? { height: '100%' } : undefined}>
-            <ToastMessageQueue />
+            <LegacyToastBridge />
             {subHeader && <LegacySubHeader />}
             <div style={{ width: '100%', display: 'block', ...(fill ? { height: '100%' } : null) }}>{children}</div>
           </div>

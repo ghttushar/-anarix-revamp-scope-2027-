@@ -128,7 +128,7 @@ export function BarChip<V extends string = string>(props: BarChipProps<V>) {
         {searchable && (
           <div className="mb-1 flex items-center gap-1.5 border-b border-border px-2 pb-1.5 pt-1">
             <Search className="h-3.5 w-3.5 text-muted-foreground" />
-            <input
+            <input aria-label="Search"
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}

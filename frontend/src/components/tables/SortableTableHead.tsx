@@ -1,9 +1,10 @@
 import { ReactNode, CSSProperties, useState } from "react";
 import { TableHead } from "@/components/ui/table";
-import { ArrowUp, ArrowDown, ArrowUpDown, Pin } from "lucide-react";
+import { Pin } from "lucide-react";
+import { SortGlyph } from "./SortGlyph";
 import { cn } from "@/lib/utils";
 import { metricHeadClass } from "@/lib/metricTone";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 const MAX_PINNED_COLUMNS = 3;
 
@@ -46,15 +47,7 @@ export function SortableTableHead({
       )}
       title={isSorted ? (sortDirection === "asc" ? "Sort descending" : "Clear sort") : "Sort ascending"}
     >
-      {isSorted ? (
-        sortDirection === "asc" ? (
-          <ArrowUp className="h-3 w-3 text-primary" />
-        ) : (
-          <ArrowDown className="h-3 w-3 text-primary" />
-        )
-      ) : (
-        <ArrowUpDown className="h-3 w-3" />
-      )}
+      <SortGlyph active={isSorted} dir={sortDirection} />
     </button>
   );
 

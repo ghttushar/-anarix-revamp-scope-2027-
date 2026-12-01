@@ -14,6 +14,9 @@ interface Props {
   placeholder?: string;
   className?: string;
   "aria-label"?: string;
+  id?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean;
 }
 
 /**
@@ -72,6 +75,9 @@ export function ScrubInput({ value, onChange, step = 1, min, max, pxPerStep = 6,
         placeholder={placeholder}
         step={step}
         aria-label={rest["aria-label"]}
+        id={rest.id}
+        aria-describedby={rest["aria-describedby"]}
+        aria-invalid={rest["aria-invalid"]}
         onChange={(e) => onChange(e.target.value === "" ? undefined : parseFloat(e.target.value))}
         className={cn("h-8 pl-6 text-xs tabular-nums transition-colors", dragging && "border-primary/50 ring-2 ring-primary/15")}
       />

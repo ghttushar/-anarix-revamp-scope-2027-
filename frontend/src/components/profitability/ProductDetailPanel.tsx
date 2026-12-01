@@ -165,7 +165,6 @@ export function ProductDetailPanel({ product, isOpen, onClose }: ProductDetailPa
                     >
                       <div className="flex items-center gap-2">
                         {hasChildren && <ChevronRight className={cn("h-3 w-3 text-muted-foreground transition-transform duration-200", isExpanded && "rotate-90")} />}
-                        <span className="pf-dot" />
                         <span className="font-medium text-foreground">{section.label}</span>
                       </div>
                       <span className={cn("font-semibold", section.total >= 0 ? "text-success" : "text-destructive")}>

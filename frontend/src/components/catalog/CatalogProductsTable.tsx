@@ -2,8 +2,7 @@ import { useState } from "react";
 import { Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
-  Table, TableBody, TableCell, TableHeader, TableRow,
-} from "@/components/ui/table";
+  Table, TableBody, TableCell, TableHeader, TableRow, TableTotalsRow, TableFooter } from "@/components/ui/table";
 import { CatalogProduct } from "@/types/catalog";
 import { cn } from "@/lib/utils";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -143,24 +142,26 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
                 <TableCell style={ps("adSpend")} className={cn("text-right", pc("adSpend"))}><NumCell formatted={formatCurrency(product.adSpend)} id={product.id} metric="adSpend" /></TableCell>
               </TableRow>
             ))}
-            <TableRow className="bg-muted font-medium hover:bg-hover">
-              <TableCell className="sticky left-0 z-10 bg-muted font-semibold">Total ({filtered.length} products)</TableCell>
-              <TableCell>-</TableCell>
-              <TableCell>-</TableCell>
-              <TableCell className="text-right text-foreground">{formatNumber(totals.inventoryCount)}</TableCell>
-              <TableCell className="text-right text-foreground">{formatCurrency(totals.inventoryValueCogs)}</TableCell>
-              <TableCell className="text-right text-foreground">{formatCurrency(totals.inventoryValueRetail)}</TableCell>
-              <TableCell className="text-right">-</TableCell>
-              <TableCell className="text-right">-</TableCell>
-              <TableCell className="text-right text-foreground">{formatCurrency(totals.totalSales)}</TableCell>
-              <TableCell className="text-right text-foreground">{formatCurrency(totals.gmv)}</TableCell>
-              <TableCell className="text-right text-foreground">{formatNumber(totals.totalUnits)}</TableCell>
-              <TableCell className="text-right text-foreground">{formatCurrency(totals.refundSales)}</TableCell>
-              <TableCell className="text-right text-foreground">{formatCurrency(totals.cancelledSales)}</TableCell>
-              <TableCell className="text-center">-</TableCell>
-              <TableCell className="text-right text-foreground">{formatCurrency(totals.adSpend)}</TableCell>
-            </TableRow>
           </TableBody>
+          <TableFooter data-totals-foot>
+              <TableTotalsRow>
+                <TableCell className="sticky left-0 z-10 bg-card">Total ({filtered.length} products)</TableCell>
+                <TableCell>-</TableCell>
+                <TableCell>-</TableCell>
+                <TableCell className="text-right text-foreground">{formatNumber(totals.inventoryCount)}</TableCell>
+                <TableCell className="text-right text-foreground">{formatCurrency(totals.inventoryValueCogs)}</TableCell>
+                <TableCell className="text-right text-foreground">{formatCurrency(totals.inventoryValueRetail)}</TableCell>
+                <TableCell className="text-right">-</TableCell>
+                <TableCell className="text-right">-</TableCell>
+                <TableCell className="text-right text-foreground">{formatCurrency(totals.totalSales)}</TableCell>
+                <TableCell className="text-right text-foreground">{formatCurrency(totals.gmv)}</TableCell>
+                <TableCell className="text-right text-foreground">{formatNumber(totals.totalUnits)}</TableCell>
+                <TableCell className="text-right text-foreground">{formatCurrency(totals.refundSales)}</TableCell>
+                <TableCell className="text-right text-foreground">{formatCurrency(totals.cancelledSales)}</TableCell>
+                <TableCell className="text-center">-</TableCell>
+                <TableCell className="text-right text-foreground">{formatCurrency(totals.adSpend)}</TableCell>
+              </TableTotalsRow>
+          </TableFooter>
         </Table>
       </div>
       <TablePagination page={currentPage} pageSize={pageSize} totalItems={filtered.length} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { DisabledReason } from "@/components/kit/DisabledReason";
 import { useNavigate } from "react-router-dom";
 import { Plus, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -157,13 +158,16 @@ export default function ConnectAccounts() {
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-center gap-4">
-            <Button variant="outline" onClick={handleSkip}>
-              Skip for now
-            </Button>
-            <Button onClick={handleContinue} disabled={!hasAccounts}>
-              Continue to Dashboard
-            </Button>
+          <div className="flex flex-col items-center gap-2">
+            <div className="flex items-center justify-center gap-4">
+              <Button variant="outline" onClick={handleSkip}>
+                Skip for now
+              </Button>
+              <Button onClick={handleContinue} disabled={!hasAccounts} aria-describedby={!hasAccounts ? "onb-why" : undefined}>
+                Continue to Dashboard
+              </Button>
+            </div>
+            <DisabledReason id="onb-why" reason={!hasAccounts ? "Connect at least one account to continue — or skip and do it later" : null} />
           </div>
         </div>
       </main>

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { EmptyState } from "@/components/kit/EmptyState";
+import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
@@ -9,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus } from "lucide-react";
 import { trackedKeywords as initialKeywords } from "@/data/mockBrandSOV";
 import { TrackedKeyword } from "@/types/bi";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { Badge } from "@/components/ui/badge";
 
@@ -54,7 +56,7 @@ export default function KeywordTracker() {
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
           searchPlaceholder="Search by keyword..."
-          onDownload={() => toast.success("Exporting keywords...")}
+          onDownload={() => exportVisibleTable(null, "keyword-tracker.csv", "keywords")}
           primaryAction={{ label: "Add keyword", write: true, onClick: () => setIsAddModalOpen(true) }}
         />
 
@@ -72,10 +74,11 @@ export default function KeywordTracker() {
 
 
         {filteredKeywords.length === 0 && (
-          <div className="text-center py-12 text-muted-foreground">
-            <p>No keywords found</p>
-            {searchQuery && <p className="text-sm mt-1">Try adjusting your search query</p>}
-          </div>
+          searchQuery ? (
+            <EmptyState kind="no-results" query={searchQuery} action={{ label: "Clear search", onClick: () => setSearchQuery("") }} />
+          ) : (
+            <EmptyState title="No keywords tracked yet" tip="Track a keyword to watch its rank and share of voice every day." />
+          )
         )}
       </div>
       <AddKeywordModal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} onAdd={handleAddKeyword} />

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
@@ -18,7 +19,7 @@ import { MatchTypePicker } from "@/components/advertising/MatchTypePicker";
 import { cn } from "@/lib/utils";
 import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useMarketplace } from "@/contexts/MarketplaceContext";
 import {
@@ -28,6 +29,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { HoldButton } from "@/components/motion/HoldButton";
+import { AnimatePresence } from "framer-motion";
+import { MotionTableRow, rowMotion, rowToggle } from "@/components/kit/AnimatedList";
+import { TableEmpty } from "@/components/kit/EmptyState";
+import { Field } from "@/components/kit/Field";
+import { DisabledReason } from "@/components/kit/DisabledReason";
+import { removeWithUndo } from "@/lib/undo";
+import { mockRequest } from "@/lib/mockApi";
 
 type AmazonTab = "product-action" | "keyword-negation" | "product-negation" | "history" | "archive";
 type WalmartTab = "keyword-action" | "history" | "archive";
@@ -113,12 +121,22 @@ export default function TargetingActions() {
   const formatNumber = (value: number) => new Intl.NumberFormat("en-US").format(value);
   const formatPercent = (value: number) => `${value.toFixed(2)}%`;
 
-  const handleFetchKeywords = () => { toast.info("Fetching keywords..."); };
-  const handleDownload = () => { toast.success("Exporting targeting data..."); };
-  const handleApplyBid = () => {
-    if (!bidValue) return;
-    toast.success(`Bid adjustment applied: ${bidAction === "set_to" ? "Set to" : bidAction === "increase_pct" ? "Increase by" : "Decrease by"} ${bidValue}${bidAction !== "set_to" ? "%" : ""}`);
-    setBidValue("");
+  const handleFetchKeywords = () => mockRequest();
+  const [applyingBid, setApplyingBid] = useState(false);
+  const handleDownload = () => { exportVisibleTable(null, "targeting-actions.csv", "targets"); };
+  const handleApplyBid = async () => {
+    if (!bidValue || applyingBid) return;
+    setApplyingBid(true);
+    try {
+      await mockRequest();
+      const how = bidAction === "set_to" ? `set to $${bidValue}` : `${bidAction === "increase_pct" ? "raised" : "lowered"} by ${bidValue}%`;
+      toast.success(`Bids ${how}`, { description: `${selectedRowIds.size} target${selectedRowIds.size === 1 ? "" : "s"} updated` });
+      setBidValue("");
+    } catch {
+      toast.error("Bids weren't changed", { description: "The request didn't go through. Try again." });
+    } finally {
+      setApplyingBid(false);
+    }
   };
   const handleAddKeywords = (keywords: any[], _campaignId: string, _adGroupId: string) => {
     toast.success(`Added ${keywords.length} keyword(s) to target campaign`);
@@ -139,18 +157,30 @@ export default function TargetingActions() {
     else setSelectedRowIds(new Set(ids));
   };
 
-  const archiveOne = (id: string) => {
-    setArchivedIds((prev) => { const next = new Set(prev); next.add(id); return next; });
-    toast.success("Moved to Archive");
-  };
+  const termOf = (id: string) => mockTargetingActions.find((a) => a.id === id)?.searchTerm;
+  const archiveOne = (id: string) =>
+    removeWithUndo({
+      label: "Moved to Archive",
+      detail: termOf(id),
+      remove: () => setArchivedIds((prev) => new Set(prev).add(id)),
+      restore: () => setArchivedIds((prev) => { const next = new Set(prev); next.delete(id); return next; }),
+      restoredLabel: "Back in Actions",
+    });
   const unarchiveOne = (id: string) => {
     setArchivedIds((prev) => { const next = new Set(prev); next.delete(id); return next; });
     toast.success("Restored from Archive");
   };
   const archiveSelected = () => {
-    setArchivedIds((prev) => { const next = new Set(prev); selectedRowIds.forEach((id) => next.add(id)); return next; });
-    toast.success(`Archived ${selectedRowIds.size} item(s)`);
-    setSelectedRowIds(new Set());
+    const ids = Array.from(selectedRowIds);
+    removeWithUndo({
+      label: `${ids.length} search term${ids.length === 1 ? "" : "s"} archived`,
+      remove: () => {
+        setArchivedIds((prev) => { const next = new Set(prev); ids.forEach((id) => next.add(id)); return next; });
+        setSelectedRowIds(new Set());
+      },
+      restore: () => setArchivedIds((prev) => { const next = new Set(prev); ids.forEach((id) => next.delete(id)); return next; }),
+      restoredLabel: `${ids.length} search term${ids.length === 1 ? "" : "s"} restored`,
+    });
   };
 
   const hasSelection = selectedRowIds.size > 0;
@@ -205,11 +235,6 @@ export default function TargetingActions() {
             onClear: () => setSelectedRowIds(new Set()),
             actions: (
               <>
-                {activeTab !== "archive" && (
-                  <HoldButton onConfirm={archiveSelected} aria-label="Hold to archive the selected rows">
-                    <Archive /> Archive
-                  </HoldButton>
-                )}
                 <Popover>
                   <PopoverTrigger asChild>
                     <BarIconButton icon={DollarSign} label="Custom bid" />
@@ -225,12 +250,23 @@ export default function TargetingActions() {
                         <SelectItem value="set_to">Set To</SelectItem>
                       </SelectContent>
                     </Select>
-                    <Input type="number" placeholder={bidAction === "set_to" ? "Enter bid value" : "Enter percentage"} value={bidValue} onChange={(e) => setBidValue(e.target.value)} className="h-8 text-xs" step={bidAction === "set_to" ? 0.01 : 1} />
-                    <p className="text-xs text-muted-foreground">Are you sure you want to adjust the budget? This action might affect the spends.</p>
-                    <Button size="sm" className="w-full" onClick={handleApplyBid} disabled={!bidValue}>Apply</Button>
+                    <Field label={bidAction === "set_to" ? "New bid" : "Change by"} hint={bidAction === "set_to" ? "In dollars, e.g. 0.75" : "Percent, e.g. 10"}>
+                      <Input type="number" placeholder={bidAction === "set_to" ? "0.75" : "10"} value={bidValue} onChange={(e) => setBidValue(e.target.value)} className="h-8 text-xs" step={bidAction === "set_to" ? 0.01 : 1} />
+                    </Field>
+                    <p className="prose-ui text-xs text-muted-foreground">Changes the bid on {selectedRowIds.size} selected target{selectedRowIds.size === 1 ? "" : "s"}. Spend follows the new bids from the next auction.</p>
+                    <DisabledReason id="bid-why" reason={!bidValue ? (bidAction === "set_to" ? "Enter the new bid to apply" : "Enter a percentage to apply") : null} />
+                    <Button size="sm" className="w-full" onClick={handleApplyBid} disabled={!bidValue} loading={applyingBid} aria-describedby={!bidValue ? "bid-why" : undefined}>Apply new bids</Button>
                   </div>
                 </PopoverContent>
                 </Popover>
+                {activeTab !== "archive" && (
+                  <>
+                    <span className="mx-1.5 h-4 w-px bg-border" aria-hidden />
+                    <HoldButton onConfirm={archiveSelected} aria-label="Hold to archive the selected rows">
+                      <Archive /> Archive
+                    </HoldButton>
+                  </>
+                )}
               </>
             ),
           }}
@@ -238,7 +274,7 @@ export default function TargetingActions() {
             label: hasSelection ? `Add keyword (${selectedRowIds.size})` : "Add keyword",
             write: true,
             disabled: !hasSelection,
-            hint: hasSelection ? "Add selected search terms as keyword targets" : "Select at least one search term to enable",
+            hint: hasSelection ? undefined : "Select a search term to add it as a keyword",
             onClick: () => setAddKeywordsOpen(true),
           }}
         />
@@ -275,13 +311,14 @@ export default function TargetingActions() {
                   <TableHead className="w-12 text-center">Actions</TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody>
+              <TableBody empty={null}>
+                <AnimatePresence initial={false}>
                 {filteredActions.map((action) => {
                   const acos = action.adSales > 0 ? (action.adSpend / action.adSales) * 100 : 0;
                   const isSelected = selectedRowIds.has(action.id);
                   const isArchived = archivedIds.has(action.id);
                   return (
-                    <TableRow key={action.id} data-state={isSelected ? "selected" : undefined} className={cn("group data-[state=selected]:bg-selected")}>
+                    <MotionTableRow key={action.id} {...rowMotion} data-state={isSelected ? "selected" : undefined} onClick={rowToggle(() => toggleRow(action.id))} className={cn("group cursor-pointer data-[state=selected]:bg-selected")}>
                       <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover group-data-[state=selected]:bg-selected transition-colors">
                         <Checkbox checked={isSelected} onCheckedChange={() => toggleRow(action.id)} aria-label={`Select ${action.searchTerm}`} />
                       </TableCell>
@@ -349,15 +386,20 @@ export default function TargetingActions() {
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
-                    </TableRow>
+                    </MotionTableRow>
                   );
                 })}
+                </AnimatePresence>
                 {filteredActions.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={20} className="h-32 text-center text-muted-foreground">
-                      {activeTab === "archive" ? "No archived items found" : activeTab === "history" ? "No history available" : "No targeting actions found. Try fetching keywords."}
-                    </TableCell>
-                  </TableRow>
+                  searchQuery ? (
+                    <TableEmpty colSpan={20} kind="no-results" query={searchQuery} tip="Try a shorter search term." action={{ label: "Clear search", onClick: () => setSearchQuery("") }} />
+                  ) : activeTab === "archive" ? (
+                    <TableEmpty colSpan={20} title="Nothing archived" tip="Search terms you archive land here, and you can restore them any time." action={{ label: "Back to actions", onClick: () => setActiveTab(defaultTab) }} />
+                  ) : activeTab === "history" ? (
+                    <TableEmpty colSpan={20} title="No history yet" tip="Every keyword you add from a search term is logged here." />
+                  ) : (
+                    <TableEmpty colSpan={20} title="No search terms to act on" tip="Run a fresh fetch for the date range above, or widen it." action={{ label: "Fetch search terms", onClick: () => void handleFetchKeywords() }} />
+                  )
                 )}
               </TableBody>
             </Table>

@@ -4,7 +4,7 @@ import { ILogsData } from '@legacy/interfaces/logs/logs.interface';
 import { convertUtcToTimezoneDate } from '@legacy/utils/datetime.utils';
 import Dialog from '@mui/material/Dialog';
 import { useMemo, useState } from 'react';
-import SearchText from '../../common/search/debounce-search';
+import { SearchField } from '@/components/bars';
 import SecondaryButton from '../../common/secondary-button/secondary-button';
 import styles from './logs-bulk-popup.module.scss';
 
@@ -62,11 +62,10 @@ export default function LogsBulkPopup({
       </div>
 
       <div className={styles.toolbar}>
-        <SearchText
+        <SearchField
           placeholder={`Search ${entity.toLowerCase()}`}
-          height="calc(3.2 * var(--np-rem))"
-          searchText={search}
-          setSearchText={setSearch}
+          value={search}
+          onChange={setSearch}
         />
       </div>
 

@@ -1,3 +1,4 @@
+import { DateField } from "@/components/kit/DatePicker";
 import { useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useActivePanel } from "@/contexts/ActivePanelContext";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 interface CreateCampaignPanelProps {
   onSubmit?: (data: { name: string; type: string; biddingStrategy: string; dailyBudget: number; startDate: string; endDate?: string }) => void;
@@ -94,13 +95,13 @@ export function CreateCampaignPanel({ onSubmit }: CreateCampaignPanelProps) {
 
           <div className="space-y-1.5">
             <Label className="text-xs">Start Date</Label>
-            <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="h-7 text-xs" />
+            <DateField value={startDate} onChange={setStartDate} className="h-7" />
             {errors.startDate && <p className="text-2xs text-destructive">{errors.startDate}</p>}
           </div>
 
           <div className="space-y-1.5">
             <Label className="text-xs">End Date (optional)</Label>
-            <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="h-7 text-xs" />
+            <DateField value={endDate} onChange={setEndDate} className="h-7" />
           </div>
         </div>
       </ScrollArea>

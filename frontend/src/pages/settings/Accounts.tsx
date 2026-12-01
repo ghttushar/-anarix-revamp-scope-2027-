@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { useAccounts, ConnectedAccount } from "@/contexts/AccountContext";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 // Walmart logo
 const WalmartLogo = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" className={className} fill="currentColor">
@@ -147,7 +147,7 @@ export default function Accounts() {
 
   const handleSync = (id: string) => {
     updateAccount(id, { status: "syncing" });
-    toast.info("Syncing account data...");
+    toast.info("Syncing account data…", { description: "This takes a few seconds." });
     
     // Simulate sync
     setTimeout(() => {
@@ -155,7 +155,7 @@ export default function Accounts() {
         status: "connected",
         lastSync: new Date().toISOString()
       });
-      toast.success("Account synced successfully");
+      toast.success("Account synced", { description: "Data is up to date as of just now." });
     }, 2000);
   };
 
@@ -167,7 +167,7 @@ export default function Accounts() {
   const handleConfirmRemove = () => {
     if (accountToDelete) {
       removeAccount(accountToDelete);
-      toast.success("Account disconnected");
+      toast.success("Account disconnected", { description: "Its data stops syncing. Reconnect any time from Accounts." });
       setAccountToDelete(null);
     }
     setDeleteDialogOpen(false);

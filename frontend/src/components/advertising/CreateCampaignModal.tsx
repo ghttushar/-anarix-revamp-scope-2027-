@@ -1,3 +1,4 @@
+import { DateField } from "@/components/kit/DatePicker";
 import { useState } from "react";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
@@ -6,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 interface CreateCampaignModalProps {
   isOpen: boolean;
@@ -49,7 +50,7 @@ export function CreateCampaignModal({ isOpen, onClose, onSubmit }: CreateCampaig
       startDate,
       endDate: endDate || undefined,
     });
-    toast.success("Campaign created successfully");
+    toast.success("Campaign created", { description: `${name.trim()} · ${parseFloat(dailyBudget)} a day, live now` });
     resetForm();
     onClose();
   };
@@ -105,12 +106,12 @@ export function CreateCampaignModal({ isOpen, onClose, onSubmit }: CreateCampaig
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="camp-start" className="text-xs">Start Date</Label>
-              <Input id="camp-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="h-9 text-sm" />
+              <DateField id="camp-start" value={startDate} onChange={setStartDate} className="h-9" />
               {errors.startDate && <p className="text-xs text-destructive">{errors.startDate}</p>}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="camp-end" className="text-xs">End Date (optional)</Label>
-              <Input id="camp-end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="h-9 text-sm" />
+              <DateField id="camp-end" value={endDate} onChange={setEndDate} className="h-9" />
             </div>
           </div>
         </div>

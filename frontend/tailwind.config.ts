@@ -89,6 +89,11 @@ export default {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
         },
+        // Coral: the stand-off accent (pinned bars, floating rims). Not for status, not for primary actions.
+        highlight: {
+          DEFAULT: "hsl(var(--highlight))",
+          soft: "hsl(var(--highlight-soft))",
+        },
         popover: {
           DEFAULT: "hsl(var(--popover))",
           foreground: "hsl(var(--popover-foreground))",
@@ -114,6 +119,14 @@ export default {
         e2: "var(--k-shadow-e2)",
         e3: "var(--k-shadow-e3)",
       },
+      /* One curve for UI transitions (§16). ease-out / ease-in-out are remapped so existing classes follow it too. */
+      transitionTimingFunction: {
+        DEFAULT: "var(--motion-ease)",
+        ui: "var(--motion-ease)",
+        out: "var(--motion-ease)",
+        "in-out": "var(--motion-ease)",
+      },
+      transitionDuration: { press: "160ms" },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",

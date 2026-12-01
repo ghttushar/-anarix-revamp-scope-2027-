@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { usePersistentState } from "@/hooks/usePersistentState";
+import { mockRequest } from "@/lib/mockApi";
+import { exportVisibleTable } from "@/lib/exportCsv";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
@@ -7,7 +10,7 @@ import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { ImpactTable } from "@/components/tables/ImpactTable";
 import { Button } from "@/components/ui/button";
 import { Download, Maximize2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { ImpactDateRangePair } from "@/components/advertising/ImpactDateRangePair";
 import { ImpactMetricMultiSelect } from "@/components/advertising/ImpactMetricMultiSelect";
 import { ImpactLegend, ImpactLineChart } from "@/components/charts/ImpactLineChart";
@@ -38,16 +41,17 @@ export default function ImpactCampaignDetail() {
   const campaign = mockImpactCampaigns.find((c) => c.id === campaignId);
   const data = useMemo(() => mockImpactAdGroups.filter((ag) => ag.campaignId === campaignId), [campaignId]);
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const viewKey = useLocation().pathname; // this view's saved state (§15)
+  const [searchQuery, setSearchQuery] = usePersistentState(`${viewKey}:searchQuery`, "");
   const [selectedMetrics, setSelectedMetrics] = useState<ImpactMetricKey[]>(["adSpend", "adSales"]);
   const [{ previous, impact }, setRanges] = useState(defaultRanges());
-  const [sortField, setSortField] = useState<string | null>(null);
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+  const [sortField, setSortField] = usePersistentState<string | null>(`${viewKey}:sortField`, null);
+  const [sortDirection, setSortDirection] = usePersistentState<"asc" | "desc">(`${viewKey}:sortDirection`, "asc");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   const selectedItems = selectedIds.size > 0 ? data.filter((d) => selectedIds.has(d.id)) : data;
 
-  const handleDownload = () => toast.success("Exporting impact data as CSV...");
+  const handleDownload = () => exportVisibleTable(null, "impact-campaign-detail.csv", "rows");
 
   return (
     <AppLayout>
@@ -59,7 +63,7 @@ export default function ImpactCampaignDetail() {
         <AppTaskbar
           breadcrumbs={[{ label: "Impact Analysis", href: "/advertising/impact" }, { label: campaign?.name ?? "Campaign" }]}
           showRunButton
-          onRun={() => toast.info("Analyzing impact comparison...")}
+          onRun={() => mockRequest()}
         >
           <ImpactDateRangePair previous={previous} impact={impact} onChange={setRanges} />
         </AppTaskbar>

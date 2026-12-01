@@ -1,6 +1,4 @@
-import HoverInfoTooltip from '@legacy/app/components/common/hover-info-tooltip/hover-info-tooltip';
-import { TooltipPlacement } from '@legacy/enums/tooltip-texts.enums';
-import { CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react';
+import { SortGlyph } from '@/components/tables/SortGlyph';
 import { Header, SortDirection } from '@tanstack/react-table';
 import { useCallback } from 'react';
 import styles from '../custom-th.module.scss';
@@ -8,11 +6,12 @@ import styles from '../custom-th.module.scss';
 export interface ColumnSorterProps<T> {
   header: Header<T, unknown>;
   onSortHandler: (e: unknown, sortDirection: SortDirection) => void;
+  /** Kept for callers; every table now shares one sort mark. */
   isNewDesign?: boolean;
 }
 
 export function ColumnSorter<T>(props: ColumnSorterProps<T>) {
-  const { header, onSortHandler, isNewDesign = false } = props;
+  const { header, onSortHandler } = props;
 
   const sortDirection = header.column.getIsSorted();
 
@@ -35,59 +34,18 @@ export function ColumnSorter<T>(props: ColumnSorterProps<T>) {
   );
 
   if (header.column.getCanSort() === false) return <span></span>;
+  // one mark, the app's shared sort glyph: click sorts ascending, again descending
   return (
-    <div
+    <button
+      type="button"
       className={styles.sortIcon}
-      role="group"
-      aria-label="Column sorting controls"
+      style={{ flexDirection: 'row', background: 'none', border: 0, padding: 2, cursor: 'pointer', borderRadius: 4 }}
+      aria-label={sortDirection === 'asc' ? 'Sort descending' : 'Sort ascending'}
+      title={sortDirection === 'asc' ? 'Sort descending' : 'Sort ascending'}
+      onClick={(e) => (sortDirection === 'asc' ? handleDescendingSort(e) : handleAscendingSort(e))}
     >
-      <HoverInfoTooltip
-        title="Sort Ascending"
-        children={
-          <CaretUpIcon
-            className={`${
-              isNewDesign ? styles.newIconStyles : styles.iconStyles
-            } ${
-              sortDirection === 'asc' && !isNewDesign ? styles.activeColor : ''
-            }`}
-            weight={
-              sortDirection === 'asc' && isNewDesign === true ? 'fill' : 'bold'
-            }
-            size={
-              sortDirection === 'asc' && isNewDesign === true
-                ? 'calc(1.3 * var(--np-rem))'
-                : 'calc(1.2 * var(--np-rem))'
-            }
-            onClick={handleAscendingSort}
-            aria-label="Sort column in ascending order"
-          />
-        }
-      />
-
-      <HoverInfoTooltip
-        title="Sort Descending"
-        position={TooltipPlacement.Bottom}
-        children={
-          <CaretDownIcon
-            className={`${
-              isNewDesign ? styles.newIconStyles : styles.iconStyles
-            } ${
-              sortDirection === 'desc' && !isNewDesign ? styles.activeColor : ''
-            }`}
-            weight={
-              sortDirection === 'desc' && isNewDesign === true ? 'fill' : 'bold'
-            }
-            size={
-              sortDirection === 'desc' && isNewDesign === true
-                ? 'calc(1.3 * var(--np-rem))'
-                : 'calc(1.2 * var(--np-rem))'
-            }
-            onClick={handleDescendingSort}
-            aria-label="Sort column in descending order"
-          />
-        }
-      />
-    </div>
+      <SortGlyph active={!!sortDirection} dir={sortDirection || null} className={sortDirection ? undefined : 'opacity-50'} />
+    </button>
   );
 }
 

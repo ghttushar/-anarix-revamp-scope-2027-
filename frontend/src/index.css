@@ -124,6 +124,13 @@
     --caution-400: 40 82% 56%; /* #EBAD33 */
     --caution-500: 33 80% 52%; /* #E78E23 */
     --caution-600: 38 75% 45%; /* #C98A1D */
+    /* Coral (highlight): 4. Aan's own colour (AanMascot CORAL), now the palette's accent: the one warm note against
+       the periwinkle, never a white. Used sparingly to make something stand off the page — a pinned bar, a floating
+       surface's rim in the dark, something new, unsaved edits. Not for status (danger stays the deeper crimson). */
+    --coral-300: 355 87% 88%; /* #FBC4C8 */
+    --coral-400: 355 89% 76%; /* #F88A93 — Aan light */
+    --coral-500: 356 86% 69%; /* #F46D76 — Aan base */
+    --coral-600: 355 83% 65%; /* #F05E6A — Aan deep */
     /* ==== end Periwinkle palette ==== */
     /* Light Mode - Periwinkle System 01 */
     --background: 230 33% 97%; /* #F5F6FA */
@@ -160,6 +167,8 @@
     --muted-foreground: 228 18% 40%; /* #555D78 — darker for better light mode contrast */
 
     --accent: 231 74% 81%; /* #A7AEF2 - Lilac */
+    --highlight: 356 86% 69%; /* #F46D76 - Aan coral (= coral-500): stand-off accent */
+    --highlight-soft: 356 90% 97%; /* #FEF1F2 */
     --accent-foreground: 240 53% 9%;
 
     --destructive: 350 55% 47%; /* #BA3650 - cool crimson, sits with periwinkle (= danger-600) */
@@ -176,6 +185,10 @@
     --ring: 229 65% 57%;
 
     --radius: 0.5rem;
+
+    /* Motion (UI/UX guidelines §16): one curve for related UI transitions, a 160ms press. src/lib/motion.ts mirrors these. */
+    --motion-ease: cubic-bezier(0.65, 0, 0.35, 1);
+    --motion-press: 160ms;
 
     /* Sidebar - Light */
     --sidebar-background: 0 0% 100%;
@@ -229,6 +242,8 @@
     --muted-foreground: 230 20% 64%;
 
     --accent: 231 100% 87%; /* #B8BEFF - Lilac */
+    --highlight: 355 89% 76%; /* #F88A93 - Aan coral, lifted for dark surfaces (= coral-400) */
+    --highlight-soft: 356 32% 17%; /* #391D20 */
     --accent-foreground: 240 12% 8%;
 
     --destructive: 350 62% 62%; /* cool crimson for dark mode */
@@ -288,8 +303,8 @@
     /* Motion */
     --dur-micro: 160ms;
     --dur-ui: 320ms;
-    --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-arrive: var(--motion-ease);   /* was its own curve; every UI transition shares --motion-ease now */
+    --ease-out-soft: var(--motion-ease);
     --field: var(--haze-125);            /* inset well: a clear step below the white sheet, never the canvas */
     --input: var(--haze-125);            /* wells have no outline (border = fill); focus shows the ring */
     --track: var(--haze-125);
@@ -335,7 +350,8 @@
     --control-border: 240 12% 22%;
     --border: 240 12% 18%;
     --k-shadow-e1: 0 1px 0 hsl(240 12% 18%);
-    --k-shadow-e2: 0 12px 28px -10px rgb(0 0 0 / 0.6), 0 0 0 1px hsl(240 12% 20%);
+    --k-shadow-e2: 0 12px 28px -10px rgb(0 0 0 / 0.6), 0 0 0 1px hsl(var(--highlight) / 0.45), 0 0 24px -10px hsl(var(--highlight) / 0.4); /* floating surfaces get the coral rim in the dark */
+    --k-shadow-island: 0 12px 28px -10px rgb(0 0 0 / 0.6), 0 0 0 1px hsl(240 12% 20%); /* the island stays plain until it's picked up */
     --k-shadow-e3: 0 28px 56px -16px rgb(0 0 0 / 0.7), 0 0 0 1px hsl(240 12% 20%);
   }
 }
@@ -1049,7 +1065,7 @@ html[data-view="mobile"] [data-island] {
 /* Toolbar + table share one card: the toolbar is the card's top band, the table its body. */
 [data-kit="pro"] [data-table-toolbar]:has(+ [data-table-frame]) {
   background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-bottom: 0;
-  border-radius: var(--radius) var(--radius) 0 0; padding: 8px 10px 8px 10px;
+  border-radius: var(--radius) var(--radius) 0 0; padding: 8px 10px 14px 10px; /* breathing room above the column labels */
 }
 [data-kit="pro"] [data-table-toolbar] + [data-table-frame] {
   margin-top: 0 !important; border-top-left-radius: 0; border-top-right-radius: 0; border-top-color: hsl(var(--line-2));
@@ -1077,21 +1093,19 @@ html[data-view="mobile"] [data-island] {
   [data-kit="pro"] main [data-chart-card] { animation-delay: 80ms; }
   [data-kit="pro"] main :is([data-table-toolbar], [data-table-frame]) { animation-delay: 110ms; }
   [data-kit="pro"] .pulse-table tbody tr { animation: k-row-in var(--dur-ui) var(--ease-arrive) both; }
-  [data-kit="pro"] .pulse-table tbody tr:nth-child(2) { animation-delay: 15ms; }
-  [data-kit="pro"] .pulse-table tbody tr:nth-child(3) { animation-delay: 30ms; }
-  [data-kit="pro"] .pulse-table tbody tr:nth-child(4) { animation-delay: 45ms; }
-  [data-kit="pro"] .pulse-table tbody tr:nth-child(5) { animation-delay: 60ms; }
-  [data-kit="pro"] .pulse-table tbody tr:nth-child(6) { animation-delay: 75ms; }
-  [data-kit="pro"] .pulse-table tbody tr:nth-child(7) { animation-delay: 90ms; }
-  [data-kit="pro"] .pulse-table tbody tr:nth-child(8) { animation-delay: 105ms; }
-  [data-kit="pro"] .pulse-table tbody tr:nth-child(9) { animation-delay: 120ms; }
-  [data-kit="pro"] .pulse-table tbody tr:nth-child(10) { animation-delay: 135ms; }
-  [data-kit="pro"] .pulse-table tbody tr:nth-child(n+11) { animation-delay: 150ms; }
+  [data-kit="pro"] .pulse-table tbody tr:nth-child(2) { animation-delay: 60ms; }
+  [data-kit="pro"] .pulse-table tbody tr:nth-child(3) { animation-delay: 110ms; }
+  [data-kit="pro"] .pulse-table tbody tr:nth-child(4) { animation-delay: 150ms; }
+  [data-kit="pro"] .pulse-table tbody tr:nth-child(5) { animation-delay: 180ms; }
+  [data-kit="pro"] .pulse-table tbody tr:nth-child(n+6) { animation-delay: 200ms; }
   /* Menus, popovers and selects pop in from their trigger. */
   [data-kit="pro"] [data-radix-popper-content-wrapper] > [data-state="open"]:not(.k-tooltip),
   [data-kit="pro"] [data-radix-popper-content-wrapper] > [data-state="delayed-open"]:not(.k-tooltip) {
-    animation: k-pop-in var(--dur-micro) var(--ease-out-soft) both;
-    transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-popover-content-transform-origin, var(--radix-select-content-transform-origin, top)));
+    animation: k-pop-in var(--dur-micro) var(--motion-ease) both;
+  }
+  /* ...and close back into it: same road in and out. */
+  [data-kit="pro"] [data-radix-popper-content-wrapper] > [data-state="closed"]:not(.k-tooltip) {
+    animation: k-pop-out 120ms var(--motion-ease) both;
   }
 }
 /* Table cards clip to their rounded corners (header and totals fills used to square them off). */
@@ -1102,7 +1116,7 @@ html[data-view="mobile"] [data-island] {
    matches the Anarix set (1.3 on its 16 grid). */
 [data-kit="pro"] svg.lucide { stroke-width: 1.6; }
 /* Floating things are raised (elevation), not outlined. Tooltips are light cards like menus. */
-[data-kit="pro"] .k-island { border-color: transparent; box-shadow: var(--k-shadow-e2); }
+[data-kit="pro"] .k-island { border-color: transparent; box-shadow: var(--k-shadow-island, var(--k-shadow-e2)); }
 [data-kit="pro"] [data-radix-popper-content-wrapper] > :not(.k-tooltip) { border-color: transparent; box-shadow: var(--k-shadow-e2); }
 [data-kit="pro"] [role="dialog"] { border-color: transparent; box-shadow: var(--k-shadow-e3); }
 [data-kit="pro"] .k-tooltip { background: hsl(var(--popover)); color: hsl(var(--foreground)); border-color: transparent; box-shadow: var(--k-shadow-e2); font-size: 0.6722rem; }
@@ -1220,39 +1234,229 @@ html[data-view="mobile"] [data-island] {
 
 /* ---- Theme switch: the "ink" reveal (lib/theme-transition) ----
    During a theme switch <html data-theme-ink="ink|circle|fade"> drives a view transition: the new theme's snapshot
-   is masked by a procedural ink blot (paint(ink-reveal)) spreading from the toggle, over the untouched old one. */
+   is masked by a soft-edged wave spreading from the action island, over the untouched old one. */
 :root { color-scheme: light; }
 .dark { color-scheme: dark; }
 
-@keyframes k-ink { from { --ink-progress: 0; } to { --ink-progress: 1; } }
-@keyframes k-ink-circle {
-  from { clip-path: circle(0px at calc(var(--ink-x) * 1px) calc(var(--ink-y) * 1px)); }
-  to { clip-path: circle(var(--ink-r, 150vmax) at calc(var(--ink-x) * 1px) calc(var(--ink-y) * 1px)); }
+/* The wave: the new theme spreads from the action island in a soft-edged circle (a 28px feather, not a hard or
+   ragged line), quick and eased. --wave-r is a registered <length> so it can animate inside the gradient. */
+@keyframes k-wave { from { --wave-r: 0px; } to { --wave-r: var(--wave-end, 150vmax); } }
+@keyframes k-wave-circle {
+  from { clip-path: circle(0px at var(--wave-x) var(--wave-y)); }
+  to { clip-path: circle(var(--wave-end, 150vmax) at var(--wave-x) var(--wave-y)); }
 }
 
-html[data-theme-ink]::view-transition-old(root),
-html[data-theme-ink]::view-transition-new(root) {
+html[data-theme-wave]::view-transition-old(root),
+html[data-theme-wave]::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-html[data-theme-ink]::view-transition-old(root) { z-index: 1; }
-html[data-theme-ink]::view-transition-new(root) { z-index: 2; }
+html[data-theme-wave]::view-transition-old(root) { z-index: 1; }
+html[data-theme-wave]::view-transition-new(root) { z-index: 2; }
 
-html[data-theme-ink="ink"]::view-transition-new(root) {
-  -webkit-mask-image: paint(ink-reveal);
-  mask-image: paint(ink-reveal);
-  animation: k-ink 1400ms cubic-bezier(0.37, 0, 0.63, 1) both; /* ease-in-out sine: the front sweeps steadily, like the reference */
+html[data-theme-wave="wave"]::view-transition-new(root) {
+  -webkit-mask-image: radial-gradient(circle at var(--wave-x) var(--wave-y), #000 calc(var(--wave-r) - 28px), transparent var(--wave-r));
+  mask-image: radial-gradient(circle at var(--wave-x) var(--wave-y), #000 calc(var(--wave-r) - 28px), transparent var(--wave-r));
+  animation: k-wave 560ms cubic-bezier(0.65, 0, 0.35, 1) both;
 }
-html[data-theme-ink="circle"]::view-transition-new(root) {
-  animation: k-ink-circle 900ms cubic-bezier(0.55, 0.05, 0.25, 1) both;
+html[data-theme-wave="circle"]::view-transition-new(root) {
+  animation: k-wave-circle 560ms cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 /* Reduced motion: a short cross-fade (fade in, don't flash). */
-html[data-theme-ink="fade"]::view-transition-old(root) { animation: 200ms ease-out both k-ink-fade-out; }
-html[data-theme-ink="fade"]::view-transition-new(root) { animation: 200ms ease-out both k-ink-fade-in; }
-@keyframes k-ink-fade-out { to { opacity: 0; } }
-@keyframes k-ink-fade-in { from { opacity: 0; } }
+html[data-theme-wave="fade"]::view-transition-old(root) { animation: 200ms ease-out both k-wave-fade-out; }
+html[data-theme-wave="fade"]::view-transition-new(root) { animation: 200ms ease-out both k-wave-fade-in; }
+@keyframes k-wave-fade-out { to { opacity: 0; } }
+@keyframes k-wave-fade-in { from { opacity: 0; } }
 
 /* While the new state is captured, nothing fades on its own (no staggered "white, then dark"). */
 html.theme-switching *,
 html.theme-switching *::before,
 html.theme-switching *::after { transition: none !important; }
+
+/* ==== UI/UX guidelines: shared helpers ==== */
+/* Menus, popovers, selects, hover cards, context menus and tooltips grow from (and shrink back to) their trigger. */
+[data-radix-popper-content-wrapper] > * {
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-popover-content-transform-origin, var(--radix-select-content-transform-origin, var(--radix-hover-card-content-transform-origin, var(--radix-context-menu-content-transform-origin, var(--radix-tooltip-content-transform-origin, top))))));
+}
+@keyframes k-pop-out { to { opacity: 0; transform: scale(.97) translateY(-3px); } }
+/* Reading width for descriptions, help and settings copy (45–75 characters, line-height 1.6). Not for tables/headings. */
+.prose-ui { max-width: 65ch; line-height: 1.6; }
+/* A missing requirement, pointed at by a disabled button's reason (useRequirementFocus). */
+.k-needs { outline: 2px solid hsl(var(--ring) / 0.55); outline-offset: 2px; border-radius: calc(var(--radius) - 2px); transition: outline-color var(--motion-press) var(--motion-ease); }
+@media (prefers-reduced-motion: reduce) {
+  [data-radix-popper-content-wrapper] > [data-state="closed"] { animation: none !important; }
+}
+
+/* Toasts: the thin time-left line along the card's bottom edge (pauses on hover). */
+@keyframes k-toast-time { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* The page level metric bar, once pinned over scrolling content, lifts off the page: a primary edge and a real shadow,
+   so it never reads as part of the card sliding under it. Specific enough to beat the kit's card shadow. */
+:is([data-kit="pro"], :root) [data-app-taskbar][data-stuck] {
+  /* No outline, no glow. Pinned, the bar sits on a ring of page background (the cards scrolling under it stop 10px
+     short of it on every side) with a soft shadow below: it reads as resting above the page, not part of a card. */
+  border-color: hsl(var(--border));
+  box-shadow:
+    0 0 0 10px hsl(var(--background)),
+    0 -40px 0 10px hsl(var(--background)),
+    0 22px 26px -20px rgb(16 20 60 / 0.38);
+}
+.dark [data-app-taskbar][data-stuck],
+.dark[data-kit="pro"] [data-app-taskbar][data-stuck] {
+  box-shadow:
+    0 0 0 10px hsl(var(--background)),
+    0 -40px 0 10px hsl(var(--background)),
+    0 22px 28px -18px rgb(0 0 0 / 0.85);
+}
+
+/* ==== Tables with totals ====
+   Totals sit in <tfoot data-totals-foot>; while that row is below the fold, Table docks a fixed copy at the bottom of
+   the screen ([data-totals-dock], table-columns.ts) at the Campaign Creator footer's level. */
+.pulse-scroll > table > tfoot[data-totals-foot] { border-top: 0; }
+.pulse-scroll > table > tfoot[data-totals-foot] > tr > td { background: hsl(var(--card)); box-shadow: inset 0 1px 0 hsl(var(--border)); }
+.pulse-scroll > table > tfoot[data-totals-foot] > tr > td:is(.sticky, [style*="sticky"]) { z-index: 13; }
+[data-totals-dock] {
+  position: fixed; bottom: 0; z-index: 40; overflow: hidden; pointer-events: none;
+  background: hsl(var(--card)); border-top: 1px solid hsl(var(--border));
+  box-shadow: 0 -10px 28px -24px rgb(16 20 60 / 0.55);
+  opacity: 0; transform: translateY(100%);
+  transition: opacity 160ms var(--motion-ease), transform 200ms var(--motion-ease);
+}
+.dark [data-totals-dock] { box-shadow: 0 -12px 30px -18px rgb(0 0 0 / 0.8); }
+[data-totals-dock].is-on { opacity: 1; transform: none; pointer-events: auto; }
+[data-totals-dock] > table { border-collapse: collapse; }
+/* the Campaign Creator footer's height: 72px, values centred */
+[data-totals-dock] td { height: 72px; padding-top: 0 !important; padding-bottom: 0 !important; vertical-align: middle !important; background: hsl(var(--card)); box-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) { [data-totals-dock] { transition: opacity 120ms linear; transform: none; } }
+
+/* ==== Table columns (components/ui/table-columns.ts) ==== */
+/* "Going under": once the table scrolls sideways, the last fixed/pinned column casts a soft shadow to its right and
+   gets a hairline edge, so the columns sliding left read as passing underneath it. */
+.pulse-table :is(th, td)[data-sticky-edge]::before {
+  content: ""; position: absolute; top: 0; bottom: 0; right: -14px; width: 14px; pointer-events: none;
+  background: linear-gradient(to right, rgb(16 20 60 / 0.13), rgb(16 20 60 / 0));
+  opacity: 0; transition: opacity 160ms var(--motion-ease);
+}
+.dark .pulse-table :is(th, td)[data-sticky-edge]::before { background: linear-gradient(to right, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0)); }
+.pulse-scroll[data-scrolled-x] > .pulse-table :is(th, td)[data-sticky-edge]::before { opacity: 1; }
+.pulse-scroll[data-scrolled-x] > .pulse-table :is(th, td)[data-sticky-edge] { box-shadow: inset -1px 0 0 hsl(var(--border)); }
+/* pinned and fixed cells sit above the columns that slide under them */
+.pulse-table > tbody > tr > td[data-sticky-edge] { z-index: 11; }
+
+/* Column resize grip: an invisible strip on each header's right edge that shows a line on hover / while dragging. */
+.pulse-table th > [data-col-resize] {
+  position: absolute; top: 0; right: -3px; bottom: 0; width: 7px; z-index: 6; cursor: col-resize; touch-action: none;
+}
+.pulse-table th > [data-col-resize]::after {
+  content: ""; position: absolute; top: 25%; bottom: 25%; left: 3px; width: 1px; border-radius: 1px;
+  background: hsl(var(--border)); opacity: 0; transition: opacity 160ms var(--motion-ease), background-color 160ms;
+}
+.pulse-table th:hover > [data-col-resize]::after { opacity: 1; }
+.pulse-table th > [data-col-resize]:hover::after,
+.pulse-table[data-resizing] th > [data-col-resize]::after { opacity: 1; top: 10%; bottom: 10%; background: hsl(var(--primary)); width: 2px; left: 2.5px; }
+.pulse-table[data-resizing] { cursor: col-resize; user-select: none; }
+
+/* Toasts: in the dark a card-coloured drop disappears into the page, so the liquid and the card get a coral rim and
+   a faint coral glow (the goo filter reads --toast-rim; light mode keeps it borderless). */
+:root { --toast-rim: 0; }
+.dark { --toast-rim: 0.7; }
+.dark [data-toast] { box-shadow: 0 0 0 1px hsl(var(--highlight) / 0.7), 0 0 28px -8px hsl(var(--highlight) / 0.45); }
+
+/* ==== Coral highlight uses (see --highlight) ==== */
+/* Floating surfaces in the dark — menus, popovers, selects, dialogs, sheets, tooltips — get a thin coral rim so they
+   stand off the page instead of melting into it (light mode keeps its shadows). */
+.dark :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], .k-tooltip) {
+  box-shadow: 0 0 0 1px hsl(var(--highlight) / 0.45), 0 0 24px -10px hsl(var(--highlight) / 0.4), 0 18px 40px -18px rgb(0 0 0 / 0.8);
+}
+/* Edit mode: the table's frame takes a coral edge; each campaign with unsaved changes gets a coral bar and tint. */
+[data-table-frame][data-edit-mode] { border-color: hsl(var(--highlight) / 0.5); box-shadow: 0 0 0 3px hsl(var(--highlight) / 0.08); }
+[data-table-toolbar]:has(+ [data-table-frame][data-edit-mode]) { border-color: hsl(var(--highlight) / 0.5) !important; }
+.pulse-table > tbody > tr[data-edited] > td { background-color: hsl(var(--highlight-soft)); }
+.pulse-table > tbody > tr[data-edited] > td:first-child { box-shadow: inset 3px 0 0 hsl(var(--highlight)); }
+/* The action island, picked up: a coral rim and glow while it's being dragged. */
+[data-island][data-dragging] {
+  border-color: hsl(var(--highlight)) !important;
+  box-shadow: 0 0 0 3px hsl(var(--highlight) / 0.18), 0 0 28px -6px hsl(var(--highlight) / 0.5), 0 12px 28px -12px rgb(16 20 60 / 0.35) !important;
+}
+
+/* ==== No pills in tables ====
+   Inside a table, badges and status pills drop their capsule (fill, border, padding, rounding) and read as a quiet
+   coloured label; a status gets a small dot before it. Pills stay fine elsewhere (cards, panels, meta lines). */
+.pulse-table :is(td, th) :is([data-badge], .k-status) {
+  background: none !important; border-width: 0 !important; border-color: transparent !important;
+  padding: 0 !important; height: auto !important; border-radius: 0 !important; box-shadow: none !important;
+  font-weight: 500; gap: 5px;
+}
+/* badges whose only colour came from their fill (white-on-colour variants) take the fill's colour as text */
+.pulse-table :is(td, th) [data-badge][class*="text-primary-foreground"] { color: hsl(var(--primary)) !important; }
+.pulse-table :is(td, th) [data-badge][class*="text-destructive-foreground"] { color: hsl(var(--destructive)) !important; }
+.pulse-table :is(td, th) .k-status::before {
+  content: ""; width: 6px; height: 6px; flex-shrink: 0; border-radius: 9999px; background: currentColor;
+}
+
+/* Number fields: no browser spinner anywhere (it looks different on every OS); our Input draws its own stepper. */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+/* ==== Cursors: one set on every OS (public/cursors, modern shapes; dark on the light theme, light on the dark theme) ====
+   Mapped by role, so every clickable / draggable / resizable / text element gets the same cursor on Windows and Mac.
+   The keyword after each url is the fallback if the image can't load. Inline `cursor:` styles (legacy pages) are
+   caught by the [style*=…] selectors. */
+/* the light theme gets the dark card colour (#1B1B22, white edge); the dark theme the light card colour (#FFF) */
+:root {
+  --cur-default: url("/cursors/light/default.svg") 5 4, default;
+  --cur-pointer: url("/cursors/light/pointer.svg") 4 3, pointer;
+  --cur-text: url("/cursors/light/text.svg") 12 12, text;
+  --cur-grab: url("/cursors/light/grab.svg") 12 12, grab;
+  --cur-grabbing: url("/cursors/light/grabbing.svg") 12 12, grabbing;
+  --cur-move: url("/cursors/light/move.svg") 12 12, move;
+  --cur-col-resize: url("/cursors/light/col-resize.svg") 12 12, col-resize;
+  --cur-row-resize: url("/cursors/light/row-resize.svg") 12 12, row-resize;
+  --cur-nwse-resize: url("/cursors/light/nwse-resize.svg") 12 12, nwse-resize;
+  --cur-nesw-resize: url("/cursors/light/nesw-resize.svg") 12 12, nesw-resize;
+  --cur-not-allowed: url("/cursors/light/not-allowed.svg") 4 3, not-allowed;
+  --cur-progress: url("/cursors/light/progress.svg") 4 3, progress;
+  --cur-zoom-in: url("/cursors/light/zoom-in.svg") 12 12, zoom-in;
+  --cur-help: url("/cursors/light/help.svg") 4 3, help;
+}
+.dark {
+  --cur-default: url("/cursors/dark/default.svg") 5 4, default;
+  --cur-pointer: url("/cursors/dark/pointer.svg") 4 3, pointer;
+  --cur-text: url("/cursors/dark/text.svg") 12 12, text;
+  --cur-grab: url("/cursors/dark/grab.svg") 12 12, grab;
+  --cur-grabbing: url("/cursors/dark/grabbing.svg") 12 12, grabbing;
+  --cur-move: url("/cursors/dark/move.svg") 12 12, move;
+  --cur-col-resize: url("/cursors/dark/col-resize.svg") 12 12, col-resize;
+  --cur-row-resize: url("/cursors/dark/row-resize.svg") 12 12, row-resize;
+  --cur-nwse-resize: url("/cursors/dark/nwse-resize.svg") 12 12, nwse-resize;
+  --cur-nesw-resize: url("/cursors/dark/nesw-resize.svg") 12 12, nesw-resize;
+  --cur-not-allowed: url("/cursors/dark/not-allowed.svg") 4 3, not-allowed;
+  --cur-progress: url("/cursors/dark/progress.svg") 4 3, progress;
+  --cur-zoom-in: url("/cursors/dark/zoom-in.svg") 12 12, zoom-in;
+  --cur-help: url("/cursors/dark/help.svg") 4 3, help;
+}
+html, body, .cursor-default, .cursor-auto { cursor: var(--cur-default); }
+:is(a[href], button, summary, select, label[for], [role="button"], [role="link"], [role="tab"], [role="menuitem"],
+  [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="switch"], [role="checkbox"], [role="radio"],
+  [role="combobox"], [role="slider"], input[type="checkbox"], input[type="radio"], input[type="range"], input[type="color"],
+  input[type="file"], input[type="submit"], input[type="button"], .cursor-pointer),
+[style*="cursor: pointer"], [style*="cursor:pointer"] { cursor: var(--cur-pointer) !important; }
+:is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="submit"]):not([type="button"]),
+  textarea, [contenteditable="true"], [contenteditable=""], .cursor-text),
+[style*="cursor: text"] { cursor: var(--cur-text) !important; }
+/* drag handles: open on hover, closed while dragging */
+:is(.cursor-grab, [data-drag-handle], [aria-roledescription="sortable"], [style*="cursor: grab"]) { cursor: var(--cur-grab) !important; }
+:is(.cursor-grabbing, .active\:cursor-grabbing:active, .cursor-grab:active, [data-drag-handle]:active, [style*="cursor: grabbing"]),
+body:has([data-dragging]), body:has([data-dragging]) * { cursor: var(--cur-grabbing) !important; }
+:is(.cursor-move, [style*="cursor: move"]) { cursor: var(--cur-move) !important; }
+:is(.cursor-col-resize, .cursor-ew-resize, [style*="cursor: col-resize"], [style*="cursor: ew-resize"], [data-col-resize], .pulse-table[data-resizing]),
+.pulse-table[data-resizing] * { cursor: var(--cur-col-resize) !important; }
+:is(.cursor-row-resize, .cursor-ns-resize, [style*="cursor: row-resize"], [style*="cursor: ns-resize"]) { cursor: var(--cur-row-resize) !important; }
+:is(.cursor-nwse-resize, .cursor-se-resize, .cursor-nw-resize, [style*="cursor: nwse-resize"], [style*="cursor: se-resize"]) { cursor: var(--cur-nwse-resize) !important; }
+:is(.cursor-nesw-resize, .cursor-sw-resize, .cursor-ne-resize, [style*="cursor: nesw-resize"]) { cursor: var(--cur-nesw-resize) !important; }
+:is(.cursor-wait, .cursor-progress, [aria-busy="true"]) { cursor: var(--cur-progress) !important; }
+:is(.cursor-zoom-in, [style*="cursor: zoom-in"]) { cursor: var(--cur-zoom-in) !important; }
+:is(.cursor-help) { cursor: var(--cur-help) !important; }
+/* last, so it wins: things you can't use right now */
+:is(:disabled, [aria-disabled="true"], .cursor-not-allowed, [style*="cursor: not-allowed"]) { cursor: var(--cur-not-allowed) !important; }

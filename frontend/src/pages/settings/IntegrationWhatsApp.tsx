@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { DisabledReason } from "@/components/kit/DisabledReason";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,7 +13,7 @@ import { ServiceSelector } from "@/components/integrations/ServiceSelector";
 import { AccountSelector } from "@/components/integrations/AccountSelector";
 import { WhatsAppPurposeInfo } from "@/components/integrations/WhatsAppPurposeInfo";
 import { WhatsAppLogo } from "@/components/integrations/WhatsAppLogo";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 const COUNTRY_CODES = [
   { code: "+91", label: "🇮🇳 India (+91)" },
@@ -139,6 +140,12 @@ export function IntegrationWhatsAppFlow({ open, onOpenChange, editId }: Props) {
     }
   };
 
+  const [phoneTouched, setPhoneTouched] = useState(false);
+  const why =
+    step === "phone" ? (phone.length === 0 ? "Enter your WhatsApp number to get a code" : "Enter 7–15 digits to continue")
+    : step === "otp" ? (otp.length < 6 ? "Enter the 6-digit code to verify" : "That code doesn't match — check the message and try again")
+    : step === "services" ? "Pick at least one alert to send to WhatsApp"
+    : "Choose at least one account to finish";
   const canContinue =
     (step === "phone" && phoneValid) ||
     (step === "otp" && otp.length === 6 && otp === CORRECT_OTP) ||
@@ -199,17 +206,21 @@ export function IntegrationWhatsAppFlow({ open, onOpenChange, editId }: Props) {
                     </Select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Phone number</Label>
+                    <Label htmlFor="wa-phone" className="text-xs">Phone number</Label>
                     <Input
+                      id="wa-phone"
                       inputMode="numeric"
                       placeholder="9876543210"
                       value={phone}
+                      onBlur={() => setPhoneTouched(true)}
+                      aria-invalid={phoneTouched && phone.length > 0 && !phoneValid ? true : undefined}
+                      aria-describedby={phoneTouched && phone.length > 0 && !phoneValid ? "wa-phone-error" : undefined}
                       onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 15))}
                     />
                   </div>
                 </div>
-                {phone.length > 0 && !phoneValid && (
-                  <p className="text-xs text-destructive">Enter 7–15 digits.</p>
+                {phoneTouched && phone.length > 0 && !phoneValid && (
+                  <p id="wa-phone-error" className="text-xs text-destructive">Enter 7–15 digits, without the country code.</p>
                 )}
                 <WhatsAppPurposeInfo />
               </div>
@@ -283,7 +294,8 @@ export function IntegrationWhatsAppFlow({ open, onOpenChange, editId }: Props) {
           >
             {step === "phone" ? "Cancel" : "Back"}
           </Button>
-          <Button onClick={goNext} disabled={!canContinue}>
+          <DisabledReason id="wa-why" className="ml-auto" reason={canContinue ? null : why} />
+          <Button onClick={goNext} disabled={!canContinue} aria-describedby={canContinue ? undefined : "wa-why"}>
             {step === "phone" && "Send code"}
             {step === "otp" && "Verify"}
             {step === "services" && "Continue"}

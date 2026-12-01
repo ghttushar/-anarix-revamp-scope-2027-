@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { usePersistentState } from "@/hooks/usePersistentState";
+import { mockRequest } from "@/lib/mockApi";
+import { exportVisibleTable } from "@/lib/exportCsv";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { AddProductAdsPanel } from "@/components/advertising/AddProductAdsPanel";
 import { AdGroupSettingsPanel } from "@/components/advertising/AdGroupSettingsPanel";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -19,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Play, Plus } from "lucide-react";
 import { useFilter } from "@/contexts/FilterContext";
 import { useActivePanel } from "@/contexts/ActivePanelContext";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 type TabValue = "product-ads" | "keywords" | "search-terms";
 
 const tabs = [
@@ -34,10 +37,11 @@ export default function AdGroupDetail() {
   const navigate = useNavigate();
   const { adType } = useFilter();
   const { setDataPanel } = useActivePanel();
-  const [activeTab, setActiveTab] = useState<TabValue>("product-ads");
-  const [searchQuery, setSearchQuery] = useState("");
+  const viewKey = useLocation().pathname; // this view's saved state (§15)
+  const [activeTab, setActiveTab] = usePersistentState<TabValue>(`${viewKey}:activeTab`, "product-ads");
+  const [searchQuery, setSearchQuery] = usePersistentState(`${viewKey}:searchQuery`, "");
   const [showImpact, setShowImpact] = useState(false);
-  const [showDeltas, setShowDeltas] = useState(false);
+  const [showDeltas, setShowDeltas] = usePersistentState(`${viewKey}:showDeltas`, false);
 
   const campaign = mockCampaigns.find((c) => c.id === campaignId);
   const adGroup = mockAdGroups.find((ag) => ag.id === adGroupId);
@@ -74,7 +78,7 @@ export default function AdGroupDetail() {
               { label: campaignName, href: `/advertising/campaigns/${campaignId}` },
               { label: adGroupName },
             ]}
-            showDateRange showFrequency showRunButton onRun={() => toast.info("Refreshing data...")} />
+            showDateRange showFrequency showRunButton onRun={() => mockRequest()} />
 
           {adGroup && <AdGroupInfoCard adGroup={adGroup} />}
 
@@ -90,7 +94,7 @@ export default function AdGroupDetail() {
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder={`Search ${activeTab.replace("-", " ")}...`}
-            onDownload={() => toast.success("Exporting data as CSV...")}
+            onDownload={() => exportVisibleTable(null, "ad-group-detail.csv", "product ads")}
             showDeltas={showDeltas}
             onShowDeltasChange={setShowDeltas}
             primaryAction={activeTab === "product-ads" ? { label: "Add product ad", onClick: () => setDataPanel("addProductAd") } : undefined}

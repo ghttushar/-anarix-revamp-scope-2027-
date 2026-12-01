@@ -17,7 +17,7 @@ import { StatusBadge } from "@/components/status/StatusBadge";
 import { DeltaBadge } from "@/components/ui/delta-badge";
 import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { InlineKPIStrip } from "@/components/advertising/InlineKPIStrip";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableTotalsRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableTotalsRow, TableFooter } from "@/components/ui/table";
 import { useTheme } from "@/contexts/ThemeContext";
 import { originFromEvent } from "@/lib/theme-transition";
 import { cn } from "@/lib/utils";
@@ -173,7 +173,7 @@ export default function Kit() {
               <Spec label="search" className="w-full">
                 <div className="relative w-full">
                   <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-                  <Input placeholder="Search campaigns…" className="h-[var(--k-control-h)] pl-8 text-xs" />
+                  <Input aria-label="Search campaigns" placeholder="Search campaigns…" className="h-[var(--k-control-h)] pl-8 text-xs" />
                 </div>
               </Spec>
               <Spec label="text field · focus" className="w-full"><Input defaultValue="Brand Awareness Q1" className="h-[var(--k-control-h)] text-xs ring-2 ring-ring ring-offset-0" /></Spec>
@@ -215,9 +215,6 @@ export default function Kit() {
                   <TableRow className="bg-card hover:bg-card">
                     <TableHead>Status</TableHead><TableHead>Campaign</TableHead><TableHead className="text-right">Spend</TableHead><TableHead className="text-right">Sales</TableHead><TableHead className="text-right">ROAS</TableHead>
                   </TableRow>
-                  <TableTotalsRow>
-                    <TableCell colSpan={2}>Total (3 campaigns)</TableCell><TableCell className="text-right">$5,118.85</TableCell><TableCell className="text-right">$21,909.87</TableCell><TableCell className="text-right">4.28</TableCell>
-                  </TableTotalsRow>
                 </TableHeader>
                 <TableBody>
                   {[["live", "Brand Awareness · Q1 2026", "$2,847.32", "$12,453.87", "4.37"], ["paused", "Summer Sale Campaign", "$1,523.45", "$5,678.90", "3.73"], ["out_of_budget", "Competitor Targeting", "$748.08", "$3,777.10", "5.05"]].map(([st, name, sp, sa, ro]) => (
@@ -228,6 +225,11 @@ export default function Kit() {
                     </TableRow>
                   ))}
                 </TableBody>
+                <TableFooter data-totals-foot>
+                    <TableTotalsRow>
+                      <TableCell colSpan={2}>Total (3 campaigns)</TableCell><TableCell className="text-right">$5,118.85</TableCell><TableCell className="text-right">$21,909.87</TableCell><TableCell className="text-right">4.28</TableCell>
+                    </TableTotalsRow>
+                </TableFooter>
               </Table>
             </div>
           </Zone>

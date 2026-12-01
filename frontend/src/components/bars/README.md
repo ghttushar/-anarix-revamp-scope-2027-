@@ -41,13 +41,13 @@ The live reference, captured from the running app, is `public/design-inventory/b
 (`data-table-frame`), it becomes that card's top band: toolbar and table share one card (CSS adjacency, no props).
 
 ```
-[view] [🔍 Search]   or   [n selected · Clear · actions]   ·····   [Primary] | [ ✎ Edit | Δ Delta  ⇅ Group  ⏷ Filter  ▥ Columns | ⤒ Upload  ⤓ Export ]
+[Primary] [view] [🔍 Search]   or   [Primary] [n selected · Clear · actions]   ·····   [ ✎ Edit | Δ Delta  ⇅ Group  ⏷ Filter  ▥ Columns | ⤒ Upload  ⤓ Export ]
 ```
 
 **Search** is a magnifier that opens into a field (Esc or leaving it empty closes it; a query keeps it open). The
 page's long description goes in `searchPlaceholder` and shows as the tooltip; the field itself says "Search…".
 
-**The primary action** (Create / Add / Save) comes first on the right. **The actions** follow in one grouped strip
+**The primary action** (Create / Add / Save) sits at the far left, away from the table tools. **The actions** sit on the right in one grouped strip as icons only, in a magnify dock (`components/motion/MagnifyDock`): the tool under the pointer swells and the glide tooltip names it
 (`.k-group`), each an icon with a short visible name (`BarIconButton name=`) and a tooltip, using the Anarix icons
 (`components/icons`). They always come in this order (`TABLE_TOOLBAR_ORDER`):
 
@@ -62,7 +62,7 @@ A table only switches an action on or off. It never reorders them or adds its ow
 **Slots:**
 
 - `view` is a segmented switch before the search, such as Products | Orders.
-- `primaryAction` is the first thing on the right side (before the named actions): Create campaign, Add keyword and so on.
+- `primaryAction` is the first thing on the left side (before the view and search): Create campaign, Add keyword and so on. It stays there in edit and selection modes.
 - `selection` takes over the left zone while rows are selected: the count, Clear and actions on the selection. Those
   actions are `BarIconButton`s.
 

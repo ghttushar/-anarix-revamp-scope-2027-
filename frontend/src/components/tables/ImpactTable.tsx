@@ -66,8 +66,8 @@ export function ImpactTable({ data, searchQuery = "", selectedIds, onSelectionCh
         <span className="text-2xs text-muted-foreground/40">→</span>
         <span className="font-medium text-foreground">{fmtVal(impact, format)}</span>
         <span className={cn(
-          "inline-flex items-center gap-0.5 text-xs font-medium rounded-full px-1.5 py-0.5",
-          isNeutral ? "text-muted-foreground bg-muted" : isPositive ? "text-success bg-success/10" : "text-destructive bg-destructive/10"
+          "inline-flex items-center gap-0.5 text-xs font-medium",
+          isNeutral ? "text-muted-foreground" : isPositive ? "text-success" : "text-destructive"
         )}>
           {!isNeutral && (isPositive ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
           {Math.abs(delta).toFixed(1)}%

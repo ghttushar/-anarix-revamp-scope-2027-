@@ -1,13 +1,15 @@
 // @ts-nocheck -- ported verbatim from the source repo, which uses looser TS settings
+import { removeWithUndo } from '@/lib/undo';
 import { Fragment, memo, useCallback, useMemo, useRef, useState } from 'react';
 import { GroupCell, GroupHint } from './step-product-groups';
 import GroupLayer, { type GroupLayerHandle } from './group-layer';
 import { createGroup, groupIndex, groupNameIdeas, moveProducts, suggestGroupName } from '../product-groups';
 import { type CcDraft, type CcProduct, type ProductGroup } from '../campaign-creator.types';
 import {
-  BAD, BORDER, BRAND, BRAND_LINE, BRAND_TINT, Checkbox, ChevronRightIcon, FONT, GOOD, HAIR, RowCheck, SearchIcon,
+  BAD, BORDER, BRAND, BRAND_LINE, BRAND_TINT, Checkbox, ChevronRightIcon, FONT, GOOD, HAIR, RowCheck,
   StepHeading, SURFACE_MUTED, TextButton, TEXT_FAINT, TEXT_MUTED, TEXT_PRIMARY,
 } from '../campaign-creator-ui';
+import { SearchField } from '@/components/bars';
 import { Panel } from '../ccd-design';
 import DateRangeSelect, { DEFAULT_RANGE, daysIn, type DateRange } from './date-range';
 
@@ -130,16 +132,9 @@ function FilterButton({ filters, onChange }: { filters: Filters; onChange: (f: F
 /** The search for a panel. Compact, it sits in the toolbar beside Filter at the height of the tool buttons. */
 function SearchBox({ value, onChange, label, compact }: { value: string; onChange: (v: string) => void; label: string; compact?: boolean }) {
   return (
-    <label style={compact ? { position: 'relative', display: 'block', flex: '0 1 220px', minWidth: 140 } : { position: 'relative', display: 'block', marginBottom: 18 }}>
-      <span style={{ position: 'absolute', left: compact ? 10 : 12, top: 0, bottom: 0, display: 'flex', alignItems: 'center' }}><SearchIcon /></span>
-      <input
-        className="ccd-input" value={value} onChange={(e) => onChange(e.target.value)} placeholder="Search ASIN/Title" aria-label={label}
-        style={{
-          width: '100%', boxSizing: 'border-box', padding: compact ? '0 10px 0 31px' : '10px 12px 10px 34px', height: compact ? 31 : undefined,
-          border: `1px solid ${BORDER}`, borderRadius: 8, font: `400 ${compact ? 12.5 : 13}px/1.2 ${FONT}`, color: TEXT_PRIMARY, outline: 'none', background: '#ffffff',
-        }}
-      />
-    </label>
+    <div style={compact ? { display: 'flex', flex: '0 1 220px', minWidth: 140 } : { display: 'flex', marginBottom: 18 }}>
+      <SearchField size="fill" value={value} onChange={onChange} placeholder="Search ASIN/Title" ariaLabel={label} />
+    </div>
   );
 }
 
@@ -416,8 +411,17 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
   }
   function clearAdded() {
     const drop = stagedRemove.size > 0 ? stagedRemove : new Set(draft.productIds);
-    onChange({ productIds: draft.productIds.filter((id) => !drop.has(id)) });
-    setStagedRemove(new Set());
+    const before = draft.productIds;
+    // Reversible, so no confirm — just an Undo that puts every product back where it was (§23).
+    removeWithUndo({
+      label: `${drop.size.toLocaleString()} product${drop.size === 1 ? '' : 's'} removed from the plan`,
+      remove: () => {
+        onChange({ productIds: before.filter((id) => !drop.has(id)) });
+        setStagedRemove(new Set());
+      },
+      restore: () => onChange({ productIds: before }),
+      restoredLabel: 'Products back in the plan',
+    });
   }
 
   // Each recommended group with the eligible products (and their variations) that fit it; groups with none are left out.

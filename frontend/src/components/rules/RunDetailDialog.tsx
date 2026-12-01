@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
-import { ArrowRight, ChevronRight, Download, Search, X } from "lucide-react";
+import { ArrowRight, ChevronRight, Download, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SortableTableHead } from "@/components/tables/SortableTableHead";
 import { TablePagination } from "@/components/tables/TablePagination";
-import { BarChip, BarSegmented } from "@/components/bars";
+import { BarChip, BarSegmented, SearchField } from "@/components/bars";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
@@ -189,19 +189,16 @@ export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {
 
             {/* Toolbar: search, status segments, entity type, grouping, export. */}
             <div className="flex flex-wrap items-center gap-2 border-b border-border px-6 py-2.5">
-              <div className="relative h-[var(--k-control-h)] w-60">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setPage(1);
-                  }}
-                  placeholder="Search entity name or ID…"
-                  aria-label="Search entities"
-                  className="h-full w-full rounded-md border border-control-border bg-control pl-8 pr-2 text-xs outline-none placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
-                />
-              </div>
+              <SearchField
+                className="w-60"
+                value={query}
+                onChange={(v) => {
+                  setQuery(v);
+                  setPage(1);
+                }}
+                placeholder="Search entity name or ID…"
+                ariaLabel="Search entities"
+              />
               <BarSegmented<StatusFilter>
                 value={status}
                 onChange={(v) => {

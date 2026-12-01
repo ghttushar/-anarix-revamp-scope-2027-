@@ -1,4 +1,5 @@
-import { CalendarBlankIcon, CaretDownIcon, CheckIcon, MagnifyingGlassIcon, type Icon } from '@phosphor-icons/react';
+import { CalendarBlankIcon, CaretDownIcon, CheckIcon, type Icon } from '@phosphor-icons/react';
+import { SearchField } from '@/components/bars';
 import { useMemo, useRef, useState } from 'react';
 import { Floating, Segmented } from '../../controls';
 import type { Option } from '../../dashboard.types';
@@ -32,11 +33,7 @@ function PickerPanel({ items, groups, value, onPick }: {
 
   return (
     <div className={styles.rcPicker}>
-      <label className={styles.rcSearch}>
-        <MagnifyingGlassIcon size={14} />
-        {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search" />
-      </label>
+      <SearchField size="fill" autoFocus value={q} onChange={setQ} placeholder="Search" ariaLabel="Search" />
       {groups.length > 1 && !q && (
         <div className={styles.rcPickerTabs}><Segmented value={group} options={groups} onChange={setGroup} label="Type" /></div>
       )}

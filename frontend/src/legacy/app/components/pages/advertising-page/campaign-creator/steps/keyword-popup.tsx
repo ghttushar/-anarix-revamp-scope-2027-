@@ -4,7 +4,8 @@ import {
   ASIN_PATTERN, KEYWORD_LIMIT, MIN_KEYWORD_BID, NEGATIVE_KEYWORD_LIMIT, NEGATIVE_PRODUCT_LIMIT, PRODUCT_TARGET_LIMIT,
   type CcCampaign, type KeywordMatch, type Marketplace, type NegativeMatch, type ProductTargetMatch,
 } from '../campaign-creator.types';
-import { Checkbox, InfoIcon, Radio, SearchIcon } from '../campaign-creator-ui';
+import { Checkbox, InfoIcon, Radio } from '../campaign-creator-ui';
+import { SearchField } from '@/components/bars';
 import { NumField } from './preview-cells';
 import { canTake, type KeywordLists, type ListKind } from './plan-campaigns';
 
@@ -327,10 +328,7 @@ export default function KeywordPopup({ campaigns, marketplace, onAdd, onClose }:
               <div className="ccd-kw-ph">
                 <h3>{tabDef.heading}<b className="ccd-num">{total.toLocaleString()}</b></h3>
                 <div className="ccd-kw-tools">
-                  <label className="ccd-kw-search">
-                    <SearchIcon size={14} />
-                    <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search" aria-label={`Search ${tabDef.tab.toLowerCase()}`} />
-                  </label>
+                  <SearchField className="w-[180px]" value={search} onChange={setSearch} placeholder="Search" ariaLabel={`Search ${tabDef.tab.toLowerCase()}`} />
                   <button type="button" className="ccd-kw-clearall" disabled={total === 0} onClick={clearAll}><TrashIcon size={14} />Clear all</button>
                 </div>
               </div>

@@ -2,15 +2,22 @@ import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { CampaignTypeMark } from "@/components/advertising/CampaignTypeMark";
 import { StepFooter } from "@/components/kit";
-import { Input } from "@/components/ui/input";
+import { SearchField } from "@/components/bars";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Search, Filter, Plus, Trash2, X } from "lucide-react";
+import { Filter, Plus, Trash2, X } from "lucide-react";
 import { mockCampaigns } from "@/data/mockCampaigns";
 import { Campaign } from "@/types/campaign";
 import { cn } from "@/lib/utils";
 import { HoldButton } from "@/components/motion/HoldButton";
+import { AnimatePresence, motion } from "framer-motion";
+import { itemMotion } from "@/components/kit/AnimatedList";
+import { EmptyState } from "@/components/kit/EmptyState";
+import { DisabledReason, useRequirementFocus } from "@/components/kit/DisabledReason";
+import { StepIndicator } from "@/components/kit/StepIndicator";
+import { removeWithUndo } from "@/lib/undo";
+import { mockRequest } from "@/lib/mockApi";
 
 interface RuleCampaignSelectorProps {
   onBack: () => void;
@@ -88,14 +95,21 @@ export function RuleCampaignSelector({ onBack, onSaveDraft: _onSaveDraft, onAppl
     setSelectedLeft(new Set());
   };
 
-  const removeSelected = () => {
-    setAddedIds((prev) => {
-      const next = new Set(prev);
-      selectedRight.forEach((id) => next.delete(id));
-      return next;
+  const nameOf = (id: string) => mockCampaigns.find((c) => c.id === id)?.name;
+  // Removing is reversible: do it, and offer Undo (§23).
+  const removeIds = (ids: string[]) =>
+    removeWithUndo({
+      label: ids.length === 1 ? "Campaign removed" : `${ids.length} campaigns removed`,
+      detail: ids.length === 1 ? nameOf(ids[0]) : undefined,
+      remove: () => {
+        setAddedIds((prev) => { const next = new Set(prev); ids.forEach((id) => next.delete(id)); return next; });
+        setSelectedRight((prev) => { const next = new Set(prev); ids.forEach((id) => next.delete(id)); return next; });
+      },
+      restore: () => setAddedIds((prev) => { const next = new Set(prev); ids.forEach((id) => next.add(id)); return next; }),
+      restoredLabel: ids.length === 1 ? "Campaign added back" : `${ids.length} campaigns added back`,
     });
-    setSelectedRight(new Set());
-  };
+  const removeSelected = () => removeIds(Array.from(selectedRight));
+  const point = useRequirementFocus();
 
   const typeBadge = (type: Campaign["type"]) => (
     <CampaignTypeMark type={type} />
@@ -104,7 +118,8 @@ export function RuleCampaignSelector({ onBack, onSaveDraft: _onSaveDraft, onAppl
   return (
     <div className="space-y-4">
       {/* Header bar (Back lives in the footer, as in the Campaign Creator) */}
-      <div className="flex items-center justify-end">
+      <div className="flex items-center justify-between gap-4">
+        <StepIndicator current={2} total={2} label="Choose campaigns" className="w-56" />
         <span className="text-xs text-muted-foreground">
           Applying rule: <span className="font-medium text-foreground">{ruleName || "Untitled Rule"}</span>
         </span>
@@ -119,28 +134,30 @@ export function RuleCampaignSelector({ onBack, onSaveDraft: _onSaveDraft, onAppl
               <h3 className="font-heading text-sm font-semibold text-foreground">All Campaigns</h3>
               <Badge variant="secondary" className="text-xs">{availableCampaigns.length}</Badge>
             </div>
-            <Button
-              variant="default"
-              size="sm"
-              className="h-7 text-xs gap-1"
-              onClick={addSelected}
-              disabled={selectedLeft.size === 0}
-            >
-              <Plus className="h-3 w-3" />
-              Add ({selectedLeft.size})
-            </Button>
+            <div className="flex items-center gap-2">
+              <DisabledReason id="rcs-add-why" reason={selectedLeft.size === 0 && availableCampaigns.length > 0 ? "Tick campaigns to add them" : null} />
+              <Button
+                variant="default"
+                size="sm"
+                className="h-7 text-xs gap-1"
+                onClick={addSelected}
+                disabled={selectedLeft.size === 0}
+                aria-describedby={selectedLeft.size === 0 ? "rcs-add-why" : undefined}
+              >
+                <Plus className="h-3 w-3" />
+                Add{selectedLeft.size > 0 ? ` (${selectedLeft.size})` : ""}
+              </Button>
+            </div>
           </div>
 
           <div className="px-4 pb-2 space-y-2">
-            <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-              <Input
-                placeholder="Search by Campaign name / ID"
-                value={leftSearch}
-                onChange={(e) => setLeftSearch(e.target.value)}
-                className="h-8 pl-8 text-xs"
-              />
-            </div>
+            <SearchField
+              size="fill"
+              ariaLabel="Search all campaigns"
+              placeholder="Search by Campaign name / ID"
+              value={leftSearch}
+              onChange={setLeftSearch}
+            />
             <div className="inline-flex items-center rounded-md border border-border p-0.5 text-2xs">
               {(["active", "all"] as const).map((opt) => (
                 <button
@@ -174,10 +191,13 @@ export function RuleCampaignSelector({ onBack, onSaveDraft: _onSaveDraft, onAppl
 
           <ScrollArea className="flex-1 max-h-[400px]">
             {availableCampaigns.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-                <Search className="h-5 w-5 mb-2" />
-                <p className="text-xs">No campaigns found</p>
-              </div>
+              leftSearch ? (
+                <EmptyState compact kind="no-results" query={leftSearch} tip="Try part of the name, or the campaign ID." action={{ label: "Clear search", onClick: () => setLeftSearch("") }} />
+              ) : statusFilter === "active" ? (
+                <EmptyState compact kind="filtered" title="No active campaigns left" tip="Every active campaign is already added. Show paused ones too?" action={{ label: "Show all", onClick: () => setStatusFilter("all") }} />
+              ) : (
+                <EmptyState compact title="Every campaign is added" tip="All your campaigns are on the right." />
+              )
             ) : (
               availableCampaigns.map((campaign) => (
                 <div
@@ -222,15 +242,13 @@ export function RuleCampaignSelector({ onBack, onSaveDraft: _onSaveDraft, onAppl
           </div>
 
           <div className="px-4 pb-2 space-y-2">
-            <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-              <Input
-                placeholder="Search by Campaign name / ID"
-                value={rightSearch}
-                onChange={(e) => setRightSearch(e.target.value)}
-                className="h-8 pl-8 text-xs"
-              />
-            </div>
+            <SearchField
+              size="fill"
+              ariaLabel="Search added campaigns"
+              placeholder="Search by Campaign name / ID"
+              value={rightSearch}
+              onChange={setRightSearch}
+            />
           </div>
 
           {/* Column header */}
@@ -245,16 +263,16 @@ export function RuleCampaignSelector({ onBack, onSaveDraft: _onSaveDraft, onAppl
 
           <ScrollArea className="flex-1 max-h-[400px]">
             {addedCampaigns.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-                <div className="h-8 w-8 rounded-lg bg-muted/70 flex items-center justify-center mb-2">
-                  <Filter className="h-4 w-4" />
-                </div>
-                <p className="text-xs">No campaigns added yet</p>
-                <p className="text-2xs mt-0.5">Select campaigns from the left to add them</p>
-              </div>
+              rightSearch ? (
+                <EmptyState compact kind="no-results" query={rightSearch} action={{ label: "Clear search", onClick: () => setRightSearch("") }} />
+              ) : (
+                <EmptyState compact icon={<Filter className="h-5 w-5" />} title="No campaigns added yet" tip="Tick campaigns on the left and press Add — the rule runs only on these." />
+              )
             ) : (
-              addedCampaigns.map((campaign) => (
-                <div
+              <AnimatePresence initial={false}>
+              {addedCampaigns.map((campaign) => (
+                <motion.div
+                  {...itemMotion}
                   key={campaign.id}
                   className={cn(
                     "flex items-center gap-3 px-4 py-2.5 border-b border-border/50 cursor-pointer hover:bg-hover transition-colors",
@@ -276,19 +294,17 @@ export function RuleCampaignSelector({ onBack, onSaveDraft: _onSaveDraft, onAppl
                     variant="ghost"
                     size="icon"
                     className="h-6 w-6 shrink-0 text-muted-foreground hover:text-destructive"
+                    aria-label={`Remove ${campaign.name}`}
                     onClick={(e) => {
                       e.stopPropagation();
-                      setAddedIds((prev) => {
-                        const next = new Set(prev);
-                        next.delete(campaign.id);
-                        return next;
-                      });
+                      removeIds([campaign.id]);
                     }}
                   >
                     <X className="h-3 w-3" />
                   </Button>
-                </div>
-              ))
+                </motion.div>
+              ))}
+              </AnimatePresence>
             )}
           </ScrollArea>
         </div>
@@ -300,6 +316,9 @@ export function RuleCampaignSelector({ onBack, onSaveDraft: _onSaveDraft, onAppl
         backLabel="Back to rule"
         onNext={onApplyRule}
         nextDisabled={addedIds.size === 0}
+        reason="Add at least one campaign to apply this rule"
+        onPointReason={() => point('input[aria-label="Search all campaigns"]')}
+        nextAction={() => mockRequest()}
         nextLabel={isEdit ? "Update Campaigns" : "Apply Rule"}
         nextMorph={isEdit ? { working: "Updating", done: "Updated" } : { working: "Activating", done: "Activated" }}
       />

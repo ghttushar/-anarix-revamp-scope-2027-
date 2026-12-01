@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { FileText, Search, Palette, Bot, Plus, ChevronDown, ChevronRight, PanelLeft } from "lucide-react";
 import { AanGlyph } from "./AanGlyph";
 import { cn } from "@/lib/utils";
-import { Input } from "@/components/ui/input";
+import { SearchField } from "@/components/bars";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAan, FilterType } from "./AanContext";
@@ -176,10 +176,7 @@ export function AanWorkspaceSidebar() {
         {isHistoryExpanded && (
           <>
             <div className="px-3 pb-2">
-              <div className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                <Input placeholder="Search history..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-8 h-8 text-sm" />
-              </div>
+              <SearchField size="fill" ariaLabel="Search history" placeholder="Search history..." value={searchQuery} onChange={setSearchQuery} />
             </div>
 
             <ScrollArea className="flex-1 px-2">

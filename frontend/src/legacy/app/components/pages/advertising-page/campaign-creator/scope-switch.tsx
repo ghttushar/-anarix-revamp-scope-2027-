@@ -3,6 +3,7 @@ import { createPortal } from '@legacy/shell/legacy-portal';
 import type { Scope } from './product-groups';
 import VirtualList from './virtual-list';
 import { Checkbox } from './campaign-creator-ui';
+import { SearchField } from '@/components/bars';
 
 const plural = (n: number) => `${n.toLocaleString()} ${n === 1 ? 'product' : 'products'}`;
 
@@ -105,9 +106,8 @@ export default function ScopeSwitch({ scopes, activeId, pending, onChange, onApp
 
       {open && createPortal(
         <div ref={menuRef} className="ccd-gs-menu" style={{ top: box.top, left: box.left, width: WIDTH }} role="dialog" aria-label="Choose a group to set up">
-          <div className="ccd-gs-search">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden><circle cx="7" cy="7" r="4.6" stroke="currentColor" strokeWidth="1.5" /><path d="M10.6 10.6L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-            <input autoFocus value={query} placeholder={`Search ${scopes.length.toLocaleString()} groups`} aria-label="Search groups" onChange={(e) => setQuery(e.target.value)} onKeyDown={onKeyDown} />
+          <div className="p-2" onKeyDown={onKeyDown}>
+            <SearchField size="fill" autoFocus value={query} placeholder={`Search ${scopes.length.toLocaleString()} groups`} ariaLabel="Search groups" onChange={setQuery} />
           </div>
 
           {onApply && tickable.length > 0 && (

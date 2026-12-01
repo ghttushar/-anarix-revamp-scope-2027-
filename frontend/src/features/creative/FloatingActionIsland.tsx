@@ -1,3 +1,4 @@
+import { mockRequest } from "@/lib/mockApi";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -13,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 import { useInsights } from "@/components/insights";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useActivePanel } from "@/contexts/ActivePanelContext";
 import { useAan } from "@/components/aan/AanContext";
 import { KeyboardShortcutsDialog } from "@/components/shortcuts/KeyboardShortcutsDialog";
@@ -141,7 +142,7 @@ export function FloatingActionIsland() {
   // The notification bell is its own component (IslandBell): it plays the incoming-notification animation and toast.
   void notificationsAction;
   const appActions: ActionItem[] = [
-    { icon: RefreshCw, label: "Refresh", onClick: () => toast.info("Refreshing data...") },
+    { icon: RefreshCw, label: "Refresh", onClick: () => void mockRequest().then(() => toast.success("Data refreshed", { description: "Showing the latest numbers." })) },
     themeAction,
   ];
 
@@ -156,7 +157,7 @@ export function FloatingActionIsland() {
   return (
     <>
     <div
-      className="fixed z-50"
+      className="fixed z-[60]" /* app < toasts (55) < island: toasts rise from behind it */
       style={style}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
@@ -165,6 +166,7 @@ export function FloatingActionIsland() {
       <div className={cn("relative", isExpanded ? "p-4 -m-4" : "")}>
         <div
           data-island
+          data-dragging={isDragging || undefined}
           data-tour-id="island"
           className={cn(
             "k-island bg-card/95 backdrop-blur-md border border-primary/60 rounded-full shadow-lg transition-all duration-300 ease-out",

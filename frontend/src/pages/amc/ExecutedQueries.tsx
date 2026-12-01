@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { TableEmpty } from "@/components/kit/EmptyState";
+import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
@@ -6,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { mockExecutedQueries } from "@/data/mockAMC";
 import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 
 const statusColors: Record<string, string> = {
@@ -38,7 +40,7 @@ export default function AMCExecutedQueries() {
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder="Search executed queries..."
-            onDownload={() => toast.success("Exporting executed queries...")}
+            onDownload={() => exportVisibleTable(null, "executed-queries.csv", "queries")}
           />
           <div data-table-frame className="rounded-lg border border-border bg-card">
           <Table>
@@ -67,7 +69,11 @@ export default function AMCExecutedQueries() {
                 </TableRow>
               ))}
               {filtered.length === 0 && (
-                <TableRow><TableCell colSpan={5} className="h-32 text-center text-muted-foreground">No executed queries found</TableCell></TableRow>
+                (searchQuery ? (
+                  <TableEmpty colSpan={5} kind="no-results" query={searchQuery} action={{ label: "Clear search", onClick: () => setSearchQuery("") }} />
+                ) : (
+                  <TableEmpty colSpan={5} title="No queries run yet" tip="Run a saved query from Queries and its results show up here." />
+                ))
               )}
             </TableBody>
           </Table>

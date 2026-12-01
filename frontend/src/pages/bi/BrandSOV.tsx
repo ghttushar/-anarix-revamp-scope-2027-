@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { mockRequest } from "@/lib/mockApi";
+import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
@@ -7,11 +9,11 @@ import { SOVKPIStrip } from "@/components/bi/SOVKPIStrip";
 import { BrandCoverageTable } from "@/components/bi/BrandCoverageTable";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { Search, Play } from "lucide-react";
+import { SearchField } from "@/components/bars";
+import { Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { brands, sovTrendData, sovMetrics } from "@/data/mockBrandSOV";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 const breadcrumbItems = [
   { label: "Business Intelligence", href: "/bi/brand-sov" },
   { label: "Brand SOV" },
@@ -48,12 +50,9 @@ export default function BrandSOV() {
             ] },
           ]}
           showRunButton
-          onRun={() => toast.info("Running SOV analysis...")}
+          onRun={() => mockRequest()}
         >
-          <div className="relative w-[200px]">
-            <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input placeholder="Search keyword…" value={keyword} onChange={(e) => setKeyword(e.target.value)} className="h-8 border-0 bg-muted/70 pl-8 text-xs shadow-none focus-visible:ring-1" />
-          </div>
+          <SearchField ariaLabel="Search keyword" placeholder="Search keyword…" value={keyword} onChange={setKeyword} />
         </AppTaskbar>
 
         <SOVKPIStrip metrics={sovMetrics} />
@@ -65,7 +64,7 @@ export default function BrandSOV() {
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder="Search brands..."
-            onDownload={() => toast.success("Exporting SOV data...")}
+            onDownload={() => exportVisibleTable(null, "brand-sov.csv", "rows")}
             showDeltas={showDeltas}
             onShowDeltasChange={setShowDeltas}
           />

@@ -10,7 +10,7 @@ import { CreditCard, Download, Eye, ExternalLink, Pencil, Plus } from "lucide-re
 import { mockInvoices, Invoice } from "@/data/mockInvoices";
 import { AddCardModal } from "@/components/billing/AddCardModal";
 import { useBillingFlow } from "@/contexts/BillingFlowContext";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 const TABS = ["invoices", "manage-plans"] as const;
 type Tab = typeof TABS[number];
@@ -58,7 +58,7 @@ export default function Billing() {
             <PageHeader title="Billing" subtitle="Enable Billing Flow in Preferences to access this section." />
             <AppTaskbar />
             <div className="rounded-lg border border-border bg-card p-12 text-center">
-              <p className="text-sm text-muted-foreground mb-4">
+              <p className="prose-ui text-sm text-muted-foreground mb-4">
                 The Billing Flow toggle is currently off. Turn it on to manage invoices, payment methods, and plans.
               </p>
               <Button onClick={() => navigate("/settings/appearance")}>Open Preferences</Button>
@@ -115,7 +115,7 @@ export default function Billing() {
                         <Button size="sm" variant="ghost" onClick={() => toast.info(`Opening invoice ${inv.number}`)}>
                           <Eye className="h-3.5 w-3.5 mr-1" /> View
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => toast.success(`Downloading ${inv.number}.pdf`)}>
+                        <Button size="sm" variant="ghost" onClick={() => toast.success(`Downloaded ${inv.number}.pdf`, { description: "Check your downloads folder." })}>
                           <Download className="h-3.5 w-3.5 mr-1" /> Download
                         </Button>
                       </td>
@@ -176,7 +176,7 @@ export default function Billing() {
                     <p className="text-sm font-medium text-foreground">Auto-renew</p>
                     <p className="text-xs text-muted-foreground">Automatically renew your plan when it expires.</p>
                   </div>
-                  <Switch checked={autoRenew} onCheckedChange={(v) => { setAutoRenew(v); toast.success(v ? "Auto-renew on" : "Auto-renew off"); }} />
+                  <Switch checked={autoRenew} onCheckedChange={(v) => { setAutoRenew(v); toast.success(v ? "Auto-renew is on" : "Auto-renew is off", { description: v ? "Your plan renews automatically at the end of the period." : "Your plan ends at the end of this period unless you renew." }); }} />
                 </div>
               </div>
             </div>
@@ -187,7 +187,7 @@ export default function Billing() {
       <AddCardModal
         open={addCardOpen}
         onClose={() => setAddCardOpen(false)}
-        onSave={(c) => { setCard(c); toast.success("Card updated"); }}
+        onSave={(c) => { setCard(c); toast.success("Card updated", { description: `Future invoices go to the card ending ${c.last4 ?? ""}`.trim() }); }}
       />
     </AppLayout>
   );

@@ -4,6 +4,7 @@ import type { PrototypeAlert } from '@legacy/constants/signals/prototype-data';
 import { BackArrowIcon, CloseIcon } from './icons';
 import scrollStyles from './alerts-scroll.module.scss';
 import motion from './motion.module.scss';
+import { SearchField } from '@/components/bars';
 
 interface Props {
   alert: PrototypeAlert;
@@ -67,14 +68,7 @@ export function ActionPicker({ alert, initialSearch, variant = 'overlay', onClos
       {!picked ? (
         <>
           <div style={{ padding: '12px 20px', borderBottom: '1px solid #f1f2f4', flex: 'none' }}>
-            <input
-              autoFocus
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search action types…"
-              className={motion.focusRing}
-              style={{ width: '100%', padding: '9px 12px', border: '1px solid #e1e3e8', borderRadius: 7, font: '400 12px/1 Inter,sans-serif', color: '#3d424b', outline: 'none' }}
-            />
+            <SearchField size="fill" autoFocus value={search} onChange={setSearch} placeholder="Search action types…" />
           </div>
           <div className={scrollStyles.sleekScroll} style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '4px 0' }}>
             {grouped.length === 0 && (

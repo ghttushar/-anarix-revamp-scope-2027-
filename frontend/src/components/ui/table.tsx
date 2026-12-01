@@ -1,47 +1,19 @@
 import * as React from "react";
+import { SearchX } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { metricHeadClass } from "@/lib/metricTone";
+import { createTotalsDock, layoutPinnedOrder, layoutStickyColumns, setupResizableColumns } from "./table-columns";
 
 /**
  * The app's one table style: "Pulse".
  *  - hairline rows, no column lines, small caps header labels, tabular numbers
- *  - totals live in the header (TableTotalsRow), right under the column labels
+ *  - totals live in a footer (<TableFooter data-totals-foot><TableTotalsRow/></TableFooter>); while that row is below
+ *    the fold, a fixed copy docks at the bottom of the screen (the Campaign Creator footer's level), lined up with
+ *    the columns, so the totals are always in view and never move as you scroll
  *  - crosshair hover: the hovered cell's column lights up with its row, and the sorted column is tinted
  *    (CSS in index.css under `.pulse-table`; layered as a background-image so opaque sticky cells stay opaque)
  */
-
-const isStickyCell = (cell: HTMLTableCellElement) => cell.classList.contains("sticky") || cell.style.position === "sticky";
-
-/**
- * Sticky columns stack from the left by their real widths. Tables mark cells `sticky` (or pin them with an inline
- * position); the hard-coded `left-[Npx]` offsets they carry assume fixed widths and drift as content, the root font
- * size or pinning change. This measures the sticky header columns and sets every sticky cell's `left` to the summed
- * width of the sticky columns before it, so a totals label spanning the sticky columns pins at 0 with them.
- */
-function layoutStickyColumns(table: HTMLTableElement) {
-  const headRow = table.tHead?.rows[0] ?? table.rows[0];
-  if (!headRow) return;
-  const stickyWidth: number[] = []; // per column index: width if that column is sticky, else 0
-  let col = 0;
-  for (const cell of Array.from(headRow.cells)) {
-    const w = isStickyCell(cell) ? cell.getBoundingClientRect().width / cell.colSpan : 0;
-    for (let i = 0; i < cell.colSpan; i++) stickyWidth[col + i] = w;
-    col += cell.colSpan;
-  }
-  if (!stickyWidth.some(Boolean)) return;
-  const leftOf = (index: number) => stickyWidth.slice(0, index).reduce((sum, w) => sum + (w || 0), 0);
-  for (const row of Array.from(table.rows)) {
-    let c = 0;
-    for (const cell of Array.from(row.cells)) {
-      if (isStickyCell(cell)) {
-        const left = `${leftOf(c)}px`;
-        if (cell.style.left !== left) cell.style.left = left;
-      }
-      c += cell.colSpan;
-    }
-  }
-}
 
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
   ({ className, ...props }, ref) => {
@@ -51,19 +23,59 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
       if (typeof ref === "function") ref(node);
       else if (ref) ref.current = node;
     };
+    // Column behaviour (table-columns.ts): sticky stacking, pinned columns first, the "going under" edge, resizing.
+    const relayout = React.useCallback(() => {
+      const table = innerRef.current;
+      if (!table) return;
+      layoutStickyColumns(table);
+      const scroller = table.parentElement;
+      layoutPinnedOrder(table, scroller?.scrollLeft ?? 0);
+    }, []);
     // Re-measure after every render (rows, pinning, edit mode) and whenever the table resizes.
     React.useLayoutEffect(() => {
-      if (innerRef.current) layoutStickyColumns(innerRef.current);
+      const table = innerRef.current;
+      if (!table) return;
+      setupResizableColumns(table, relayout);
+      relayout();
     });
     React.useEffect(() => {
       const table = innerRef.current;
-      if (!table || typeof ResizeObserver === "undefined") return;
-      const ro = new ResizeObserver(() => layoutStickyColumns(table));
-      ro.observe(table);
-      return () => ro.disconnect();
+      const scroller = table?.parentElement;
+      if (!table || !scroller) return;
+      const onScroll = () => {
+        layoutPinnedOrder(table, scroller.scrollLeft);
+        scroller.toggleAttribute("data-scrolled-x", scroller.scrollLeft > 0);
+      };
+      scroller.addEventListener("scroll", onScroll, { passive: true });
+      const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(relayout) : null;
+      ro?.observe(table);
+      return () => {
+        scroller.removeEventListener("scroll", onScroll);
+        ro?.disconnect();
+      };
+    }, [relayout]);
+    // Totals always in view: a fixed dock at the bottom of the screen while the real totals row is below the fold.
+    const dockRef = React.useRef<ReturnType<typeof createTotalsDock> | null>(null);
+    React.useLayoutEffect(() => {
+      const table = innerRef.current;
+      if (!table) return;
+      dockRef.current ??= createTotalsDock(table);
+      dockRef.current.rebuild();
+    });
+    React.useEffect(() => {
+      const place = () => dockRef.current?.place();
+      const rebuild = () => dockRef.current?.rebuild();
+      document.addEventListener("scroll", place, true); // capture: the page's and the table's own scrolling
+      window.addEventListener("resize", rebuild);
+      return () => {
+        document.removeEventListener("scroll", place, true);
+        window.removeEventListener("resize", rebuild);
+        dockRef.current?.destroy();
+        dockRef.current = null;
+      };
     }, []);
     return (
-      <div className="relative w-full overflow-auto">
+      <div className="pulse-scroll relative w-full overflow-auto">
         <table ref={setRef} className={cn("pulse-table w-full caption-bottom border-collapse text-xs", className)} {...props} />
       </div>
     );
@@ -76,11 +88,34 @@ const TableHeader = React.forwardRef<HTMLTableSectionElement, React.HTMLAttribut
 );
 TableHeader.displayName = "TableHeader";
 
-const TableBody = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
-  ({ className, ...props }, ref) => (
-    <tbody ref={ref} className={cn("[&_tr:last-child]:border-0", className)} {...props} />
-  ),
-);
+interface TableBodyProps extends React.HTMLAttributes<HTMLTableSectionElement> {
+  /**
+   * What to show when there are no rows (§25) — usually <TableEmpty …/> naming the search and offering the next step.
+   * Without it, a body with no rows still says so instead of rendering a blank table. Pass null to opt out.
+   */
+  empty?: React.ReactNode;
+}
+
+const TableBody = React.forwardRef<HTMLTableSectionElement, TableBodyProps>(({ className, children, empty, ...props }, ref) => {
+  const none = React.Children.toArray(children).length === 0;
+  return (
+    <tbody ref={ref} className={cn("[&_tr:last-child]:border-0", className)} {...props}>
+      {none && empty !== null
+        ? empty ?? (
+            <tr data-empty-row>
+              <td colSpan={100} className="px-6 py-10 text-center">
+                <span className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-tint text-primary">
+                  <SearchX className="h-4 w-4" aria-hidden />
+                </span>
+                <p className="text-sm font-semibold text-foreground">Nothing to show here</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">Try a shorter search, clear the filters, or widen the date range.</p>
+              </td>
+            </tr>
+          )
+        : children}
+    </tbody>
+  );
+});
 TableBody.displayName = "TableBody";
 
 const TableFooter = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
@@ -102,8 +137,8 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
 TableRow.displayName = "TableRow";
 
 /**
- * The header's second row: each column's total (and its change) right under its label, so a table carries its own
- * KPI strip. The first cell holds the label, e.g. "Total (12 campaigns)".
+ * The totals row: each column's total (and its change), pinned along the bottom of the table so it's always visible.
+ * Goes in <TableFooter data-totals-foot>. The first cell holds the label, e.g. "Total (12 campaigns)".
  */
 const TableTotalsRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
   ({ className, ...props }, ref) => (
@@ -111,10 +146,10 @@ const TableTotalsRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttribute
       ref={ref}
       data-totals
       className={cn(
-        "border-b border-border bg-card hover:bg-card",
+        "bg-card hover:bg-card",
         // Same size as the body cells (the table's text-xs); medium weight marks it as the total without a jump.
-        "[&>td]:bg-card [&>td]:pb-2.5 [&>td]:pt-0 [&>td]:align-top [&>td]:font-medium [&>td]:leading-tight [&>td]:text-foreground",
-        "[&>td:first-child]:pt-0.5",
+        "[&>td]:bg-card [&>td]:py-2.5 [&>td]:align-top [&>td]:font-medium [&>td]:leading-tight [&>td]:text-foreground",
+        "[&>td:first-child]:pt-3",
         className,
       )}
       {...props}

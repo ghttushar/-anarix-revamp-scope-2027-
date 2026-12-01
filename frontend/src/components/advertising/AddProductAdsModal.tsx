@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Search, X } from "lucide-react";
+import { X } from "lucide-react";
+import { SearchField } from "@/components/bars";
 import { StatusBadge } from "@/components/status/StatusBadge";
 import { catalogProducts } from "@/data/mockCatalog";
 
@@ -82,15 +82,7 @@ export function AddProductAdsModal({ open, onOpenChange }: AddProductAdsModalPro
           {/* Left Panel: Product List */}
           <div className="w-1/2 border-r border-border flex flex-col">
             <div className="p-3 border-b border-border">
-              <div className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                <Input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search products..."
-                  className="h-8 pl-8 text-sm"
-                />
-              </div>
+              <SearchField size="fill" ariaLabel="Search products" value={search} onChange={setSearch} placeholder="Search products..." />
             </div>
             <div className="flex-1 overflow-auto p-2 space-y-1">
               {filteredProducts.map((product) => (

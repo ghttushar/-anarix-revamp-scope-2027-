@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ExternalLink, TrendingUp, ChevronRight } from "lucide-react";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableTotalsRow } from "@/components/ui/table";
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableTotalsRow, TableFooter } from "@/components/ui/table";
 import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
 import { ProfitabilityProduct, ProfitabilityOrder } from "@/types/profitability";
@@ -165,18 +165,6 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                 ))}
                 <TableHead data-info-col className="text-center w-[80px]">Info</TableHead>
               </TableRow>
-              <TableTotalsRow>
-                <TableCell className="sticky left-0 z-10 bg-card border-r border-border/20">Total ({products.length} products · {categories.length} categories)</TableCell>
-                {cols.map((col) => {
-                  const val = totals[col.id] || 0;
-                  return (
-                    <TableCell key={col.id} className={cn("text-right", pc(col.id))} style={ps(col.id)}>
-                      <TotalCell value={col.isUnit ? formatNumber(val) : formatCurrency(val)} metric={col.id} />
-                    </TableCell>
-                  );
-                })}
-                <TableCell data-info-col />
-              </TableTotalsRow>
             </TableHeader>
             <TableBody>
               {paginatedCategories.map((cat) => {
@@ -290,6 +278,20 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
               })}
 
             </TableBody>
+            <TableFooter data-totals-foot>
+                <TableTotalsRow>
+                  <TableCell className="sticky left-0 z-10 bg-card border-r border-border/20">Total ({products.length} products · {categories.length} categories)</TableCell>
+                  {cols.map((col) => {
+                    const val = totals[col.id] || 0;
+                    return (
+                      <TableCell key={col.id} className={cn("text-right", pc(col.id))} style={ps(col.id)}>
+                        <TotalCell value={col.isUnit ? formatNumber(val) : formatCurrency(val)} metric={col.id} />
+                      </TableCell>
+                    );
+                  })}
+                  <TableCell data-info-col />
+                </TableTotalsRow>
+            </TableFooter>
           </Table>
         </div>
         <TablePagination
@@ -338,19 +340,6 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
               ))}
               <TableHead data-info-col className="text-center w-[80px]">Info</TableHead>
             </TableRow>
-            <TableTotalsRow>
-              <TableCell className="sticky left-0 z-10 bg-card border-r border-border/20">Total ({orders.length} orders)</TableCell>
-              {cols.map((col) => {
-                const val = (orderTotals as any)[col.id] || 0;
-                const colDef = ALL_COLUMNS.find((c) => c.id === col.id);
-                return (
-                  <TableCell key={col.id} className={cn("text-right", pc(col.id))} style={ps(col.id)}>
-                    <TotalCell value={colDef?.isUnit ? formatNumber(val) : formatCurrency(val)} metric={col.id} />
-                  </TableCell>
-                );
-              })}
-              <TableCell data-info-col />
-            </TableTotalsRow>
           </TableHeader>
           <TableBody>
             {paginatedOrders.map((order) => {
@@ -442,6 +431,21 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
             })}
 
           </TableBody>
+          <TableFooter data-totals-foot>
+              <TableTotalsRow>
+                <TableCell className="sticky left-0 z-10 bg-card border-r border-border/20">Total ({orders.length} orders)</TableCell>
+                {cols.map((col) => {
+                  const val = (orderTotals as any)[col.id] || 0;
+                  const colDef = ALL_COLUMNS.find((c) => c.id === col.id);
+                  return (
+                    <TableCell key={col.id} className={cn("text-right", pc(col.id))} style={ps(col.id)}>
+                      <TotalCell value={colDef?.isUnit ? formatNumber(val) : formatCurrency(val)} metric={col.id} />
+                    </TableCell>
+                  );
+                })}
+                <TableCell data-info-col />
+              </TableTotalsRow>
+          </TableFooter>
         </Table>
       </div>
       <TablePagination

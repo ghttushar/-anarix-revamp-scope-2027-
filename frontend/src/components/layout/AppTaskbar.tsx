@@ -1,4 +1,5 @@
-import { useState, useEffect, ReactNode } from "react";
+import { mockRequest } from "@/lib/mockApi";
+import { useState, useEffect, useRef, ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   AnxCalendar as CalendarIcon, AnxChevronRight as ChevronRight, AnxRun as Play, AnxBell as Bell, AnxInsights as Lightbulb,
@@ -19,11 +20,12 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import amazonLogo from "@/assets/amazon-logo.png";
 import walmartLogo from "@/assets/walmart-logo.png";
 import { useAanEvents } from "@/components/aan/autonomous/AanEventsContext";
 import { BarChip, BarChipTrigger, BarDivider, BarIconButton, type BarChipProps, BarSearch } from "@/components/bars";
+import { DateRangePanel, formatRange } from "@/components/kit/DatePicker";
 
 interface DatePreset {
   label: string;
@@ -32,43 +34,7 @@ interface DatePreset {
 
 const today = () => new Date();
 
-const DATE_PRESET_GROUPS: { label: string; presets: DatePreset[] }[] = [
-  {
-    label: "Days",
-    presets: [
-      { label: "Today", getRange: () => ({ from: today(), to: today() }) },
-      { label: "Yesterday", getRange: () => { const d = subDays(today(), 1); return { from: d, to: d }; } },
-      { label: "Last 3 days", getRange: () => ({ from: subDays(today(), 2), to: today() }) },
-      { label: "Last 7 days", getRange: () => ({ from: subDays(today(), 6), to: today() }) },
-      { label: "Last 14 days", getRange: () => ({ from: subDays(today(), 13), to: today() }) },
-      { label: "Last 30 days", getRange: () => ({ from: subDays(today(), 29), to: today() }) },
-      { label: "Last 60 days", getRange: () => ({ from: subDays(today(), 59), to: today() }) },
-    ],
-  },
-  {
-    label: "Weeks",
-    presets: [
-      { label: "This week", getRange: () => ({ from: startOfWeek(today()), to: today() }) },
-      { label: "Last week", getRange: () => { const s = startOfWeek(subWeeks(today(), 1)); return { from: s, to: endOfWeek(s) }; } },
-      { label: "2 weeks ago", getRange: () => { const s = startOfWeek(subWeeks(today(), 2)); return { from: s, to: endOfWeek(s) }; } },
-    ],
-  },
-  {
-    label: "Months",
-    presets: [
-      { label: "This month", getRange: () => ({ from: startOfMonth(today()), to: today() }) },
-      { label: "Last month", getRange: () => { const s = startOfMonth(subMonths(today(), 1)); return { from: s, to: endOfMonth(s) }; } },
-      { label: "Last 3 months", getRange: () => ({ from: subMonths(today(), 3), to: today() }) },
-    ],
-  },
-  {
-    label: "Quarters",
-    presets: [
-      { label: "This quarter", getRange: () => ({ from: startOfQuarter(today()), to: today() }) },
-      { label: "Last quarter", getRange: () => { const s = startOfQuarter(subQuarters(today(), 1)); return { from: s, to: endOfQuarter(s) }; } },
-    ],
-  },
-];
+// Date presets live in kit/DatePicker (DATE_PRESETS).
 
 const MARKETPLACE_LOGOS: Record<string, string | null> = {
   amazon: amazonLogo,
@@ -138,7 +104,8 @@ interface AppTaskbarProps {
   showRunButton?: boolean;
   /** A page-wide search, at the right end of the settings zone (before the account). */
   search?: { value: string; onChange: (value: string) => void; placeholder?: string };
-  onRun?: () => void;
+  /** Refresh / run. Return the request's promise: Run shows Running until it settles, then "Updated" (or Try again). */
+  onRun?: () => unknown | Promise<unknown>;
   /** Escape hatch for a control that is not a plain select (a search box, the product picker). Drawn in the variable
    *  slot after the filters; build it on BarChipTrigger so it matches the chips. */
   children?: ReactNode;
@@ -193,11 +160,45 @@ export function AppTaskbar({ breadcrumbs, showAdType = false, showFrequency = fa
     return null;
   };
 
+  const barRef = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  // "Stuck" = the page has scrolled and the bar is pinned at the top of its scroller.
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    let scroller: HTMLElement | null = bar.parentElement;
+    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+    const target: HTMLElement | Window = scroller ?? window;
+    // scroll events already arrive at most once a frame; setStuck bails out when the value doesn't change
+    const check = () => {
+      // Pinned = held below where normal flow would put it (right after the previous sibling, or the parent's top).
+      const prev = bar.previousElementSibling as HTMLElement | null;
+      const parent = bar.parentElement!;
+      const natural = prev
+        ? prev.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(bar).marginTop) || 0)
+        : parent.getBoundingClientRect().top + (parseFloat(getComputedStyle(parent).paddingTop) || 0);
+      setStuck(bar.getBoundingClientRect().top > natural + 1);
+    };
+    check();
+    target.addEventListener("scroll", check, { passive: true });
+    return () => target.removeEventListener("scroll", check);
+  }, []);
+
   return (
     <div
+      ref={barRef}
       data-app-taskbar
       data-tour-id="taskbar"
-      className="sticky top-0 z-30 flex min-h-12 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-border bg-card px-2 py-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
+      data-stuck={stuck || undefined}
+      className={cn(
+        "sticky top-0 z-30 flex min-h-12 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border bg-card px-2 py-2",
+        "transition-[box-shadow,border-color,background-color,top] duration-press ease-ui",
+        // pinned over scrolling content it lifts off the page: inset, a clear edge and a real shadow, so it never
+        // reads as part of the card sliding under it
+        stuck
+          ? "top-2 bg-card/95 backdrop-blur-md" // edge + shadow: index.css [data-app-taskbar][data-stuck] (beats the kit card shadow)
+          : "border-border shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
+      )}
     >
       {/* Level pages: where you are, as a small caption line above the controls (basis-full = its own line). */}
       {breadcrumbs && breadcrumbs.length > 1 && (
@@ -227,61 +228,21 @@ export function AppTaskbar({ breadcrumbs, showAdType = false, showFrequency = fa
             <PopoverTrigger asChild>
               <BarChipTrigger
                 icon={<CalendarIcon />}
-                value={`${format(dateRange.from, "MMM d")} – ${format(dateRange.to, "MMM d, yyyy")}`}
+                value={formatRange(dateRange)}
                 aria-label="Date range"
               />
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start" side="bottom">
-              <div className="flex">
-                <div className="w-[200px] border-r border-border py-3 space-y-4 max-h-[420px] overflow-auto bg-muted/30">
-                  {DATE_PRESET_GROUPS.map((group) => (
-                    <div key={group.label}>
-                      <p className="text-2xs font-bold text-muted-foreground uppercase tracking-widest px-4 mb-1.5">{group.label}</p>
-                      <div className="space-y-0.5 px-2">
-                        {group.presets.map((preset) => {
-                          const presetRange = preset.getRange();
-                          const isSelected =
-                            draftRange.from.toDateString() === presetRange.from.toDateString() &&
-                            draftRange.to.toDateString() === presetRange.to.toDateString();
-                          return (
-                            <button
-                              key={preset.label}
-                              onClick={() => setDraftRange(preset.getRange())}
-                              className={cn(
-                                "w-full text-left text-xs px-3 py-2 rounded-md transition-colors cursor-pointer font-medium",
-                                isSelected ? "bg-primary/10 text-primary" : "text-foreground hover:bg-hover"
-                              )}
-                            >
-                              {preset.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex flex-col">
-                  <Calendar
-                    mode="range"
-                    selected={{ from: draftRange.from, to: draftRange.to }}
-                    onSelect={(range) => {
-                      if (range?.from && range?.to) setDraftRange({ from: range.from, to: range.to });
-                      else if (range?.from) setDraftRange({ from: range.from, to: range.from });
-                    }}
-                    numberOfMonths={2}
-                    className="p-4 pointer-events-auto"
-                  />
-                  <div className="flex items-center justify-between px-4 pb-3 border-t border-border pt-3">
-                    <p className="text-xs text-muted-foreground">
-                      {format(draftRange.from, "MMM dd, yyyy")} – {format(draftRange.to, "MMM dd, yyyy")}
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <Button variant="outline" size="xs" onClick={() => setDatePopoverOpen(false)}>Cancel</Button>
-                      <Button size="xs" onClick={handleApplyDateRange}>Apply</Button>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              {/* the compact range picker (kit/DatePicker): presets, one month, Apply */}
+              <DateRangePanel
+                value={dateRange}
+                onCancel={() => setDatePopoverOpen(false)}
+                onApply={(r) => {
+                  setDraftRange(r);
+                  setDateRange(r);
+                  setDatePopoverOpen(false);
+                }}
+              />
             </PopoverContent>
           </Popover>
         )}
@@ -332,7 +293,7 @@ export function AppTaskbar({ breadcrumbs, showAdType = false, showFrequency = fa
               </TooltipTrigger>
               <TooltipContent side="bottom" className="text-xs">Ask Aan</TooltipContent>
             </Tooltip>
-            <BarIconButton icon={RefreshCw} label="Refresh" onClick={() => toast.info("Refreshing data...")} />
+            <BarIconButton icon={RefreshCw} label="Refresh" onClick={() => void mockRequest().then(() => toast.success("Data refreshed", { description: "Showing the latest numbers." }))} />
           </>
         )}
       </div>

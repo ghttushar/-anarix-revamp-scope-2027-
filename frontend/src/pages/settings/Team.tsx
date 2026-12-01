@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { mockRequest } from "@/lib/mockApi";
+import { Field, useFieldValidation } from "@/components/kit/Field";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -10,8 +12,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { UserPlus, Send } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
+import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 
 const mockUsers = [
   { id: "u1", name: "John Smith", email: "john@company.com", role: "Admin", status: "active", lastLogin: "2025-12-02 09:15" },
@@ -43,20 +46,47 @@ export default function Team() {
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState("Viewer");
 
-  const handleAddUser = () => {
-    if (!newName || !newEmail) return;
-    toast.success(`User ${newName} added successfully`);
-    setShowAddUser(false);
-    setNewName("");
-    setNewEmail("");
-    setNewRole("Viewer");
+  // Errors sit next to the field, say the fix, and appear once the user has finished typing (§11).
+  const emailRule = (v: string) => (!v.trim() ? "Enter an email address" : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? (v.includes("@") ? "Finish the address, like name@example.com" : "Add an @ sign, like name@example.com") : null);
+  const addV = useFieldValidation({ name: (v) => (v.trim() ? null : "Enter their name"), email: emailRule });
+  const inviteV = useFieldValidation({ email: emailRule });
+  const [adding, setAdding] = useState(false);
+  const [inviting, setInviting] = useState(false);
+
+  const handleAddUser = async () => {
+    if (!addV.validateAll({ name: newName, email: newEmail })) return;
+    setAdding(true);
+    try {
+      await mockRequest();
+      toast.success(`${newName} invited as ${newRole}`, { description: `An invite is on its way to ${newEmail}.` });
+      setShowAddUser(false);
+      setNewName("");
+      setNewEmail("");
+      setNewRole("Viewer");
+      addV.clear();
+    } catch {
+      toast.error("Invite wasn't sent", { description: "Their details are still here — try again." });
+    } finally {
+      setAdding(false);
+    }
   };
 
-  const handleSendInvite = () => {
-    if (!inviteEmail) { toast.error("Please enter an email address"); return; }
-    toast.success(`Invitation sent to ${inviteEmail}`);
-    setInviteEmail("");
+  const handleSendInvite = async () => {
+    if (!inviteV.validateAll({ email: inviteEmail })) return;
+    setInviting(true);
+    try {
+      await mockRequest();
+      toast.success("Invitation sent", { description: `${inviteEmail} · ${inviteRole}` });
+      setInviteEmail("");
+      inviteV.clear();
+    } catch {
+      toast.error("Invitation wasn't sent", { description: "The address is still there — try again." });
+    } finally {
+      setInviting(false);
+    }
   };
+
+  const [memberSearch, setMemberSearch] = useState("");
 
   return (
     <AppLayout>
@@ -71,9 +101,12 @@ export default function Team() {
           </TabsList>
 
           <TabsContent value="members" className="space-y-4">
-            <div className="flex justify-end">
-              <Button onClick={() => setShowAddUser(true)}><UserPlus className="h-4 w-4 mr-2" />Invite User</Button>
-            </div>
+            <DataTableToolbar
+              searchValue={memberSearch}
+              onSearchChange={setMemberSearch}
+              searchPlaceholder="Search members by name or email"
+              primaryAction={{ label: "Invite user", onClick: () => setShowAddUser(true) }}
+            />
             <div data-table-frame className="rounded-lg border border-border bg-card">
               <Table>
                 <TableHeader>
@@ -86,7 +119,7 @@ export default function Team() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {mockUsers.map(u => (
+                  {mockUsers.filter(u => `${u.name} ${u.email}`.toLowerCase().includes(memberSearch.trim().toLowerCase())).map(u => (
                     <TableRow key={u.id}>
                       <TableCell className="font-medium">{u.name}</TableCell>
                       <TableCell className="text-muted-foreground">{u.email}</TableCell>
@@ -103,8 +136,12 @@ export default function Team() {
           <TabsContent value="invitations" className="space-y-4">
             <div className="rounded-lg border border-border bg-card p-4 space-y-4">
               <h2 className="font-heading text-base font-medium text-foreground">Send Invitation</h2>
-              <div className="flex gap-3">
-                <Input placeholder="Email address" type="email" value={inviteEmail} onChange={e => setInviteEmail(e.target.value)} className="flex-1" />
+              <div className="flex items-start gap-3">
+                <Field label="Email address" className="flex-1" error={inviteV.error("email")}>
+                  <Input placeholder="name@company.com" type="email" value={inviteEmail} onChange={e => setInviteEmail(e.target.value)} {...inviteV.bind("email", inviteEmail)} />
+                </Field>
+                <div className="space-y-1">
+                <span className="block text-xs font-medium text-foreground">Role</span>
                 <Select value={inviteRole} onValueChange={setInviteRole}>
                   <SelectTrigger className="w-[140px]"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -113,7 +150,8 @@ export default function Team() {
                     <SelectItem value="Viewer">Viewer</SelectItem>
                   </SelectContent>
                 </Select>
-                <Button onClick={handleSendInvite}><Send className="h-4 w-4 mr-2" />Send</Button>
+                </div>
+                <Button onClick={handleSendInvite} loading={inviting} className="mt-5"><Send className="h-4 w-4 mr-2" />Send invite</Button>
               </div>
             </div>
 
@@ -147,8 +185,8 @@ export default function Team() {
         <DialogContent>
           <DialogHeader><DialogTitle>Add New User</DialogTitle></DialogHeader>
           <div className="space-y-4 py-2">
-            <div><Label>Name</Label><Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Full name" /></div>
-            <div><Label>Email</Label><Input value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="Email address" type="email" /></div>
+            <Field label="Name" error={addV.error("name")}><Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. Priya Shah" {...addV.bind("name", newName)} /></Field>
+            <Field label="Email" error={addV.error("email")}><Input value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="name@company.com" type="email" {...addV.bind("email", newEmail)} /></Field>
             <div>
               <Label>Role</Label>
               <Select value={newRole} onValueChange={setNewRole}>
@@ -163,7 +201,7 @@ export default function Team() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowAddUser(false)}>Cancel</Button>
-            <Button onClick={handleAddUser}>Add User</Button>
+            <Button onClick={handleAddUser} loading={adding}>Send invite</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

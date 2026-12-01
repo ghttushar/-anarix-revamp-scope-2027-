@@ -143,7 +143,7 @@ export default function RuleAgents() {
                 onClick={() => navigate(s.to)}
                 className={cn(s.tone, "pf-bar group rounded-xl border border-border bg-card p-4 text-left transition-shadow hover:shadow-[0_12px_28px_-20px_rgb(16_20_40/0.35)]")}
               >
-                <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="pf-dot" />{s.label}</p>
+                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">{s.label}</p>
                 <p className="mt-1.5 text-2xl font-semibold tabular-nums text-foreground">{s.value.toLocaleString()}</p>
                 <p className="mt-1 flex items-center gap-1 text-2xs text-faint group-hover:text-primary">
                   {s.hint} <ArrowRight className="h-3 w-3" />

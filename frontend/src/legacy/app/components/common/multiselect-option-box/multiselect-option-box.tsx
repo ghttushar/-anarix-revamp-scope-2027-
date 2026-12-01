@@ -11,8 +11,8 @@ import { ListSubheader } from '@mui/material';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormGroup from '@mui/material/FormGroup';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import { SearchField } from '@/components/bars';
 import { CaretUpIcon } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { IMultiSelectDropdownItem } from '@legacy/interfaces/dropdown.interfaces';
@@ -22,7 +22,6 @@ import { textButtonOldStyles } from '../text-button/text-button-styles';
 import {
   checkboxStyles,
   formControlLabelStyles,
-  textFieldStyles,
 } from './multiselect-option-box-styles';
 import styles from './multiselect-option-box.module.scss';
 
@@ -69,14 +68,12 @@ export default function MultiselectOptionBox({
     else if (value === targetingLevelOptions[0]) return TARGETING_LEVEL;
     else if (value === adGroupLevelOptions[0]) return AD_GROUP_LEVEL;
   };
-  const handleSearchTextChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    setSearchText(event.target.value);
+  const handleSearchTextChange = (value: string) => {
+    setSearchText(value);
 
-    if (event.target.value !== '') {
+    if (value !== '') {
       const newOptionsList = options.filter((option) =>
-        option.label?.toLowerCase().includes(event.target.value?.toLowerCase())
+        option.label?.toLowerCase().includes(value.toLowerCase())
       );
       setSearchedOptions(newOptionsList);
     } else {
@@ -223,13 +220,10 @@ export default function MultiselectOptionBox({
         >
           {isFilter ? null : (
             <div className={styles.searchContainer}>
-              <TextField
+              <SearchField
+                size="fill"
                 value={searchText}
-                id="search"
-                variant="outlined"
-                type="text"
                 placeholder="Search..."
-                sx={textFieldStyles}
                 onChange={handleSearchTextChange}
               />
             </div>

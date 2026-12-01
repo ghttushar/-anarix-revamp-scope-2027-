@@ -5,9 +5,10 @@ import {
   type CcCampaign, type CcDraft, type CcProduct, type CcRule, type RuleScope, type RuleType,
 } from '../campaign-creator.types';
 import {
-  Checkbox, ChevronRightIcon, FONT, GOOD, SearchIcon,
+  Checkbox, ChevronRightIcon, FONT, GOOD,
   TEXT_FAINT, TEXT_MUTED, TEXT_PRIMARY, TextButton,
 } from '../campaign-creator-ui';
+import { SearchField } from '@/components/bars';
 import { Panel } from '../ccd-design';
 import { FIELD } from './preview-targets';
 
@@ -73,9 +74,8 @@ function AttachPopover({ rule, campaigns, selected, anchor, onChange, onClose }:
         </div>
 
         <div className="ccd-rl-pop__tools">
-          <span style={{ position: 'relative', flex: 1, display: 'flex' }}>
-            <span style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)', display: 'flex' }}><SearchIcon /></span>
-            <input className="ccd-input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search campaigns" aria-label="Search campaigns" style={{ ...FIELD, width: '100%', padding: '7px 8px 7px 30px' }} />
+          <span style={{ flex: 1, minWidth: 0, display: 'flex' }}>
+            <SearchField size="fill" value={query} onChange={setQuery} placeholder="Search campaigns" ariaLabel="Search campaigns" />
           </span>
           <button
             type="button" className={`ccd-rl-filterbtn ccd-rl-pop__filter${filterOpen ? ' is-open' : ''}`} aria-expanded={filterOpen} aria-label="Filter campaigns by group"
@@ -319,9 +319,8 @@ export default function RulesSection({ draft, campaigns, onChange, focusSignal =
       </p>
 
       <div className="ccd-rl-bar">
-        <span style={{ position: 'relative', flex: '1 1 220px', maxWidth: 320, display: 'flex' }}>
-          <span style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)', display: 'flex' }}><SearchIcon /></span>
-          <input className="ccd-input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or type" aria-label="Search Rules" style={{ ...FIELD, width: '100%', padding: '7px 8px 7px 30px' }} />
+        <span style={{ flex: '1 1 220px', maxWidth: 320, display: 'flex' }}>
+          <SearchField size="fill" value={query} onChange={setQuery} placeholder="Search by name or type" ariaLabel="Search Rules" />
         </span>
         <button
           type="button" className="ccd-rl-filterbtn" aria-haspopup="dialog" aria-expanded={filterAnchor !== null}

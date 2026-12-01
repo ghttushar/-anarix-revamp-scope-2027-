@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { DisabledReason } from "@/components/kit/DisabledReason";
 import { Trash2, type LucideIcon } from "lucide-react";
 import {
   AnxSearch as Search, AnxFilter as Filter, AnxExport as Download, AnxColumns as Columns, AnxClose as X, AnxEdit as Pencil,
-  AnxPlus as Plus, AnxDelta as TrendingUp, AnxUpload as Upload, AnxPin as Pin, AnxPinOff as PinOff, AnxSort as ArrowUpDown,
+  AnxPlus as Plus, AnxDelta as TrendingUp, AnxUpload as Upload, AnxUploadCogs, AnxPin as Pin, AnxPinOff as PinOff, AnxSort as ArrowUpDown,
   AnxSortUp as ArrowUp, AnxSortDown as ArrowDown, type AnxIcon,
 } from "@/components/icons";
-import { BarDivider, BarIconButton, BarSegmented, type SegmentItem } from "@/components/bars";
+import { BarDivider, BarIconButton, BarSegmented, SearchField, type SegmentItem } from "@/components/bars";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +26,7 @@ import { UploadDialog } from "@/components/advertising/UploadDialog";
 import { cn } from "@/lib/utils";
 import { Check as CheckIcon, Loader2 } from "lucide-react";
 import { GlideTooltipGroup } from "@/components/motion/GlideTooltip";
+import { MagnifyDock } from "@/components/motion/MagnifyDock";
 import { MorphButton } from "@/components/motion/MorphButton";
 import { RollingNumber } from "@/components/motion/RollingNumber";
 
@@ -56,7 +58,8 @@ interface DataTableToolbarProps {
   onColumnToggle?: (columnId: string) => void;
   onSelectAllColumns?: () => void;
   onClearAllColumns?: () => void;
-  onDownload?: () => void;
+  /** Run the export (may return a promise); the button shows done only after it finishes. */
+  onDownload?: () => void | Promise<void>;
   viewMode?: "view" | "edit";
   onViewModeChange?: (mode: "view" | "edit") => void;
   /** Called by the leave-edit-mode dialog before switching back to view (commit or drop the edits). */
@@ -68,9 +71,6 @@ interface DataTableToolbarProps {
   view?: { value: string; onChange: (value: string) => void; items: SegmentItem<string>[] };
   /** The one labelled button (Create campaign, Add keyword…). */
   primaryAction?: TablePrimaryAction;
-  /** Where the primary sits: "actions" (default) = first on the right, before the named actions; "search" = on the
-   *  left, just before the search. */
-  primaryPlacement?: "actions" | "search";
   /** The page puts its search somewhere else (the page bar), so the toolbar shows none. */
   hideSearch?: boolean;
   /** While rows are selected the left zone shows the count, Clear and these actions instead of the view and search. */
@@ -139,7 +139,6 @@ export function DataTableToolbar({
   primaryAction,
   selection,
   editActions,
-  primaryPlacement = "actions",
   hideSearch = false,
   showDeltas,
   onShowDeltasChange,
@@ -238,14 +237,17 @@ export function DataTableToolbar({
 
   // Export → Exporting ↻ → Exported ✓, then back
   const [exportPhase, setExportPhase] = useState<"idle" | "working" | "done">("idle");
-  const runExport = () => {
+  // The export is the real work: done ✓ only once it has actually run (no fake wait).
+  const runExport = async () => {
     if (exportPhase !== "idle") return;
     setExportPhase("working");
-    window.setTimeout(() => {
-      onDownload?.();
+    try {
+      await onDownload?.();
       setExportPhase("done");
       window.setTimeout(() => setExportPhase("idle"), 1400);
-    }, 900);
+    } catch {
+      setExportPhase("idle");
+    }
   };
 
   const primaryButton = primaryAction && primaryAction.morph ? (
@@ -259,7 +261,7 @@ export function DataTableToolbar({
       onAction={() => primaryAction.onClick?.()}
       onDone={primaryAction.morph.onDone}
       disabled={primaryAction.disabled}
-      title={primaryAction.hint}
+      aria-describedby={primaryAction.disabled && primaryAction.hint ? "tb-primary-why" : undefined}
       data-write-action={primaryAction.write || undefined}
       data-tb-primary
     />
@@ -269,7 +271,7 @@ export function DataTableToolbar({
       className="gap-1.5"
       onClick={primaryAction.onClick}
       disabled={primaryAction.disabled}
-      title={primaryAction.hint}
+      aria-describedby={primaryAction.disabled && primaryAction.hint ? "tb-primary-why" : undefined}
       data-write-action={primaryAction.write || undefined}
       data-tb-primary
     >
@@ -277,18 +279,25 @@ export function DataTableToolbar({
       {primaryAction.label}
     </Button>
   );
-  const primaryAtSearch = primaryPlacement === "search" ? primaryButton : null;
+  // A disabled primary says why, visibly, right beside it (§8) — not only in a hover title.
+  const primaryWithReason = primaryButton && (
+    <span className="inline-flex items-center gap-2">
+      {primaryAction?.disabled && primaryAction.hint && <DisabledReason id="tb-primary-why" reason={primaryAction.hint} />}
+      {primaryButton}
+    </span>
+  );
 
   return (
     <div className={"space-y-1.5"} data-table-toolbar>
       {/* One row with fixed zones (components/bars/README.md):
-          [view] [search] or [n selected · actions]   ·····   ✎ | Δ ⇅ ⏷ ▥ | ⤒ ⤓ | [Primary]
+          [Primary] [view] [search] or [Primary] [n selected · actions]   ·····   ✎ | Δ ⇅ ⏷ ▥ | ⤒ ⤓
+          The primary (Create / Add / Save) has exactly one home on every table: the far left, away from the table tools.
           The icon actions keep this order on every table; a table only switches them on or off. */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-1 items-center gap-2">
+          {primaryWithReason}
           {editing ? (
             <>
-              {primaryAtSearch}
               {!hideSearch && <ToolbarSearch value={searchValue} onChange={onSearchChange} hint={searchPlaceholder} />}
               {selection && (
                 <div className="flex h-7 items-center gap-1 text-xs text-muted-foreground" data-tb-selection>
@@ -311,27 +320,18 @@ export function DataTableToolbar({
           ) : (
             <>
               {view && <BarSegmented value={view.value} onChange={view.onChange} items={view.items} aria-label="View" />}
-              {primaryAtSearch}
               {!hideSearch && <ToolbarSearch value={searchValue} onChange={onSearchChange} hint={searchPlaceholder} />}
             </>
           )}
         </div>
 
         <div className="flex shrink-0 items-center gap-0.5" data-tb-actions>
-          {/* Create / Add / Save is the first thing on the right, then the named actions. */}
-          {primaryButton && primaryPlacement === "actions" && (
-            <>
-              {primaryButton}
-              <BarDivider />
-            </>
-          )}
           {(() => {
             const editToggle = showViewToggle && onViewModeChange && (
               <BarIconButton
                 key="edit"
                 data-write-action
                 icon={Pencil}
-                name="Edit"
                 label={viewMode === "edit" ? "Save & exit edit mode" : "Edit table"}
                 active={viewMode === "edit"}
                 tone="danger"
@@ -345,7 +345,6 @@ export function DataTableToolbar({
                     key="edit"
                     data-write-action
                     icon={Pencil}
-                    name="Edit"
                     label={viewMode === "edit" ? "Save & exit edit mode" : "Edit table"}
                     active={viewMode === "edit"}
                     tone="danger"
@@ -358,7 +357,6 @@ export function DataTableToolbar({
                   <BarIconButton
                     key="delta"
                     icon={TrendingUp}
-                    name="Delta"
                     label={showDeltas ? "Hide deltas" : "Show deltas"}
                     hint="Change vs the previous period"
                     active={!!showDeltas}
@@ -370,7 +368,6 @@ export function DataTableToolbar({
                     <PopoverTrigger asChild>
                       <BarIconButton
                         icon={!sortField ? ArrowUpDown : sortDirection === "asc" ? ArrowUp : ArrowDown}
-                        name="Group"
                         label="Group by"
                         hint={sortField ? `By ${sortableFields.find((s) => s.id === sortField)?.label ?? sortField}` : undefined}
                         active={!!sortField}
@@ -406,7 +403,6 @@ export function DataTableToolbar({
                     <PopoverTrigger asChild>
                       <BarIconButton
                         icon={Filter}
-                        name="Filter"
                         label="Filter"
                         hint={activeFilters.length > 0 ? `${activeFilters.length} applied` : undefined}
                         active={activeFilters.length > 0}
@@ -461,22 +457,14 @@ export function DataTableToolbar({
                     <DropdownMenuTrigger asChild>
                       <BarIconButton
                         icon={Columns}
-                        name="Columns"
                         label="Columns"
                         hint={pinnedColumns.length > 0 ? `${pinnedColumns.length} pinned` : "Show, hide and pin columns"}
                       />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-56 p-0">
                 <div className="p-2 border-b border-border">
-                  <div className="relative">
-                    <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
-                    <Input
-                      value={columnSearch}
-                      onChange={(e) => setColumnSearch(e.target.value)}
-                      placeholder="Search columns..."
-                      className="h-7 pl-7 text-xs"
-                      onKeyDown={(e) => e.stopPropagation()}
-                    />
+                  <div onKeyDown={(e) => e.stopPropagation()}>
+                    <SearchField size="fill" ariaLabel="Search columns" value={columnSearch} onChange={setColumnSearch} placeholder="Search columns..." />
                   </div>
                 </div>
                 <div className="flex items-center justify-between px-3 py-1 border-b border-border">
@@ -525,8 +513,7 @@ export function DataTableToolbar({
                   <BarIconButton
                     key="upload"
                     data-write-action
-                    icon={Upload}
-                    name={uploadTitle.replace(/^Upload\s+/i, "") || "Upload"}
+                    icon={/cogs/i.test(uploadTitle) ? AnxUploadCogs : Upload}
                     label={uploadTitle}
                     onClick={() => (onUploadClick ? onUploadClick() : setUploadOpen(true))}
                   />
@@ -536,7 +523,6 @@ export function DataTableToolbar({
                     key="export"
                     data-write-action
                     icon={exportPhase === "working" ? Loader2 : exportPhase === "done" ? CheckIcon : Download}
-                    name={exportPhase === "working" ? "Exporting" : exportPhase === "done" ? "Exported" : "Export"}
                     label="Export CSV"
                     className={cn(exportPhase === "working" && "[&_svg]:animate-spin", exportPhase === "done" && "text-success hover:text-success")}
                     disabled={exportPhase !== "idle"}
@@ -547,13 +533,16 @@ export function DataTableToolbar({
             ].map((g) => g.filter(Boolean)).filter((g) => g.length > 0);
             // One grouped strip: related actions read as a set, divided by hairlines between groups.
             return groups.length > 0 ? (
-              <GlideTooltipGroup className="k-group">
-                {groups.map((g, i) => (
-                  <div key={i} className="flex items-center gap-0.5">
-                    {i > 0 && <BarDivider className="mx-0.5" />}
-                    {g}
-                  </div>
-                ))}
+              <GlideTooltipGroup className="k-group" side="top">
+                {/* icons only; the one under the pointer swells like a dock and the glide tooltip names it */}
+                <MagnifyDock className="gap-0.5">
+                  {groups.map((g, i) => (
+                    <div key={i} className="flex items-center gap-0.5">
+                      {i > 0 && <BarDivider className="mx-0.5" />}
+                      {g}
+                    </div>
+                  ))}
+                </MagnifyDock>
               </GlideTooltipGroup>
             ) : null;
           })()}

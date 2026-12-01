@@ -10,22 +10,28 @@ interface BarSearchProps {
   /** Placeholder, e.g. "Search campaigns…". */
   placeholder?: string;
   className?: string;
+  /** Accessible name when the placeholder isn't a good one. */
+  ariaLabel?: string;
+  autoFocus?: boolean;
+  /** "bar" (default): a fixed-width control in a bar. "fill": stretches to its container (panels, pickers, menus). */
+  size?: "bar" | "fill";
 }
 
 /**
- * Search as a page-bar control: an always-open field the height of the bar's chips, with the same well styling.
- * Esc clears it; a ✕ clears it while there's a query. Used when a page's search belongs to the page (it filters
- * whichever table tab is showing) rather than to one table's toolbar.
+ * The app's one search box (exported as `SearchField` for use outside bars): an always-open field the height of
+ * the bar's chips, with the same well styling. Esc clears it; a ✕ clears it while there's a query.
  */
-export function BarSearch({ value, onChange, placeholder = "Search…", className }: BarSearchProps) {
+export function BarSearch({ value, onChange, placeholder = "Search…", className, ariaLabel, autoFocus, size = "bar" }: BarSearchProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const compact = useBarDensity() === "compact";
   return (
     <div
       className={cn(
-        "group/search relative flex h-[var(--k-control-h)] w-56 shrink-0 items-center rounded-md border border-control-border bg-control transition-colors",
+        "group/search relative flex h-[var(--k-control-h)] items-center rounded-md border border-control-border bg-control transition-colors",
         "focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15 hover:bg-hover focus-within:hover:bg-control",
-        compact && "h-7 w-48",
+        size === "bar" ? "w-56 shrink-0" : "w-full min-w-0",
+        compact && "h-7",
+        compact && size === "bar" && "w-48",
         className,
       )}
       data-bar-search
@@ -35,7 +41,8 @@ export function BarSearch({ value, onChange, placeholder = "Search…", classNam
         ref={inputRef}
         type="search"
         value={value}
-        aria-label={placeholder.replace(/(\.\.\.|…)$/, "")}
+        autoFocus={autoFocus}
+        aria-label={ariaLabel ?? placeholder.replace(/(\.\.\.|…)$/, "")}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
@@ -52,7 +59,7 @@ export function BarSearch({ value, onChange, placeholder = "Search…", classNam
           aria-label="Clear search"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => { onChange(""); inputRef.current?.focus(); }}
-          className="absolute right-1.5 flex h-5 w-5 items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-foreground"
+          className="absolute right-1.5 flex h-5 w-5 items-center justify-center rounded-[calc((var(--radius)-2px)/2)] text-muted-foreground hover:bg-hover hover:text-foreground"
         >
           <X className="h-3 w-3" />
         </button>
@@ -60,3 +67,5 @@ export function BarSearch({ value, onChange, placeholder = "Search…", classNam
     </div>
   );
 }
+
+export { BarSearch as SearchField };

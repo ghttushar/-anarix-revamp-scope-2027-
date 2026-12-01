@@ -15,6 +15,7 @@ import { ConnectedEmptyHero } from '../common/connected-empty-hero';
 import { ResizeHandle, useResizableColumn } from '../common/resizable-column';
 import scrollStyles from '../alerts/alerts-scroll.module.scss';
 import motion from '../alerts/motion.module.scss';
+import { SearchField } from '@/components/bars';
 
 function assigneeNameFor(id: string): string {
   const a = DEFAULT_ASSIGNEES.find((d) => d.id === id);
@@ -222,13 +223,7 @@ export function WorkStation({
       <div style={{ flex: `0 0 ${listCol.width}px`, minWidth: 0, minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column', background: '#ffffff', border: '1px solid #e6e8ec', borderRadius: 10, overflow: 'visible', position: 'relative' }}>
             <div style={{ padding: '14px 16px', borderBottom: '1px solid #e6e8ec', display: 'flex', flexDirection: 'column', gap: 9, flex: 'none', position: 'relative' }}>
               <div style={{ display: 'flex', gap: 8, position: 'relative' }}>
-                <input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search tasks"
-                  className={motion.focusRing}
-                  style={{ flex: 1, minWidth: 0, height: 34, boxSizing: 'border-box' as const, padding: '0 12px', border: '1px solid #e1e3e8', borderRadius: 7, font: '400 12px/1 Inter,sans-serif', color: '#3d424b', outline: 'none' }}
-                />
+                <SearchField size="fill" className="flex-1" value={search} onChange={setSearch} placeholder="Search tasks" />
           <span style={{ position: 'relative', flex: 'none' }}>
             <span
               onClick={() => { setPriorityFilterOpen((v) => !v); setCreateOpen(false); }}

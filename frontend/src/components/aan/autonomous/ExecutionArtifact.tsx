@@ -12,7 +12,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { cn } from "@/lib/utils";
 import { AanEvent, useAanEvents } from "./AanEventsContext";
 import { AanMascot } from "@/components/aan/AanMascot";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 interface Props {
   event: AanEvent;
