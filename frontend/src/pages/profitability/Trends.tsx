@@ -4,7 +4,8 @@ import { mockRequest } from "@/lib/mockApi";
 import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { BarChipTrigger, SearchField } from "@/components/bars";
+import { BarChipTrigger, SearchField, ProductSearchPicker } from "@/components/bars";
+import { useMarketplace } from "@/contexts/MarketplaceContext";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { ScatterPlotChart } from "@/components/profitability/ScatterPlotChart";
 import { ProductTrendsModal } from "@/components/profitability/ProductTrendsModal";
@@ -19,6 +20,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableTotalsRow, TableFooter } from "@/components/ui/table";
+import { SortableTableHead, getSortHandler, usePinning } from "@/components/tables/SortableTableHead";
+import { sortRows } from "@/components/tables/sortRows";
+import { cn } from "@/lib/utils";
 import { Info, TrendingUp, ChevronDown, X } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -81,13 +85,30 @@ export default function ProfitabilityTrends() {
     [searchValue, selectedIds]
   );
 
-  const paginatedProducts = useMemo(
-    () => filteredProducts.slice((page - 1) * pageSize, page * pageSize),
-    [filteredProducts, page, pageSize]
-  );
+  // Header and toolbar share one sort: period columns and Total sort by their values, others by the product field.
+  const sortedProducts = sortRows(filteredProducts, sortField, sortDirection, (p, f) => {
+    if (f === "total") return columns.reduce((sum, c, idx) => sum + valueForColumn(p, c, idx), 0);
+    const idx = columns.indexOf(f);
+    if (idx >= 0) return valueForColumn(p, f, idx);
+    return (p as unknown as Record<string, unknown>)[f];
+  });
+
+  const paginatedProducts = sortedProducts.slice((page - 1) * pageSize, page * pageSize);
+
+  const { pinnedColumns, handlePinToggle, ps, pc } = usePinning([...columns, "total"]);
+  const sp = { sortField, sortDirection, onSort: getSortHandler(sortField, setSortField, sortDirection, setSortDirection), pinnedColumns, onPinToggle: handlePinToggle };
+  /** Pinned column: sticky style + opaque background (header or body/footer). */
+  const pin = (field: string, className?: string, isHeader = false) => ({ style: ps(field), className: cn(className, pc(field, isHeader)) });
 
   useEffect(() => { setPage(1); }, [searchValue, selectedIds, frequency]);
 
+
+  // The page bar's product search: every product, with its ID, SKU and price.
+  const { isAmazon } = useMarketplace();
+  const pickerItems = useMemo(
+    () => profitabilityProducts.map((p) => ({ id: p.id, name: p.name, image: p.image, code: p.itemId, sku: p.sku, price: p.price })),
+    []
+  );
 
   const pickerProducts = useMemo(
     () =>
@@ -127,68 +148,18 @@ export default function ProfitabilityTrends() {
           ]}
           showRunButton
           onRun={() => mockRequest()}
+          searchSlot={
+            <ProductSearchPicker
+              products={pickerItems}
+              selected={selectedIds}
+              onChange={(ids) => (ids.length === 0 && selectedIds.length > 1 ? clearSelection() : setSelectedIds(ids))}
+              codeLabel={isAmazon ? "ASIN" : "Item ID"}
+            />
+          }
         >
-<Popover open={productPickerOpen} onOpenChange={setProductPickerOpen}>
-            <PopoverTrigger asChild>
-              <BarChipTrigger label="Products" value={selectedIds.length > 0 ? `${selectedIds.length} selected` : "All"} />
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-[320px] p-0">
-              <div className="p-2 border-b border-border">
-                <SearchField size="fill" ariaLabel="Search products" value={productSearch} onChange={setProductSearch} placeholder="Search products..." />
-              </div>
-              <div className="max-h-[280px] overflow-y-auto p-1">
-                {pickerProducts.map((p) => {
-                  const checked = selectedIds.includes(p.id);
-                  return (
-                    <label
-                      key={p.id}
-                      className="flex items-center gap-2 px-2 py-1.5 text-xs rounded hover:bg-hover cursor-pointer"
-                    >
-                      <Checkbox checked={checked} onCheckedChange={() => toggleProduct(p.id)} />
-                      <span className="line-clamp-1 flex-1">{p.name}</span>
-                    </label>
-                  );
-                })}
-                {pickerProducts.length === 0 && (
-                  <div className="p-3 text-xs text-muted-foreground text-center">No products match.</div>
-                )}
-              </div>
-              <div className="flex items-center justify-between p-2 border-t border-border">
-                <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={clearSelection}>
-                  Clear
-                </Button>
-                <Button size="sm" className="h-7 text-xs" onClick={() => setProductPickerOpen(false)}>
-                  Done
-                </Button>
-              </div>
-            </PopoverContent>
-          </Popover>
+
         </AppTaskbar>
 
-        {selectedIds.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 px-1">
-            <span className="text-xs text-muted-foreground">Selected:</span>
-            {selectedIds.map((id) => {
-              const p = profitabilityProducts.find((x) => x.id === id);
-              if (!p) return null;
-              return (
-                <Badge key={id} variant="secondary" className="pf-tone-lilac pf-soft pf-pop gap-1 border-transparent pr-1 text-2xs text-foreground">
-                  <span className="max-w-[160px] truncate">{p.name}</span>
-                  <button
-                    onClick={() => toggleProduct(id)}
-                    className="rounded hover:bg-card/60 p-0.5"
-                    aria-label={`Remove ${p.name}`}
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
-              );
-            })}
-            <Button variant="ghost" size="sm" className="h-6 text-2xs" onClick={clearSelection}>
-              Clear all
-            </Button>
-          </div>
-        )}
 
         <ScatterPlotChart
           data={scatterData}
@@ -205,7 +176,7 @@ export default function ProfitabilityTrends() {
           <DataTableToolbar
             searchValue={searchValue}
             onSearchChange={(v) => setSearchValue(v)}
-            searchPlaceholder="Search by Product Name / Item ID / SKU..."
+            hideSearch
             onDownload={handleDownload}
             sortableFields={[
               { id: "name", label: "Product Name" },
@@ -226,13 +197,13 @@ export default function ProfitabilityTrends() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-card">
-                    <TableHead className="sticky left-0 z-20 bg-card min-w-[320px]">Product Details</TableHead>
+                    <SortableTableHead field="name" {...sp} isFixed className="sticky left-0 z-20 bg-card min-w-[320px]">Product Details</SortableTableHead>
                     {columns.map((c) => (
-                      <TableHead key={c} className="pf-tone-lilac pf-head text-right min-w-[100px] whitespace-nowrap">
+                      <SortableTableHead key={c} field={c} {...sp} align="right" {...pin(c, "pf-tone-lilac pf-head text-right min-w-[100px] whitespace-nowrap", true)}>
                         {c}
-                      </TableHead>
+                      </SortableTableHead>
                     ))}
-                    <TableHead className="pf-tone-mint pf-head text-right min-w-[120px] font-semibold whitespace-nowrap">Total</TableHead>
+                    <SortableTableHead field="total" {...sp} align="right" {...pin("total", "pf-tone-teal pf-head text-right min-w-[120px] font-semibold whitespace-nowrap", true)}>Total</SortableTableHead>
                     <TableHead className="text-center min-w-[90px]">More Info</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -273,12 +244,12 @@ export default function ProfitabilityTrends() {
                         {columns.map((c, idx) => {
                           const v = valueForColumn(product, c, idx);
                           return (
-                            <TableCell key={c} className="text-right whitespace-nowrap">
+                            <TableCell key={c} {...pin(c, "text-right whitespace-nowrap")}>
                               {formatCurrency(v)}
                             </TableCell>
                           );
                         })}
-                        <TableCell className="pf-tone-mint text-right font-semibold whitespace-nowrap">
+                        <TableCell {...pin("total", "pf-tone-teal text-right font-semibold whitespace-nowrap")}>
                           <span className="pf-text">{formatCurrency(total)}</span>
                         </TableCell>
                         <TableCell className="text-center">
@@ -299,13 +270,13 @@ export default function ProfitabilityTrends() {
                     <TableTotalsRow>
                       <TableCell className="sticky left-0 z-10 bg-card">Total</TableCell>
                       {columns.map((c, idx) => (
-                        <TableCell key={c} className="text-right whitespace-nowrap">
+                        <TableCell key={c} {...pin(c, "text-right whitespace-nowrap")}>
                           {formatCurrency(
                             filteredProducts.reduce((sum, p) => sum + valueForColumn(p, c, idx), 0)
                           )}
                         </TableCell>
                       ))}
-                      <TableCell className="text-right whitespace-nowrap">
+                      <TableCell {...pin("total", "text-right whitespace-nowrap")}>
                         {formatCurrency(
                           filteredProducts.reduce(
                             (sum, p) => sum + columns.reduce((s, c, idx) => s + valueForColumn(p, c, idx), 0),

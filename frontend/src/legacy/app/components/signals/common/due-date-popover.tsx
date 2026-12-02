@@ -38,22 +38,22 @@ export function DueDatePopover({ value, onSelect }: Props) {
   const cells: (number | null)[] = [...Array(firstWeekday).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
 
   return (
-    <div className={motion.popInTop} style={{ position: 'absolute', left: 0, top: 32, width: 236, background: '#ffffff', border: '1px solid #e6e8ec', borderRadius: 10, boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: 14, zIndex: 50 }} onClick={(e) => e.stopPropagation()}>
+    <div className={motion.popInTop} style={{ position: 'absolute', left: 0, top: 32, width: 236, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: 14, zIndex: 50 }} onClick={(e) => e.stopPropagation()}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={{ font: '600 12px/1 Inter,sans-serif', color: '#23232d' }}>{MONTHS_FULL[month]} {year}</span>
+        <span style={{ font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>{MONTHS_FULL[month]} {year}</span>
         <span style={{ display: 'flex', gap: 4 }}>
           <span
             onClick={() => setViewDate(new Date(year, month - 1, 1))}
             className={motion.pressable}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 20, height: 20, borderRadius: 6, cursor: 'pointer', font: '700 12px/1 Inter,sans-serif', color: '#6b6f78', transition: 'background 120ms ease-out' }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = '#f4f6fd')}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 20, height: 20, borderRadius: 6, cursor: 'pointer', font: '700 12px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))', transition: 'background 120ms ease-out' }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = 'hsl(var(--tint))')}
             onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
           >‹</span>
           <span
             onClick={() => setViewDate(new Date(year, month + 1, 1))}
             className={motion.pressable}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 20, height: 20, borderRadius: 6, cursor: 'pointer', font: '700 12px/1 Inter,sans-serif', color: '#6b6f78', transition: 'background 120ms ease-out' }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = '#f4f6fd')}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 20, height: 20, borderRadius: 6, cursor: 'pointer', font: '700 12px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))', transition: 'background 120ms ease-out' }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = 'hsl(var(--tint))')}
             onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
           >›</span>
         </span>
@@ -61,7 +61,7 @@ export function DueDatePopover({ value, onSelect }: Props) {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 2, marginTop: 10 }}>
         {WEEKDAYS.map((w, i) => (
-          <span key={i} style={{ textAlign: 'center', padding: '2px 0 6px', font: '600 9.5px/1 Inter,sans-serif', color: '#9a9fa8' }}>{w}</span>
+          <span key={i} style={{ textAlign: 'center', padding: '2px 0 6px', font: '600 9.5px/1 Inter,sans-serif', color: 'hsl(var(--text-faint))' }}>{w}</span>
         ))}
         {cells.map((d, i) => {
           if (d === null) return <span key={i} />;
@@ -76,12 +76,12 @@ export function DueDatePopover({ value, onSelect }: Props) {
               className={isDisabled ? undefined : motion.pressable}
               style={{
                 textAlign: 'center', padding: '6px 0', borderRadius: 6, font: '500 11px/1 Inter,sans-serif',
-                color: isDisabled ? '#c7cad1' : isSelected ? '#ffffff' : '#464646',
-                background: isSelected ? '#3f4fda' : 'transparent',
-                boxShadow: !isSelected && isToday ? 'inset 0 0 0 1px #b8c0f0' : 'none',
+                color: isDisabled ? 'hsl(var(--input))' : isSelected ? 'hsl(var(--card))' : 'hsl(var(--text-body))',
+                background: isSelected ? 'hsl(var(--primary))' : 'transparent',
+                boxShadow: !isSelected && isToday ? 'inset 0 0 0 1px hsl(var(--primary) / 0.32)' : 'none',
                 cursor: isDisabled ? 'not-allowed' : 'pointer', transition: 'background 120ms ease-out',
               }}
-              onMouseEnter={(e) => { if (!isSelected && !isDisabled) e.currentTarget.style.background = '#f4f6fd'; }}
+              onMouseEnter={(e) => { if (!isSelected && !isDisabled) e.currentTarget.style.background = 'hsl(var(--tint))'; }}
               onMouseLeave={(e) => { if (!isSelected && !isDisabled) e.currentTarget.style.background = 'transparent'; }}
             >
               {d}

@@ -83,7 +83,7 @@ export function RegionalTable({ data, searchValue = "", showDeltas = false }: Re
           <TableCell style={ps("orders")} className={cn("text-right", pc("orders"))}><NumCell value={region.orders} formatted={formatNumber(region.orders)} id={region.id} metric="orders" /></TableCell>
           <TableCell style={ps("unitsSold")} className={cn("text-right", pc("unitsSold"))}><NumCell value={region.unitsSold} formatted={formatNumber(region.unitsSold)} id={region.id} metric="unitsSold" /></TableCell>
           <TableCell style={ps("refunds")} className={cn("text-right", pc("refunds"))}><NumCell value={region.refunds} formatted={formatNumber(region.refunds)} id={region.id} metric="refunds" /></TableCell>
-          <TableCell style={ps("sales")} className={cn("text-right font-semibold pf-tone-mint [&_span]:text-[color:var(--pf-accent)]", pc("sales"))}><NumCell value={region.sales} formatted={formatCurrency(region.sales)} id={region.id} metric="sales" /></TableCell>
+          <TableCell style={ps("sales")} className={cn("text-right font-semibold pf-tone-teal [&_span]:text-[color:var(--pf-accent)]", pc("sales"))}><NumCell value={region.sales} formatted={formatCurrency(region.sales)} id={region.id} metric="sales" /></TableCell>
           <TableCell style={ps("amazonFees")} className={cn("text-right", pc("amazonFees"))}><NumCell value={region.amazonFees} formatted={formatCurrency(region.amazonFees)} id={region.id} metric="amazonFees" /></TableCell>
           <TableCell style={ps("sellableReturns")} className={cn("text-right", pc("sellableReturns"))}><NumCell value={region.sellableReturns} formatted={formatNumber(region.sellableReturns)} id={region.id} metric="sellableReturns" /></TableCell>
           <TableCell className="text-center"><button className="text-xs text-primary hover:underline">More</button></TableCell>
@@ -103,10 +103,10 @@ export function RegionalTable({ data, searchValue = "", showDeltas = false }: Re
               <SortableTableHead field="stocks" {...sp} className={cn("text-right pf-tone-sky pf-head", pc("stocks", true))} style={ps("stocks")} align="right">Stocks</SortableTableHead>
               <SortableTableHead field="orders" {...sp} className={cn("text-right pf-tone-sky pf-head", pc("orders", true))} style={ps("orders")} align="right">Orders</SortableTableHead>
               <SortableTableHead field="unitsSold" {...sp} className={cn("text-right pf-tone-lilac pf-head", pc("unitsSold", true))} style={ps("unitsSold")} align="right">Units Sold</SortableTableHead>
-              <SortableTableHead field="refunds" {...sp} className={cn("text-right pf-tone-rose pf-head", pc("refunds", true))} style={ps("refunds")} align="right">Refunds</SortableTableHead>
-              <SortableTableHead field="sales" {...sp} className={cn("text-right pf-tone-mint pf-head", pc("sales", true))} style={ps("sales")} align="right">Sales</SortableTableHead>
+              <SortableTableHead field="refunds" {...sp} className={cn("text-right pf-tone-plum pf-head", pc("refunds", true))} style={ps("refunds")} align="right">Refunds</SortableTableHead>
+              <SortableTableHead field="sales" {...sp} className={cn("text-right pf-tone-teal pf-head", pc("sales", true))} style={ps("sales")} align="right">Sales</SortableTableHead>
               <SortableTableHead field="amazonFees" {...sp} className={cn("text-right pf-tone-peach pf-head", pc("amazonFees", true))} style={ps("amazonFees")} align="right">Amazon Fees</SortableTableHead>
-              <SortableTableHead field="sellableReturns" {...sp} className={cn("text-right pf-tone-mint pf-head", pc("sellableReturns", true))} style={ps("sellableReturns")} align="right">Sellable Returns</SortableTableHead>
+              <SortableTableHead field="sellableReturns" {...sp} className={cn("text-right pf-tone-teal pf-head", pc("sellableReturns", true))} style={ps("sellableReturns")} align="right">Sellable Returns</SortableTableHead>
               <TableHead className="text-center">Info</TableHead>
             </TableRow>
           </TableHeader>

@@ -8,9 +8,9 @@ import {
 import { CompareView, type VizId } from './rule-compare-views';
 import styles from '../../dashboard.module.scss';
 
-export const COLOR_A = '#3f4fda';
-const COLOR_BASELINE = '#9aa0ad';
-const COLOR_B = '#3d5fa6';
+export const COLOR_A = 'hsl(var(--primary))';
+const COLOR_BASELINE = 'hsl(var(--text-faint))';
+const COLOR_B = 'hsl(var(--primary))';
 
 const ALL_METRICS = METRICS.map((m) => m.id);
 const ENTITY_GROUPS = ENTITY_TYPES.map((t) => ({ value: t.id, label: t.label }));

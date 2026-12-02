@@ -1,3 +1,4 @@
+import { withAlpha } from '@legacy/lib/with-alpha';
 import type { PrototypeAlert, AlertSource } from '@legacy/constants/signals/prototype-data';
 import { Badge as MarketplaceBadge } from './marketplace-glyph';
 import { SourceBadge, GoogleMeetMark, toRowSource, rowSourceLabel, type RowSource } from './source-icon';
@@ -20,23 +21,23 @@ export function AlertBadgeRow({ al, size = 20, showTime = true, showAccount = fa
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 'none' }}>
         {al.priority !== 'Low' && (
-          <span style={{ padding: '3px 8px', borderRadius: 5, background: al.priorityDot + '1a', font: '700 10px/1 Inter,sans-serif', letterSpacing: '0.04em', textTransform: 'uppercase' as const, color: al.priorityDot, flex: 'none' }}>{al.priority}</span>
+          <span style={{ padding: '3px 8px', borderRadius: 5, background: withAlpha(al.priorityDot, '1a'), font: '700 10px/1 Inter,sans-serif', letterSpacing: '0.04em', textTransform: 'uppercase' as const, color: al.priorityDot, flex: 'none' }}>{al.priority}</span>
         )}
-        <span style={{ padding: '3px 8px', borderRadius: 5, border: '1px solid #c8cff9', background: '#ffffff', font: '600 10px/1 Inter,sans-serif', color: '#464646', flex: 'none', whiteSpace: 'nowrap' as const }}>{al.category}</span>
+        <span style={{ padding: '3px 8px', borderRadius: 5, border: '1px solid hsl(var(--primary) / 0.14)', background: 'hsl(var(--card))', font: '600 10px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', flex: 'none', whiteSpace: 'nowrap' as const }}>{al.category}</span>
       </div>
-      <span style={{ width: 1, height: 14, background: '#e6e8ec', flex: 'none' }} />
-      <span style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '2px 10px 2px 2px', borderRadius: 7, background: '#eef0f3', flex: 'none' }}>
+      <span style={{ width: 1, height: 14, background: 'hsl(var(--border))', flex: 'none' }} />
+      <span style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '2px 10px 2px 2px', borderRadius: 7, background: 'hsl(var(--line-2))', flex: 'none' }}>
         <MarketplaceBadge brand={al.mpBrand} size={size} style={{ borderRadius: 7 }} />
-        <span style={{ font: '700 11px/1 Inter,sans-serif', color: '#3d424b', whiteSpace: 'nowrap' as const }}>{al.mpCountry}{showAccount ? ` · ${al.account}` : ''}</span>
+        <span style={{ font: '700 11px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', whiteSpace: 'nowrap' as const }}>{al.mpCountry}{showAccount ? ` · ${al.account}` : ''}</span>
       </span>
       {/* On the detail card (showAccount), the time joins this same line right after the account instead of being pushed to the row's far edge. */}
       {showTime && showAccount && (
         <>
-          <span style={{ width: 1, height: 14, background: '#e6e8ec', flex: 'none' }} />
-          <span style={{ font: '400 12px/1 Inter,sans-serif', color: '#9a9fa8', whiteSpace: 'nowrap' as const, flex: 'none' }}>{al.time}</span>
+          <span style={{ width: 1, height: 14, background: 'hsl(var(--border))', flex: 'none' }} />
+          <span style={{ font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-faint))', whiteSpace: 'nowrap' as const, flex: 'none' }}>{al.time}</span>
         </>
       )}
-      <span style={{ width: 1, height: 14, background: '#e6e8ec', flex: 'none' }} />
+      <span style={{ width: 1, height: 14, background: 'hsl(var(--border))', flex: 'none' }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 'none' }}>
         {rowSources.length > 0 && (
           <HoverTip label={rowSources.map(rowSourceLabel).join(' + ')}>
@@ -54,7 +55,7 @@ export function AlertBadgeRow({ al, size = 20, showTime = true, showAccount = fa
         )}
       </div>
       {showTime && !showAccount && (
-        <span style={{ marginLeft: 'auto', font: '400 12px/1 Inter,sans-serif', color: '#9a9fa8', whiteSpace: 'nowrap' as const, flex: 'none' }}>{al.time}</span>
+        <span style={{ marginLeft: 'auto', font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-faint))', whiteSpace: 'nowrap' as const, flex: 'none' }}>{al.time}</span>
       )}
     </div>
   );

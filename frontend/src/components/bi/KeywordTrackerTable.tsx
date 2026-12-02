@@ -6,7 +6,8 @@ import { Trash2, Search as SearchIcon } from "lucide-react";
 import { TrackedKeyword } from "@/types/bi";
 import { format } from "date-fns";
 import { TablePagination } from "@/components/tables/TablePagination";
-import { SortableTableHead, sortData, usePinning } from "@/components/tables/SortableTableHead";
+import { SortableTableHead, usePinning } from "@/components/tables/SortableTableHead";
+import { sortRows } from "@/components/tables/sortRows";
 import { cn } from "@/lib/utils";
 import { HoldButton } from "@/components/motion/HoldButton";
 
@@ -16,7 +17,7 @@ interface KeywordTrackerTableProps {
   onDelete?: (id: string) => void;
 }
 
-const PINNABLE = ["keyword", "addedAt", "updatedAt", "region", "status"];
+const PINNABLE = ["keyword", "addedAt", "updatedAt", "region", "channels", "status"];
 
 export function KeywordTrackerTable({ keywords, onStatusChange, onDelete }: KeywordTrackerTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
@@ -32,7 +33,9 @@ export function KeywordTrackerTable({ keywords, onStatusChange, onDelete }: Keyw
     } else { setSortField(field); setSortDirection("asc"); }
   };
 
-  const sorted = sortData(keywords, sortField, sortDirection);
+  const sorted = sortRows(keywords, sortField, sortDirection, (k, f) =>
+    f === "channels" ? [...k.channels].sort().join(", ") : (k as unknown as Record<string, unknown>)[f]
+  );
   const paginatedKeywords = sorted.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const formatDate = (dateString: string) => format(new Date(dateString), "MMM dd, yyyy HH:mm");
@@ -48,7 +51,7 @@ export function KeywordTrackerTable({ keywords, onStatusChange, onDelete }: Keyw
             <SortableTableHead field="addedAt" {...sp} className={cn(pc("addedAt", true))} style={ps("addedAt")}>Added At</SortableTableHead>
             <SortableTableHead field="updatedAt" {...sp} className={cn(pc("updatedAt", true))} style={ps("updatedAt")}>Updated At</SortableTableHead>
             <SortableTableHead field="region" {...sp} className={cn("text-center", pc("region", true))} style={ps("region")} align="center">Region</SortableTableHead>
-            <TableHead className="text-center">Channels</TableHead>
+            <SortableTableHead field="channels" {...sp} className={cn("text-center", pc("channels", true))} style={ps("channels")} align="center">Channels</SortableTableHead>
             <SortableTableHead field="status" {...sp} className={cn("text-center", pc("status", true))} style={ps("status")} align="center">Status</SortableTableHead>
             <TableHead className="text-center w-[80px]">Action</TableHead>
           </TableRow>
@@ -65,7 +68,7 @@ export function KeywordTrackerTable({ keywords, onStatusChange, onDelete }: Keyw
                   <span className="text-sm text-muted-foreground">{keyword.region}</span>
                 </span>
               </TableCell>
-              <TableCell className="text-center">
+              <TableCell style={ps("channels")} className={cn("text-center", pc("channels"))}>
                 <div className="flex items-center justify-center gap-2">
                   {keyword.channels.includes("organic") && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">

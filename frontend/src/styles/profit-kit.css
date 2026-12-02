@@ -1,14 +1,15 @@
 /*
   Profitability kit, calm: white cards, colour only in small marks. Each section has a mood
-  (mint profit, lilac sales, peach costs, rose fees/refunds, sky volume) shown as a dot, a 3px side bar, a 2px
+  (teal profit, lilac sales, peach costs, plum fees/refunds, sky volume) shown as a dot, a 3px side bar, a 2px
   column-group line or coloured figures. No gradients anywhere. Motion: rise / stagger / pop / grow / ping / lift.
   Every class is pf-prefixed, so nothing outside the pages that use it changes.
 */
 
 /* ------------------------------------------------------------------ moods */
-.pf-tone-mint {
-  --pf-accent: hsl(var(--positive-500));
-  --pf-soft: hsl(var(--positive-150));
+/* Teal and plum replace the old green and red moods: red/green now mean only profit or loss values. */
+.pf-tone-teal {
+  --pf-accent: hsl(186 52% 36%);
+  --pf-soft: hsl(186 48% 89%);
 }
 .pf-tone-lilac {
   --pf-accent: hsl(var(--peri-500));
@@ -18,15 +19,17 @@
   --pf-accent: hsl(var(--caution-600));
   --pf-soft: hsl(36 90% 88%);
 }
-.pf-tone-rose {
-  --pf-accent: hsl(var(--danger-500));
-  --pf-soft: hsl(350 72% 90%);
+.pf-tone-plum {
+  --pf-accent: hsl(284 30% 52%);
+  --pf-soft: hsl(284 36% 91%);
 }
 .pf-tone-sky {
   --pf-accent: hsl(var(--info-500));
   --pf-soft: hsl(214 85% 90%);
 }
-.dark :is(.pf-tone-mint, .pf-tone-lilac, .pf-tone-peach, .pf-tone-rose, .pf-tone-sky) {
+.dark .pf-tone-teal { --pf-accent: hsl(186 48% 52%); }
+.dark .pf-tone-plum { --pf-accent: hsl(284 34% 68%); }
+.dark :is(.pf-tone-teal, .pf-tone-lilac, .pf-tone-peach, .pf-tone-plum, .pf-tone-sky) {
   --pf-soft: color-mix(in oklab, var(--pf-accent) 22%, transparent);
 }
 

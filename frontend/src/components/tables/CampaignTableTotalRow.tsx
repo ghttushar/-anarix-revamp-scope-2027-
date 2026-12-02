@@ -1,4 +1,6 @@
+import type { CSSProperties } from "react";
 import { TableCell, TableTotalsRow } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import { Campaign } from "@/types/campaign";
 import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
@@ -10,6 +12,11 @@ interface CampaignTableTotalRowProps {
   /** Edit mode shows a selection checkbox column before Active. */
   selectable?: boolean;
   viewMode?: "view" | "edit";
+  /** Columns hidden by the table's column picker (their total cells are dropped too). */
+  hiddenColumns?: Set<string>;
+  /** The table's pin helpers, so totals under a pinned column stick with it. */
+  pinStyle?: (field: string) => CSSProperties | undefined;
+  pinClass?: (field: string) => string;
 }
 
 function formatNumber(value: number): string {
@@ -20,7 +27,9 @@ function formatPercent(value: number): string {
   return `${value.toFixed(2)}%`;
 }
 
-export function CampaignTableTotalRow({ campaigns, showTotalBudget = true, viewMode = "view", selectable = false }: CampaignTableTotalRowProps) {
+export function CampaignTableTotalRow({ campaigns, showTotalBudget = true, viewMode = "view", selectable = false, hiddenColumns, pinStyle, pinClass }: CampaignTableTotalRowProps) {
+  const show = (col: string) => !hiddenColumns?.has(col);
+  const cell = (field: string, className?: string) => ({ style: pinStyle?.(field), className: cn(className, pinClass?.(field)) });
   const { formatCurrency } = useCurrency();
   const isEdit = viewMode === "edit";
 
@@ -48,27 +57,27 @@ export function CampaignTableTotalRow({ campaigns, showTotalBudget = true, viewM
 
   // Edit mode adds sticky columns before Campaign Name: the selection checkbox (when selectable) and Active. They stay
   // empty (sticky, so they cover what scrolls under them); the label sits in the sticky Campaign Name column.
-  const leadColumns = isEdit ? (selectable ? 2 : 1) : 0;
+  const leadColumns = isEdit ? (selectable ? 1 : 0) + (show("active") ? 1 : 0) : 0;
 
   return (
     <TableTotalsRow>
       {leadColumns > 0 && <TableCell colSpan={leadColumns} className="sticky z-10 bg-card" />}
-      <TableCell className="sticky z-10 bg-card">Total ({campaigns.length} campaigns)</TableCell>
+      {show("name") && <TableCell className="sticky z-10 bg-card">Total ({campaigns.length} campaigns)</TableCell>}
       {/* Start Date, End Date, Bidding Strategy — empty for totals */}
-      <TableCell />
-      <TableCell />
-      <TableCell />
-      <TableCell className="text-right"><TotalCell value={formatCurrency(totals.dailyBudget)} metric="dailyBudget" /></TableCell>
-      {showTotalBudget && (
-        <TableCell className="text-right"><TotalCell value={formatCurrency(totals.totalBudget)} metric="totalBudget" /></TableCell>
+      {show("startDate") && <TableCell {...cell("startDate")} />}
+      {show("endDate") && <TableCell {...cell("endDate")} />}
+      {show("biddingStrategy") && <TableCell {...cell("biddingStrategy")} />}
+      {show("dailyBudget") && <TableCell {...cell("dailyBudget", "text-right")}><TotalCell value={formatCurrency(totals.dailyBudget)} metric="dailyBudget" /></TableCell>}
+      {showTotalBudget && show("totalBudget") && (
+        <TableCell {...cell("totalBudget", "text-right")}><TotalCell value={formatCurrency(totals.totalBudget)} metric="totalBudget" /></TableCell>
       )}
-      <TableCell className="text-right"><TotalCell value={formatCurrency(totals.spend)} metric="spend" /></TableCell>
-      <TableCell className="text-right"><TotalCell value={formatCurrency(totals.sales)} metric="sales" /></TableCell>
-      <TableCell className="text-right"><TotalCell value={derivedTotals.roas.toFixed(2)} metric="roas" /></TableCell>
-      <TableCell className="text-right"><TotalCell value={formatNumber(totals.impressions)} metric="impressions" /></TableCell>
-      <TableCell className="text-right"><TotalCell value={formatNumber(totals.clicks)} metric="clicks" /></TableCell>
-      <TableCell className="text-right"><TotalCell value={formatPercent(derivedTotals.ctr)} metric="ctr" /></TableCell>
-      <TableCell className="text-right"><TotalCell value={formatPercent(derivedTotals.acos)} metric="acos" /></TableCell>
+      {show("spend") && <TableCell {...cell("spend", "text-right")}><TotalCell value={formatCurrency(totals.spend)} metric="spend" /></TableCell>}
+      {show("sales") && <TableCell {...cell("sales", "text-right")}><TotalCell value={formatCurrency(totals.sales)} metric="sales" /></TableCell>}
+      {show("roas") && <TableCell {...cell("roas", "text-right")}><TotalCell value={derivedTotals.roas.toFixed(2)} metric="roas" /></TableCell>}
+      {show("impressions") && <TableCell {...cell("impressions", "text-right")}><TotalCell value={formatNumber(totals.impressions)} metric="impressions" /></TableCell>}
+      {show("clicks") && <TableCell {...cell("clicks", "text-right")}><TotalCell value={formatNumber(totals.clicks)} metric="clicks" /></TableCell>}
+      {show("ctr") && <TableCell {...cell("ctr", "text-right")}><TotalCell value={formatPercent(derivedTotals.ctr)} metric="ctr" /></TableCell>}
+      {show("acos") && <TableCell {...cell("acos", "text-right")}><TotalCell value={formatPercent(derivedTotals.acos)} metric="acos" /></TableCell>}
     </TableTotalsRow>
   );
 }

@@ -1,4 +1,5 @@
 // @ts-nocheck -- ported verbatim from the source repo, which uses looser TS settings
+import { toast } from '@/lib/toast';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import './campaign-creator.css';
@@ -44,9 +45,21 @@ const NUMBERED_STEPS: { id: CcStepId; label: string }[] = [
 /** Campaign-building output, not setup: changing these never undoes later steps. */
 const OUTPUT_KEYS = new Set(['generatedCampaigns', 'generatedKey', 'naming']);
 
+/** A run that finishes in the background says so with a success toast that links to the result. */
+function notifyRunDone(r: CreationRun) {
+  const n = r.created.campaigns[1];
+  toast.success(`${n} campaign${n === 1 ? '' : 's'} created`, {
+    id: `cc-run-${r.id}`,
+    description: 'A creation run finished in the background.',
+    link: { label: 'Open Campaign Manager', to: '/advertising/campaigns' },
+  });
+}
+
 export default function CampaignCreator() {
 
-  const [step, setStep] = useState<CcStepId>('entry');
+  // ?view=activity opens straight onto Creation activity (where a failed-run toast links to).
+  const [step, setStep] = useState<CcStepId>(() =>
+    (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'activity' ? 'activity' : 'entry'));
 
   // The page header carries the Marketplace dropdown (MarketplaceHeader, below) on every step; it only opens on the ad
   // format page, since every later choice depends on the marketplace.
@@ -76,6 +89,7 @@ export default function CampaignCreator() {
         const next = advanceCounts(r.created);
         if (next) return { ...r, created: next };
         setFinishedId(r.id);
+        notifyRunDone(r);
         return { ...r, status: 'done' };
       }));
     }, run.pace ?? 300));
@@ -341,7 +355,7 @@ export default function CampaignCreator() {
                   <StepStructure key={`${activeScopeId}-${resetNonce}`} draft={viewDraft} selectedProducts={viewProducts} campaignLimit={campaignLimit} jivaOpen={jivaOpen} onChange={viewUpdate} onJivaChange={setJivaOpen} />
                 )}
                 {step === 'preview' && <StepPreview draft={draft} selectedProducts={selectedProducts} scopes={scopes} onChange={update} rulesFocus={rulesFocus} />}
-                {step === 'creating' && <Panel pad={40} className="ccd-hero"><StepCreating draft={draft} selectedProducts={selectedProducts} onDone={() => { setDir('fwd'); setStep('result'); }} /></Panel>}
+                {step === 'creating' && <Panel pad={40} className="ccd-hero"><StepCreating draft={draft} selectedProducts={selectedProducts} onDone={() => { setDir('fwd'); setStep('result'); toast.success(`${previewCount} campaign${previewCount === 1 ? '' : 's'} created`, { description: 'They go live on the marketplace within a few minutes.', link: { label: 'Open Campaign Manager', to: '/advertising/campaigns' } }); }} /></Panel>}
                 {step === 'result' && <Panel pad={40} className="ccd-hero"><StepResult draft={draft} selectedProducts={selectedProducts} /></Panel>}
 
               </motion.div>

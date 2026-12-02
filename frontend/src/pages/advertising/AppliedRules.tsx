@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { SortLabel } from "@/components/tables/SortGlyph";
+import { SortableTableHead, usePinning } from "@/components/tables/SortableTableHead";
+import { sortRows } from "@/components/tables/sortRows";
 import { TableEmpty } from "@/components/kit/EmptyState";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
@@ -31,6 +32,7 @@ const statusTabs = [
 ];
 
 type SortKey = "name" | "ruleType" | "entitiesCount" | "frequency" | "lastRun" | "status";
+const SORT_KEYS: SortKey[] = ["name", "ruleType", "entitiesCount", "frequency", "lastRun", "status"];
 
 
 const breadcrumbItems = [
@@ -69,21 +71,18 @@ export default function AppliedRules() {
     : appliedRules.filter((rule) => rule.status === activeTab)
   ).filter((rule) => !search || rule.name.toLowerCase().includes(search.toLowerCase()));
 
-  const sorted = [...filteredRules].sort((a, b) => {
-    const av = a[sortKey];
-    const bv = b[sortKey];
-    const cmp = typeof av === "number" ? av - (bv as number) : String(av).localeCompare(String(bv));
-    return sortDir === "asc" ? cmp : -cmp;
-  });
+  const sorted = sortRows(filteredRules, sortKey, sortDir);
 
   const perPage = parseInt(rowsPerPage);
   const totalPages = Math.ceil(sorted.length / perPage);
   const pageData = sorted.slice(page * perPage, (page + 1) * perPage);
 
+  const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(SORT_KEYS);
+  const sp = { sortField: sortKey, sortDirection: sortDir, onSort: (f: string) => handleSort(f as SortKey), pinnedColumns, onPinToggle: handlePinToggle };
+  /** Pinned column: sticky style + opaque background (header or body). */
+  const pin = (field: SortKey, className?: string, isHeader = false) => ({ style: ps(field), className: cn(className, pc(field, isHeader)) || undefined });
   const SortHeader = ({ label, field }: { label: string; field: SortKey }) => (
-    <TableHead className="select-none" aria-sort={sortKey === field ? (sortDir === "asc" ? "ascending" : "descending") : undefined}>
-      <SortLabel active={sortKey === field} dir={sortDir} onClick={() => handleSort(field)}>{label}</SortLabel>
-    </TableHead>
+    <SortableTableHead field={field} {...sp} {...pin(field, undefined, true)}>{label}</SortableTableHead>
   );
 
   return (
@@ -129,8 +128,8 @@ export default function AppliedRules() {
                 )
               ) : (
                 pageData.map((rule) => (
-                  <TableRow key={rule.id}>
-                    <TableCell>
+                  <TableRow key={rule.id} className="group">
+                    <TableCell {...pin("name")}>
                       <button
                         className="text-sm font-medium text-primary hover:underline"
                         onClick={() => navigate(`/advertising/rules/edit/${rule.id}`)}
@@ -138,15 +137,15 @@ export default function AppliedRules() {
                         {rule.name}
                       </button>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">{rule.ruleType}</TableCell>
-                    <TableCell>
+                    <TableCell {...pin("ruleType", "text-muted-foreground")}>{rule.ruleType}</TableCell>
+                    <TableCell {...pin("entitiesCount")}>
                       <button className="text-sm text-primary hover:underline">
                         {rule.entitiesCount} {rule.entityLabel}
                       </button>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">{rule.frequency}</TableCell>
-                    <TableCell className="text-muted-foreground text-xs">{rule.lastRun}</TableCell>
-                    <TableCell>
+                    <TableCell {...pin("frequency", "text-muted-foreground")}>{rule.frequency}</TableCell>
+                    <TableCell {...pin("lastRun", "text-muted-foreground text-xs")}>{rule.lastRun}</TableCell>
+                    <TableCell {...pin("status")}>
                       <Badge variant="outline" className={statusStyles[rule.status]}>{rule.status}</Badge>
                     </TableCell>
                     <TableCell>

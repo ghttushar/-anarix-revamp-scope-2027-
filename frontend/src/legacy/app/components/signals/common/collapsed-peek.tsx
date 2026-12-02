@@ -11,7 +11,7 @@ export const PEEK_SLIVER_WIDTH = 14;
 function Sliver() {
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ width: 4, height: 64, borderRadius: 3, background: '#d5d9e0' }} />
+      <div style={{ width: 4, height: 64, borderRadius: 3, background: 'hsl(var(--input))' }} />
     </div>
   );
 }
@@ -28,16 +28,16 @@ function PeekGrip({ col }: { col: ResizableColumn }) {
       onMouseLeave={() => setHover(false)}
       style={{ position: 'absolute', top: 0, bottom: 0, right: -9, width: 18, cursor: 'col-resize', zIndex: 6, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
     >
-      <div style={{ position: 'absolute', left: '50%', top: 6, bottom: 6, width: 2, transform: 'translateX(-50%)', borderRadius: 2, background: lit ? '#c9cff8' : 'transparent', transition: 'background-color 120ms ease-out' }} />
+      <div style={{ position: 'absolute', left: '50%', top: 6, bottom: 6, width: 2, transform: 'translateX(-50%)', borderRadius: 2, background: lit ? 'hsl(var(--primary) / 0.14)' : 'transparent', transition: 'background-color 120ms ease-out' }} />
       <div
         style={{
           position: 'relative', width: 12, height: 44, borderRadius: 6,
-          background: lit ? '#3f4fda' : '#ffffff', border: `1px solid ${lit ? '#3f4fda' : '#dcdfe5'}`,
+          background: lit ? 'hsl(var(--primary))' : 'hsl(var(--card))', border: `1px solid ${lit ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`,
           boxShadow: '0 2px 6px rgba(20, 22, 33, .14)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3,
           transition: 'background-color 120ms ease-out, border-color 120ms ease-out',
         }}
       >
-        {[0, 1, 2].map((i) => <span key={i} style={{ width: 3, height: 3, borderRadius: '50%', background: lit ? '#ffffff' : '#a3a8b2' }} />)}
+        {[0, 1, 2].map((i) => <span key={i} style={{ width: 3, height: 3, borderRadius: '50%', background: lit ? 'hsl(var(--card))' : 'hsl(var(--text-faint))' }} />)}
       </div>
     </div>
   );

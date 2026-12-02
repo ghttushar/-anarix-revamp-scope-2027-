@@ -1,5 +1,6 @@
 import { forwardRef, useMemo, useState, type ReactNode } from "react";
-import { AnxCheck as Check, AnxChevronDown as ChevronDown, AnxSearch as Search } from "@/components/icons";
+import { AnxCheck as Check, AnxChevronDown as ChevronDown } from "@/components/icons";
+import { BarSearch } from "./BarSearch";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { BAR_CHIP_CLASS } from "./tokens";
@@ -126,15 +127,8 @@ export function BarChip<V extends string = string>(props: BarChipProps<V>) {
           <p className="px-2 pb-1 pt-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">{headingText}</p>
         )}
         {searchable && (
-          <div className="mb-1 flex items-center gap-1.5 border-b border-border px-2 pb-1.5 pt-1">
-            <Search className="h-3.5 w-3.5 text-muted-foreground" />
-            <input aria-label="Search"
-              autoFocus
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search…"
-              className="w-full bg-transparent text-xs outline-none placeholder:text-muted-foreground"
-            />
+          <div className="mb-1 px-1 pb-1 pt-1">
+            <BarSearch size="fill" autoFocus value={query} onChange={setQuery} placeholder="Search…" ariaLabel="Search" />
           </div>
         )}
         <div className="max-h-[300px] overflow-auto">

@@ -14,7 +14,7 @@ import { useCountUp } from "@/hooks/useCountUp";
 const ROW_TONE: Record<RowKey, string> = {
   today: "pf-tone-lilac",
   yesterday: "pf-tone-sky",
-  this_month: "pf-tone-mint",
+  this_month: "pf-tone-teal",
   last_month: "pf-tone-peach",
   forecast: "pf-tone-lilac",
 };
@@ -253,7 +253,7 @@ function PeriodBreakdown({ row, onClose, formatCurrency }: { row: Row; onClose: 
     },
     { key: "cogs", label: "COGS", tone: "pf-tone-peach", value: formatCurrency(b.cogs) },
     {
-      key: "expenses", label: "Total Expenses", tone: "pf-tone-rose", value: formatCurrency(b.totalExpenses),
+      key: "expenses", label: "Total Expenses", tone: "pf-tone-plum", value: formatCurrency(b.totalExpenses),
       children: [
         { label: "Ad Cost", value: formatCurrency(s.adCost) },
         { label: "COGS", value: formatCurrency(b.cogs) },
@@ -312,7 +312,7 @@ function PeriodBreakdown({ row, onClose, formatCurrency }: { row: Row; onClose: 
         ))}
       </div>
 
-      <div className="pf-tone-mint border-t border-border px-3 py-2 shrink-0">
+      <div className="pf-tone-teal border-t border-border px-3 py-2 shrink-0">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1">What's left</p>
         {calculated.map((c, i) => (
           <div key={c.label} className="flex items-center justify-between py-1 text-xs border-t border-border/60 first:border-t-0">

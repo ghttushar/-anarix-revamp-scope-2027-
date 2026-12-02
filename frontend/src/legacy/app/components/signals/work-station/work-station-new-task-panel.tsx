@@ -1,3 +1,4 @@
+import { withAlpha } from '@legacy/lib/with-alpha';
 import { useState } from 'react';
 import type { TaskPriority } from '@legacy/constants/signals/prototype-data';
 import { DEFAULT_ASSIGNEES, Avatar } from '../alerts/assign-menu';
@@ -9,8 +10,8 @@ import scrollStyles from '../alerts/alerts-scroll.module.scss';
 import motion from '../alerts/motion.module.scss';
 
 const PRIORITY_ORDER: TaskPriority[] = ['High', 'Medium', 'Low'];
-const LABEL: React.CSSProperties = { font: '600 9.5px/1 Inter,sans-serif', letterSpacing: '0.07em', textTransform: 'uppercase', color: '#9a9fa8', marginBottom: 8 };
-const SECTION_LABEL: React.CSSProperties = { font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase', color: '#6b6f78' };
+const LABEL: React.CSSProperties = { font: '600 9.5px/1 Inter,sans-serif', letterSpacing: '0.07em', textTransform: 'uppercase', color: 'hsl(var(--text-faint))', marginBottom: 8 };
+const SECTION_LABEL: React.CSSProperties = { font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase', color: 'hsl(var(--muted-foreground))' };
 
 interface Props {
   title: string;
@@ -42,9 +43,9 @@ export function WorkStationNewTaskPanel({
   const canCreate = title.trim().length > 0;
 
   return (
-    <div className={motion.slideInRight} style={{ flex: 1, minWidth: 0, height: '100%', background: '#ffffff', border: '1px solid #e6e8ec', borderRadius: 10, overflow: 'hidden', position: 'relative', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ padding: '20px 24px', borderBottom: '1px solid #f1f2f4', flex: 'none', background: 'radial-gradient(circle at 88% -20%, rgba(63, 79, 218, .06), transparent 55%)' }}>
-        <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase', color: '#3f4fda', marginBottom: 10 }}>New task</div>
+    <div className={motion.slideInRight} style={{ flex: 1, minWidth: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'hidden', position: 'relative', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ padding: '20px 24px', borderBottom: '1px solid hsl(var(--muted))', flex: 'none', background: 'radial-gradient(circle at 88% -20%, hsl(var(--primary) / .06), transparent 55%)' }}>
+        <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase', color: 'hsl(var(--primary))', marginBottom: 10 }}>New task</div>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
           <input
             autoFocus
@@ -54,33 +55,33 @@ export function WorkStationNewTaskPanel({
             placeholder="What needs to get done?"
             aria-label="Task title"
             className={motion.focusRing}
-            style={{ flex: 1, minWidth: 0, font: '600 15px/1.4 Inter,sans-serif', color: '#23232d', border: '1px solid #e1e3e8', borderRadius: 7, padding: '8px 10px', outline: 'none', fontFamily: 'inherit', background: '#ffffff' }}
+            style={{ flex: 1, minWidth: 0, font: '600 15px/1.4 Inter,sans-serif', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border))', borderRadius: 7, padding: '8px 10px', outline: 'none', fontFamily: 'inherit', background: 'hsl(var(--card))' }}
           />
           <span
             onClick={onCancel} role="button" aria-label="Close new task" className={motion.pressable}
             style={{ display: 'flex', flex: 'none', cursor: 'pointer', padding: 3, borderRadius: 6, marginTop: 4, marginRight: -3 }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = '#f4f6fd')}
+            onMouseEnter={(e) => (e.currentTarget.style.background = 'hsl(var(--tint))')}
             onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
           >
-            <CloseIcon size={15} color="#6b6f78" />
+            <CloseIcon size={15} color="hsl(var(--muted-foreground))" />
           </span>
         </div>
       </div>
 
       <div className={scrollStyles.sleekScroll} style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '18px 20px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 14, rowGap: 16, padding: '14px 16px', border: '1px solid #eceef1', borderRadius: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 14, rowGap: 16, padding: '14px 16px', border: '1px solid hsl(var(--line-2))', borderRadius: 10 }}>
           <div>
             <div style={LABEL}>Assignee</div>
-            <span onClick={() => setAssignMenuOpen((v) => !v)} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, cursor: 'pointer', position: 'relative', border: '1px solid #e6e8ec', borderRadius: 7, padding: '5px 9px 5px 7px', background: '#ffffff' }}>
+            <span onClick={() => setAssignMenuOpen((v) => !v)} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, cursor: 'pointer', position: 'relative', border: '1px solid hsl(var(--border))', borderRadius: 7, padding: '5px 9px 5px 7px', background: 'hsl(var(--card))' }}>
               <Avatar name={assigneeName === 'Me' ? 'You' : assigneeName} size={20} vivid={assigneeId !== 'unassigned'} />
-              <span style={{ font: '600 12.5px/1 Inter,sans-serif', color: assigneeId === 'unassigned' ? '#cb8b1c' : '#3d424b' }}>{assigneeName}</span>
-              <ChevronDownIcon size={8} color="#9a9fa8" />
+              <span style={{ font: '600 12.5px/1 Inter,sans-serif', color: assigneeId === 'unassigned' ? 'hsl(var(--warning))' : 'hsl(var(--text-body))' }}>{assigneeName}</span>
+              <ChevronDownIcon size={8} color="hsl(var(--text-faint))" />
               {assignMenuOpen && (
-                <div className={motion.popIn} style={{ position: 'absolute', left: 0, top: 32, width: 220, background: '#ffffff', border: '1px solid #e6e8ec', borderRadius: 9, boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: 6, zIndex: 50 }} onClick={(e) => e.stopPropagation()}>
+                <div className={motion.popIn} style={{ position: 'absolute', left: 0, top: 32, width: 220, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 9, boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: 6, zIndex: 50 }} onClick={(e) => e.stopPropagation()}>
                   {[...DEFAULT_ASSIGNEES.map((a) => ({ id: a.id, name: a.id === 'self' ? 'Me' : a.name })), { id: 'unassigned', name: 'Unassigned' }].map((a) => (
                     <div key={a.id} onClick={() => { onAssignee(a.id); setAssignMenuOpen(false); }} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 8px', borderRadius: 6, cursor: 'pointer' }}>
                       <Avatar name={a.name === 'Me' ? 'You' : a.name} size={20} vivid={a.id !== 'unassigned'} />
-                      <span style={{ font: '500 12px/1 Inter,sans-serif', color: '#3d424b' }}>{a.name}</span>
+                      <span style={{ font: '500 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{a.name}</span>
                     </div>
                   ))}
                 </div>
@@ -95,16 +96,16 @@ export function WorkStationNewTaskPanel({
 
           <div>
             <div style={LABEL}>Priority</div>
-            <span onClick={() => setPriorityMenuOpen((v) => !v)} className={motion.pressable} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px 4px 7px', borderRadius: 999, background: PRIORITY_COLOR[priority] + '14', cursor: 'pointer', position: 'relative' }}>
+            <span onClick={() => setPriorityMenuOpen((v) => !v)} className={motion.pressable} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px 4px 7px', borderRadius: 999, background: withAlpha(PRIORITY_COLOR[priority], '14'), cursor: 'pointer', position: 'relative' }}>
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: PRIORITY_COLOR[priority], flex: 'none' }} />
               <span style={{ font: '600 12.5px/1 Inter,sans-serif', color: PRIORITY_COLOR[priority] }}>{priority}</span>
               <ChevronDownIcon size={8} color={PRIORITY_COLOR[priority]} />
               {priorityMenuOpen && (
-                <div className={motion.popIn} style={{ position: 'absolute', left: 0, top: 30, width: 140, background: '#ffffff', border: '1px solid #e6e8ec', borderRadius: 9, boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: 6, zIndex: 50 }} onClick={(e) => e.stopPropagation()}>
+                <div className={motion.popIn} style={{ position: 'absolute', left: 0, top: 30, width: 140, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 9, boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: 6, zIndex: 50 }} onClick={(e) => e.stopPropagation()}>
                   {PRIORITY_ORDER.map((p) => (
                     <div key={p} onClick={() => { onPriority(p); setPriorityMenuOpen(false); }} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 8px', borderRadius: 6, cursor: 'pointer' }}>
                       <span style={{ width: 7, height: 7, borderRadius: '50%', background: PRIORITY_COLOR[p], flex: 'none' }} />
-                      <span style={{ font: '500 12px/1 Inter,sans-serif', color: '#3d424b' }}>{p}</span>
+                      <span style={{ font: '500 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{p}</span>
                     </div>
                   ))}
                 </div>
@@ -114,15 +115,15 @@ export function WorkStationNewTaskPanel({
 
           <div>
             <div style={LABEL}>Due</div>
-            <span onClick={() => setDueMenuOpen((v) => !v)} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, font: '600 12.5px/1 Inter,sans-serif', color: due ? '#3d424b' : '#9a9fa8', cursor: 'pointer', padding: '5px 9px', border: '1px solid #e6e8ec', borderRadius: 7, background: '#ffffff', position: 'relative' }}>
+            <span onClick={() => setDueMenuOpen((v) => !v)} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, font: '600 12.5px/1 Inter,sans-serif', color: due ? 'hsl(var(--text-body))' : 'hsl(var(--text-faint))', cursor: 'pointer', padding: '5px 9px', border: '1px solid hsl(var(--border))', borderRadius: 7, background: 'hsl(var(--card))', position: 'relative' }}>
               {due || 'No due date'}
-              <ChevronDownIcon size={8} color="#9a9fa8" />
+              <ChevronDownIcon size={8} color="hsl(var(--text-faint))" />
               {dueMenuOpen && <DueDatePopover value={due || 'No due date'} onSelect={(d) => { onDue(d); setDueMenuOpen(false); }} />}
             </span>
           </div>
         </div>
 
-        <div style={{ marginTop: 20, paddingTop: 18, borderTop: '1px solid #f1f2f4' }}>
+        <div style={{ marginTop: 20, paddingTop: 18, borderTop: '1px solid hsl(var(--muted))' }}>
           <div style={SECTION_LABEL}>Description</div>
           <textarea
             value={description}
@@ -131,18 +132,18 @@ export function WorkStationNewTaskPanel({
             aria-label="Description"
             rows={4}
             className={motion.focusRing}
-            style={{ width: '100%', boxSizing: 'border-box', resize: 'vertical', marginTop: 8, font: '400 12.5px/1.65 Inter,sans-serif', color: '#464646', border: '1px solid #e1e3e8', borderRadius: 7, padding: '8px 10px', outline: 'none', fontFamily: 'inherit' }}
+            style={{ width: '100%', boxSizing: 'border-box', resize: 'vertical', marginTop: 8, font: '400 12.5px/1.65 Inter,sans-serif', color: 'hsl(var(--text-body))', border: '1px solid hsl(var(--border))', borderRadius: 7, padding: '8px 10px', outline: 'none', fontFamily: 'inherit' }}
           />
         </div>
 
       </div>
 
-      <div style={{ flex: 'none', display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '14px 20px', borderTop: '1px solid #f1f2f4', background: '#ffffff' }}>
-        <span onClick={onCancel} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ padding: '9px 18px', border: '1px solid #e1e3e8', borderRadius: 7, font: '600 12px/1 Inter,sans-serif', color: '#3d424b', cursor: 'pointer' }}>Cancel</span>
+      <div style={{ flex: 'none', display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '14px 20px', borderTop: '1px solid hsl(var(--muted))', background: 'hsl(var(--card))' }}>
+        <span onClick={onCancel} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ padding: '9px 18px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>Cancel</span>
         <span
           onClick={canCreate ? onCreate : undefined} role="button" aria-disabled={!canCreate}
           className={canCreate ? `${motion.pressable} ${motion.btnPrimary}` : motion.pressable}
-          style={{ padding: '9px 18px', borderRadius: 7, background: canCreate ? '#3f4fda' : '#e7eafb', color: canCreate ? '#ffffff' : '#b7bee9', font: '600 12px/1 Inter,sans-serif', cursor: canCreate ? 'pointer' : 'default' }}
+          style={{ padding: '9px 18px', borderRadius: 7, background: canCreate ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.14)', color: canCreate ? 'hsl(var(--card))' : 'hsl(var(--primary) / 0.32)', font: '600 12px/1 Inter,sans-serif', cursor: canCreate ? 'pointer' : 'default' }}
         >
           Create task
         </span>

@@ -5,9 +5,9 @@ import type { AlertStatus, TaskStatus } from '@legacy/constants/signals/prototyp
 // No fill, no uppercase, so a list of them reads as information rather than a row of badges.
 
 export const STATUS_COLOR: Record<TaskStatus, string> = {
-  open: '#b4b8c1',
-  in_progress: '#de9c19',
-  done: '#35a95c',
+  open: 'hsl(var(--text-faint))',
+  in_progress: 'hsl(var(--warning))',
+  done: 'hsl(var(--success))',
 };
 
 export const STATUS_LABEL: Record<TaskStatus, string> = {
@@ -49,7 +49,7 @@ export function StatusCircleIcon({ status, size = 14 }: { status: TaskStatus; si
 
 const Chevron = () => (
   <svg width="8" height="8" viewBox="0 0 10 10" fill="none" aria-hidden style={{ flex: 'none' }}>
-    <path d="M2.2 3.8L5 6.6l2.8-2.8" stroke="#9a9fa8" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M2.2 3.8L5 6.6l2.8-2.8" stroke="hsl(var(--text-faint))" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
@@ -74,9 +74,9 @@ export function StatusTag({ status, size = 'sm', onClick, chevron, title }: {
         display: 'inline-flex', alignItems: 'center', gap: md ? 6 : 5, flex: 'none',
         padding: interactive ? (md ? '4px 7px 4px 5px' : '3px 6px 3px 4px') : 0,
         margin: interactive ? (md ? '-4px -7px -4px -5px' : '-3px -6px -3px -4px') : 0,
-        borderRadius: 6, background: hover ? '#f3f4f6' : 'transparent',
+        borderRadius: 6, background: hover ? 'hsl(var(--muted))' : 'transparent',
         cursor: interactive ? 'pointer' : 'default', transition: 'background-color 120ms ease-out',
-        font: `500 ${md ? 12.5 : 11.5}px/1 Inter,sans-serif`, color: '#5c616b', whiteSpace: 'nowrap',
+        font: `500 ${md ? 12.5 : 11.5}px/1 Inter,sans-serif`, color: 'hsl(var(--muted-foreground))', whiteSpace: 'nowrap',
       }}
     >
       <StatusCircleIcon status={status} size={md ? 14 : 12} />

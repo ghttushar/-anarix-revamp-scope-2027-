@@ -44,7 +44,6 @@ export default function AanFeedPage() {
           </div>
           <div className="flex-1 min-w-0">
             <div className="text-2xs uppercase tracking-wider font-semibold text-primary">Aan Feed · Today</div>
-            <h1 className="font-heading text-2xl font-semibold text-foreground">Aan's day</h1>
             <p className="text-xs text-muted-foreground mt-1">
               A chronological log of everything Aan attended, listened to, detected, recommended, and executed today.
             </p>

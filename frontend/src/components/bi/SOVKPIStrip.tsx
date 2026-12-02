@@ -15,8 +15,8 @@ interface KPICardProps {
 
 function KPICard({ label, value, delta, highlight }: KPICardProps) {
   const getDeltaColor = (d: number) => {
-    if (d > 0) return "text-success";
-    if (d < 0) return "text-destructive";
+    if (d > 0) return "text-foreground/70"; // KPI deltas carry direction only: red/green is for P&L
+    if (d < 0) return "text-foreground/70";
     return "text-muted-foreground";
   };
 

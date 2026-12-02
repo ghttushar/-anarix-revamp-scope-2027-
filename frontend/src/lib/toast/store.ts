@@ -10,6 +10,12 @@ import { toastMs } from "@/lib/motion";
 
 export type ToastKind = "default" | "success" | "error" | "info" | "warning" | "loading" | "notification";
 
+/** A text link on the toast that takes you to the page it's about (e.g. "Open Creation activity"). */
+export interface ToastLink {
+  label: ReactNode;
+  to: string;
+}
+
 export interface ToastAction {
   label: ReactNode;
   onClick: (event: MouseEvent<HTMLButtonElement>) => void;
@@ -31,6 +37,10 @@ export interface ExternalToast {
   onClick?: () => void;
   /** Small trailing meta, e.g. "just now". */
   meta?: ReactNode;
+  /** What happened, in full: the toast shows a "Show details" toggle that expands it (failed uploads, runs…). */
+  details?: ReactNode;
+  /** A text link to the relevant page. */
+  link?: ToastLink;
   // sonner options the app may pass but which don't apply here
   position?: unknown;
   className?: string;
@@ -55,6 +65,8 @@ export interface ToastItem {
   origin: "island" | "bell";
   onClick?: () => void;
   meta?: ReactNode;
+  details?: ReactNode;
+  link?: ToastLink;
   onDismiss?: (t: ToastItem) => void;
   onAutoClose?: (t: ToastItem) => void;
   /** Bumps when the same id is updated (loading → success), so the card restarts its timer. */
@@ -89,8 +101,10 @@ function upsert(kind: ToastKind, title: ReactNode, opts: ExternalToast = {}) {
   const id = opts.id ?? `t${++seq}`;
   const action = isAction(opts.action) ? opts.action : undefined;
   const words = `${text(title)} ${text(opts.description)}`;
+  // A failure that explains itself stays until it's read and dismissed.
   const duration =
-    opts.duration ?? (kind === "loading" ? Infinity : kind === "error" ? Math.max(6000, toastMs(words)) : toastMs(words, !!action));
+    opts.duration ??
+    (kind === "loading" || (kind === "error" && opts.details) ? Infinity : kind === "error" ? Math.max(6000, toastMs(words)) : toastMs(words, !!action || !!opts.link));
   const prev = items.find((t) => t.id === id);
   const next: ToastItem = {
     id,
@@ -103,6 +117,8 @@ function upsert(kind: ToastKind, title: ReactNode, opts: ExternalToast = {}) {
     origin: opts.origin ?? prev?.origin ?? "island",
     onClick: opts.onClick,
     meta: opts.meta,
+    details: opts.details,
+    link: opts.link,
     onDismiss: opts.onDismiss,
     onAutoClose: opts.onAutoClose,
     version: (prev?.version ?? 0) + 1,

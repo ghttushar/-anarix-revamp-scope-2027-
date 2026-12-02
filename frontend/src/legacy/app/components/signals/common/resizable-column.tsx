@@ -108,8 +108,8 @@ export function ResizeHandle({ dragHandleProps, active, side = 'right' }: { drag
   return (
     <div {...dragHandleProps} style={{ position: 'absolute' as const, top: 0, bottom: 0, [side]: -6, width: 12, cursor: 'col-resize', zIndex: 6 }}>
       <div
-        style={{ position: 'absolute' as const, left: '50%', top: 6, bottom: 6, width: 3, transform: 'translateX(-50%)', borderRadius: 2, background: active ? '#3f4fda' : 'transparent', transition: active ? 'none' : 'background 120ms ease-out' }}
-        onMouseEnter={(e) => { if (!active) e.currentTarget.style.background = '#d8ddfa'; }}
+        style={{ position: 'absolute' as const, left: '50%', top: 6, bottom: 6, width: 3, transform: 'translateX(-50%)', borderRadius: 2, background: active ? 'hsl(var(--primary))' : 'transparent', transition: active ? 'none' : 'background 120ms ease-out' }}
+        onMouseEnter={(e) => { if (!active) e.currentTarget.style.background = 'hsl(var(--primary) / 0.14)'; }}
         onMouseLeave={(e) => { if (!active) e.currentTarget.style.background = 'transparent'; }}
       />
     </div>

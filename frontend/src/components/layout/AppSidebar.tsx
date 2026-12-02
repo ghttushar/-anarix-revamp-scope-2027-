@@ -188,9 +188,9 @@ export function AppSidebar() {
               <TooltipTrigger asChild>
                 <button
                   onClick={toggleSidebar}
-                  className="flex items-center justify-center h-8 w-8 rounded-md hover:bg-sidebar-accent transition-colors"
+                  className="flex items-center justify-center h-10 w-11 rounded-md hover:bg-sidebar-accent transition-colors"
                 >
-                  <AnarixLogo variant="symbol" className="h-6 w-6" />
+                  <AnarixLogo variant="symbol" className="h-auto w-10" />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="right">Expand sidebar</TooltipContent>

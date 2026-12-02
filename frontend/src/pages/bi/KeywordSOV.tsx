@@ -11,6 +11,8 @@ import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 import { TablePagination } from "@/components/tables/TablePagination";
+import { SortableTableHead } from "@/components/tables/SortableTableHead";
+import { useTableSortPin } from "@/components/tables/sortRows";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
@@ -36,7 +38,8 @@ export default function KeywordSOV() {
     k.keyword.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const paginatedKeywords = filteredKeywords.slice((page - 1) * pageSize, page * pageSize);
+  const t = useTableSortPin(["keyword", "searchVolume", "organicSOV", "sponsoredSOV", "totalSOV", "trendValue"]);
+  const paginatedKeywords = t.sort(filteredKeywords).slice((page - 1) * pageSize, page * pageSize);
 
   const getTrendIcon = (trend: "up" | "down" | "stable") => {
     switch (trend) {
@@ -70,23 +73,23 @@ export default function KeywordSOV() {
           <Table>
             <TableHeader>
               <TableRow className="bg-card hover:bg-card">
-                <TableHead>Keyword</TableHead>
-                <TableHead className="text-right">Search Volume</TableHead>
-                <TableHead className="text-right">Organic SOV</TableHead>
-                <TableHead className="text-right">Sponsored SOV</TableHead>
-                <TableHead className="text-right">Total SOV</TableHead>
-                <TableHead className="text-center">Trend</TableHead>
+                <SortableTableHead field="keyword" {...t.sp} {...t.pin("keyword", undefined, true)}>Keyword</SortableTableHead>
+                <SortableTableHead field="searchVolume" {...t.sp} align="right" {...t.pin("searchVolume", "text-right", true)}>Search Volume</SortableTableHead>
+                <SortableTableHead field="organicSOV" {...t.sp} align="right" {...t.pin("organicSOV", "text-right", true)}>Organic SOV</SortableTableHead>
+                <SortableTableHead field="sponsoredSOV" {...t.sp} align="right" {...t.pin("sponsoredSOV", "text-right", true)}>Sponsored SOV</SortableTableHead>
+                <SortableTableHead field="totalSOV" {...t.sp} align="right" {...t.pin("totalSOV", "text-right", true)}>Total SOV</SortableTableHead>
+                <SortableTableHead field="trendValue" {...t.sp} align="center" {...t.pin("trendValue", "text-center", true)}>Trend</SortableTableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {paginatedKeywords.map((kw) => (
-                <TableRow key={kw.id}>
-                  <TableCell className="font-medium">{kw.keyword}</TableCell>
-                  <TableCell className="text-right"><NumCell formatted={kw.searchVolume.toLocaleString()} id={kw.id} metric="searchVolume" show={showDeltas} /></TableCell>
-                  <TableCell className="text-right"><NumCell formatted={`${kw.organicSOV.toFixed(1)}%`} id={kw.id} metric="organicSOV" show={showDeltas} /></TableCell>
-                  <TableCell className="text-right"><NumCell formatted={`${kw.sponsoredSOV.toFixed(1)}%`} id={kw.id} metric="sponsoredSOV" show={showDeltas} /></TableCell>
-                  <TableCell className="text-right font-medium"><NumCell formatted={`${kw.totalSOV.toFixed(1)}%`} id={kw.id} metric="totalSOV" show={showDeltas} /></TableCell>
-                  <TableCell className="text-center">
+                <TableRow key={kw.id} className="group">
+                  <TableCell {...t.pin("keyword", "font-medium")}>{kw.keyword}</TableCell>
+                  <TableCell {...t.pin("searchVolume", "text-right")}><NumCell formatted={kw.searchVolume.toLocaleString()} id={kw.id} metric="searchVolume" show={showDeltas} /></TableCell>
+                  <TableCell {...t.pin("organicSOV", "text-right")}><NumCell formatted={`${kw.organicSOV.toFixed(1)}%`} id={kw.id} metric="organicSOV" show={showDeltas} /></TableCell>
+                  <TableCell {...t.pin("sponsoredSOV", "text-right")}><NumCell formatted={`${kw.sponsoredSOV.toFixed(1)}%`} id={kw.id} metric="sponsoredSOV" show={showDeltas} /></TableCell>
+                  <TableCell {...t.pin("totalSOV", "text-right font-medium")}><NumCell formatted={`${kw.totalSOV.toFixed(1)}%`} id={kw.id} metric="totalSOV" show={showDeltas} /></TableCell>
+                  <TableCell {...t.pin("trendValue", "text-center")}>
                     <div className="flex items-center justify-center gap-1">
                       {getTrendIcon(kw.trend)}
                       <span className={cn("text-sm", kw.trend === "up" && "text-success", kw.trend === "down" && "text-destructive", kw.trend === "stable" && "text-muted-foreground")}>

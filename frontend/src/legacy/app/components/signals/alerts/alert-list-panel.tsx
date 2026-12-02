@@ -101,65 +101,65 @@ export function AlertListPanel({ selectedAlertId, alertStatusMap, actionedCounts
   };
 
   return (
-    <div style={{ flex: width ? `0 0 ${width}px` : '0 0 35%', maxWidth: width ? 'none' : '35%', minWidth: 0, minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column', background: '#ffffff', border: '1px solid #e6e8ec', borderRadius: 10, overflow: 'visible', position: 'relative' }}>
-      <div style={{ padding: '14px 16px', borderBottom: '1px solid #e6e8ec', display: 'flex', flexDirection: 'column', gap: 9, flex: 'none', position: 'relative' }}>
+    <div style={{ flex: width ? `0 0 ${width}px` : '0 0 35%', maxWidth: width ? 'none' : '35%', minWidth: 0, minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'visible', position: 'relative' }}>
+      <div style={{ padding: '14px 16px', borderBottom: '1px solid hsl(var(--border))', display: 'flex', flexDirection: 'column', gap: 9, flex: 'none', position: 'relative' }}>
         <div style={{ display: 'flex', gap: 8, position: 'relative' }}>
           <SearchField size="fill" className="flex-1" ariaLabel="Search alerts, ASINs, campaigns" value={search} onChange={setSearch} placeholder="Search alerts, ASINs, campaigns" />
           <span
             onClick={() => setFilterOpen(!filterOpen)}
             className={motion.pressable}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px 16px', border: `1px solid ${filterOpen ? '#3f4fda' : '#e1e3e8'}`, borderRadius: 6, font: '500 11px/1 Inter,sans-serif', color: '#3d424b', cursor: 'pointer', background: filterOpen ? '#f7f8fe' : '#ffffff', flex: 'none', whiteSpace: 'nowrap' as const, transition: 'background 140ms ease-out, border-color 140ms ease-out' }}
-            onMouseEnter={(e) => { if (!filterOpen) e.currentTarget.style.background = '#fbfbfc'; }}
-            onMouseLeave={(e) => { if (!filterOpen) e.currentTarget.style.background = '#ffffff'; }}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px 16px', border: `1px solid ${filterOpen ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`, borderRadius: 6, font: '500 11px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', background: filterOpen ? 'hsl(var(--tint))' : 'hsl(var(--card))', flex: 'none', whiteSpace: 'nowrap' as const, transition: 'background 140ms ease-out, border-color 140ms ease-out' }}
+            onMouseEnter={(e) => { if (!filterOpen) e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)'; }}
+            onMouseLeave={(e) => { if (!filterOpen) e.currentTarget.style.background = 'hsl(var(--card))'; }}
           >
             <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M1 3h14M4 8h8M6.5 13h3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
             Filter{filterCount ? ` (${filterCount})` : ''}
           </span>
         </div>
         {filterOpen && (
-          <div className={motion.popInTop} style={{ position: 'absolute', left: 16, top: 56, width: 270, background: '#ffffff', border: '1px solid #e6e8ec', borderRadius: 10, boxShadow: '0 12px 28px rgba(20, 22, 33, .16)', padding: 14, zIndex: 30, maxHeight: 440, overflowY: 'auto' }}>
+          <div className={motion.popInTop} style={{ position: 'absolute', left: 16, top: 56, width: 270, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, boxShadow: '0 12px 28px rgba(20, 22, 33, .16)', padding: 14, zIndex: 30, maxHeight: 440, overflowY: 'auto' }}>
             <FilterSection label="Impact value">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 5, border: '1px solid #e1e3e8', borderRadius: 6, overflow: 'hidden' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5, border: '1px solid hsl(var(--border))', borderRadius: 6, overflow: 'hidden' }}>
                 {(['>', '<', '='] as const).map((op) => (
-                  <span key={op} onClick={() => setValueOp(op)} className={motion.pressable} style={{ padding: '8px 10px', background: valueOp === op ? '#f7f8fe' : '#ffffff', font: '700 12px/1 Inter,sans-serif', color: '#3d424b', cursor: 'pointer', transition: 'background 120ms ease-out' }}>{op}</span>
+                  <span key={op} onClick={() => setValueOp(op)} className={motion.pressable} style={{ padding: '8px 10px', background: valueOp === op ? 'hsl(var(--tint))' : 'hsl(var(--card))', font: '700 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', transition: 'background 120ms ease-out' }}>{op}</span>
                 ))}
-                <span style={{ width: 1, height: 20, background: '#e6e8ec' }} />
-                <span style={{ paddingLeft: 8, font: '600 12px/1 Inter,sans-serif', color: '#9a9fa8' }}>$</span>
+                <span style={{ width: 1, height: 20, background: 'hsl(var(--border))' }} />
+                <span style={{ paddingLeft: 8, font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--text-faint))' }}>$</span>
                 <input aria-label="Minimum value at stake" value={valueThreshold} onChange={(e) => setValueThreshold(e.target.value)} placeholder="1,000" style={{ flex: 1, minWidth: 0, padding: '8px 9px 8px 2px', border: 'none', font: '400 12px/1 Inter,sans-serif', outline: 'none' }} />
               </div>
             </FilterSection>
             <FilterSection label="Category">
               {['Catalog', 'Inventory', 'Advertising', 'Profitability', 'Compliance', 'Operations', 'Billing', 'Reviews'].map((k) => (
                 <div key={k} onClick={() => toggleCategory(k)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '4px 6px', margin: '0 -6px', borderRadius: 6 }}>
-                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid #d1d4da', background: categoryFilters[k] ? '#3f4fda' : '#ffffff', flex: 'none', transition: 'background 120ms ease-out' }} />
-                  <span style={{ font: '400 12px/1 Inter,sans-serif', color: '#464646' }}>{k}</span>
+                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid hsl(var(--input))', background: categoryFilters[k] ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
+                  <span style={{ font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{k}</span>
                 </div>
               ))}
             </FilterSection>
             <FilterSection label="Source">
               {['Anarix', 'Aan', 'Meeting', 'Slack', 'Workspace', 'Email'].map((k) => (
                 <div key={k} onClick={() => toggleSource(k)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '4px 6px', margin: '0 -6px', borderRadius: 6 }}>
-                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid #d1d4da', background: sourceFilters[k] ? '#3f4fda' : '#ffffff', flex: 'none', transition: 'background 120ms ease-out' }} />
-                  <span style={{ font: '400 12px/1 Inter,sans-serif', color: '#464646' }}>{k}</span>
+                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid hsl(var(--input))', background: sourceFilters[k] ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
+                  <span style={{ font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{k}</span>
                 </div>
               ))}
             </FilterSection>
             <FilterSection label="Priority">
-              {[['High', '#cc2b2b'], ['Medium', '#5c6f9e'], ['Low', '#2b9652']].map(([k, dot]) => (
+              {[['High', 'hsl(var(--destructive))'], ['Medium', 'hsl(var(--primary))'], ['Low', 'hsl(var(--success))']].map(([k, dot]) => (
                 <div key={k} onClick={() => togglePriority(k)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '4px 6px', margin: '0 -6px', borderRadius: 6 }}>
-                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid #d1d4da', background: priorityFilters[k] ? '#3f4fda' : '#ffffff', flex: 'none', transition: 'background 120ms ease-out' }} />
+                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid hsl(var(--input))', background: priorityFilters[k] ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
                   <span style={{ width: 6, height: 6, borderRadius: '50%', background: dot }} />
-                  <span style={{ font: '400 12px/1 Inter,sans-serif', color: '#464646' }}>{k}</span>
+                  <span style={{ font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{k}</span>
                 </div>
               ))}
             </FilterSection>
-            <div style={{ height: 1, background: '#f1f2f4', margin: '13px 0' }} />
+            <div style={{ height: 1, background: 'hsl(var(--muted))', margin: '13px 0' }} />
             <span
               onClick={() => { setSearch(''); setPriorityFilters({}); setCategoryFilters({}); setSourceFilters({}); setValueThreshold(''); }}
               className={motion.pressable}
-              style={{ display: 'block', textAlign: 'center', padding: 9, borderRadius: 6, border: '1px solid #e1e3e8', font: '600 11px/1 Inter,sans-serif', color: '#3d424b', cursor: 'pointer', transition: 'background 140ms ease-out, border-color 140ms ease-out' }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = '#f7f8fe'; e.currentTarget.style.borderColor = '#b8c0f0'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = '#e1e3e8'; }}
+              style={{ display: 'block', textAlign: 'center', padding: 9, borderRadius: 6, border: '1px solid hsl(var(--border))', font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', transition: 'background 140ms ease-out, border-color 140ms ease-out' }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--tint))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.32)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'hsl(var(--border))'; }}
             >
               Clear all
             </span>
@@ -170,9 +170,9 @@ export function AlertListPanel({ selectedAlertId, alertStatusMap, actionedCounts
       <div className={scrollStyles.sleekScroll} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {todayAlerts.length > 0 && (
           <>
-            <div style={{ padding: '9px 16px', background: '#fbfbfc', borderBottom: '1px solid #f1f2f4', display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: '#6b6f78' }}>Today</span>
-              <span style={{ font: '400 10px/1 Inter,sans-serif', color: '#6b6f78' }}>{todayAlerts.length} alert{todayAlerts.length === 1 ? '' : 's'}</span>
+            <div style={{ padding: '9px 16px', background: 'hsl(var(--muted) / 0.5)', borderBottom: '1px solid hsl(var(--muted))', display: 'flex', justifyContent: 'space-between' }}>
+              <span style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Today</span>
+              <span style={{ font: '400 10px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{todayAlerts.length} alert{todayAlerts.length === 1 ? '' : 's'}</span>
             </div>
             {todayAlerts.map((al) => (
               // a7 (today's 6th card) is pinned to always look selected, independent of which alert is actually open — a deliberate always-highlighted default, not a real selection.
@@ -185,15 +185,15 @@ export function AlertListPanel({ selectedAlertId, alertStatusMap, actionedCounts
             <div
               onClick={() => setYesterdayCollapsed((v) => !v)}
               className={motion.rowHover}
-              style={{ padding: '9px 16px', background: '#fbfbfc', borderBottom: '1px solid #f1f2f4', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
+              style={{ padding: '9px 16px', background: 'hsl(var(--muted) / 0.5)', borderBottom: '1px solid hsl(var(--muted))', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
             >
               <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <span style={{ display: 'flex', transform: yesterdayCollapsed ? 'rotate(-90deg)' : 'none', transition: 'transform 160ms ease-out' }}>
                   <ChevronDownIcon size={9} />
                 </span>
-                <span style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: '#6b6f78' }}>Yesterday</span>
+                <span style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Yesterday</span>
               </span>
-              <span style={{ font: '400 10px/1 Inter,sans-serif', color: '#6b6f78' }}>{yesterdayAlerts.length} alert{yesterdayAlerts.length === 1 ? '' : 's'}</span>
+              <span style={{ font: '400 10px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{yesterdayAlerts.length} alert{yesterdayAlerts.length === 1 ? '' : 's'}</span>
             </div>
             <div className={`${motion.accordionRow} ${!yesterdayCollapsed ? motion.accordionRowOpen : ''}`}>
               <div>
@@ -206,8 +206,8 @@ export function AlertListPanel({ selectedAlertId, alertStatusMap, actionedCounts
         )}
         {filtered.length === 0 && (
           <div style={{ padding: '40px 20px', textAlign: 'center' }}>
-            <div style={{ font: '600 13px/1.4 Inter,sans-serif', color: '#23232d' }}>No alerts match</div>
-            <div style={{ font: '400 11px/1.6 Inter,sans-serif', color: '#6b6f78', marginTop: 6 }}>Try clearing the search or filters.</div>
+            <div style={{ font: '600 13px/1.4 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>No alerts match</div>
+            <div style={{ font: '400 11px/1.6 Inter,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 6 }}>Try clearing the search or filters.</div>
           </div>
         )}
       </div>
@@ -226,9 +226,9 @@ export function AlertListPanel({ selectedAlertId, alertStatusMap, actionedCounts
 function FilterSection({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <>
-      <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: '#6b6f78' }}>{label}</div>
+      <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>{label}</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginTop: 9 }}>{children}</div>
-      <div style={{ height: 1, background: '#f1f2f4', margin: '13px 0' }} />
+      <div style={{ height: 1, background: 'hsl(var(--muted))', margin: '13px 0' }} />
     </>
   );
 }
@@ -258,7 +258,7 @@ function AlertRow({ al, selected, status, actioned = 0, unread, onSelect, onOpen
     requestAssign(al);
   };
   return (
-    <div className={`${rowStyles.alertCard} ${motion.cardHover}`} style={{ margin: '10px 12px', padding: '14px 16px', border: '1px solid #eceef1', borderLeft: selected ? '3px solid #3f4fda' : '1px solid #eceef1', borderRadius: 10, background: selected ? '#f7f8fe' : 'transparent', boxShadow: '0 1px 2px rgba(20, 22, 33, .03)', cursor: 'pointer', position: 'relative', opacity: resolved ? 0.7 : 1, transition: 'opacity 220ms ease-out, background 150ms ease-out, border-color 150ms ease-out' }}>
+    <div className={`${rowStyles.alertCard} ${motion.cardHover}`} style={{ margin: '10px 12px', padding: '14px 16px', border: '1px solid hsl(var(--line-2))', borderLeft: selected ? '3px solid hsl(var(--primary))' : '1px solid hsl(var(--line-2))', borderRadius: 10, background: selected ? 'hsl(var(--tint))' : 'transparent', boxShadow: '0 1px 2px rgba(20, 22, 33, .03)', cursor: 'pointer', position: 'relative', opacity: resolved ? 0.7 : 1, transition: 'opacity 220ms ease-out, background 150ms ease-out, border-color 150ms ease-out' }}>
       {/* Status in the same quiet words and glyph as Work-station: Open, In progress, Done. */}
       <span key={status} className={motion.contentFadeIn} style={{ position: 'absolute', left: 16, top: 16, display: 'flex' }}>
         <StatusTag status={alertTaskStatus(status)} />
@@ -276,8 +276,8 @@ function AlertRow({ al, selected, status, actioned = 0, unread, onSelect, onOpen
           <span
             onClick={openAssign}
             className={motion.pressable}
-            style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 6, color: '#6b6f78', cursor: 'pointer' }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = '#f4f6fd')}
+            style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 6, color: 'hsl(var(--muted-foreground))', cursor: 'pointer' }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = 'hsl(var(--tint))')}
             onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
           >
             <AssignIcon size={14} />
@@ -286,8 +286,8 @@ function AlertRow({ al, selected, status, actioned = 0, unread, onSelect, onOpen
         <span
           onClick={(e) => { e.stopPropagation(); setMenuFor(isOpen && menuMode !== 'assign' ? null : al.id); setMenuMode('main'); }}
           className={motion.pressable}
-          style={{ width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 6, color: '#6b6f78', cursor: 'pointer' }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = '#f4f6fd')}
+          style={{ width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 6, color: 'hsl(var(--muted-foreground))', cursor: 'pointer' }}
+          onMouseEnter={(e) => (e.currentTarget.style.background = 'hsl(var(--tint))')}
           onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
         >
           <MoreVertIcon size={13} />
@@ -298,10 +298,10 @@ function AlertRow({ al, selected, status, actioned = 0, unread, onSelect, onOpen
       <div onClick={onSelect} style={{ marginTop: 22 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           {!al.hideValue && (
-            <span style={{ font: '700 20px/1 Inter,sans-serif', color: al.valueNum < 0 ? '#cc2b2b' : '#2b9652' }}>{formatAlertValue(al.valueNum)}</span>
+            <span style={{ font: '700 20px/1 Inter,sans-serif', color: al.valueNum < 0 ? 'hsl(var(--destructive))' : 'hsl(var(--success))' }}>{formatAlertValue(al.valueNum)}</span>
           )}
         </div>
-        <div style={{ font: '400 11px/1.5 Inter,sans-serif', color: '#8a909b', marginTop: al.hideValue ? 0 : 4 }}>
+        <div style={{ font: '400 11px/1.5 Inter,sans-serif', color: 'hsl(var(--text-faint))', marginTop: al.hideValue ? 0 : 4 }}>
           {al.impactStr}
           {al.itemsCount > 1 && (
             <>
@@ -314,18 +314,18 @@ function AlertRow({ al, selected, status, actioned = 0, unread, onSelect, onOpen
                 {al.itemsBreakdown}
               </span>
               {actioned > 0 && actioned < al.itemsCount && status !== 'resolved' && (
-                <span style={{ color: '#2b9652', fontWeight: 600 }}>{' · '}{actioned} of {al.itemsCount} actioned</span>
+                <span style={{ color: 'hsl(var(--success))', fontWeight: 600 }}>{' · '}{actioned} of {al.itemsCount} actioned</span>
               )}
             </>
           )}
         </div>
-        <div style={{ font: `${unread ? 700 : 500} 14px/1.35 Inter,sans-serif`, color: unread ? '#23232d' : '#6b6f78', marginTop: 6, paddingRight: 56, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as const, overflow: 'hidden', textOverflow: 'ellipsis' }}>{al.title}</div>
+        <div style={{ font: `${unread ? 700 : 500} 14px/1.35 Inter,sans-serif`, color: unread ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))', marginTop: 6, paddingRight: 56, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as const, overflow: 'hidden', textOverflow: 'ellipsis' }}>{al.title}</div>
       </div>
       <div style={{ marginTop: 11 }}>
         <AlertBadgeRow al={al} size={20} />
       </div>
       {isOpen && menuMode !== 'assign' && (
-        <div className={motion.popIn} style={{ position: 'absolute', right: 10, top: 40, width: 200, background: '#ffffff', border: '1px solid #e6e8ec', borderRadius: 9, boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: 6, zIndex: 40 }} onClick={(e) => e.stopPropagation()}>
+        <div className={motion.popIn} style={{ position: 'absolute', right: 10, top: 40, width: 200, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 9, boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: 6, zIndex: 40 }} onClick={(e) => e.stopPropagation()}>
           {menuMode === 'main' && (
             <>
               <MenuItem icon={<ShareIcon size={13} />} label="Share" onClick={() => setMenuMode('share')} />
@@ -334,11 +334,11 @@ function AlertRow({ al, selected, status, actioned = 0, unread, onSelect, onOpen
           )}
           {menuMode === 'share' && (
             <>
-              <div style={{ padding: '6px 10px 8px', font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: '#9a9fa8' }}>Share via</div>
+              <div style={{ padding: '6px 10px 8px', font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))' }}>Share via</div>
               <MenuItem icon={<EnvelopeSmallIcon size={12} />} label="Email" onClick={() => setMenuFor(null)} />
               <MenuItem icon={<WorkspaceSmallIcon size={12} />} label="Workspace · Nutrabay pod" onClick={() => setMenuFor(null)} />
               <MenuItem icon={<WorkspaceSmallIcon size={12} />} label="Workspace · Leadership" onClick={() => setMenuFor(null)} />
-              <div onClick={() => setMenuMode('main')} style={{ padding: '8px 10px 4px', font: '600 11px/1 Inter,sans-serif', color: '#3f4fda', cursor: 'pointer' }}>← Back</div>
+              <div onClick={() => setMenuMode('main')} style={{ padding: '8px 10px 4px', font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--primary))', cursor: 'pointer' }}>← Back</div>
             </>
           )}
         </div>
@@ -353,11 +353,11 @@ function AlertRow({ al, selected, status, actioned = 0, unread, onSelect, onOpen
               position: 'fixed',
               top: Math.min(assignAnchor.bottom + 6, window.innerHeight - 280),
               left: Math.max(8, Math.min(assignAnchor.right - 220, window.innerWidth - 220 - 8)),
-              width: 220, background: '#ffffff', border: '1px solid #e6e8ec', borderRadius: 9,
+              width: 220, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 9,
               boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: 6, zIndex: 240,
             }}
           >
-            <div style={{ padding: '6px 10px 2px', font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: '#9a9fa8' }}>Assign to</div>
+            <div style={{ padding: '6px 10px 2px', font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))' }}>Assign to</div>
             <AssignDropdownList assignees={al.assignees ?? DEFAULT_ASSIGNEES} onSelect={(a) => { onAssign(al.id, a); setMenuFor(null); }} />
           </div>
         </>,
@@ -372,7 +372,7 @@ function MenuItem({ icon, label, onClick }: { icon?: React.ReactNode; label: str
     <div
       onClick={onClick}
       className={motion.rowHover}
-      style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '9px 10px', borderRadius: 6, cursor: 'pointer', font: '500 12px/1 Inter,sans-serif', color: '#3d424b' }}
+      style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '9px 10px', borderRadius: 6, cursor: 'pointer', font: '500 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}
     >
       {icon}{label}
     </div>

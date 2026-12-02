@@ -2,10 +2,10 @@
 // purple on card hover" rule for the items-breakdown link lives here.
 .alertCard {
   .breakdownLink {
-    color: #23232d;
+    color: hsl(var(--foreground));
   }
 
   &:hover .breakdownLink {
-    color: #3f4fda;
+    color: hsl(var(--primary));
   }
 }

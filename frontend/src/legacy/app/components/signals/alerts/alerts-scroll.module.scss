@@ -1,6 +1,6 @@
 .sleekScroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(63, 79, 218, 0.28) transparent;
+  scrollbar-color: hsl(var(--primary) / 0.28) transparent;
 
   &::-webkit-scrollbar {
     width: 6px;
@@ -12,17 +12,17 @@
   }
 
   &::-webkit-scrollbar-thumb {
-    background: rgba(63, 79, 218, 0.25);
+    background: hsl(var(--primary) / 0.25);
     border-radius: 999px;
     transition: background 0.15s ease;
   }
 
   &:hover::-webkit-scrollbar-thumb {
-    background: rgba(63, 79, 218, 0.45);
+    background: hsl(var(--primary) / 0.45);
   }
 
   &::-webkit-scrollbar-thumb:hover {
-    background: rgba(63, 79, 218, 0.6);
+    background: hsl(var(--primary) / 0.6);
   }
 
   &::-webkit-scrollbar-corner {

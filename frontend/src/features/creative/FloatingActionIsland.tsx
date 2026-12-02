@@ -95,7 +95,8 @@ export function FloatingActionIsland() {
     target.addEventListener("pointercancel", handleUp);
   }, []);
 
-  const shouldHide = hiddenRoutes.some((route) => location.pathname.startsWith(route));
+  // Preferences keeps the island: its Developer tab fires toasts and notifications, which come out of the island.
+  const shouldHide = location.pathname !== "/settings/appearance" && hiddenRoutes.some((route) => location.pathname.startsWith(route));
   if (shouldHide) return null;
 
 
@@ -197,14 +198,15 @@ export function FloatingActionIsland() {
               </button>
             )}
             <div className="h-5 w-px bg-border" />
-            {mode !== "copilot" && (
+            {/* On Rule Agents, Aan lives in the page's own composer instead (the mascot flies there via layoutId). */}
+            {mode !== "copilot" && !location.pathname.startsWith("/advertising/rules/agents") && (
               <button
                 type="button"
                 onClick={openCopilot}
                 className="k-inset group flex items-center gap-1.5 h-9 pl-1 pr-3 rounded-full bg-card border border-border shadow-sm hover:shadow-md hover:border-primary/40 transition-all"
                 title="Ask Aan"
               >
-                <AanMascot size={32} state="idle" interactive floating />
+                <AanMascot size={32} state="idle" interactive floating layoutId="aan-island-mascot" />
                 <span className="text-sm font-medium text-foreground whitespace-nowrap">Ask Aan</span>
               </button>
             )}

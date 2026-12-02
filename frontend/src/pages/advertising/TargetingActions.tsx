@@ -9,6 +9,8 @@ import { AddKeywordTargetModal } from "@/components/advertising/AddKeywordTarget
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortableTableHead, getSortHandler, usePinning } from "@/components/tables/SortableTableHead";
+import { sortRows } from "@/components/tables/sortRows";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -65,6 +67,9 @@ const SORTABLE_FIELDS = [
   { id: "roas", label: "ROAS" },
 ];
 
+/** Data columns that can be pinned (the checkbox and Search Term columns are already fixed). */
+const PINNABLE = ["normalizedTerm", "sourceCampaignName", "sourceAdGroupName", "targetCampaign", "targetAdGroup", "matchTypes", "impressions", "clicks", "ctr", "cpc", "adSpend", "adSales", "adUnits", "cvr", "roas", "acos"];
+
 const breadcrumbItems = [
   { label: "Advertising", href: "/advertising/targeting" },
   { label: "Targeting Actions" },
@@ -107,7 +112,7 @@ export default function TargetingActions() {
     setSelectedRowIds(new Set());
   }, [defaultTab]);
 
-  const filteredActions = mockTargetingActions.filter((action) => {
+  const matchingActions = mockTargetingActions.filter((action) => {
     const matchesSearch =
       action.searchTerm.toLowerCase().includes(searchQuery.toLowerCase()) ||
       action.normalizedTerm.toLowerCase().includes(searchQuery.toLowerCase());
@@ -115,6 +120,20 @@ export default function TargetingActions() {
     if (activeTab === "archive") return matchesSearch && isArchived;
     if (activeTab === "history") return matchesSearch;
     return matchesSearch && !isArchived;
+  });
+  // Header and toolbar share one sort. Computed columns sort by what the cell shows.
+  const filteredActions = sortRows(matchingActions, sortField, sortDirection, (a, f) => {
+    if (f === "acos") return a.adSales > 0 ? (a.adSpend / a.adSales) * 100 : 0;
+    if (f === "targetCampaign") return mockTargetCampaigns.find((c) => c.id === a.targetCampaignId)?.name ?? null;
+    if (f === "targetAdGroup") return mockTargetAdGroups.find((g) => g.id === a.targetAdGroupId)?.name ?? null;
+    return (a as unknown as Record<string, unknown>)[f];
+  });
+  const { pinnedColumns, handlePinToggle, ps } = usePinning(PINNABLE);
+  const sp = { sortField, sortDirection, onSort: getSortHandler(sortField, setSortField, sortDirection, setSortDirection), pinnedColumns, onPinToggle: handlePinToggle };
+  /** Pinned column: sticky style + opaque background (header or body). */
+  const pin = (field: string, className?: string, isHeader = false) => ({
+    style: ps(field),
+    className: cn(className, pinnedColumns.has(field) && (isHeader ? "bg-card" : "bg-card group-hover:bg-hover group-data-[state=selected]:bg-selected transition-colors")) || undefined,
   });
 
   const { formatCurrency } = useCurrency();
@@ -291,23 +310,23 @@ export default function TargetingActions() {
                       aria-label="Select all rows"
                     />
                   </TableHead>
-                  <TableHead className="min-w-[200px] sticky left-10 z-10 bg-card">Search Term</TableHead>
-                  <TableHead className="min-w-[160px]">Normalized Term</TableHead>
-                  <TableHead className="min-w-[140px]">Source Campaign</TableHead>
-                  <TableHead className="min-w-[130px]">Source AdGroup</TableHead>
-                  <TableHead className="min-w-[150px]">Target Campaign</TableHead>
-                  <TableHead className="min-w-[150px]">Target Ad Group</TableHead>
-                  <TableHead className="min-w-[200px]">Match Type to Add</TableHead>
-                  <TableHead className="text-right">Impressions</TableHead>
-                  <TableHead className="text-right">Clicks</TableHead>
-                  <TableHead className="text-right">CTR</TableHead>
-                  <TableHead className="text-right">CPC</TableHead>
-                  <TableHead className="text-right">Ad Spend</TableHead>
-                  <TableHead className="text-right">Ad Sales</TableHead>
-                  <TableHead className="text-right">Ad Units</TableHead>
-                  <TableHead className="text-right">CVR</TableHead>
-                  <TableHead className="text-right">ROAS</TableHead>
-                  <TableHead className="text-right">ACOS</TableHead>
+                  <SortableTableHead field="searchTerm" {...sp} isFixed className="min-w-[200px] sticky left-10 z-10 bg-card">Search Term</SortableTableHead>
+                  <SortableTableHead field="normalizedTerm" {...sp} {...pin("normalizedTerm", "min-w-[160px]", true)}>Normalized Term</SortableTableHead>
+                  <SortableTableHead field="sourceCampaignName" {...sp} {...pin("sourceCampaignName", "min-w-[140px]", true)}>Source Campaign</SortableTableHead>
+                  <SortableTableHead field="sourceAdGroupName" {...sp} {...pin("sourceAdGroupName", "min-w-[130px]", true)}>Source AdGroup</SortableTableHead>
+                  <SortableTableHead field="targetCampaign" {...sp} {...pin("targetCampaign", "min-w-[150px]", true)}>Target Campaign</SortableTableHead>
+                  <SortableTableHead field="targetAdGroup" {...sp} {...pin("targetAdGroup", "min-w-[150px]", true)}>Target Ad Group</SortableTableHead>
+                  <SortableTableHead field="matchTypes" {...sp} onSort={undefined} {...pin("matchTypes", "min-w-[200px]", true)}>Match Type to Add</SortableTableHead>
+                  <SortableTableHead field="impressions" {...sp} align="right" {...pin("impressions", "text-right", true)}>Impressions</SortableTableHead>
+                  <SortableTableHead field="clicks" {...sp} align="right" {...pin("clicks", "text-right", true)}>Clicks</SortableTableHead>
+                  <SortableTableHead field="ctr" {...sp} align="right" {...pin("ctr", "text-right", true)}>CTR</SortableTableHead>
+                  <SortableTableHead field="cpc" {...sp} align="right" {...pin("cpc", "text-right", true)}>CPC</SortableTableHead>
+                  <SortableTableHead field="adSpend" {...sp} align="right" {...pin("adSpend", "text-right", true)}>Ad Spend</SortableTableHead>
+                  <SortableTableHead field="adSales" {...sp} align="right" {...pin("adSales", "text-right", true)}>Ad Sales</SortableTableHead>
+                  <SortableTableHead field="adUnits" {...sp} align="right" {...pin("adUnits", "text-right", true)}>Ad Units</SortableTableHead>
+                  <SortableTableHead field="cvr" {...sp} align="right" {...pin("cvr", "text-right", true)}>CVR</SortableTableHead>
+                  <SortableTableHead field="roas" {...sp} align="right" {...pin("roas", "text-right", true)}>ROAS</SortableTableHead>
+                  <SortableTableHead field="acos" {...sp} align="right" {...pin("acos", "text-right", true)}>ACOS</SortableTableHead>
                   <TableHead className="w-12 text-center">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -335,37 +354,37 @@ export default function TargetingActions() {
                           </Select>
                         </div>
                       </TableCell>
-                      <TableCell className="text-muted-foreground text-sm">{action.normalizedTerm}</TableCell>
-                      <TableCell className="text-muted-foreground text-sm">{action.sourceCampaignName}</TableCell>
-                      <TableCell className="text-muted-foreground text-sm">{action.sourceAdGroupName}</TableCell>
-                      <TableCell>
+                      <TableCell {...pin("normalizedTerm", "text-muted-foreground text-sm")}>{action.normalizedTerm}</TableCell>
+                      <TableCell {...pin("sourceCampaignName", "text-muted-foreground text-sm")}>{action.sourceCampaignName}</TableCell>
+                      <TableCell {...pin("sourceAdGroupName", "text-muted-foreground text-sm")}>{action.sourceAdGroupName}</TableCell>
+                      <TableCell {...pin("targetCampaign")}>
                         <Select defaultValue={action.targetCampaignId || ""}>
                           <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Select..." /></SelectTrigger>
                           <SelectContent>{mockTargetCampaigns.map((c) => (<SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>))}</SelectContent>
                         </Select>
                       </TableCell>
-                      <TableCell>
+                      <TableCell {...pin("targetAdGroup")}>
                         <Select defaultValue={action.targetAdGroupId || ""}>
                           <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Select..." /></SelectTrigger>
                           <SelectContent>{mockTargetAdGroups.map((ag) => (<SelectItem key={ag.id} value={ag.id}>{ag.name}</SelectItem>))}</SelectContent>
                         </Select>
                       </TableCell>
-                      <TableCell className="px-2 align-top py-2">
+                      <TableCell {...pin("matchTypes", "px-2 align-top py-2")}>
                         <MatchTypePicker
                           value={matchTypeState[action.id]}
                           onChange={(next) => setMatchTypeState((s) => ({ ...s, [action.id]: next }))}
                         />
                       </TableCell>
-                      <TableCell className="text-right tabular-nums"><NumCell formatted={formatNumber(action.impressions)} id={action.id} metric="impressions" show={showDeltas} /></TableCell>
-                      <TableCell className="text-right tabular-nums"><NumCell formatted={formatNumber(action.clicks)} id={action.id} metric="clicks" show={showDeltas} /></TableCell>
-                      <TableCell className="text-right tabular-nums"><NumCell formatted={formatPercent(action.ctr)} id={action.id} metric="ctr" show={showDeltas} /></TableCell>
-                      <TableCell className="text-right tabular-nums"><NumCell formatted={formatCurrency(action.cpc)} id={action.id} metric="cpc" show={showDeltas} /></TableCell>
-                      <TableCell className="text-right tabular-nums"><NumCell formatted={formatCurrency(action.adSpend)} id={action.id} metric="adSpend" show={showDeltas} /></TableCell>
-                      <TableCell className="text-right tabular-nums"><NumCell formatted={formatCurrency(action.adSales)} id={action.id} metric="adSales" show={showDeltas} /></TableCell>
-                      <TableCell className="text-right tabular-nums"><NumCell formatted={formatNumber(action.adUnits)} id={action.id} metric="adUnits" show={showDeltas} /></TableCell>
-                      <TableCell className="text-right tabular-nums"><NumCell formatted={formatPercent(action.cvr)} id={action.id} metric="cvr" show={showDeltas} /></TableCell>
-                      <TableCell className="text-right tabular-nums"><NumCell formatted={action.roas.toFixed(2)} id={action.id} metric="roas" show={showDeltas} className="font-medium" /></TableCell>
-                      <TableCell className="text-right tabular-nums"><NumCell formatted={formatPercent(acos)} id={action.id} metric="acos" show={showDeltas} /></TableCell>
+                      <TableCell {...pin("impressions", "text-right tabular-nums")}><NumCell formatted={formatNumber(action.impressions)} id={action.id} metric="impressions" show={showDeltas} /></TableCell>
+                      <TableCell {...pin("clicks", "text-right tabular-nums")}><NumCell formatted={formatNumber(action.clicks)} id={action.id} metric="clicks" show={showDeltas} /></TableCell>
+                      <TableCell {...pin("ctr", "text-right tabular-nums")}><NumCell formatted={formatPercent(action.ctr)} id={action.id} metric="ctr" show={showDeltas} /></TableCell>
+                      <TableCell {...pin("cpc", "text-right tabular-nums")}><NumCell formatted={formatCurrency(action.cpc)} id={action.id} metric="cpc" show={showDeltas} /></TableCell>
+                      <TableCell {...pin("adSpend", "text-right tabular-nums")}><NumCell formatted={formatCurrency(action.adSpend)} id={action.id} metric="adSpend" show={showDeltas} /></TableCell>
+                      <TableCell {...pin("adSales", "text-right tabular-nums")}><NumCell formatted={formatCurrency(action.adSales)} id={action.id} metric="adSales" show={showDeltas} /></TableCell>
+                      <TableCell {...pin("adUnits", "text-right tabular-nums")}><NumCell formatted={formatNumber(action.adUnits)} id={action.id} metric="adUnits" show={showDeltas} /></TableCell>
+                      <TableCell {...pin("cvr", "text-right tabular-nums")}><NumCell formatted={formatPercent(action.cvr)} id={action.id} metric="cvr" show={showDeltas} /></TableCell>
+                      <TableCell {...pin("roas", "text-right tabular-nums")}><NumCell formatted={action.roas.toFixed(2)} id={action.id} metric="roas" show={showDeltas} className="font-medium" /></TableCell>
+                      <TableCell {...pin("acos", "text-right tabular-nums")}><NumCell formatted={formatPercent(acos)} id={action.id} metric="acos" show={showDeltas} /></TableCell>
                       <TableCell className="text-center">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>

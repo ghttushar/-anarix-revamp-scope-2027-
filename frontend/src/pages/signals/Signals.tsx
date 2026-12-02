@@ -13,7 +13,7 @@ export default function Signals() {
     <AppLayout fullBleed>
       <div className="relative h-full">
         <div className="absolute inset-0">
-          <LegacyPage subHeader={false} fill>
+          <LegacyPage subHeader={false} fill themed>
             <SignalsPageWrapper bar={<AppTaskbar showDateRange />} />
           </LegacyPage>
         </div>

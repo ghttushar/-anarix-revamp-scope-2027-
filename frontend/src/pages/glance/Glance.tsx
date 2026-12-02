@@ -6,7 +6,7 @@ import { LegacyPage } from "@legacy/shell/legacy-page";
 export default function Glance() {
   return (
     <AppLayout fullBleed>
-      <LegacyPage>
+      <LegacyPage themed>
         <DashboardPage />
       </LegacyPage>
     </AppLayout>

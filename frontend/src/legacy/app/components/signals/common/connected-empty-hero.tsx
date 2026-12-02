@@ -33,20 +33,20 @@ interface Tile {
 }
 
 const TILES: Tile[] = [
-  { key: 'alerts', icon: <BoltIcon size={19} color="#cc2b2b" />, x: 72, y: 62, rotate: -9, delay: 0, pillX: 4, pillY: 104, color: '#cc2b2b', label: 'Alerts' },
-  { key: 'meetings', icon: <MeetingGlyph size={19} color="#3859ff" />, x: 392, y: 54, rotate: 8, delay: .5, pillX: 300, pillY: 12, color: '#3859ff', label: 'Meetings' },
-  { key: 'email', icon: <EnvelopeSmallIcon size={19} color="#68707f" />, x: 56, y: 232, rotate: 6, delay: 1, pillX: 4, pillY: 256, color: '#68707f', label: 'Email' },
-  { key: 'workspace', icon: <WorkspaceSmallIcon size={19} color="#cb8b1c" />, x: 404, y: 224, rotate: -7, delay: 1.5, pillX: 302, pillY: 248, color: '#cb8b1c', label: 'Workspace' },
+  { key: 'alerts', icon: <BoltIcon size={19} color="hsl(var(--destructive))" />, x: 72, y: 62, rotate: -9, delay: 0, pillX: 4, pillY: 104, color: 'hsl(var(--destructive))', label: 'Alerts' },
+  { key: 'meetings', icon: <MeetingGlyph size={19} color="hsl(var(--primary))" />, x: 392, y: 54, rotate: 8, delay: .5, pillX: 300, pillY: 12, color: 'hsl(var(--primary))', label: 'Meetings' },
+  { key: 'email', icon: <EnvelopeSmallIcon size={19} color="hsl(var(--muted-foreground))" />, x: 56, y: 232, rotate: 6, delay: 1, pillX: 4, pillY: 256, color: 'hsl(var(--muted-foreground))', label: 'Email' },
+  { key: 'workspace', icon: <WorkspaceSmallIcon size={19} color="hsl(var(--warning))" />, x: 404, y: 224, rotate: -7, delay: 1.5, pillX: 302, pillY: 248, color: 'hsl(var(--warning))', label: 'Workspace' },
 ];
 
 const CENTER = { x: 230, y: 148 };
 
 const PARTICLES = [
-  { x: 250, y: 24, size: 11, kind: 'sparkle', color: '#b8c0f0', delay: 0 },
-  { x: 146, y: 234, size: 6, kind: 'dot', color: '#3f4fda', delay: 1.1 },
-  { x: 312, y: 160, size: 5, kind: 'dot', color: '#fb6972', delay: .6 },
-  { x: 30, y: 150, size: 8, kind: 'ring', color: '#3859ff', delay: 1.8 },
-  { x: 398, y: 130, size: 6, kind: 'plus', color: '#cb8b1c', delay: .3 },
+  { x: 250, y: 24, size: 11, kind: 'sparkle', color: 'hsl(var(--primary) / 0.32)', delay: 0 },
+  { x: 146, y: 234, size: 6, kind: 'dot', color: 'hsl(var(--primary))', delay: 1.1 },
+  { x: 312, y: 160, size: 5, kind: 'dot', color: 'hsl(var(--highlight))', delay: .6 },
+  { x: 30, y: 150, size: 8, kind: 'ring', color: 'hsl(var(--primary))', delay: 1.8 },
+  { x: 398, y: 130, size: 6, kind: 'plus', color: 'hsl(var(--warning))', delay: .3 },
 ];
 
 function Pill({ x, y, color, label }: { x: number; y: number; color: string; label: string }) {
@@ -58,7 +58,7 @@ function Pill({ x, y, color, label }: { x: number; y: number; color: string; lab
         position: 'absolute', left: x, top: y,
         display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px 4px 7px', borderRadius: 999,
         boxShadow: '0 10px 22px -8px rgba(20, 22, 33, .22)',
-        font: '600 10px/1 Inter,sans-serif', color: '#3d424b', whiteSpace: 'nowrap' as const,
+        font: '600 10px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', whiteSpace: 'nowrap' as const,
       }}
     >
       <span style={{ width: 5, height: 5, borderRadius: '50%', background: color, flex: 'none' }} />
@@ -102,18 +102,18 @@ function ConnectedHero() {
       `}</style>
 
       {/* Ambient glow behind the mascot */}
-      <div className="weh-glow" style={{ position: 'absolute', left: CENTER.x - 95, top: CENTER.y - 95, width: 190, height: 190, borderRadius: '50%', background: 'radial-gradient(circle, rgba(251, 105, 114, .32), transparent 70%)' }} />
+      <div className="weh-glow" style={{ position: 'absolute', left: CENTER.x - 95, top: CENTER.y - 95, width: 190, height: 190, borderRadius: '50%', background: 'radial-gradient(circle, hsl(var(--highlight) / .32), transparent 70%)' }} />
 
       <svg width="460" height="300" viewBox="0 0 460 300" style={{ position: 'absolute', inset: 0 }}>
-        <ellipse className="weh-orbit-outer" cx={CENTER.x} cy={CENTER.y} rx={182} ry={108} fill="none" stroke="rgba(63, 79, 218, .14)" strokeWidth="1.2" strokeDasharray="1 7" />
-        <ellipse className="weh-orbit-inner" cx={CENTER.x} cy={CENTER.y} rx={124} ry={70} fill="none" stroke="rgba(63, 79, 218, .2)" strokeWidth="1" strokeDasharray="2 5" />
+        <ellipse className="weh-orbit-outer" cx={CENTER.x} cy={CENTER.y} rx={182} ry={108} fill="none" stroke="hsl(var(--primary) / .14)" strokeWidth="1.2" strokeDasharray="1 7" />
+        <ellipse className="weh-orbit-inner" cx={CENTER.x} cy={CENTER.y} rx={124} ry={70} fill="none" stroke="hsl(var(--primary) / .2)" strokeWidth="1" strokeDasharray="2 5" />
         {/* One shared ring linking all four tiles around Aan, instead of four separate spokes converging on the center. */}
-        <ellipse cx={CENTER.x} cy={CENTER.y} rx={182} ry={108} fill="none" stroke="rgba(63, 79, 218, .26)" strokeWidth="1.2" />
+        <ellipse cx={CENTER.x} cy={CENTER.y} rx={182} ry={108} fill="none" stroke="hsl(var(--primary) / .26)" strokeWidth="1.2" />
       </svg>
 
       {/* Thin glass shard accents */}
-      <div style={{ position: 'absolute', left: 300, top: 66, width: 58, height: 15, borderRadius: 7, background: 'linear-gradient(120deg, rgba(63, 79, 218, .14), rgba(63, 79, 218, .03))', border: '1px solid rgba(63, 79, 218, .14)', transform: 'rotate(-20deg)' }} />
-      <div style={{ position: 'absolute', left: 118, top: 200, width: 46, height: 13, borderRadius: 6, background: 'linear-gradient(120deg, rgba(251, 105, 114, .16), rgba(251, 105, 114, .03))', border: '1px solid rgba(251, 105, 114, .16)', transform: 'rotate(16deg)' }} />
+      <div style={{ position: 'absolute', left: 300, top: 66, width: 58, height: 15, borderRadius: 7, background: 'linear-gradient(120deg, hsl(var(--primary) / .14), hsl(var(--primary) / .03))', border: '1px solid hsl(var(--primary) / .14)', transform: 'rotate(-20deg)' }} />
+      <div style={{ position: 'absolute', left: 118, top: 200, width: 46, height: 13, borderRadius: 6, background: 'linear-gradient(120deg, hsl(var(--highlight) / .16), hsl(var(--highlight) / .03))', border: '1px solid hsl(var(--highlight) / .16)', transform: 'rotate(16deg)' }} />
 
       {PARTICLES.map((p, i) => <Particle key={i} {...p} />)}
 
@@ -146,11 +146,11 @@ export function ConnectedEmptyHero({ title = 'Your work.', subtitle, categories 
   return (
     <div style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '32px 28px' }}>
       <ConnectedHero />
-      <div style={{ font: '800 25px/1.3 Inter,sans-serif', color: '#23232d', marginTop: 4, textAlign: 'center' as const }}>
+      <div style={{ font: '800 25px/1.3 Inter,sans-serif', color: 'hsl(var(--foreground))', marginTop: 4, textAlign: 'center' as const }}>
         {title}{' '}
-        <span style={{ background: 'linear-gradient(90deg, #3f4fda, #fb6972)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Connected.</span>
+        <span style={{ background: 'linear-gradient(90deg, hsl(var(--primary)), hsl(var(--highlight)))', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Connected.</span>
       </div>
-      <div style={{ font: '400 12.5px/1.6 Inter,sans-serif', color: '#6b6f78', marginTop: 8, maxWidth: 380, textAlign: 'center' as const }}>{subtitle}</div>
+      <div style={{ font: '400 12.5px/1.6 Inter,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 8, maxWidth: 380, textAlign: 'center' as const }}>{subtitle}</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(120px, 1fr))', gap: 12, marginTop: 26, width: '100%', maxWidth: 480 }}>
         {categories.map(({ key, ...c }) => <CategoryCard key={key} {...c} />)}
       </div>

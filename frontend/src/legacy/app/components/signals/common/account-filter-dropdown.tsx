@@ -27,7 +27,7 @@ function CheckMark({ color = '#ffffff', size = 9 }: { color?: string; size?: num
 
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.07em', textTransform: 'uppercase' as const, color: '#9a9fa8', margin: '12px 4px 6px' }}>
+    <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.07em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', margin: '12px 4px 6px' }}>
       {children}
     </div>
   );
@@ -39,20 +39,20 @@ function Row({ label, checked, onClick, leading }: { label: string; checked: boo
       onClick={onClick}
       className={motion.pressable}
       style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', borderRadius: 7, cursor: 'pointer', transition: 'background 120ms ease-out' }}
-      onMouseEnter={(e) => (e.currentTarget.style.background = '#f4f6fd')}
+      onMouseEnter={(e) => (e.currentTarget.style.background = 'hsl(var(--tint))')}
       onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
     >
       <span
         style={{
           width: 15, height: 15, borderRadius: 4, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          border: checked ? 'none' : '1.4px solid #d1d4da', background: checked ? '#3f4fda' : 'transparent',
+          border: checked ? 'none' : '1.4px solid hsl(var(--input))', background: checked ? 'hsl(var(--primary))' : 'transparent',
           transition: 'background 120ms ease-out, border-color 120ms ease-out',
         }}
       >
         {checked && <CheckMark />}
       </span>
       {leading}
-      <span style={{ font: '500 12px/1 Inter,sans-serif', color: '#3d424b' }}>{label}</span>
+      <span style={{ font: '500 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{label}</span>
     </div>
   );
 }
@@ -62,16 +62,16 @@ export function AccountFilterDropdown({ marketplaces, countries, brands, onToggl
   const allSelected = marketplaces.length === 0 && countries.length === 0 && brands.length === 0;
 
   return (
-    <div className={motion.popInTop} style={{ position: 'absolute', right: 0, top: 38, width: 232, background: '#ffffff', border: '1px solid #e6e8ec', borderRadius: 10, boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: '10px 10px 12px', zIndex: 50 }}>
+    <div className={motion.popInTop} style={{ position: 'absolute', right: 0, top: 38, width: 232, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: '10px 10px 12px', zIndex: 50 }}>
       <div
         onClick={onAll}
         className={motion.pressable}
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 10px', borderRadius: 7, cursor: 'pointer', background: allSelected ? '#eff1fd' : 'transparent', transition: 'background 120ms ease-out' }}
-        onMouseEnter={(e) => { if (!allSelected) e.currentTarget.style.background = '#f4f6fd'; }}
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 10px', borderRadius: 7, cursor: 'pointer', background: allSelected ? 'hsl(var(--tint))' : 'transparent', transition: 'background 120ms ease-out' }}
+        onMouseEnter={(e) => { if (!allSelected) e.currentTarget.style.background = 'hsl(var(--tint))'; }}
         onMouseLeave={(e) => { if (!allSelected) e.currentTarget.style.background = 'transparent'; }}
       >
-        <span style={{ font: '700 12px/1 Inter,sans-serif', color: allSelected ? '#2235c4' : '#3d424b' }}>All accounts</span>
-        {allSelected && <CheckMark color="#3f4fda" size={10} />}
+        <span style={{ font: '700 12px/1 Inter,sans-serif', color: allSelected ? 'hsl(var(--primary))' : 'hsl(var(--text-body))' }}>All accounts</span>
+        {allSelected && <CheckMark color="hsl(var(--primary))" size={10} />}
       </div>
 
       <SectionLabel>Marketplace</SectionLabel>

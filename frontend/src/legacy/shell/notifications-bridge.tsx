@@ -6,7 +6,7 @@ import useModalLock from '@legacy/app/components/notifications/use-modal-lock';
 import { INCOMING_INTERVAL_MS } from '@legacy/constants/notifications/notifications.constants';
 import { SIMULATED_NOTIFICATIONS } from '@legacy/constants/notifications/notifications-mock';
 import { legacyStore } from '@legacy/redux/store';
-import { addNotification } from '@legacy/redux/slices/notifications/notification-center.slice';
+import { addNotification, setNotificationPreview } from '@legacy/redux/slices/notifications/notification-center.slice';
 import { LegacyMuiTheme } from './legacy-mui-theme';
 
 /**
@@ -91,4 +91,25 @@ export function useDemoNotificationArrival(delayMs = 8000) {
     }, delayMs);
     return () => window.clearTimeout(t);
   }, [delayMs]);
+}
+
+/* ---- Developer mock controls (Preferences › Developer) ---- */
+
+export type NotificationPreview = 'empty' | 'normal' | 'incoming';
+
+/** What the notification centre shows: nothing, the real list, or notifications that keep arriving. */
+export function useNotificationPreview(): NotificationPreview {
+  return useSyncExternalStore(legacyStore.subscribe, selectPreview) as NotificationPreview;
+}
+export function setNotificationPreviewMode(mode: NotificationPreview) {
+  legacyStore.dispatch(setNotificationPreview(mode));
+}
+let pushed = 0;
+/** One sample notification arrives now (it comes out of the bell as a notification toast). */
+export function pushMockNotification() {
+  const template = SIMULATED_NOTIFICATIONS[pushed % SIMULATED_NOTIFICATIONS.length];
+  pushed += 1;
+  const createdAt = Date.now();
+  if (legacyStore.getState().notificationCenter.preview === 'empty') legacyStore.dispatch(setNotificationPreview('normal'));
+  legacyStore.dispatch(addNotification({ ...template, id: `live-${createdAt}`, createdAt, read: false }));
 }

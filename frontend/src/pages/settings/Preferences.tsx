@@ -19,6 +19,9 @@ import { ShortcutEditor } from "@/features/shortcuts/ShortcutEditor";
 import { POLICIES, Policy } from "@/data/mockAanPolicies";
 import { CONNECTED_SYSTEMS } from "@/data/mockAanFeed";
 import { useAanEvents } from "@/components/aan/autonomous/AanEventsContext";
+import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
+import { DeveloperMockControls } from "@/components/settings/DeveloperMockControls";
+import { usePersistentState } from "@/hooks/usePersistentState";
 
 const CUSTOM_SHORTCUTS_KEY = "anarix-custom-shortcuts";
 
@@ -153,6 +156,7 @@ const breadcrumbItems = [
   { label: "Preferences" },
 ];
 export default function Preferences() {
+  const [tab, setTab] = usePersistentState<"general" | "developer">("prefs:tab", new URLSearchParams(window.location.search).get("tab") === "developer" ? "developer" : "general");
   const { displayCurrency, setDisplayCurrency, exchangeRate, lastUpdated } = useCurrency();
   const { billingFlowEnabled, toggleBillingFlow } = useBillingFlow();
   const { trial, startSync, forceExpire, reset: resetTrial } = useTrial();
@@ -262,13 +266,18 @@ export default function Preferences() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-3xl space-y-8">
-        <div>
-          <h1 className="font-heading text-2xl font-semibold text-foreground">Preferences</h1>
-          <p className="text-sm text-muted-foreground">Customize how Anarix looks and behaves</p>
-        </div>
         <AppTaskbar />
 
-        <Separator />
+        <UnderlineTabs
+          tabs={[{ value: "general", label: "General" }, { value: "developer", label: "Developer" }]}
+          value={tab}
+          onChange={(v) => setTab(v as "general" | "developer")}
+        />
+
+        {tab === "developer" ? (
+          <DeveloperMockControls />
+        ) : (
+        <>
 
 
         {/* Theme */}
@@ -617,6 +626,8 @@ export default function Preferences() {
           </p>
           <ShortcutEditor />
         </section>
+        </>
+        )}
 
       </div>
 </AppLayout>

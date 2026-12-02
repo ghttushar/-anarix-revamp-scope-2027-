@@ -1,22 +1,21 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { EASE } from "@/lib/motion";
+import { useAan } from "@/components/aan";
 import { useNavigate } from "react-router-dom";
-import { formatDistanceToNowStrict } from "date-fns";
 import { ArrowRight, FileText, ShieldCheck } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { AanMascot } from "@/components/aan/AanMascot";
-import { StatusPill } from "@/components/rules/RunMarks";
 import {
   AnxBudget, AnxCatalog, AnxDelta, AnxDashboard, AnxInsights, AnxPause, AnxRefresh, AnxSearch, AnxSort, AnxSparkle, AnxTargeting,
 } from "@/components/icons";
 import { appliedRules, ruleTemplates, suggestionChips, type RuleTemplate } from "@/data/mockRules";
-import { ruleTypes, runsFor } from "@/data/mockRuleHistory";
 import { draftFromTemplate, oneLiner } from "@/data/ruleDraft";
 import { cn } from "@/lib/utils";
 
 const draftCount = appliedRules.filter((r) => r.status === "draft").length;
-const DAY = 86400000;
 
 /** Each template's mark: an icon and a mood (bids peach, budgets mint, stopping things rose, stock sky, growth lilac). */
 const TEMPLATE_MARK: Record<string, { icon: ReactNode; tone: string }> = {
@@ -24,13 +23,13 @@ const TEMPLATE_MARK: Record<string, { icon: ReactNode; tone: string }> = {
   platform: { icon: <AnxDashboard className="h-4 w-4" />, tone: "pf-tone-lilac" },
   placement: { icon: <AnxTargeting className="h-4 w-4" />, tone: "pf-tone-peach" },
   sov: { icon: <AnxInsights className="h-4 w-4" />, tone: "pf-tone-lilac" },
-  "state-change": { icon: <AnxPause className="h-4 w-4" />, tone: "pf-tone-rose" },
-  budget: { icon: <AnxBudget className="h-4 w-4" />, tone: "pf-tone-mint" },
+  "state-change": { icon: <AnxPause className="h-4 w-4" />, tone: "pf-tone-plum" },
+  budget: { icon: <AnxBudget className="h-4 w-4" />, tone: "pf-tone-teal" },
   "bidding-strategy": { icon: <AnxSort className="h-4 w-4" />, tone: "pf-tone-peach" },
   bidder: { icon: <AnxDelta className="h-4 w-4" />, tone: "pf-tone-peach" },
   "keyword-harvesting": { icon: <AnxSparkle className="h-4 w-4" />, tone: "pf-tone-lilac" },
-  keyword: { icon: <AnxSearch className="h-4 w-4" />, tone: "pf-tone-rose" },
-  target: { icon: <AnxTargeting className="h-4 w-4" />, tone: "pf-tone-rose" },
+  keyword: { icon: <AnxSearch className="h-4 w-4" />, tone: "pf-tone-plum" },
+  target: { icon: <AnxTargeting className="h-4 w-4" />, tone: "pf-tone-plum" },
 };
 
 /**
@@ -39,26 +38,52 @@ const TEMPLATE_MARK: Record<string, { icon: ReactNode; tone: string }> = {
  */
 export default function RuleAgents() {
   const navigate = useNavigate();
+  const reduce = useReducedMotion();
   const [prompt, setPrompt] = useState("");
-
-  const build = (text = prompt) => {
-    const t = text.trim();
-    navigate(t ? `/advertising/rules/new?prompt=${encodeURIComponent(t)}` : "/advertising/rules/new");
+  const { openCopilot } = useAan();
+  const field = useRef<HTMLTextAreaElement>(null);
+  // The field starts as one line and grows with what you type.
+  const grow = (el: HTMLTextAreaElement) => {
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
   };
 
-  // Pulse: last 7 days across every rule type
-  const pulse = useMemo(() => {
-    const since = Date.now() - 7 * DAY;
-    const runs = ruleTypes.flatMap((t) => runsFor(t.id).map((r) => ({ ...r, type: t })));
-    const week = runs.filter((r) => r.executedAt.getTime() >= since);
-    return {
-      active: appliedRules.filter((r) => r.status === "active").length,
-      runs: week.length,
-      changed: week.reduce((s, r) => s + r.actioned, 0),
-      attention: week.filter((r) => r.status !== "success").length,
-      recent: [...runs].sort((a, b) => b.executedAt.getTime() - a.executedAt.getTime()).slice(0, 5),
+  // Building with a prompt: Aan thinks for a beat (the trail speeds up) before the canvas opens.
+  const [building, setBuilding] = useState(false);
+  const build = (text = prompt) => {
+    const t = text.trim();
+    if (!t) return navigate("/advertising/rules/new");
+    setBuilding(true);
+    window.setTimeout(() => navigate(`/advertising/rules/new?prompt=${encodeURIComponent(t)}`), reduce ? 0 : 650);
+  };
+
+  // The empty field types out example rules by itself, one after another, until you click into it.
+  const [fieldFocus, setFieldFocus] = useState(false);
+  const [typed, setTyped] = useState("");
+  useEffect(() => {
+    if (reduce || fieldFocus || prompt) {
+      setTyped("");
+      return;
+    }
+    const lines = [
+      "Lower bids 10% on keywords with ACOS over 35% and 20+ clicks, every morning",
+      "Pause search terms that spent $50 with no orders in 14 days",
+      "Raise budgets 15% on campaigns pacing over 90% before 3pm",
+    ];
+    let line = 0, i = 0, dir = 1;
+    let t: number;
+    const tick = () => {
+      const full = lines[line];
+      i += dir;
+      setTyped(full.slice(0, i));
+      let wait = dir > 0 ? 38 : 14;
+      if (dir > 0 && i >= full.length) { dir = -1; wait = 2200; }
+      else if (dir < 0 && i <= 0) { dir = 1; line = (line + 1) % lines.length; wait = 400; }
+      t = window.setTimeout(tick, wait);
     };
-  }, []);
+    t = window.setTimeout(tick, 900);
+    return () => window.clearTimeout(t);
+  }, [reduce, fieldFocus, prompt]);
 
   const campaignRules = ruleTemplates.filter((t) => t.category === "campaign");
   const targetingRules = ruleTemplates.filter((t) => t.category === "targeting");
@@ -66,132 +91,128 @@ export default function RuleAgents() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <PageHeader
-          title="Rule Agents"
-          subtitle="Automate the changes you'd otherwise make by hand"
-          actions={
-            draftCount > 0 ? (
-              <Button variant="outline" size="sm" onClick={() => navigate("/advertising/rules/applied?tab=draft")}>
-                <FileText className="mr-1.5 h-3.5 w-3.5" />
-                Drafts ({draftCount})
-              </Button>
-            ) : undefined
-          }
-        />
+        <PageHeader title="Rule Agents" />
 
         {/* Ask Aan */}
-        <section className="rounded-xl border border-border bg-card p-5" data-rules-hero>
-          <div className="flex gap-4">
-            <div className="hidden shrink-0 sm:block">
-              <AanMascot size={44} state="idle" interactive />
-            </div>
+        {/* One quiet composer: a title line, a single growing field with its send button inside, and a strip of
+            ideas underneath. Nothing explains itself twice. */}
+        {/* Aan's own section: a coral edge, and it opens from the middle out to both sides. The island's Ask Aan
+            steps aside on this page and its mascot flies in here (shared layoutId), so the section feels alive. */}
+        {/* Aan's live section. It unfolds from the middle; a coral light trail draws its border, then keeps
+            circling it like a pulse; the field types out example rules on its own until you click in; Aan listens
+            while you type and thinks while it builds. */}
+        <motion.section
+          className="relative rounded-xl bg-card"
+          data-rules-hero
+          data-building={building || undefined}
+          initial={reduce ? { opacity: 0 } : { clipPath: "inset(0 50% 0 50% round 12px)", opacity: 0.4 }}
+          animate={reduce ? { opacity: 1 } : { clipPath: "inset(-12px -12px -12px -12px round 18px)", opacity: 1 }}
+          transition={{ duration: 0.7, ease: EASE }}
+        >
+          <svg aria-hidden className="rules-hero-trail pointer-events-none absolute inset-0 h-full w-full overflow-visible">
+            <rect className="rules-hero-edge" x="0.75" y="0.75" rx="12" pathLength={1000} style={{ width: "calc(100% - 1.5px)", height: "calc(100% - 1.5px)" }} />
+            <rect className="rules-hero-comet" x="0.75" y="0.75" rx="12" pathLength={1000} style={{ width: "calc(100% - 1.5px)", height: "calc(100% - 1.5px)" }} />
+          </svg>
+          <div className="relative flex items-center gap-2.5 px-4 pt-3.5">
+            <motion.button
+              type="button"
+              onClick={openCopilot}
+              title="Ask Aan"
+              aria-label="Ask Aan"
+              className="shrink-0 rounded-full"
+              initial={reduce ? false : { y: -14, scale: 0.6, rotate: -12 }}
+              animate={{ y: 0, scale: 1, rotate: 0 }}
+              transition={{ type: "spring", stiffness: 380, damping: 14, delay: 0.45 }}
+            >
+              <AanMascot size={36} state={building ? "thinking" : prompt.trim() ? "listening" : "idle"} interactive layoutId="aan-island-mascot" />
+            </motion.button>
             <div className="min-w-0 flex-1">
-              <h2 className="font-heading text-base font-semibold text-foreground">What should your rule do?</h2>
-              <p className="text-xs text-muted-foreground">Describe it the way you'd tell a colleague. Aan builds it on a canvas you can adjust, preview and switch on.</p>
-              <div className="mt-3 rounded-xl border border-control-border bg-field focus-within:border-primary/50 focus-within:bg-card focus-within:ring-2 focus-within:ring-primary/15">
-                <textarea
-                  rows={2}
-                  value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      build();
-                    }
-                  }}
-                  placeholder="e.g. Lower bids by 10% on keywords with ACOS over 35% and at least 20 clicks, every morning"
-                  aria-label="Describe a rule"
-                  className="block w-full resize-none bg-transparent px-3.5 pt-3 text-sm outline-none placeholder:text-muted-foreground"
-                />
-                <div className="flex items-center justify-between gap-3 px-3 pb-2.5 pt-1">
-                  <button type="button" onClick={() => build("")} className="text-xs text-muted-foreground hover:text-foreground">
-                    or start from a blank canvas
-                  </button>
-                  <Button size="sm" className="gap-1.5" onClick={() => build()} disabled={!prompt.trim()}>
-                    Build with Aan <ArrowRight className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </div>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {suggestionChips.slice(0, 4).map((chip) => (
-                  <button
-                    key={chip}
-                    type="button"
-                    onClick={() => setPrompt(chip)}
-                    className="rounded-full border border-border bg-card px-2.5 py-1 text-xs text-body transition-colors hover:border-primary/40 hover:bg-hover hover:text-foreground"
-                  >
-                    {chip}
-                  </button>
-                ))}
-              </div>
+              <h2 className="truncate text-sm font-medium text-foreground">What should your rule do?</h2>
+              <p className="truncate text-2xs text-muted-foreground">
+                <span className="mr-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-highlight align-middle" />
+                Aan is ready — describe it and it builds the rule on a canvas
+              </p>
             </div>
           </div>
-        </section>
 
-        {/* Pulse + recent runs */}
-        <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              { label: "Active rules", value: pulse.active, hint: "View applied rules", tone: "pf-tone-mint", to: "/advertising/rules/applied?tab=active" },
-              { label: "Runs · last 7 days", value: pulse.runs, hint: "Open history", tone: "pf-tone-lilac", to: "/advertising/rules/history" },
-              { label: "Entities changed · 7 days", value: pulse.changed, hint: "See what changed", tone: "pf-tone-sky", to: "/advertising/rules/history" },
-              { label: "Needs attention", value: pulse.attention, hint: "Failed or partial runs", tone: pulse.attention ? "pf-tone-rose" : "pf-tone-mint", to: "/advertising/rules/history?status=failed" },
-            ].map((s) => (
-              <button
-                key={s.label}
-                type="button"
-                onClick={() => navigate(s.to)}
-                className={cn(s.tone, "pf-bar group rounded-xl border border-border bg-card p-4 text-left transition-shadow hover:shadow-[0_12px_28px_-20px_rgb(16_20_40/0.35)]")}
+          <div className="relative px-4 pb-3.5 pt-2.5">
+            <div className="flex items-end gap-2 rounded-xl border border-control-border bg-field py-1.5 pl-3.5 pr-1.5 transition-colors focus-within:border-primary/50 focus-within:bg-card focus-within:ring-2 focus-within:ring-primary/15">
+              <textarea
+                ref={field}
+                rows={1}
+                value={prompt}
+                onChange={(e) => {
+                  setPrompt(e.target.value);
+                  grow(e.currentTarget);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    build();
+                  }
+                }}
+                placeholder={typed || "Describe it like you'd tell a colleague…"}
+                onFocus={() => setFieldFocus(true)}
+                onBlur={() => setFieldFocus(false)}
+                aria-label="Describe a rule"
+                className="block max-h-40 min-h-[2rem] flex-1 resize-none bg-transparent py-1.5 text-sm leading-5 outline-none placeholder:text-muted-foreground"
+              />
+              <Button
+                size="sm"
+                className="h-8 shrink-0 gap-1.5 rounded-lg px-3"
+                onClick={() => build()}
+                disabled={!prompt.trim() || building}
+                aria-label="Build with Aan"
               >
-                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">{s.label}</p>
-                <p className="mt-1.5 text-2xl font-semibold tabular-nums text-foreground">{s.value.toLocaleString()}</p>
-                <p className="mt-1 flex items-center gap-1 text-2xs text-faint group-hover:text-primary">
-                  {s.hint} <ArrowRight className="h-3 w-3" />
-                </p>
+                Build <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          </div>
+
+          <div className="relative flex items-center gap-1 overflow-x-auto rounded-b-xl border-t border-border/60 bg-surface/40 px-3 py-1.5 [scrollbar-width:none]">
+            <span className="shrink-0 px-1 text-2xs font-medium uppercase tracking-wider text-faint">Try</span>
+            {suggestionChips.slice(0, 4).map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                onClick={() => {
+                  setPrompt(chip);
+                  requestAnimationFrame(() => {
+                    if (field.current) {
+                      grow(field.current);
+                      field.current.focus();
+                    }
+                  });
+                }}
+                className="shrink-0 whitespace-nowrap rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
+              >
+                {chip}
               </button>
             ))}
           </div>
-
-          <div className="rounded-xl border border-border bg-card">
-            <div className="flex items-center justify-between border-b border-border px-4 py-3">
-              <h3 className="text-sm font-semibold text-foreground">Recent runs</h3>
-              <button type="button" onClick={() => navigate("/advertising/rules/history")} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary">
-                View all <ArrowRight className="h-3 w-3" />
-              </button>
-            </div>
-            <ul>
-              {pulse.recent.map((r) => (
-                <li key={r.id}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/advertising/rules/history?type=${r.type.id}`)}
-                    className="flex w-full items-center gap-3 border-b border-border/60 px-4 py-2.5 text-left transition-colors last:border-0 hover:bg-hover"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-foreground">{r.type.ruleName}</p>
-                      <p className="text-2xs text-muted-foreground">
-                        {r.type.label} · {formatDistanceToNowStrict(r.executedAt, { addSuffix: true })} · {r.trigger === "manual" ? "manual" : "scheduled"}
-                      </p>
-                    </div>
-                    <span className="hidden text-xs tabular-nums text-muted-foreground sm:block">
-                      <span className={cn("font-medium", r.actioned ? "text-success" : "")}>{r.actioned}</span> changed
-                    </span>
-                    <StatusPill status={r.status} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        </motion.section>
 
         {/* Templates */}
         <section className="space-y-4">
-          <div>
-            <h3 className="font-heading text-sm font-semibold text-foreground">Start from a template</h3>
-            <p className="text-xs text-muted-foreground">Opens on the canvas with sensible settings — Aan will walk you through changing them.</p>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h3 className="font-heading text-sm font-semibold text-foreground">Start from a template</h3>
+              <p className="text-xs text-muted-foreground">Opens the rule form with sensible criteria filled in — change any of them before you save.</p>
+            </div>
+            <div className="flex items-center gap-1">
+              {draftCount > 0 && (
+                <Button variant="link" size="sm" className="h-8 px-2 text-xs" onClick={() => navigate("/advertising/rules/applied?tab=draft")}>
+                  Drafts ({draftCount})
+                </Button>
+              )}
+              <Button variant="primary-ghost" size="sm" className="h-8 gap-1.5 px-3 text-xs" onClick={() => navigate("/advertising/rules/create")}>
+                <FileText className="h-3.5 w-3.5" />
+                Blank canvas
+              </Button>
+            </div>
           </div>
-          <TemplateGroup title="Campaign rules" templates={campaignRules} onPick={(t) => navigate(`/advertising/rules/new?template=${t.id}`)} />
-          <TemplateGroup title="Targeting rules" templates={targetingRules} onPick={(t) => navigate(`/advertising/rules/new?template=${t.id}`)} />
+          <TemplateGroup title="Campaign rules" templates={campaignRules} onPick={(t) => navigate(`/advertising/rules/create/${t.id}`)} />
+          <TemplateGroup title="Targeting rules" templates={targetingRules} onPick={(t) => navigate(`/advertising/rules/create/${t.id}`)} />
           <p className="flex items-center gap-1.5 text-2xs text-faint">
             <ShieldCheck className="h-3.5 w-3.5" /> Every rule can be previewed before it runs, and every run is logged in History.
           </p>

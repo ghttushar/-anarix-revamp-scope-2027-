@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
-import { SortableTableHead, getSortHandler } from "@/components/tables/SortableTableHead";
+import { SortableTableHead, getSortHandler, usePinning } from "@/components/tables/SortableTableHead";
+import { sortRows } from "@/components/tables/sortRows";
 import { TablePagination } from "@/components/tables/TablePagination";
 import LogViewLink, { breakable } from "@legacy/app/components/page-components/logs-details/logs-change-cell";
 import { LOG_COLUMN_TIPS, logActionLabel } from "@legacy/constants/table-columns/logs-table-colmns.constant";
@@ -24,6 +25,24 @@ const dash = (value?: string | null) => (value ? value : "-");
 const WRAP = "whitespace-normal [overflow-wrap:anywhere]";
 const timeOf = (r: ILogsData) => r.timestamp || r.changedAt;
 
+const PINNABLE = ["entityType", "service", "changes", "from", "to", "through", "user", "timestamp"];
+
+/** The value each column sorts by — what the cell shows, not the raw field. */
+function sortValue(r: ILogsData, field: string): unknown {
+  switch (field) {
+    case "entity": return r.entityName || r.entityId;
+    case "entityType": return r.entityType ? LOG_ENTITY_TYPES[r.entityType] ?? r.entityType : null;
+    case "service": return r.service;
+    case "changes": return logActionLabel(r);
+    case "from": return r.action !== "DELETE" ? r.previousValue || r.from : null;
+    case "to": return r.action !== "DELETE" ? r.value || r.to : null;
+    case "through": return r.editSource ? LOG_SOURCE_LABELS[r.editSource] ?? r.editSource : null;
+    case "user": return r.userName || r.userId;
+    case "timestamp": { const t = timeOf(r); return t ? new Date(t).getTime() : null; }
+    default: return null;
+  }
+}
+
 /**
  * The change log, drawn like the rest of this app's tables (bordered card, muted header row, sortable head,
  * shared pagination). Its content comes from anarix-ui's Logs page: the same columns, labels and View links.
@@ -34,31 +53,31 @@ export function LogsTable({ rows, isLoading = false }: LogsTableProps) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
 
-  const sorted = useMemo(() => {
-    if (sortField !== "timestamp") return rows;
-    const time = (r: ILogsData) => new Date(timeOf(r) ?? 0).getTime();
-    return [...rows].sort((a, b) => (sortDirection === "asc" ? time(a) - time(b) : time(b) - time(a)));
-  }, [rows, sortField, sortDirection]);
+  const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(PINNABLE);
+
+  const sorted = useMemo(() => sortRows(rows, sortField, sortDirection, sortValue), [rows, sortField, sortDirection]);
 
   const pageRows = sorted.slice((page - 1) * pageSize, page * pageSize);
   const onSort = getSortHandler(sortField, setSortField, sortDirection, (d) => { setSortDirection(d); setPage(1); });
   const head = (label: string) => <span title={LOG_COLUMN_TIPS[label]}>{label}</span>;
-  const plain = { sortField: null, sortDirection: "asc" as const, onSort: undefined };
+  const sp = { sortField, sortDirection, onSort, pinnedColumns, onPinToggle: handlePinToggle };
+  /** Pinned column: sticky style + opaque background (header or body). */
+  const pin = (field: string, className?: string, isHeader = false) => ({ style: ps(field), className: cn(className, pc(field, isHeader)) });
 
   return (
     <div className="np-app rounded-lg border border-border bg-card overflow-hidden">
       <Table>
         <TableHeader>
           <tr className="bg-card hover:bg-card">
-            <SortableTableHead field="entity" isFixed className="min-w-[220px]" {...plain}>{head("Entity")}</SortableTableHead>
-            <SortableTableHead field="entityType" className="min-w-[130px]" {...plain}>{head("Entity Type")}</SortableTableHead>
-            <SortableTableHead field="service" className="min-w-[110px]" {...plain}>{head("Service")}</SortableTableHead>
-            <SortableTableHead field="changes" className="min-w-[240px]" {...plain}>{head("Changes")}</SortableTableHead>
-            <SortableTableHead field="from" className="min-w-[180px]" {...plain}>{head("From")}</SortableTableHead>
-            <SortableTableHead field="to" className="min-w-[180px]" {...plain}>{head("To")}</SortableTableHead>
-            <SortableTableHead field="through" className="min-w-[180px]" {...plain}>{head("Through")}</SortableTableHead>
-            <SortableTableHead field="user" className="min-w-[140px]" {...plain}>{head("User")}</SortableTableHead>
-            <SortableTableHead field="timestamp" className="min-w-[150px]" sortField={sortField} sortDirection={sortDirection} onSort={onSort}>
+            <SortableTableHead field="entity" isFixed className="min-w-[220px]" {...sp}>{head("Entity")}</SortableTableHead>
+            <SortableTableHead field="entityType" {...sp} {...pin("entityType", "min-w-[130px]", true)}>{head("Entity Type")}</SortableTableHead>
+            <SortableTableHead field="service" {...sp} {...pin("service", "min-w-[110px]", true)}>{head("Service")}</SortableTableHead>
+            <SortableTableHead field="changes" {...sp} {...pin("changes", "min-w-[240px]", true)}>{head("Changes")}</SortableTableHead>
+            <SortableTableHead field="from" {...sp} {...pin("from", "min-w-[180px]", true)}>{head("From")}</SortableTableHead>
+            <SortableTableHead field="to" {...sp} {...pin("to", "min-w-[180px]", true)}>{head("To")}</SortableTableHead>
+            <SortableTableHead field="through" {...sp} {...pin("through", "min-w-[180px]", true)}>{head("Through")}</SortableTableHead>
+            <SortableTableHead field="user" {...sp} {...pin("user", "min-w-[140px]", true)}>{head("User")}</SortableTableHead>
+            <SortableTableHead field="timestamp" {...sp} {...pin("timestamp", "min-w-[150px]", true)}>
               {head("Date & Time")}
             </SortableTableHead>
           </tr>
@@ -86,32 +105,32 @@ export function LogsTable({ rows, isLoading = false }: LogsTableProps) {
                 ? convertUtcToTimezoneDate(time, DATE_FORMAT_17).split("|").map((part: string) => part.trim())
                 : [null, null];
               return (
-                <TableRow key={`${(page - 1) * pageSize + i}-${time ?? ""}`} className="align-top">
+                <TableRow key={`${(page - 1) * pageSize + i}-${time ?? ""}`} className="group align-top">
                   <TableCell>
                     <div className={cn(WRAP, "w-[220px] font-medium text-foreground")}>{dash(name)}</div>
                     {r.entityId && r.entityId !== name && <div className={cn(WRAP, "w-[220px] mt-0.5 text-xs text-muted-foreground")}>{r.entityId}</div>}
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
+                  <TableCell {...pin("entityType", "text-muted-foreground")}>
                     {r.entityType ? LOG_ENTITY_TYPES[r.entityType] ?? getTitleCaseString(r.entityType) : "-"}
                   </TableCell>
-                  <TableCell className="text-muted-foreground">{r.service ? getTitleCaseString(r.service) : "-"}</TableCell>
-                  <TableCell>
+                  <TableCell {...pin("service", "text-muted-foreground")}>{r.service ? getTitleCaseString(r.service) : "-"}</TableCell>
+                  <TableCell {...pin("changes")}>
                     <div className={cn(WRAP, "w-[240px] text-foreground")} title={label}>{label}</div>
                     <div className="mt-0.5 empty:hidden">
                       <LogViewLink data={r} className="text-xs font-medium text-primary hover:underline cursor-pointer" />
                     </div>
                   </TableCell>
-                  <TableCell className={showValues && from ? "font-medium text-foreground" : "text-muted-foreground"}>
+                  <TableCell {...pin("from", showValues && from ? "font-medium text-foreground" : "text-muted-foreground")}>
                     <div className={cn(WRAP, "w-[200px]")}>{showValues && from ? breakable(String(from)) : "-"}</div>
                   </TableCell>
-                  <TableCell className={showValues && to ? "font-medium text-foreground" : "text-muted-foreground"}>
+                  <TableCell {...pin("to", showValues && to ? "font-medium text-foreground" : "text-muted-foreground")}>
                     <div className={cn(WRAP, "w-[200px]")}>{showValues && to ? breakable(String(to)) : "-"}</div>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
+                  <TableCell {...pin("through", "text-muted-foreground")}>
                     {r.editSource ? LOG_SOURCE_LABELS[r.editSource] ?? getTitleCaseString(r.editSource) : "-"}
                   </TableCell>
-                  <TableCell className="text-muted-foreground">{dash(r.userName || r.userId)}</TableCell>
-                  <TableCell className="whitespace-nowrap">
+                  <TableCell {...pin("user", "text-muted-foreground")}>{dash(r.userName || r.userId)}</TableCell>
+                  <TableCell {...pin("timestamp", "whitespace-nowrap")}>
                     {date ? (
                       <>
                         <div className="tabular-nums text-foreground">{date}</div>

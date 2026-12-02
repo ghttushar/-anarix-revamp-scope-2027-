@@ -114,24 +114,7 @@ function DrawerBody({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        {/* Forces what this panel shows, so each state can be looked at. */}
-        <div className={styles.previewBar} role="radiogroup" aria-label="Preview state">
-          {PREVIEW_OPTIONS.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              role="radio"
-              aria-checked={preview === option.id}
-              className={styles.previewOption}
-              onClick={() => dispatch(setNotificationPreview(option.id))}
-            >
-              {preview === option.id ? (
-                <motion.span layoutId="notification-preview-pill" className={styles.previewPill} transition={spring} />
-              ) : null}
-              <span className={styles.previewLabel}>{option.label}</span>
-            </button>
-          ))}
-        </div>
+        {/* The Empty / Normal / Incoming preview switch moved to Preferences › Developer. */}
 
         <div className={styles.tabsRow}>
           <div className={styles.tabs} role="tablist" aria-label="Notification filter">

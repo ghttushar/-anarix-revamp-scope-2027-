@@ -12,6 +12,8 @@ import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { SortableTableHead } from "@/components/tables/SortableTableHead";
+import { useTableSortPin } from "@/components/tables/sortRows";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -47,10 +49,12 @@ export default function AMCQueries() {
   const [queryToDelete, setQueryToDelete] = useState<string | null>(null);
 
   const [queries, setQueries] = useState(mockQueries);
-  const filteredQueries = queries.filter((q) =>
+  const t = useTableSortPin(["name", "status", "lastRun", "createdBy", "sqlPreview"]);
+  const matchingQueries = queries.filter((q) =>
     q.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     q.createdBy.toLowerCase().includes(searchQuery.toLowerCase())
   );
+  const filteredQueries = t.sort(matchingQueries);
 
   // Errors sit beside the field and say the fix; checked once the field is left or on submit (§11).
   const v = useFieldValidation({
@@ -164,22 +168,22 @@ export default function AMCQueries() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-card hover:bg-card">
-                  <TableHead>Query Name</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Last Run</TableHead>
-                  <TableHead>Created By</TableHead>
-                  <TableHead>SQL Preview</TableHead>
+                  <SortableTableHead field="name" {...t.sp} {...t.pin("name", undefined, true)}>Query Name</SortableTableHead>
+                  <SortableTableHead field="status" {...t.sp} {...t.pin("status", undefined, true)}>Status</SortableTableHead>
+                  <SortableTableHead field="lastRun" {...t.sp} {...t.pin("lastRun", undefined, true)}>Last Run</SortableTableHead>
+                  <SortableTableHead field="createdBy" {...t.sp} {...t.pin("createdBy", undefined, true)}>Created By</SortableTableHead>
+                  <SortableTableHead field="sqlPreview" {...t.sp} {...t.pin("sqlPreview", undefined, true)}>SQL Preview</SortableTableHead>
                   <TableHead className="w-[80px]">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredQueries.map(q => (
-                  <TableRow key={q.id}>
-                    <TableCell className="font-medium">{q.name}</TableCell>
-                    <TableCell><Badge className={statusColors[q.status]}>{q.status}</Badge></TableCell>
-                    <TableCell className="text-muted-foreground">{q.lastRun}</TableCell>
-                    <TableCell className="text-muted-foreground">{q.createdBy}</TableCell>
-                    <TableCell className="text-muted-foreground text-xs font-mono max-w-[200px] truncate">{q.sqlPreview}</TableCell>
+                  <TableRow key={q.id} className="group">
+                    <TableCell {...t.pin("name", "font-medium")}>{q.name}</TableCell>
+                    <TableCell {...t.pin("status")}><Badge className={statusColors[q.status]}>{q.status}</Badge></TableCell>
+                    <TableCell {...t.pin("lastRun", "text-muted-foreground")}>{q.lastRun}</TableCell>
+                    <TableCell {...t.pin("createdBy", "text-muted-foreground")}>{q.createdBy}</TableCell>
+                    <TableCell {...t.pin("sqlPreview", "text-muted-foreground text-xs font-mono max-w-[200px] truncate")}>{q.sqlPreview}</TableCell>
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" title="Actions"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>

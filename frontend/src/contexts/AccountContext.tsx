@@ -1,5 +1,17 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
+/** A store (sub-account) inside a marketplace account. */
+export interface AccountStore {
+  id: string;
+  name: string;
+  region: string;
+  status: "connected" | "syncing" | "error";
+}
+
+/**
+ * The account hierarchy: one Anarix profile holds every marketplace; each marketplace has many accounts (the nav's
+ * sub-menu); each account has many stores (the page bar's store switcher).
+ */
 export interface ConnectedAccount {
   id: string;
   marketplace: "amazon" | "walmart" | "shopify" | "tiktok";
@@ -10,6 +22,20 @@ export interface ConnectedAccount {
   status: "connected" | "syncing" | "error";
   lastSync?: string;
   bidAutomation?: "ai" | "rule" | "off";
+  /** Stores under this account. Older saved accounts have none: they read as one store named after the account. */
+  stores?: AccountStore[];
+}
+
+/** An account's stores, filling in defaults for accounts saved before stores existed (the demo account gets three). */
+export function storesOf(acc: ConnectedAccount): AccountStore[] {
+  if (acc.stores?.length) return acc.stores;
+  if (acc.merchantId === "DEMO123")
+    return [
+      { id: `${acc.id}:us`, name: "Demo Store US", region: "US", status: acc.status },
+      { id: `${acc.id}:ca`, name: "Demo Store CA", region: "CA", status: "connected" },
+      { id: `${acc.id}:outlet`, name: "Demo Outlet", region: "US", status: "syncing" },
+    ];
+  return [{ id: `${acc.id}:main`, name: acc.merchantName, region: acc.region, status: acc.status }];
 }
 
 interface AccountContextType {
@@ -23,6 +49,10 @@ interface AccountContextType {
   completeOnboarding: () => void;
   currentAccount: ConnectedAccount | null;
   setCurrentAccount: (id: string) => void;
+  /** The current account's stores and the one in use (choosing an account selects its first store). */
+  stores: AccountStore[];
+  currentStore: AccountStore | null;
+  setCurrentStore: (id: string) => void;
 }
 
 const AccountContext = createContext<AccountContextType | null>(null);
@@ -38,6 +68,7 @@ export function useAccounts() {
 const STORAGE_KEY = "anarix_accounts";
 const ONBOARDING_KEY = "anarix_onboarding_complete";
 const CURRENT_ACCOUNT_KEY = "anarix_current_account";
+const CURRENT_STORE_KEY = "anarix_current_store";
 
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [accounts, setAccounts] = useState<ConnectedAccount[]>(() => {
@@ -53,6 +84,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [currentAccountId, setCurrentAccountId] = useState<string | null>(() => {
     return localStorage.getItem(CURRENT_ACCOUNT_KEY);
   });
+
+  const [currentStoreId, setCurrentStoreId] = useState<string | null>(() => localStorage.getItem(CURRENT_STORE_KEY));
+  useEffect(() => {
+    if (currentStoreId) localStorage.setItem(CURRENT_STORE_KEY, currentStoreId);
+  }, [currentStoreId]);
 
   // Persist accounts to localStorage
   useEffect(() => {
@@ -99,6 +135,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(ONBOARDING_KEY);
     localStorage.removeItem(CURRENT_ACCOUNT_KEY);
+    localStorage.removeItem(CURRENT_STORE_KEY);
+    setCurrentStoreId(null);
   };
 
   const completeOnboarding = () => {
@@ -108,9 +146,13 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   const setCurrentAccount = (id: string) => {
     setCurrentAccountId(id);
+    const acc = accounts.find((a) => a.id === id);
+    setCurrentStoreId(acc ? storesOf(acc)[0]?.id ?? null : null);
   };
 
   const currentAccount = accounts.find((a) => a.id === currentAccountId) || accounts[0] || null;
+  const stores = currentAccount ? storesOf(currentAccount) : [];
+  const currentStore = stores.find((st) => st.id === currentStoreId) || stores[0] || null;
   const hasAccounts = accounts.length > 0;
 
   return (
@@ -126,6 +168,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         completeOnboarding,
         currentAccount,
         setCurrentAccount,
+        stores,
+        currentStore,
+        setCurrentStore: setCurrentStoreId,
       }}
     >
       {children}

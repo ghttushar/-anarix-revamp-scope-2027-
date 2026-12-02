@@ -3,7 +3,7 @@ import { ScatterDataPoint } from "@/types/profitability";
 import { Tier, tierColor } from "./scatterCluster";
 import { cn } from "@/lib/utils";
 
-const TIER_TONE: Record<Tier, string> = { loss: "pf-tone-rose", mid: "pf-tone-peach", winner: "pf-tone-mint" };
+const TIER_TONE: Record<Tier, string> = { loss: "pf-tone-plum", mid: "pf-tone-peach", winner: "pf-tone-teal" };
 
 interface Props {
   points: ScatterDataPoint[];

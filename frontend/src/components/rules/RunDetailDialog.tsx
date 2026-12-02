@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
 import { ArrowRight, ChevronRight, Download, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { SortableTableHead } from "@/components/tables/SortableTableHead";
+import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
+import { SortableTableHead, usePinning } from "@/components/tables/SortableTableHead";
+import { sortRows } from "@/components/tables/sortRows";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { BarChip, BarSegmented, SearchField } from "@/components/bars";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,8 @@ import { HistoryEmpty, StatusPill, TriggerMark, downloadCsv } from "./RunMarks";
 import { entitiesFor, formatDuration, type EntityStatus, type RuleRun, type RuleTypeInfo, type RunEntity } from "@/data/mockRuleHistory";
 
 type StatusFilter = "all" | EntityStatus;
-type SortField = "name" | "status";
+type SortField = "name" | "type" | "previous" | "next" | "status" | "reason";
+const PINNABLE: SortField[] = ["type", "previous", "next", "status", "reason"];
 const STATUS_ORDER: Record<EntityStatus, number> = { failed: 0, skipped: 1, success: 2 };
 
 interface Props {
@@ -80,9 +82,10 @@ export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {
     );
     if (sortField) {
       const dir = sortDirection === "asc" ? 1 : -1;
-      list = [...list].sort((a, b) =>
-        sortField === "name" ? a.name.localeCompare(b.name) * dir : (STATUS_ORDER[a.status] - STATUS_ORDER[b.status]) * dir
-      );
+      list =
+        sortField === "status"
+          ? [...list].sort((a, b) => (STATUS_ORDER[a.status] - STATUS_ORDER[b.status]) * dir)
+          : sortRows(list, sortField, sortDirection);
     }
     return list;
   }, [entities, query, status, type, sortField, sortDirection]);
@@ -96,7 +99,10 @@ export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {
     else setSortField(null);
     setPage(1);
   };
-  const sp = { sortField, sortDirection, onSort };
+  const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(PINNABLE);
+  const sp = { sortField, sortDirection, onSort, pinnedColumns, onPinToggle: handlePinToggle };
+  /** Pinned column: sticky style + opaque background (header or body). */
+  const pin = (field: SortField, className?: string, isHeader = false) => ({ style: ps(field), className: cn(className, pc(field, isHeader)) });
 
   const pageRows = filtered.slice((page - 1) * pageSize, page * pageSize);
   // Grouped view: the page's rows folded under their campaign.
@@ -125,23 +131,23 @@ export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {
   };
 
   const row = (e: RunEntity, indent = false) => (
-    <TableRow key={e.id + e.name}>
+    <TableRow key={e.id + e.name} className="group">
       <TableCell className={cn(indent && "pl-9")}>
         <div className="min-w-0">
           <p className="truncate font-medium text-foreground">{e.name}</p>
           <p className="font-mono text-2xs text-muted-foreground">{e.id}</p>
         </div>
       </TableCell>
-      <TableCell className="text-body">{e.type}</TableCell>
-      <TableCell className="tabular-nums text-muted-foreground">{e.previous}</TableCell>
-      <TableCell className="tabular-nums">
+      <TableCell {...pin("type", "text-body")}>{e.type}</TableCell>
+      <TableCell {...pin("previous", "tabular-nums text-muted-foreground")}>{e.previous}</TableCell>
+      <TableCell {...pin("next", "tabular-nums")}>
         <span className="inline-flex items-center gap-1.5">
           <ArrowRight className="h-3 w-3 text-faint" />
           <ChangeCell e={e} />
         </span>
       </TableCell>
-      <TableCell><StatusPill status={e.status} /></TableCell>
-      <TableCell className="max-w-[260px] whitespace-normal text-xs text-muted-foreground">{e.reason}</TableCell>
+      <TableCell {...pin("status")}><StatusPill status={e.status} /></TableCell>
+      <TableCell {...pin("reason", "max-w-[260px] whitespace-normal text-xs text-muted-foreground")}>{e.reason}</TableCell>
     </TableRow>
   );
 
@@ -257,12 +263,12 @@ export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {
                 <Table>
                   <TableHeader className="sticky top-0 z-10">
                     <TableRow>
-                      <SortableTableHead field="name" {...sp} className="min-w-[240px]">Entity</SortableTableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Previous</TableHead>
-                      <TableHead>New / action</TableHead>
-                      <SortableTableHead field="status" {...sp}>Status</SortableTableHead>
-                      <TableHead>Reason</TableHead>
+                      <SortableTableHead field="name" {...sp} isFixed className="min-w-[240px]">Entity</SortableTableHead>
+                      <SortableTableHead field="type" {...sp} {...pin("type", undefined, true)}>Type</SortableTableHead>
+                      <SortableTableHead field="previous" {...sp} {...pin("previous", undefined, true)}>Previous</SortableTableHead>
+                      <SortableTableHead field="next" {...sp} {...pin("next", undefined, true)}>New / action</SortableTableHead>
+                      <SortableTableHead field="status" {...sp} {...pin("status", undefined, true)}>Status</SortableTableHead>
+                      <SortableTableHead field="reason" {...sp} {...pin("reason", undefined, true)}>Reason</SortableTableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>

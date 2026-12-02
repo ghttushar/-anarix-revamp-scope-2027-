@@ -33,7 +33,7 @@ export interface CompareProps {
   preview?: boolean;
 }
 
-const AXIS = { fontSize: 11, fill: '#858b96', fontFamily: 'Inter, sans-serif' };
+const AXIS = { fontSize: 11, fill: 'hsl(var(--text-faint))', fontFamily: 'Inter, sans-serif' };
 
 const totalsOf = (p: CompareProps) => ({ a: sumDays(p.a.days), b: sumDays(p.b.days) });
 
@@ -104,10 +104,10 @@ function LineView(p: CompareProps) {
           <div>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={rowsFor(p, id)} margin={{ top: 6, right: 16, bottom: 0, left: 0 }}>
-                <CartesianGrid vertical={false} stroke="#eff0f3" />
+                <CartesianGrid vertical={false} stroke="hsl(var(--line-2))" />
                 <XAxis dataKey="x" tick={AXIS} tickLine={false} axisLine={false} minTickGap={24} />
                 <YAxis tick={AXIS} tickLine={false} axisLine={false} width={46} tickFormatter={(v: number) => formatMetric(v, id, { short: true })} domain={['auto', 'auto']} />
-                <Tooltip content={<ChartTip metric={id} a={p.a} b={p.b} />} cursor={{ stroke: '#d5d9e0' }} />
+                <Tooltip content={<ChartTip metric={id} a={p.a} b={p.b} />} cursor={{ stroke: 'hsl(var(--input))' }} />
                 <Line dataKey="b" stroke={p.b.color} strokeWidth={2} strokeDasharray={p.b.dashed ? '5 4' : undefined} dot={false} isAnimationActive={animate} />
                 <Line dataKey="a" stroke={p.a.color} strokeWidth={2.25} dot={false} activeDot={{ r: 3.5, strokeWidth: 0 }} isAnimationActive={animate} />
               </LineChart>
@@ -140,7 +140,7 @@ function LineView(p: CompareProps) {
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={rowsFor(p, id)} margin={{ top: 3, right: 2, bottom: 3, left: 2 }}>
                     <YAxis hide domain={['auto', 'auto']} />
-                    <Tooltip content={<ChartTip metric={id} a={p.a} b={p.b} />} cursor={{ stroke: '#d5d9e0' }} />
+                    <Tooltip content={<ChartTip metric={id} a={p.a} b={p.b} />} cursor={{ stroke: 'hsl(var(--input))' }} />
                     <Line dataKey="b" stroke={p.b.color} strokeWidth={1.5} strokeDasharray={p.b.dashed ? '4 3' : undefined} dot={false} isAnimationActive={animate} />
                     <Line dataKey="a" stroke={p.a.color} strokeWidth={1.75} dot={false} isAnimationActive={animate} />
                   </LineChart>

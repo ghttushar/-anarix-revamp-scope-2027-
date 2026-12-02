@@ -6,7 +6,7 @@
   flex-direction: row;
   width: 100%;
   padding: 0 calc(0.2 * var(--np-rem));
-  background-color: #f5f6f8;
+  background-color: hsl(var(--background));
   min-height: calc(8 * var(--np-rem));
 }
 
@@ -23,7 +23,7 @@
     justify-content: space-between;
     height: calc(3 * var(--np-rem));
     width: auto;
-    background-color: $foreground-color;
+    background-color: hsl(var(--card));
     cursor: pointer;
     gap: calc(0.5 * var(--np-rem));
     padding: calc(0.9 * var(--np-rem)) calc(1.5 * var(--np-rem));
@@ -31,12 +31,12 @@
     font-size: calc(1.2 * var(--np-rem));
     font-weight: 400;
     letter-spacing: -0.24px;
-    border: 1px solid #dadceb;
-    color: $sub-text-1;
+    border: 1px solid hsl(var(--border));
+    color: hsl(var(--muted-foreground));
     border-radius: calc(0.4 * var(--np-rem));
 
     &:hover {
-      border-color: #8b8b8b;
+      border-color: hsl(var(--input));
     }
   }
 }
@@ -47,7 +47,7 @@
   width: 100%;
   font-size: calc(2 * var(--np-rem));
   margin-bottom: calc(0.5 * var(--np-rem));
-  color: #464646;
+  color: hsl(var(--foreground));
   padding: calc(0 * var(--np-rem)) 0 calc(0 * var(--np-rem)) 0;
   font-weight: 700;
   line-height: 29.05px;
@@ -57,7 +57,7 @@
     padding-top: calc(0.7 * var(--np-rem));
     font-size: calc(1.2 * var(--np-rem));
     font-weight: 400;
-    color: #8b8b8b;
+    color: hsl(var(--text-faint));
     line-height: 14.52px;
     height: calc(1.7 * var(--np-rem));
     text-transform: none;

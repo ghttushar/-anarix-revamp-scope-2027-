@@ -129,12 +129,20 @@ function applyWidth(table: HTMLTableElement, colIndex: number, w: number | null)
     let c = 0;
     for (const cell of Array.from(row.cells)) {
       if (c === colIndex && cell.colSpan === 1) {
+        // A header never clips its sort / pin controls: the column can't go narrower than them plus a bit of label,
+        // and only the label part takes the ellipsis.
+        if (w != null && cell.tagName === "TH") {
+          let controls = 0;
+          cell.querySelectorAll<HTMLElement>("[data-head-control]").forEach((n) => (controls += n.offsetWidth));
+          if (controls) w = Math.max(w, controls + 48);
+        }
         const v = w == null ? "" : `${w}px`;
         cell.style.width = v;
         cell.style.minWidth = v;
         cell.style.maxWidth = v;
-        cell.style.overflow = w == null ? "" : "hidden";
-        cell.style.textOverflow = w == null ? "" : "ellipsis";
+        const head = cell.tagName === "TH" && cell.querySelector("[data-head-control]");
+        cell.style.overflow = w == null || head ? "" : "hidden";
+        cell.style.textOverflow = w == null || head ? "" : "ellipsis";
       }
       c += cell.colSpan;
     }

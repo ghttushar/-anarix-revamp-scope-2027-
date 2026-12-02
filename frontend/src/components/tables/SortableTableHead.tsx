@@ -43,7 +43,7 @@ export function SortableTableHead({
       onClick={(e) => { e.stopPropagation(); onSort(field); }}
       className={cn(
         "shrink-0 cursor-pointer rounded p-[3px] hover:bg-hover transition-colors",
-        isSorted ? "opacity-100" : "opacity-40 hover:opacity-80"
+        isSorted ? "opacity-100" : "opacity-35 group-hover/sort:opacity-70 hover:!opacity-100"
       )}
       title={isSorted ? (sortDirection === "asc" ? "Sort descending" : "Clear sort") : "Sort ascending"}
     >
@@ -59,7 +59,7 @@ export function SortableTableHead({
         "shrink-0 cursor-pointer rounded p-[3px] transition-all",
         isPinned
           ? "text-primary opacity-100 hover:bg-primary/10"
-          : "opacity-40 hover:!opacity-80 hover:bg-hover text-muted-foreground"
+          : "opacity-35 group-hover/sort:opacity-70 hover:!opacity-100 hover:bg-hover text-muted-foreground"
       )}
       title={isPinned ? "Unpin column" : "Pin column"}
     >
@@ -70,17 +70,13 @@ export function SortableTableHead({
   // Sort and pin sit on opposite sides of the label, so they never crowd each other:
   //   right-aligned:  [⇅ LABEL 📌]        left-aligned:  [📌 LABEL ⇅]
   // Both sit in the flow (not overlaid), so the column is always wide enough for label + controls and nothing
-  // spills into the next column. An idle control keeps its slot but is invisible until the header is hovered.
+  // spills into the next column. Idle controls are always there, just quiet (the buttons carry their own faint
+  // opacity), and come up fully when the header is hovered, so every table visibly offers sort and pin.
   const right = align === "right";
-  const reveal = "transition-opacity duration-150 group-hover/sort:pointer-events-auto group-hover/sort:opacity-100";
-  const slot = (node: ReactNode, active: boolean) =>
-    node && (
-      <span className={cn("flex shrink-0 items-center", active ? "opacity-100" : cn("pointer-events-none opacity-0", reveal))}>
-        {node}
-      </span>
-    );
-  const sortSlot = slot(sortButton, isSorted);
-  const pinSlot = slot(pinButton, isPinned);
+  const slot = (node: ReactNode) =>
+    node && <span className="flex shrink-0 items-center" data-head-control>{node}</span>;
+  const sortSlot = slot(sortButton);
+  const pinSlot = slot(pinButton);
 
   return (
     <TableHead
@@ -96,7 +92,7 @@ export function SortableTableHead({
         )}
       >
         {right ? sortSlot : pinSlot}
-        <span className="inline-flex items-center">{children}</span>
+        <span className="inline-flex min-w-0 items-center truncate" data-head-label>{children}</span>
         {right ? pinSlot : sortSlot}
       </div>
     </TableHead>

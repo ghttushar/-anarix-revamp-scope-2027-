@@ -72,7 +72,9 @@ function SlackMessageVisual() {
  * opens Integrations with the panel already open. */
 export type BannerConnect = 'mcp' | 'workspace';
 
-export default function DashboardBanner({ onConnect }: { onConnect?: (kind: BannerConnect) => void } = {}) {
+/** `wrapperClassName`: the banner renders its own wrapper, so once dismissed nothing at all is left in the page
+ *  (an empty wrapper would still hold the page's spacing open at the top). */
+export default function DashboardBanner({ onConnect, wrapperClassName }: { onConnect?: (kind: BannerConnect) => void; wrapperClassName?: string } = {}) {
   const [visible, setVisible] = useState(false);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -124,6 +126,7 @@ export default function DashboardBanner({ onConnect }: { onConnect?: (kind: Bann
   const slideClass = (i: number) => `${styles.slide} ${i === index ? styles.slideActive : ''}`;
 
   return (
+    <div className={wrapperClassName}>
     <div
       ref={bannerRef}
       className={styles.banner}
@@ -227,6 +230,7 @@ export default function DashboardBanner({ onConnect }: { onConnect?: (kind: Bann
       >
         <XIcon size={14} />
       </button>
+    </div>
     </div>
   );
 }

@@ -55,7 +55,7 @@ function TikTokIcon({ className, color }: { className?: string; color?: string }
 
 export function MarketplaceSelector() {
   const { marketplace, setMarketplace } = useMarketplace();
-  const { currentAccount, setCurrentAccount } = useAccounts();
+  const { accounts, currentAccount, setCurrentAccount } = useAccounts();
   const { resolvedTheme } = useTheme();
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
@@ -91,11 +91,16 @@ export function MarketplaceSelector() {
 
   const handleTriggerClick = useCallback((id: Marketplace) => {
     setMarketplace(id);
+    // Switching marketplace moves to its first account (and that account's first store).
+    if (currentAccount?.marketplace !== id) {
+      const first = accounts.find((a) => a.marketplace === id);
+      if (first) setCurrentAccount(first.id);
+    }
     if (isTabletView) {
       updateRect(id);
       setPinnedMp((prev) => (prev === id ? null : id));
     }
-  }, [isTabletView, setMarketplace, updateRect]);
+  }, [isTabletView, setMarketplace, updateRect, accounts, currentAccount, setCurrentAccount]);
 
   // Dismiss pinned popup on outside tap (tablet only).
   useEffect(() => {
@@ -159,22 +164,37 @@ export function MarketplaceSelector() {
         </div>
       )}
 
-      <div className={cn("flex flex-col", collapsed ? "items-center gap-1" : "gap-0.5")}>
-        {marketplaceOptions.map((opt) => {
+      <div className={cn("flex flex-col", collapsed ? "items-center" : "gap-0.5")}>
+        {/* Collapsed, the selected marketplace leads, so revealing the rest never moves it from under the pointer. */}
+        {(collapsed ? [...marketplaceOptions].sort((a, b) => Number(b.id === marketplace) - Number(a.id === marketplace)) : marketplaceOptions).map((opt) => {
           const isSelected = marketplace === opt.id;
           const popupOpen = hoveredMp === opt.id || pinnedMp === opt.id;
 
           const handleAccountPick = (id: string) => {
             setCurrentAccount(id);
+            setMarketplace(opt.id);
             setPinnedMp(null);
           };
 
           if (collapsed) {
+            // Collapsed: only the selected marketplace shows; the others slide out below it while you hover or focus
+            // the section, the same way the expanded list opens.
+            const shownCollapsed = isSelected || listOpen;
             return (
-              <div key={opt.id}>
+              <div
+                key={opt.id}
+                aria-hidden={!shownCollapsed || undefined}
+                className={cn(
+                  "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
+                  shownCollapsed ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0",
+                )}
+              >
+                <div className="min-h-0 overflow-hidden">
+                <div className="py-0.5">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
+                      tabIndex={shownCollapsed ? undefined : -1}
                       ref={(el) => { triggerRefs.current[opt.id] = el; }}
                       data-mp-trigger
                       onClick={() => handleTriggerClick(opt.id)}
@@ -192,6 +212,8 @@ export function MarketplaceSelector() {
                   </TooltipTrigger>
                   <TooltipContent side="right">{opt.label}</TooltipContent>
                 </Tooltip>
+                </div>
+                </div>
 
                 <MarketplaceHoverPopup
                   marketplace={opt.id}

@@ -125,53 +125,53 @@ export function MeetingListPanel({ selectedMeetingId, onSelectMeeting, initialFi
   const totalMatches = filteredUpcoming.length + filteredCompleted.length;
 
   return (
-    <div style={{ flex: width ? `0 0 ${width}px` : '0 0 35%', maxWidth: width ? 'none' : '35%', minWidth: 0, minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column', background: '#ffffff', border: '1px solid #e6e8ec', borderRadius: 10, overflow: 'visible', position: 'relative' }}>
-      <div style={{ padding: '14px 16px', borderBottom: '1px solid #e6e8ec', display: 'flex', flexDirection: 'column', gap: 9, flex: 'none', position: 'relative' }}>
+    <div style={{ flex: width ? `0 0 ${width}px` : '0 0 35%', maxWidth: width ? 'none' : '35%', minWidth: 0, minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'visible', position: 'relative' }}>
+      <div style={{ padding: '14px 16px', borderBottom: '1px solid hsl(var(--border))', display: 'flex', flexDirection: 'column', gap: 9, flex: 'none', position: 'relative' }}>
         <div style={{ display: 'flex', gap: 8, position: 'relative' }}>
           <SearchField size="fill" className="flex-1" value={search} onChange={setSearch} placeholder="Search meetings or accounts" />
           <span
             onClick={() => setFilterOpen(!filterOpen)}
             className={motion.pressable}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px 16px', border: `1px solid ${filterOpen ? '#3f4fda' : '#e1e3e8'}`, borderRadius: 6, font: '500 11px/1 Inter,sans-serif', color: '#3d424b', cursor: 'pointer', background: filterOpen ? '#f7f8fe' : '#ffffff', flex: 'none', whiteSpace: 'nowrap' as const, transition: 'background 140ms ease-out, border-color 140ms ease-out' }}
-            onMouseEnter={(e) => { if (!filterOpen) e.currentTarget.style.background = '#fbfbfc'; }}
-            onMouseLeave={(e) => { if (!filterOpen) e.currentTarget.style.background = '#ffffff'; }}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px 16px', border: `1px solid ${filterOpen ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`, borderRadius: 6, font: '500 11px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', background: filterOpen ? 'hsl(var(--tint))' : 'hsl(var(--card))', flex: 'none', whiteSpace: 'nowrap' as const, transition: 'background 140ms ease-out, border-color 140ms ease-out' }}
+            onMouseEnter={(e) => { if (!filterOpen) e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)'; }}
+            onMouseLeave={(e) => { if (!filterOpen) e.currentTarget.style.background = 'hsl(var(--card))'; }}
           >
             <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M1 3h14M4 8h8M6.5 13h3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
             Filter{filterCount ? ` (${filterCount})` : ''}
           </span>
         </div>
         {filterOpen && (
-          <div className={motion.popInTop} style={{ position: 'absolute', left: 16, top: 56, width: 250, background: '#ffffff', border: '1px solid #e6e8ec', borderRadius: 10, boxShadow: '0 12px 28px rgba(20, 22, 33, .16)', padding: 14, zIndex: 30, maxHeight: 440, overflowY: 'auto' }}>
+          <div className={motion.popInTop} style={{ position: 'absolute', left: 16, top: 56, width: 250, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, boxShadow: '0 12px 28px rgba(20, 22, 33, .16)', padding: 14, zIndex: 30, maxHeight: 440, overflowY: 'auto' }}>
             <FilterSection label="Account">
               {ALL_ACCOUNTS.map((k) => (
                 <div key={k} onClick={() => toggleAccount(k)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '4px 6px', margin: '0 -6px', borderRadius: 6 }}>
-                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid #d1d4da', background: accountFilters[k] ? '#3f4fda' : '#ffffff', flex: 'none', transition: 'background 120ms ease-out' }} />
-                  <span style={{ font: '400 12px/1 Inter,sans-serif', color: '#464646' }}>{k}</span>
+                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid hsl(var(--input))', background: accountFilters[k] ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
+                  <span style={{ font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{k}</span>
                 </div>
               ))}
             </FilterSection>
             <FilterSection label="Day">
               {GROUP_ORDER.map(({ key, label }) => (
                 <div key={key} onClick={() => setDayFilter((p) => (p === key ? null : key))} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '4px 6px', margin: '0 -6px', borderRadius: 6 }}>
-                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid #d1d4da', background: dayFilter === key ? '#3f4fda' : '#ffffff', flex: 'none', transition: 'background 120ms ease-out' }} />
-                  <span style={{ font: '400 12px/1 Inter,sans-serif', color: '#464646' }}>{label}</span>
+                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid hsl(var(--input))', background: dayFilter === key ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
+                  <span style={{ font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{label}</span>
                 </div>
               ))}
             </FilterSection>
             <FilterSection label="Status">
               {['Upcoming', 'Completed'].map((k) => (
                 <div key={k} onClick={() => toggleStatus(k)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '4px 6px', margin: '0 -6px', borderRadius: 6 }}>
-                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid #d1d4da', background: statusFilters[k] ? '#3f4fda' : '#ffffff', flex: 'none', transition: 'background 120ms ease-out' }} />
-                  <span style={{ font: '400 12px/1 Inter,sans-serif', color: '#464646' }}>{k}</span>
+                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid hsl(var(--input))', background: statusFilters[k] ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
+                  <span style={{ font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{k}</span>
                 </div>
               ))}
             </FilterSection>
             <span
               onClick={() => { setSearch(''); setAccountFilters({}); setStatusFilters({}); setDayFilter(null); }}
               className={motion.pressable}
-              style={{ display: 'block', textAlign: 'center', padding: 9, borderRadius: 6, border: '1px solid #e1e3e8', font: '600 11px/1 Inter,sans-serif', color: '#3d424b', cursor: 'pointer', transition: 'background 140ms ease-out, border-color 140ms ease-out' }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = '#f7f8fe'; e.currentTarget.style.borderColor = '#b8c0f0'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = '#e1e3e8'; }}
+              style={{ display: 'block', textAlign: 'center', padding: 9, borderRadius: 6, border: '1px solid hsl(var(--border))', font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', transition: 'background 140ms ease-out, border-color 140ms ease-out' }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--tint))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.32)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'hsl(var(--border))'; }}
             >
               Clear all
             </span>
@@ -182,8 +182,8 @@ export function MeetingListPanel({ selectedMeetingId, onSelectMeeting, initialFi
       <div className={scrollStyles.sleekScroll} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {totalMatches === 0 && (
           <div style={{ padding: '40px 20px', textAlign: 'center' }}>
-            <div style={{ font: '600 13px/1.4 Inter,sans-serif', color: '#23232d' }}>No meetings match</div>
-            <div style={{ font: '400 11px/1.6 Inter,sans-serif', color: '#6b6f78', marginTop: 6 }}>Try clearing the search or filters.</div>
+            <div style={{ font: '600 13px/1.4 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>No meetings match</div>
+            <div style={{ font: '400 11px/1.6 Inter,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 6 }}>Try clearing the search or filters.</div>
           </div>
         )}
         {GROUP_ORDER.map(({ key, label }) => {
@@ -197,7 +197,7 @@ export function MeetingListPanel({ selectedMeetingId, onSelectMeeting, initialFi
               <div
                 onClick={collapsible ? () => toggleGroup(key) : undefined}
                 className={collapsible ? motion.rowHover : undefined}
-                style={{ padding: '9px 16px', background: '#fbfbfc', borderBottom: '1px solid #f1f2f4', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: collapsible ? 'pointer' : 'default' }}
+                style={{ padding: '9px 16px', background: 'hsl(var(--muted) / 0.5)', borderBottom: '1px solid hsl(var(--muted))', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: collapsible ? 'pointer' : 'default' }}
               >
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   {collapsible && (
@@ -205,9 +205,9 @@ export function MeetingListPanel({ selectedMeetingId, onSelectMeeting, initialFi
                       <ChevronDownIcon size={9} />
                     </span>
                   )}
-                  <span style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: '#6b6f78' }}>{label}</span>
+                  <span style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>{label}</span>
                 </span>
-                <span style={{ font: '400 10px/1 Inter,sans-serif', color: '#6b6f78' }}>{count} meeting{count === 1 ? '' : 's'}</span>
+                <span style={{ font: '400 10px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{count} meeting{count === 1 ? '' : 's'}</span>
               </div>
               <div className={`${motion.accordionRow} ${!collapsed ? motion.accordionRowOpen : ''}`}>
                 <div>
@@ -216,7 +216,7 @@ export function MeetingListPanel({ selectedMeetingId, onSelectMeeting, initialFi
                       {bucket.upcoming.length > 0 && (
                         <>
                           <div style={{ padding: '10px 16px 4px' }}>
-                            <span style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: '#9a9fa8' }}>Upcoming</span>
+                            <span style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))' }}>Upcoming</span>
                           </div>
                           {bucket.upcoming.map((m) => (
                             <UpcomingRow key={m.id} m={m} selected={selectedMeetingId === m.id} onSelect={() => onSelectMeeting(m.id)} />
@@ -226,7 +226,7 @@ export function MeetingListPanel({ selectedMeetingId, onSelectMeeting, initialFi
                       {bucket.completed.length > 0 && (
                         <>
                           <div style={{ padding: '10px 16px 4px' }}>
-                            <span style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: '#9a9fa8' }}>Completed</span>
+                            <span style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))' }}>Completed</span>
                           </div>
                           {bucket.completed.map((m) => (
                             <CompletedRow key={m.id} m={m} selected={selectedMeetingId === m.id} onSelect={() => onSelectMeeting(m.id)} />
@@ -257,9 +257,9 @@ export function MeetingListPanel({ selectedMeetingId, onSelectMeeting, initialFi
 function FilterSection({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <>
-      <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: '#6b6f78' }}>{label}</div>
+      <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>{label}</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginTop: 9 }}>{children}</div>
-      <div style={{ height: 1, background: '#f1f2f4', margin: '13px 0' }} />
+      <div style={{ height: 1, background: 'hsl(var(--muted))', margin: '13px 0' }} />
     </>
   );
 }
@@ -269,10 +269,10 @@ function UpcomingRow({ m, selected, onSelect }: { m: MeetingListItem; selected: 
     <div
       onClick={onSelect}
       className={motion.cardHover}
-      style={{ margin: '10px 12px', padding: '14px 16px', border: '1px solid #eceef1', borderLeft: selected ? '3px solid #3f4fda' : '1px solid #eceef1', borderRadius: 10, background: selected ? '#f7f8fe' : 'transparent', boxShadow: '0 1px 2px rgba(20, 22, 33, .03)', cursor: 'pointer' }}
+      style={{ margin: '10px 12px', padding: '14px 16px', border: '1px solid hsl(var(--line-2))', borderLeft: selected ? '3px solid hsl(var(--primary))' : '1px solid hsl(var(--line-2))', borderRadius: 10, background: selected ? 'hsl(var(--tint))' : 'transparent', boxShadow: '0 1px 2px rgba(20, 22, 33, .03)', cursor: 'pointer' }}
     >
-      <div style={{ font: '400 11px/1 Inter,sans-serif', color: '#9a9fa8' }}>{m.timeRange} · {displayDate(m.dateLabel)}</div>
-      <div style={{ font: '600 14px/1.35 Inter,sans-serif', color: '#23232d', marginTop: 9 }}>{m.title}</div>
+      <div style={{ font: '400 11px/1 Inter,sans-serif', color: 'hsl(var(--text-faint))' }}>{m.timeRange} · {displayDate(m.dateLabel)}</div>
+      <div style={{ font: '600 14px/1.35 Inter,sans-serif', color: 'hsl(var(--foreground))', marginTop: 9 }}>{m.title}</div>
     </div>
   );
 }
@@ -283,15 +283,15 @@ function CompletedRow({ m, selected, onSelect }: { m: CompletedMeeting; selected
     <div
       onClick={onSelect}
       className={motion.cardHover}
-      style={{ margin: '10px 12px', padding: '14px 16px', border: '1px solid #eceef1', borderLeft: selected ? '3px solid #3f4fda' : '1px solid #eceef1', borderRadius: 10, background: selected ? '#f7f8fe' : 'transparent', boxShadow: '0 1px 2px rgba(20, 22, 33, .03)', cursor: 'pointer' }}
+      style={{ margin: '10px 12px', padding: '14px 16px', border: '1px solid hsl(var(--line-2))', borderLeft: selected ? '3px solid hsl(var(--primary))' : '1px solid hsl(var(--line-2))', borderRadius: 10, background: selected ? 'hsl(var(--tint))' : 'transparent', boxShadow: '0 1px 2px rgba(20, 22, 33, .03)', cursor: 'pointer' }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-        <span style={{ font: '400 11px/1 Inter,sans-serif', color: '#9a9fa8' }}>{m.timeRange} · {displayDate(m.dateLabel)}</span>
-        <span style={{ marginLeft: 'auto', font: '600 11px/1 Inter,sans-serif', color: allDone ? '#2b9652' : '#cb8b1c' }}>
+        <span style={{ font: '400 11px/1 Inter,sans-serif', color: 'hsl(var(--text-faint))' }}>{m.timeRange} · {displayDate(m.dateLabel)}</span>
+        <span style={{ marginLeft: 'auto', font: '600 11px/1 Inter,sans-serif', color: allDone ? 'hsl(var(--success))' : 'hsl(var(--warning))' }}>
           {m.tasksCompleted}/{m.tasksTotal} task{m.tasksTotal === 1 ? '' : 's'} completed
         </span>
       </div>
-      <div style={{ font: '600 14px/1.35 Inter,sans-serif', color: '#23232d', marginTop: 9 }}>{m.title}</div>
+      <div style={{ font: '600 14px/1.35 Inter,sans-serif', color: 'hsl(var(--foreground))', marginTop: 9 }}>{m.title}</div>
     </div>
   );
 }

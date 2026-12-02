@@ -103,7 +103,7 @@ export function ProductAdsTable({ searchQuery = "", showAddButton = false, showD
                 <TableHead className="w-10 sticky left-0 z-10 bg-card">
                   <Checkbox checked={selectedRows.size === paginatedAds.length && paginatedAds.length > 0} onCheckedChange={toggleAll} />
                 </TableHead>
-                <TableHead className="w-24 sticky left-[40px] z-10 bg-card">Status</TableHead>
+                <SortableTableHead field="status" {...sp} isFixed className="w-24 sticky left-[40px] z-10 bg-card">Status</SortableTableHead>
                 <SortableTableHead field="productName" {...sp} isFixed className="min-w-[300px] sticky left-[136px] z-10 bg-card">Product Ad</SortableTableHead>
                 <SortableTableHead field="adGroupName" {...sp} className={cn("min-w-[150px]", pc("adGroupName", true))} style={ps("adGroupName")}>Ad Group</SortableTableHead>
                 <SortableTableHead field="campaignName" {...sp} className={cn("min-w-[150px]", pc("campaignName", true))} style={ps("campaignName")}>Campaign</SortableTableHead>

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, stagger, useAnimate, usePresence, useReducedMotion } from "framer-motion";
-import { AlertCircle, Check, Info, Loader2, TriangleAlert, X } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, ChevronDown, Info, Loader2, TriangleAlert, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { dismiss, expire, subscribe, type ToastItem, type ToastKind } from "@/lib/toast/store";
 
@@ -153,7 +153,7 @@ const ICONS: Record<ToastKind, ReactNode> = {
     </span>
   ),
   info: (
-    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-tint text-primary">
+    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-info-500/[0.12] text-info-500">
       <Info className="h-3.5 w-3.5" />
     </span>
   ),
@@ -187,6 +187,7 @@ function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: nu
   const [h, setH] = useState(60);
   const [phase, setPhase] = useState<"measure" | "emerge" | "idle" | "exit">("measure");
   const [paused, setPaused] = useState(false);
+  const [open, setOpen] = useState(false);
   const leaving = useRef(false);
   const remaining = useRef<{ v: number; ms: number } | null>(null);
 
@@ -332,7 +333,7 @@ function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: nu
 
   // time left, paused while hovered or focused; restarts when the toast is updated (loading → success)
   useEffect(() => {
-    if (phase !== "idle" || !Number.isFinite(t.duration) || paused) return;
+    if (phase !== "idle" || !Number.isFinite(t.duration) || paused || open) return;
     const left = remaining.current?.v === t.version ? remaining.current.ms : t.duration;
     const started = Date.now();
     const v = t.version;
@@ -342,11 +343,18 @@ function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: nu
       remaining.current = { v, ms: Math.max(400, left - (Date.now() - started)) };
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, paused, t.version]);
+  }, [phase, paused, open, t.version]);
 
   const moving = phase === "emerge" || phase === "exit";
   const hideWords = !reduce && (phase === "measure" || phase === "emerge");
-  const clickable = !!t.onClick;
+  const clickable = !!t.onClick && !t.details && !t.link;
+  // System toasts carry their kind as a thin colour edge: blue information, green success, red failure.
+  const edge = t.kind === "error" ? "bg-destructive" : t.kind === "success" ? "bg-success" : t.kind === "info" ? "bg-info-500" : t.kind === "warning" ? "bg-warning" : null;
+  const go = (to: string) => {
+    window.history.pushState({}, "", to);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    dismiss(t.id);
+  };
   const Tag = clickable ? "button" : "div";
 
   return (
@@ -399,6 +407,7 @@ function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: nu
           onKeyDown={(e) => e.key === "Escape" && dismiss(t.id)}
           data-toast={t.kind}
         >
+          {edge && <span aria-hidden data-tc className={cn("absolute inset-y-0 left-0 w-[3px]", edge, hideWords && "opacity-0")} />}
           <Tag
             {...(clickable ? { type: "button" as const, onClick: () => { t.onClick?.(); dismiss(t.id); } } : {})}
             className={cn("flex w-full items-start gap-2.5 px-3.5 py-3 text-left", clickable && "cursor-pointer hover:bg-hover/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring")}
@@ -413,6 +422,52 @@ function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: nu
                 <span data-tc className={cn("mt-0.5 block text-xs leading-relaxed text-muted-foreground", hideWords && "opacity-0")}>
                   {t.description}
                 </span>
+              )}
+              {(t.details || t.link) && (
+                <span data-tc className={cn("mt-1.5 flex items-center gap-3", hideWords && "opacity-0")}>
+                  {t.details && (
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      aria-expanded={open}
+                      onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}
+                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen((o) => !o); } }}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {open ? "Hide details" : "Show details"}
+                      <ChevronDown className={cn("h-3 w-3 transition-transform duration-200", open && "rotate-180")} />
+                    </span>
+                  )}
+                  {t.link && (
+                    <span
+                      role="link"
+                      tabIndex={0}
+                      onClick={(e) => { e.stopPropagation(); go(t.link!.to); }}
+                      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(t.link!.to); } }}
+                      className="inline-flex cursor-pointer items-center gap-0.5 rounded text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {t.link.label} <ArrowRight className="h-3 w-3" />
+                    </span>
+                  )}
+                </span>
+              )}
+              {t.details && (
+                <AnimatePresence initial={false}>
+                  {open && (
+                    <motion.span
+                      key="details"
+                      className="block overflow-hidden"
+                      initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                      animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+                      exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                      transition={{ duration: 0.22, ease: [0.65, 0, 0.35, 1] }}
+                    >
+                      <span className="mt-2 block max-h-48 overflow-auto whitespace-pre-line rounded-md bg-muted/70 px-2.5 py-2 text-xs leading-relaxed text-body">
+                        {t.details}
+                      </span>
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               )}
             </span>
             {t.action && (
@@ -451,7 +506,7 @@ function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: nu
               key={t.version}
               aria-hidden
               className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-primary/25"
-              style={{ animation: `k-toast-time ${t.duration}ms linear forwards`, animationPlayState: paused ? "paused" : "running" }}
+              style={{ animation: `k-toast-time ${t.duration}ms linear forwards`, animationPlayState: paused || open ? "paused" : "running" }}
             />
           )}
         </div>

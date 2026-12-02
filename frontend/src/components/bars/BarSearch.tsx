@@ -27,7 +27,8 @@ export function BarSearch({ value, onChange, placeholder = "Search…", classNam
   return (
     <div
       className={cn(
-        "group/search relative flex h-[var(--k-control-h)] items-center rounded-md border border-control-border bg-control transition-colors",
+        // A solid outline everywhere (not the chip border, which goes ghost inside kit sheets).
+        "group/search relative flex h-[var(--k-control-h)] items-center rounded-md border border-[hsl(var(--control-border))] bg-control transition-colors",
         "focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15 hover:bg-hover focus-within:hover:bg-control",
         size === "bar" ? "w-56 shrink-0" : "w-full min-w-0",
         compact && "h-7",

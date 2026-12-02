@@ -1,15 +1,15 @@
 /**
  * The Profitability design language, app-wide: every metric belongs to a mood, shown as small marks only
  * (a 2px line on its column head, a dot, a side bar). Moods live in styles/profit-kit.css.
- *   rose   — refunds, returns, cancellations, ACOS, failures (what leaks)
- *   mint   — profit, margin, ROAS, ROI (what's kept)
+ *   plum   — refunds, returns, cancellations, ACOS, failures (what leaks)
+ *   teal   — profit, margin, ROAS, ROI (what's kept)
  *   peach  — spend, cost, COGS, fees, CPC, budgets, bids (what goes out)
  *   lilac  — sales, GMV, revenue, payout, share of voice (what comes in)
  *   sky    — impressions, clicks, CTR, orders, units, conversions (volume)
  */
 const RULES: [RegExp, string][] = [
-  [/refund|return|cancel|acos|fail/i, "pf-tone-rose"],
-  [/profit|margin|roas|\broi\b/i, "pf-tone-mint"],
+  [/refund|return|cancel|acos|fail/i, "pf-tone-plum"],
+  [/profit|margin|roas|\broi\b/i, "pf-tone-teal"],
   [/spend|cost|cogs|fee|cpc|budget|commission|\bbids?\b(?! auto)/i, "pf-tone-peach"],
   [/sales|gmv|revenue|payout|\bsov\b|share of voice/i, "pf-tone-lilac"],
   [/impression|click|ctr|order|units?\b|conversion|cvr|\bviews\b|stock/i, "pf-tone-sky"],

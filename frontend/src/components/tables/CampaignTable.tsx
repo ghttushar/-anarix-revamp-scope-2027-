@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { SortGlyph } from "@/components/tables/SortGlyph";
+import { SortableTableHead, usePinning } from "@/components/tables/SortableTableHead";
+import { sortRows } from "@/components/tables/sortRows";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFooter } from "@/components/ui/table";
 import { Switch } from "@/components/ui/switch";
@@ -10,7 +11,7 @@ import { StatusBadge } from "@/components/status/StatusBadge";
 import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
 import { cn } from "@/lib/utils";
-import { ArrowUpDown, ArrowUp, ArrowDown, CalendarIcon, AlertCircle } from "lucide-react";
+import { CalendarIcon, AlertCircle } from "lucide-react";
 import { CampaignTablePagination } from "./CampaignTablePagination";
 import { CampaignTableTotalRow } from "./CampaignTableTotalRow";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -40,8 +41,10 @@ interface CampaignTableProps {
   onSelectionChange?: (ids: Set<string>) => void;
 }
 
-type SortField = keyof Campaign | null;
 type SortDirection = "asc" | "desc";
+
+/** Data columns that can be pinned (Campaign Name and the edit-mode lead columns are already fixed). */
+const PINNABLE = ["startDate", "endDate", "biddingStrategy", "dailyBudget", "totalBudget", "spend", "sales", "roas", "impressions", "clicks", "ctr", "acos"];
 
 function formatNumber(value: number): string {
   return new Intl.NumberFormat("en-US").format(value);
@@ -119,33 +122,27 @@ export function CampaignTable({
   const filteredCampaigns = campaigns.filter((c) =>
     c.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
-  const [sortField, setSortField] = useState<SortField>(null);
+  const [sortField, setSortField] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(PINNABLE);
 
   const isEdit = viewMode === "edit";
 
-  const handleSort = (field: SortField) => {
-    if (sortField === field) setSortDirection(sortDirection === "asc" ? "desc" : "asc");
-    else { setSortField(field); setSortDirection("asc"); }
+  const handleSort = (field: string) => {
+    if (sortField === field) {
+      if (sortDirection === "desc") { setSortField(null); setSortDirection("asc"); }
+      else setSortDirection("desc");
+    } else { setSortField(field); setSortDirection("asc"); }
   };
 
-  const sortedCampaigns = [...filteredCampaigns].sort((a, b) => {
-    if (!sortField) return 0;
-    const aVal = a[sortField]; const bVal = b[sortField];
-    if (typeof aVal === "string" && typeof bVal === "string") return sortDirection === "asc" ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
-    if (typeof aVal === "number" && typeof bVal === "number") return sortDirection === "asc" ? aVal - bVal : bVal - aVal;
-    return 0;
-  });
-
-  const totalPages = Math.ceil(sortedCampaigns.length / pageSize);
+  const sortedCampaigns = sortRows(filteredCampaigns, sortField, sortDirection);
   const paginatedCampaigns = sortedCampaigns.slice((page - 1) * pageSize, page * pageSize);
 
-  const SortIcon = ({ field }: { field: SortField }) => {
-    const on = sortField === field;
-    return <SortGlyph active={on} dir={sortDirection} className={on ? undefined : "opacity-0 transition-opacity group-hover/sort:opacity-60"} />;
-  };
+  const sp = { sortField, sortDirection, onSort: handleSort, pinnedColumns, onPinToggle: handlePinToggle };
+  /** Pinned body cell: sticky style + opaque background. */
+  const pin = (field: string, className?: string) => ({ style: ps(field), className: cn(className, pc(field)) });
 
   return (
     <div data-table-frame data-edit-mode={isEdit || undefined} className="rounded-lg border border-border bg-card">
@@ -166,21 +163,19 @@ export function CampaignTable({
                 </TableHead>
               )}
               {isEdit && show("active") && <TableHead className="sticky z-10 w-16 bg-card">Active</TableHead>}
-              {show("name") && <TableHead className="min-w-[220px] sticky z-10 bg-card">
-                Campaign Name
-              </TableHead>}
-              {show("startDate") && <TableHead>Start Date</TableHead>}
-              {show("endDate") && <TableHead>End Date</TableHead>}
-              {show("biddingStrategy") && <TableHead>Bidding Strategy</TableHead>}
-              {show("dailyBudget") && <TableHead className="text-right">Budget</TableHead>}
-              {showTotalBudget && show("totalBudget") && <TableHead className="text-right">Total Budget</TableHead>}
-              {show("spend") && <TableHead className="text-right">Spend</TableHead>}
-              {show("sales") && <TableHead className="text-right">Sales</TableHead>}
-              {show("roas") && <TableHead className="text-right">ROAS</TableHead>}
-              {show("impressions") && <TableHead className="text-right">Impressions</TableHead>}
-              {show("clicks") && <TableHead className="text-right">Clicks</TableHead>}
-              {show("ctr") && <TableHead className="text-right">CTR</TableHead>}
-              {show("acos") && <TableHead className="text-right">ACOS</TableHead>}
+              {show("name") && <SortableTableHead field="name" {...sp} isFixed className="min-w-[220px] sticky z-10 bg-card">Campaign Name</SortableTableHead>}
+              {show("startDate") && <SortableTableHead field="startDate" {...sp} className={pc("startDate", true)} style={ps("startDate")}>Start Date</SortableTableHead>}
+              {show("endDate") && <SortableTableHead field="endDate" {...sp} className={pc("endDate", true)} style={ps("endDate")}>End Date</SortableTableHead>}
+              {show("biddingStrategy") && <SortableTableHead field="biddingStrategy" {...sp} className={pc("biddingStrategy", true)} style={ps("biddingStrategy")}>Bidding Strategy</SortableTableHead>}
+              {show("dailyBudget") && <SortableTableHead field="dailyBudget" {...sp} align="right" className={cn("text-right", pc("dailyBudget", true))} style={ps("dailyBudget")}>Budget</SortableTableHead>}
+              {showTotalBudget && show("totalBudget") && <SortableTableHead field="totalBudget" {...sp} align="right" className={cn("text-right", pc("totalBudget", true))} style={ps("totalBudget")}>Total Budget</SortableTableHead>}
+              {show("spend") && <SortableTableHead field="spend" {...sp} align="right" className={cn("text-right", pc("spend", true))} style={ps("spend")}>Spend</SortableTableHead>}
+              {show("sales") && <SortableTableHead field="sales" {...sp} align="right" className={cn("text-right", pc("sales", true))} style={ps("sales")}>Sales</SortableTableHead>}
+              {show("roas") && <SortableTableHead field="roas" {...sp} align="right" className={cn("text-right", pc("roas", true))} style={ps("roas")}>ROAS</SortableTableHead>}
+              {show("impressions") && <SortableTableHead field="impressions" {...sp} align="right" className={cn("text-right", pc("impressions", true))} style={ps("impressions")}>Impressions</SortableTableHead>}
+              {show("clicks") && <SortableTableHead field="clicks" {...sp} align="right" className={cn("text-right", pc("clicks", true))} style={ps("clicks")}>Clicks</SortableTableHead>}
+              {show("ctr") && <SortableTableHead field="ctr" {...sp} align="right" className={cn("text-right", pc("ctr", true))} style={ps("ctr")}>CTR</SortableTableHead>}
+              {show("acos") && <SortableTableHead field="acos" {...sp} align="right" className={cn("text-right", pc("acos", true))} style={ps("acos")}>ACOS</SortableTableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -240,7 +235,7 @@ export function CampaignTable({
                         </div>
                       </div>
                     </TableCell>}
-                    {show("startDate") && <TableCell>
+                    {show("startDate") && <TableCell {...pin("startDate")}>
                       {isEdit ? (
                         <span onClick={(e) => e.stopPropagation()}>
                           <DatePickerCell
@@ -250,7 +245,7 @@ export function CampaignTable({
                         </span>
                       ) : <span className="text-foreground whitespace-nowrap">{campaign.startDate}</span>}
                     </TableCell>}
-                    {show("endDate") && <TableCell>
+                    {show("endDate") && <TableCell {...pin("endDate")}>
                       {isEdit ? (
                         <span onClick={(e) => e.stopPropagation()}>
                           <DatePickerCell
@@ -261,7 +256,7 @@ export function CampaignTable({
                         </span>
                       ) : <span className="text-foreground whitespace-nowrap">{campaign.endDate || "—"}</span>}
                     </TableCell>}
-                    {show("biddingStrategy") && <TableCell>
+                    {show("biddingStrategy") && <TableCell {...pin("biddingStrategy")}>
                       {isEdit ? (
                         <span onClick={(e) => e.stopPropagation()}>
                           <Select value={campaign.biddingStrategy} onValueChange={(v) => onCampaignUpdate?.(campaign.id, { biddingStrategy: v as BiddingStrategy })}>
@@ -271,7 +266,7 @@ export function CampaignTable({
                         </span>
                       ) : <span className="text-foreground whitespace-nowrap">{campaign.biddingStrategy}</span>}
                     </TableCell>}
-                    {show("dailyBudget") && <TableCell className="text-right">
+                    {show("dailyBudget") && <TableCell {...pin("dailyBudget", "text-right")}>
                       {isEdit ? (
                         <Input key={campaign.dailyBudget} type="number" defaultValue={campaign.dailyBudget} className="h-8 text-xs w-[100px] text-right" onBlur={(e) => onCampaignUpdate?.(campaign.id, { dailyBudget: parseFloat(e.target.value) || 0 })} onClick={(e) => e.stopPropagation()} />
                       ) : (
@@ -282,50 +277,50 @@ export function CampaignTable({
                       )}
                     </TableCell>}
                     {showTotalBudget && show("totalBudget") && (
-                      <TableCell className="text-right">
+                      <TableCell {...pin("totalBudget", "text-right")}>
                         <div className="flex flex-col items-end">
                           <span className="text-foreground">{campaign.totalBudget ? formatCurrency(campaign.totalBudget) : "—"}</span>
                           {showDeltas && campaign.totalBudget ? <DeltaBadge value={getDelta(campaign.id, "totalBudget")} /> : null}
                         </div>
                       </TableCell>
                     )}
-                    {show("spend") && <TableCell className="text-right">
+                    {show("spend") && <TableCell {...pin("spend", "text-right")}>
                       <div className="flex flex-col items-end">
                         <span className="text-foreground">{formatCurrency(campaign.spend)}</span>
                         {showDeltas && <DeltaBadge value={getDelta(campaign.id, 'spend')} />}
                       </div>
                     </TableCell>}
-                    {show("sales") && <TableCell className="text-right">
+                    {show("sales") && <TableCell {...pin("sales", "text-right")}>
                       <div className="flex flex-col items-end">
                         <span className="text-foreground">{formatCurrency(campaign.sales)}</span>
                         {showDeltas && <DeltaBadge value={getDelta(campaign.id, 'sales')} />}
                       </div>
                     </TableCell>}
-                    {show("roas") && <TableCell className="text-right">
+                    {show("roas") && <TableCell {...pin("roas", "text-right")}>
                       <div className="flex flex-col items-end">
                         <span className="text-foreground">{campaign.roas.toFixed(2)}</span>
                         {showDeltas && <DeltaBadge value={getDelta(campaign.id, 'roas')} />}
                       </div>
                     </TableCell>}
-                    {show("impressions") && <TableCell className="text-right">
+                    {show("impressions") && <TableCell {...pin("impressions", "text-right")}>
                       <div className="flex flex-col items-end">
                         <span className="text-foreground">{formatNumber(campaign.impressions)}</span>
                         {showDeltas && <DeltaBadge value={getDelta(campaign.id, 'impressions')} />}
                       </div>
                     </TableCell>}
-                    {show("clicks") && <TableCell className="text-right">
+                    {show("clicks") && <TableCell {...pin("clicks", "text-right")}>
                       <div className="flex flex-col items-end">
                         <span className="text-foreground">{formatNumber(campaign.clicks)}</span>
                         {showDeltas && <DeltaBadge value={getDelta(campaign.id, 'clicks')} />}
                       </div>
                     </TableCell>}
-                    {show("ctr") && <TableCell className="text-right">
+                    {show("ctr") && <TableCell {...pin("ctr", "text-right")}>
                       <div className="flex flex-col items-end">
                         <span className="text-foreground">{formatPercent(campaign.ctr)}</span>
                         {showDeltas && <DeltaBadge value={getDelta(campaign.id, 'ctr')} />}
                       </div>
                     </TableCell>}
-                    {show("acos") && <TableCell className="text-right">
+                    {show("acos") && <TableCell {...pin("acos", "text-right")}>
                       <div className="flex flex-col items-end">
                         <span className="text-foreground">{formatPercent(campaign.acos)}</span>
                         {showDeltas && <DeltaBadge value={getDelta(campaign.id, 'acos')} />}
@@ -338,7 +333,7 @@ export function CampaignTable({
             ))}
           </TableBody>
           <TableFooter data-totals-foot>
-              <CampaignTableTotalRow campaigns={campaigns} showTotalBudget={showTotalBudget} viewMode={viewMode} selectable={isEdit && !!onSelectionChange} />
+              <CampaignTableTotalRow campaigns={campaigns} showTotalBudget={showTotalBudget} viewMode={viewMode} selectable={isEdit && !!onSelectionChange} hiddenColumns={hiddenColumns} pinStyle={ps} pinClass={pc} />
           </TableFooter>
         </Table>
       </div>

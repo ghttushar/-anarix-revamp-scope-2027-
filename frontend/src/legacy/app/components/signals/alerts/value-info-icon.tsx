@@ -5,7 +5,7 @@ export function ValueInfoIcon({ label, size = 16 }: { label: string; size?: numb
   return (
     <HoverTip label={label} wrap>
       <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', cursor: 'default' }}>
-        <InfoIcon size={size} color="#8692d8" />
+        <InfoIcon size={size} color="hsl(var(--primary) / 0.7)" />
       </span>
     </HoverTip>
   );

@@ -9,6 +9,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { productSOVData, sovTrendData } from "@/data/mockBrandSOV";
 import { toast } from "@/lib/toast";
 import { TablePagination } from "@/components/tables/TablePagination";
+import { SortableTableHead } from "@/components/tables/SortableTableHead";
+import { useTableSortPin } from "@/components/tables/sortRows";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
@@ -35,7 +37,8 @@ export default function ProductSOV() {
     p.sku.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const paginatedProducts = filteredProducts.slice((page - 1) * pageSize, page * pageSize);
+  const t = useTableSortPin(["name", "position", "impressions", "organicSOV", "sponsoredSOV", "totalSOV"]);
+  const paginatedProducts = t.sort(filteredProducts).slice((page - 1) * pageSize, page * pageSize);
 
   return (
     <AppLayout>
@@ -61,18 +64,18 @@ export default function ProductSOV() {
           <Table>
             <TableHeader>
               <TableRow className="bg-card hover:bg-card">
-                <TableHead className="min-w-[300px]">Product</TableHead>
-                <TableHead className="text-right">Avg Position</TableHead>
-                <TableHead className="text-right">Impressions</TableHead>
-                <TableHead className="text-right">Organic SOV</TableHead>
-                <TableHead className="text-right">Sponsored SOV</TableHead>
-                <TableHead className="text-right">Total SOV</TableHead>
+                <SortableTableHead field="name" {...t.sp} {...t.pin("name", "min-w-[300px]", true)}>Product</SortableTableHead>
+                <SortableTableHead field="position" {...t.sp} align="right" {...t.pin("position", "text-right", true)}>Avg Position</SortableTableHead>
+                <SortableTableHead field="impressions" {...t.sp} align="right" {...t.pin("impressions", "text-right", true)}>Impressions</SortableTableHead>
+                <SortableTableHead field="organicSOV" {...t.sp} align="right" {...t.pin("organicSOV", "text-right", true)}>Organic SOV</SortableTableHead>
+                <SortableTableHead field="sponsoredSOV" {...t.sp} align="right" {...t.pin("sponsoredSOV", "text-right", true)}>Sponsored SOV</SortableTableHead>
+                <SortableTableHead field="totalSOV" {...t.sp} align="right" {...t.pin("totalSOV", "text-right", true)}>Total SOV</SortableTableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {paginatedProducts.map((product) => (
-                <TableRow key={product.id}>
-                  <TableCell>
+                <TableRow key={product.id} className="group">
+                  <TableCell {...t.pin("name")}>
                     <div className="flex items-center gap-3">
                       <img src={product.image} alt={product.name} className="h-10 w-10 rounded-md border border-border object-cover" />
                       <div className="flex flex-col">
@@ -81,11 +84,11 @@ export default function ProductSOV() {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="text-right"><NumCell formatted={`#${product.position}`} id={product.id} metric="position" show={showDeltas} /></TableCell>
-                  <TableCell className="text-right"><NumCell formatted={product.impressions.toLocaleString()} id={product.id} metric="impressions" show={showDeltas} /></TableCell>
-                  <TableCell className="text-right"><NumCell formatted={`${product.organicSOV.toFixed(1)}%`} id={product.id} metric="organicSOV" show={showDeltas} /></TableCell>
-                  <TableCell className="text-right"><NumCell formatted={`${product.sponsoredSOV.toFixed(1)}%`} id={product.id} metric="sponsoredSOV" show={showDeltas} /></TableCell>
-                  <TableCell className="text-right font-medium"><NumCell formatted={`${product.totalSOV.toFixed(1)}%`} id={product.id} metric="totalSOV" show={showDeltas} /></TableCell>
+                  <TableCell {...t.pin("position", "text-right")}><NumCell formatted={`#${product.position}`} id={product.id} metric="position" show={showDeltas} /></TableCell>
+                  <TableCell {...t.pin("impressions", "text-right")}><NumCell formatted={product.impressions.toLocaleString()} id={product.id} metric="impressions" show={showDeltas} /></TableCell>
+                  <TableCell {...t.pin("organicSOV", "text-right")}><NumCell formatted={`${product.organicSOV.toFixed(1)}%`} id={product.id} metric="organicSOV" show={showDeltas} /></TableCell>
+                  <TableCell {...t.pin("sponsoredSOV", "text-right")}><NumCell formatted={`${product.sponsoredSOV.toFixed(1)}%`} id={product.id} metric="sponsoredSOV" show={showDeltas} /></TableCell>
+                  <TableCell {...t.pin("totalSOV", "text-right font-medium")}><NumCell formatted={`${product.totalSOV.toFixed(1)}%`} id={product.id} metric="totalSOV" show={showDeltas} /></TableCell>
                 </TableRow>
               ))}
               {filteredProducts.length === 0 && (

@@ -64,15 +64,15 @@ export function AskJivaMeetingPanel({ meetingId, onClose, width }: Props) {
   const suggestions = ['What should I raise?', 'What are the risks?', 'What are we asking for?'];
 
   return (
-    <div className={motion.contentFadeIn} style={{ flex: width ? `0 0 ${width}px` : '0 0 35%', maxWidth: width ? 'none' : '35%', minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column', background: '#ffffff', border: '1px solid #e6e8ec', borderRadius: 10, overflow: 'hidden' }}>
-      <div style={{ padding: '14px 16px', borderBottom: '1px solid #e6e8ec', display: 'flex', alignItems: 'center', gap: 10, flex: 'none', background: 'linear-gradient(180deg, rgba(63, 79, 218, .05), transparent)' }}>
+    <div className={motion.contentFadeIn} style={{ flex: width ? `0 0 ${width}px` : '0 0 35%', maxWidth: width ? 'none' : '35%', minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'hidden' }}>
+      <div style={{ padding: '14px 16px', borderBottom: '1px solid hsl(var(--border))', display: 'flex', alignItems: 'center', gap: 10, flex: 'none', background: 'linear-gradient(180deg, hsl(var(--primary) / .05), transparent)' }}>
         <DiamondMascot size={26} />
         <div style={{ minWidth: 0 }}>
-          <div style={{ font: '700 13px/1.2 Inter,sans-serif', color: '#23232d' }}>Ask Aan</div>
-          <div style={{ font: '400 10.5px/1.3 Inter,sans-serif', color: '#9a9fa8', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>About: {meeting.title}</div>
+          <div style={{ font: '700 13px/1.2 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>Ask Aan</div>
+          <div style={{ font: '400 10.5px/1.3 Inter,sans-serif', color: 'hsl(var(--text-faint))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>About: {meeting.title}</div>
         </div>
         <span onClick={onClose} className={motion.pressable} style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, borderRadius: 7, cursor: 'pointer', flex: 'none' }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = '#f4f6fd')}
+          onMouseEnter={(e) => (e.currentTarget.style.background = 'hsl(var(--tint))')}
           onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
         >
           <CloseIcon size={14} />
@@ -88,8 +88,8 @@ export function AskJivaMeetingPanel({ meetingId, onClose, width }: Props) {
                 maxWidth: '82%', padding: '9px 12px', borderRadius: 12,
                 borderTopLeftRadius: m.from === 'jiva' ? 4 : 12,
                 borderTopRightRadius: m.from === 'user' ? 4 : 12,
-                background: m.from === 'user' ? '#3f4fda' : '#f4f6fd',
-                color: m.from === 'user' ? '#ffffff' : '#212e7a',
+                background: m.from === 'user' ? 'hsl(var(--primary))' : 'hsl(var(--tint))',
+                color: m.from === 'user' ? 'hsl(var(--card))' : 'hsl(var(--primary))',
                 font: '400 12.5px/1.55 Inter,sans-serif',
               }}
             >
@@ -100,9 +100,9 @@ export function AskJivaMeetingPanel({ meetingId, onClose, width }: Props) {
         {typing && (
           <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
             <span style={{ flex: 'none', marginTop: 2 }}><DiamondMascot size={20} /></span>
-            <div style={{ display: 'flex', gap: 4, padding: '11px 14px', borderRadius: 12, borderTopLeftRadius: 4, background: '#f4f6fd' }}>
+            <div style={{ display: 'flex', gap: 4, padding: '11px 14px', borderRadius: 12, borderTopLeftRadius: 4, background: 'hsl(var(--tint))' }}>
               {[0, 1, 2].map((i) => (
-                <span key={i} style={{ width: 5, height: 5, borderRadius: '50%', background: '#a7b0e6', animation: `askJivaMeetingTypingDot 1.1s ${i * 0.15}s ease-in-out infinite` }} />
+                <span key={i} style={{ width: 5, height: 5, borderRadius: '50%', background: 'hsl(var(--primary) / 0.7)', animation: `askJivaMeetingTypingDot 1.1s ${i * 0.15}s ease-in-out infinite` }} />
               ))}
             </div>
           </div>
@@ -116,7 +116,7 @@ export function AskJivaMeetingPanel({ meetingId, onClose, width }: Props) {
               key={s}
               onClick={() => setDraft(s)}
               className={`${motion.pressable} ${motion.btnSecondary}`}
-              style={{ padding: '6px 11px', borderRadius: 999, border: '1px solid #dee2f9', font: '500 11px/1 Inter,sans-serif', color: '#2235c4', cursor: 'pointer', background: '#fafbfe' }}
+              style={{ padding: '6px 11px', borderRadius: 999, border: '1px solid hsl(var(--primary) / 0.14)', font: '500 11px/1 Inter,sans-serif', color: 'hsl(var(--primary))', cursor: 'pointer', background: 'hsl(var(--tint))' }}
             >
               {s}
             </span>
@@ -124,21 +124,21 @@ export function AskJivaMeetingPanel({ meetingId, onClose, width }: Props) {
         </div>
       )}
 
-      <div style={{ padding: '12px 14px', borderTop: '1px solid #f1f2f4', display: 'flex', alignItems: 'center', gap: 8, flex: 'none' }}>
+      <div style={{ padding: '12px 14px', borderTop: '1px solid hsl(var(--muted))', display: 'flex', alignItems: 'center', gap: 8, flex: 'none' }}>
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') send(); }}
           placeholder="Ask about this meeting…"
           className={motion.focusRing}
-          style={{ flex: 1, minWidth: 0, padding: '10px 12px', border: '1px solid #e1e3e8', borderRadius: 8, font: '400 12.5px/1 Inter,sans-serif', color: '#3d424b', outline: 'none' }}
+          style={{ flex: 1, minWidth: 0, padding: '10px 12px', border: '1px solid hsl(var(--border))', borderRadius: 8, font: '400 12.5px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', outline: 'none' }}
         />
         <span
           onClick={send}
           className={draft.trim() ? `${motion.pressable} ${motion.btnPrimary}` : motion.pressable}
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: 8, background: draft.trim() ? '#3f4fda' : '#e7eafb', flex: 'none', cursor: draft.trim() ? 'pointer' : 'default' }}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: 8, background: draft.trim() ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.14)', flex: 'none', cursor: draft.trim() ? 'pointer' : 'default' }}
         >
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M1.5 8h13M9.5 3l5 5-5 5" stroke={draft.trim() ? '#ffffff' : '#b7bee9'} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M1.5 8h13M9.5 3l5 5-5 5" stroke={draft.trim() ? 'hsl(var(--card))' : 'hsl(var(--primary) / 0.32)'} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </span>
       </div>
       <style>{`@keyframes askJivaMeetingTypingDot { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }`}</style>

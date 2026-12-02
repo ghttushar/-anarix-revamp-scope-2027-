@@ -13,12 +13,12 @@ const LABELS: Record<AlertSource, string> = {
 
 /** Circular badge background per source — solid brand colour for single-tone marks, white for marks that carry their own official colour. */
 const BADGE_BG: Record<AlertSource, string> = {
-  anarix: '#3f4fda',
+  anarix: 'hsl(var(--primary))',
   jiva: '#06a14f',
-  meeting: '#3859ff',
-  email: '#68707f',
-  slack: '#ffffff',
-  workspace: '#ffffff',
+  meeting: 'hsl(var(--primary))',
+  email: 'hsl(var(--muted-foreground))',
+  slack: 'hsl(var(--card))',
+  workspace: 'hsl(var(--card))',
 };
 
 /** The Anarix mark, cropped to just the icon (the source file's viewBox includes the wordmark's canvas). */
@@ -118,9 +118,9 @@ export function SourceBadge({ source, size, style }: { source: RowSource; size: 
   return (
     <span
       style={{
-        width: size, height: size, borderRadius: '50%', background: '#ffffff',
+        width: size, height: size, borderRadius: '50%', background: 'hsl(var(--card))',
         display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none',
-        boxShadow: '0 0 0 1.5px #ffffff, 0 0 0 2px #e6e8ec',
+        boxShadow: '0 0 0 1.5px hsl(var(--card)), 0 0 0 2px hsl(var(--border))',
         ...style,
       }}
     >
@@ -151,7 +151,7 @@ function Glyph({ source, size }: { source: AlertSource; size: number }) {
 export function SourceIcon({ origin, detail, size = 19 }: { origin: AlertSource; detail?: string; size?: number }) {
   const tooltip = detail ? `${LABELS[origin]} · ${detail}` : LABELS[origin];
   const iconSize = Math.round(size * 0.58);
-  const needsRing = BADGE_BG[origin] === '#ffffff';
+  const needsRing = BADGE_BG[origin] === 'hsl(var(--card))';
 
   return (
     <HoverTip label={tooltip}>
@@ -159,7 +159,7 @@ export function SourceIcon({ origin, detail, size = 19 }: { origin: AlertSource;
         style={{
           width: size, height: size, borderRadius: '50%', background: BADGE_BG[origin],
           display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none',
-          boxShadow: needsRing ? '0 0 0 1.5px #ffffff, 0 0 0 2px #e6e8ec' : '0 0 0 1.5px #ffffff',
+          boxShadow: needsRing ? '0 0 0 1.5px hsl(var(--card)), 0 0 0 2px hsl(var(--border))' : '0 0 0 1.5px hsl(var(--card))',
           cursor: 'default',
         }}
       >

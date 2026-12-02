@@ -23,7 +23,7 @@ const targetTypeColors: Record<string, string> = {
   category: "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20",
 };
 
-const PINNABLE = ["adGroupName", "campaignName", "minBid", "maxBid", "targetBid", "impressions", "clicks", "ctr", "adUnits", "cvr", "cpc", "adSpend", "adSales", "roas", "acos"];
+const PINNABLE = ["targetType", "adGroupName", "campaignName", "minBid", "maxBid", "targetBid", "impressions", "clicks", "ctr", "adUnits", "cvr", "cpc", "adSpend", "adSales", "roas", "acos"];
 const FIXED_OFFSET = 316;
 
 export function ProductTargetingTable({ searchQuery = "", showDeltas = false }: ProductTargetingTableProps) {
@@ -76,9 +76,9 @@ export function ProductTargetingTable({ searchQuery = "", showDeltas = false }: 
         <Table>
           <TableHeader>
             <TableRow className="bg-card hover:bg-card">
-              <TableHead className="w-24 sticky left-0 z-10 bg-card">Status</TableHead>
+              <SortableTableHead field="status" {...sp} isFixed className="w-24 sticky left-0 z-10 bg-card">Status</SortableTableHead>
               <SortableTableHead field="targetLabel" {...sp} isFixed className="min-w-[220px] sticky left-[96px] z-10 bg-card">Target</SortableTableHead>
-              <TableHead className="w-24">Type</TableHead>
+              <SortableTableHead field="targetType" {...sp} className={cn("w-24", pc("targetType", true))} style={ps("targetType")}>Type</SortableTableHead>
               <SortableTableHead field="adGroupName" {...sp} className={cn("min-w-[150px]", pc("adGroupName", true))} style={ps("adGroupName")}>Ad Group</SortableTableHead>
               <SortableTableHead field="campaignName" {...sp} className={cn("min-w-[180px]", pc("campaignName", true))} style={ps("campaignName")}>Campaign</SortableTableHead>
               <TableHead className="text-center">Bid Auto</TableHead>
@@ -107,7 +107,7 @@ export function ProductTargetingTable({ searchQuery = "", showDeltas = false }: 
                     <span className="text-xs text-muted-foreground">{target.targetValue}</span>
                   </div>
                 </TableCell>
-                <TableCell><Badge variant="outline" className={cn("text-xs uppercase", targetTypeColors[target.targetType])}>{target.targetType}</Badge></TableCell>
+                <TableCell style={ps("targetType")} className={cn(pc("targetType"))}><Badge variant="outline" className={cn("text-xs uppercase", targetTypeColors[target.targetType])}>{target.targetType}</Badge></TableCell>
                 <TableCell style={ps("adGroupName")} className={cn("text-foreground", pc("adGroupName"))}>{target.adGroupName}</TableCell>
                 <TableCell style={ps("campaignName")} className={cn(pc("campaignName"))}>
                   <div className="flex items-center gap-2">

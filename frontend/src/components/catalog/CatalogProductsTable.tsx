@@ -9,7 +9,8 @@ import { useCurrency } from "@/contexts/CurrencyContext";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
-import { SortableTableHead, sortData, usePinning } from "@/components/tables/SortableTableHead";
+import { SortableTableHead, getSortHandler, usePinning } from "@/components/tables/SortableTableHead";
+import { sortRows } from "@/components/tables/sortRows";
 
 interface CatalogProductsTableProps {
   products: CatalogProduct[];
@@ -29,6 +30,10 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(PINNABLE, FIXED_OFFSET);
+  // Header sort wins; the page's sort props are the fallback.
+  const [sortField, setSortField] = useState<string | null>(null);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+  const handleSort = getSortHandler(sortField, setSortField, sortDirection, setSortDirection);
 
   const filtered = products.filter((p) =>
     p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -36,7 +41,12 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
     p.sku.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const sorted = sortData(filtered, extSortField, extSortDir);
+  const sorted = sortRows(
+    filtered,
+    sortField ?? extSortField,
+    sortField ? sortDirection : extSortDir,
+    (p, f) => (f === "reviews" ? p.rating * 1e6 + p.reviewCount : (p as unknown as Record<string, unknown>)[f]),
+  );
   const paginated = sorted.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const getStatusBadge = (status: CatalogProduct["status"]) => {
@@ -70,7 +80,7 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
     </div>
   );
 
-  const sp = { pinnedColumns, onPinToggle: handlePinToggle };
+  const sp = { sortField, sortDirection, onSort: handleSort, pinnedColumns, onPinToggle: handlePinToggle };
 
   return (
     <div data-table-frame className="rounded-lg border border-border bg-card">

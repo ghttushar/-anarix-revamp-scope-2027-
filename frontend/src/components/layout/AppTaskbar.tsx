@@ -14,6 +14,8 @@ import { useFilter } from "@/contexts/FilterContext";
 import { useVisualEffects } from "@/contexts/VisualEffectsContext";
 import { useMarketplace } from "@/contexts/MarketplaceContext";
 import { useAccounts } from "@/contexts/AccountContext";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Check, ChevronDown } from "lucide-react";
 import { useAan } from "@/components/aan";
 import { useInsights } from "@/components/insights";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -104,6 +106,8 @@ interface AppTaskbarProps {
   showRunButton?: boolean;
   /** A page-wide search, at the right end of the settings zone (before the account). */
   search?: { value: string; onChange: (value: string) => void; placeholder?: string };
+  /** A richer search in the search slot (e.g. ProductSearchPicker), instead of the plain `search`. */
+  searchSlot?: ReactNode;
   /** Refresh / run. Return the request's promise: Run shows Running until it settles, then "Updated" (or Try again). */
   onRun?: () => unknown | Promise<unknown>;
   /** Escape hatch for a control that is not a plain select (a search box, the product picker). Drawn in the variable
@@ -122,13 +126,13 @@ interface AppTaskbarProps {
  *
  * Only the middle slot changes from page to page. See components/bars/README.md.
  */
-export function AppTaskbar({ breadcrumbs, showAdType = false, showFrequency = false, showDateRange = false, showRunButton = false, onRun, children, filters, search, dateRangeOverride, onDateRangeOverrideChange }: AppTaskbarProps) {
+export function AppTaskbar({ breadcrumbs, showAdType = false, showFrequency = false, showDateRange = false, showRunButton = false, onRun, children, filters, search, searchSlot, dateRangeOverride, onDateRangeOverrideChange }: AppTaskbarProps) {
   const { adType, setAdType, frequency, setFrequency, dateRange: ctxDateRange, setDateRange: setCtxDateRange } = useFilter();
   const dateRange = dateRangeOverride ?? ctxDateRange;
   const setDateRange = onDateRangeOverrideChange ?? setCtxDateRange;
   const { effects } = useVisualEffects();
   const { marketplace } = useMarketplace();
-  const { currentAccount } = useAccounts();
+  const { currentAccount, stores, currentStore, setCurrentStore } = useAccounts();
   const { openPanel: openAan } = useAan();
   const { openPanel: openInsights } = useInsights();
   const { pendingCount: aanPendingCount } = useAanEvents();
@@ -150,7 +154,8 @@ export function AppTaskbar({ breadcrumbs, showAdType = false, showFrequency = fa
   const marketplaceLogo = MARKETPLACE_LOGOS[marketplace];
   const marketplaceColor = MARKETPLACE_COLORS[marketplace];
   const accountName = currentAccount?.merchantName || "No Account";
-  const accountStatus = currentAccount?.status || "connected";
+  const storeName = currentStore?.name || accountName;
+  const accountStatus = currentStore?.status || currentAccount?.status || "connected";
   const syncedAt = currentAccount?.lastSync ? new Date(currentAccount.lastSync) : new Date();
 
   const renderMarketplaceLogo = () => {
@@ -177,11 +182,17 @@ export function AppTaskbar({ breadcrumbs, showAdType = false, showFrequency = fa
       const natural = prev
         ? prev.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(bar).marginTop) || 0)
         : parent.getBoundingClientRect().top + (parseFloat(getComputedStyle(parent).paddingTop) || 0);
-      setStuck(bar.getBoundingClientRect().top > natural + 1);
+      // only once the page has actually scrolled: the bar's entrance animation (a 6px fade-up) mustn't read as pinned
+      const scrolled = scroller ? scroller.scrollTop > 0 : window.scrollY > 0;
+      setStuck(scrolled && bar.getBoundingClientRect().top > natural + 1);
     };
     check();
     target.addEventListener("scroll", check, { passive: true });
-    return () => target.removeEventListener("scroll", check);
+    bar.addEventListener("animationend", check);
+    return () => {
+      target.removeEventListener("scroll", check);
+      bar.removeEventListener("animationend", check);
+    };
   }, []);
 
   return (
@@ -254,25 +265,50 @@ export function AppTaskbar({ breadcrumbs, showAdType = false, showFrequency = fa
         {showRunButton && (
           <MorphButton size="xs" className="ml-0.5 gap-1.5" icon={<Play />} label="Run" workingLabel="Running" doneLabel="Updated" doneMs={1200} onAction={() => onRun?.()} data-bar-run />
         )}
-        {search && <BarSearch value={search.value} onChange={search.onChange} placeholder={search.placeholder} className="ml-auto" />}
+        {search && !searchSlot && <BarSearch value={search.value} onChange={search.onChange} placeholder={search.placeholder} className="ml-auto" />}
+        {searchSlot}
       </div>
 
       {/* Fixed zone: account and sync, then (island off) the utilities. */}
       <div className="flex shrink-0 items-center gap-1">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="flex h-8 cursor-default items-center gap-1.5 rounded-md px-2 text-xs">
-              <span className="flex items-center" style={{ color: marketplaceColor }}>{renderMarketplaceLogo()}</span>
-              <StatusDot status={accountStatus} className="h-1.5 w-1.5" />
-              <span className="taskbar-account-name max-w-[140px] truncate font-medium text-foreground">{accountName}</span>
-              <span className="taskbar-last-synced whitespace-nowrap text-muted-foreground">· {format(syncedAt, "h:mm a")}</span>
-            </div>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" className="text-xs">
-            <p className="font-medium">{accountName}</p>
-            <p className="text-muted-foreground">Last synced {format(syncedAt, "MMM d, h:mm a")}</p>
-          </TooltipContent>
-        </Tooltip>
+        {/* The store switcher: stores (sub-accounts) of the account picked in the left nav's marketplace menu. */}
+        <DropdownMenu>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <DropdownMenuTrigger asChild>
+                <Button variant="primary-ghost" size="xs" className="gap-1.5 px-2" aria-label={`Store: ${storeName}. Change store`} disabled={!currentAccount}>
+                  <span className="flex items-center" style={{ color: marketplaceColor }}>{renderMarketplaceLogo()}</span>
+                  <span className="taskbar-account-name max-w-[140px] truncate font-medium">{storeName}</span>
+                  <ChevronDown className="!size-3 opacity-70" />
+                </Button>
+              </DropdownMenuTrigger>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="text-xs">
+              <p className="font-medium">{storeName}</p>
+              <p className="text-muted-foreground">{accountName} · synced {format(syncedAt, "MMM d, h:mm a")}</p>
+            </TooltipContent>
+          </Tooltip>
+          <DropdownMenuContent align="end" className="w-60">
+            <DropdownMenuLabel className="flex items-baseline justify-between gap-2 text-2xs font-normal text-muted-foreground">
+              <span className="truncate font-medium uppercase tracking-wider">{accountName}</span>
+              <span className="shrink-0">Synced {format(syncedAt, "h:mm a")}</span>
+            </DropdownMenuLabel>
+            {stores.map((st) => (
+              <DropdownMenuItem key={st.id} onSelect={() => setCurrentStore(st.id)} className="gap-2 text-xs">
+                <span className="min-w-0 flex-1 truncate">{st.name}</span>
+                {st.status !== "connected" && (
+                  <span className="text-2xs text-muted-foreground">{st.status === "syncing" ? "Syncing…" : "Needs attention"}</span>
+                )}
+                <span className="text-2xs text-muted-foreground">{st.region}</span>
+                <span className="flex w-3.5 justify-center text-primary">{currentStore?.id === st.id && <Check className="h-3.5 w-3.5" />}</span>
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => navigate("/settings/accounts")} className="text-xs text-muted-foreground">
+              Manage stores
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         {islandOff && (
           <>

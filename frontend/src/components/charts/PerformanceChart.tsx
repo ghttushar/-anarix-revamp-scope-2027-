@@ -7,9 +7,9 @@ import {
 import { ChartDataPoint, MetricKey } from "@/types/campaign";
 import { METRIC_CONFIGS, MAX_VISIBLE_METRICS, DEFAULT_SELECTED_METRICS } from "@/lib/constants/chartColors";
 import { ChartContainer, ChartType, ChartMetric } from "./ChartContainer";
-import { BarChip } from "@/components/bars";
 import { AXIS, CURSOR_BAND, CURSOR_LINE, ChartTooltip, GRID, seriesGradients, VALUE_AXIS, areaSeries, barSeries, compactCurrency, compactNumber, gradientId, lineSeries } from "./theme";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { mockCampaigns } from "@/data/mockCampaigns";
 import { ExternalLink } from "lucide-react";
 
@@ -170,15 +170,12 @@ export function PerformanceChart({ data, title = "Performance Overview", showImp
 
   const tooltipNode = showImpact ? <Tooltip content={<ImpactTooltip />} /> : <Tooltip {...tooltipConfig} />;
 
-  // Show Impact is a setting like any other: a chip in the chart bar's variable slot.
+  // Show Impact is an on/off setting, so it's a toggle in the chart bar's variable slot (not a two-option dropdown).
   const impactControl = onShowImpactChange ? (
-    <BarChip
-      label="Impact"
-      value={showImpact ? "on" : "off"}
-      onChange={(v) => onShowImpactChange(v === "on")}
-      options={[{ value: "off", label: "Off" }, { value: "on", label: "On" }]}
-      align="end"
-    />
+    <label className="flex h-[var(--k-control-h)] cursor-pointer select-none items-center gap-2 rounded-md px-2 text-xs text-muted-foreground hover:bg-hover hover:text-foreground">
+      Impact
+      <Switch checked={showImpact} onCheckedChange={onShowImpactChange} aria-label="Show impact" className="scale-[0.8]" />
+    </label>
   ) : undefined;
 
   const nameOf = (k: string) => {

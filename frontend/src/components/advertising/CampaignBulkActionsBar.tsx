@@ -6,9 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+
 import { BarDivider, BarIconButton } from "@/components/bars";
-import { AnxBudget, AnxBudgetTotal, AnxCalendar, AnxPause, AnxPlay, AnxStatus, AnxTag, AnxUpload } from "@/components/icons";
+import { AnxBudget, AnxBudgetTotal, AnxCalendar, AnxPause, AnxPlay, AnxTag, AnxUpload } from "@/components/icons";
 import { TagPopover } from "./TagPopover";
 import { BulkUploadDialog } from "./BulkUploadDialog";
 import { useTags } from "@/contexts/TagsContext";
@@ -137,23 +137,9 @@ export function CampaignBulkActions({ selectedIds, onBulkUpdate }: CampaignBulkA
 
   return (
     <>
-      {/* Active / Pause as one "Set status" menu. */}
-      <DropdownMenu {...popover("status")}>
-        <DropdownMenuTrigger asChild>
-          <BarIconButton data-write-action icon={AnxStatus} name="Set status" label="Set status" hint={hint} aria-disabled={none} className={dim} />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-44">
-          <DropdownMenuLabel className="text-2xs font-normal text-muted-foreground">Set status on {noun}</DropdownMenuLabel>
-          <DropdownMenuItem className="gap-2 text-xs" onSelect={() => applyActive(true)}>
-            <AnxPlay className="h-3.5 w-3.5 text-success" />
-            Active
-          </DropdownMenuItem>
-          <DropdownMenuItem className="gap-2 text-xs" onSelect={() => applyActive(false)}>
-            <AnxPause className="h-3.5 w-3.5 text-muted-foreground" />
-            Pause
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      {/* Every bulk action on the face: Active and Pause are their own buttons. */}
+      <BarIconButton data-write-action icon={AnxPlay} name="Active" label="Set active" hint={hint} aria-disabled={none} className={dim} onClick={() => !none && applyActive(true)} />
+      <BarIconButton data-write-action icon={AnxPause} name="Pause" label="Pause" hint={hint} aria-disabled={none} className={dim} onClick={() => !none && applyActive(false)} />
 
       {none ? (
         <BarIconButton data-write-action icon={AnxTag} name="Tag" label="Tag" hint={hint} aria-disabled className={dim} />

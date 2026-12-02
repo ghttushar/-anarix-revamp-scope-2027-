@@ -1,29 +1,29 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&display=swap');
 @import '../../../assets/styles/variables/variables.scss';
 
-// Dashboard. A cool grey canvas, white widgets with one shared anatomy, and the brand purple ($primary-color)
+// Dashboard. A cool grey canvas, white widgets with one shared anatomy, and the brand purple (hsl(var(--primary)))
 // only on things you act on. Hierarchy comes from type and spacing; colour is kept for meaning (risk, gain).
 //
 // Radius scale (kept everywhere): containers 12px (widgets, cards, modal panes 16px), controls 8px, small controls 7px,
 // tags 6px. Sizes are in px on purpose: the app's root font-size makes calc(1 * var(--np-rem)) about 10px.
 
-$ink: #1f1f27;
-$body: #3c414a;
-$muted: #5f6572;
-$faint: #858b96;
-$line: #e4e6eb;
-$hair: #eff0f3;
-$canvas: #f5f6f7;
-$rail: #f8f8f9;
-$hover: #f3f4f6;
-$tint: #f0f2fe;
-$tint-line: #d8ddfa;
-$risk: #bf2a29;
-$risk-soft: #fdeceb;
-$risk-bar: #db5b58;
+$ink: hsl(var(--foreground));
+$body: hsl(var(--text-body));
+$muted: hsl(var(--muted-foreground));
+$faint: hsl(var(--text-faint));
+$line: hsl(var(--border));
+$hair: hsl(var(--line-2));
+$canvas: hsl(var(--muted));
+$rail: hsl(var(--muted));
+$hover: hsl(var(--muted));
+$tint: hsl(var(--tint));
+$tint-line: hsl(var(--primary) / 0.14);
+$risk: hsl(var(--destructive));
+$risk-soft: hsl(var(--destructive) / 0.1);
+$risk-bar: hsl(var(--destructive));
 $gain: #13913b;
-$gain-soft: #e7f9eb;
-$gain-bar: #46b468;
+$gain-soft: hsl(var(--success) / 0.12);
+$gain-bar: hsl(var(--success));
 $display: 'Inter Tight', Inter, sans-serif;
 $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
@@ -65,15 +65,15 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   overflow: hidden;
   border: 1px solid $line;
   border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 1px 0 #eaecef, 0 8px 18px -14px rgba(24, 24, 31, 0.35);
+  background: hsl(var(--card));
+  box-shadow: 0 1px 0 hsl(var(--line-2)), 0 8px 18px -14px rgba(24, 24, 31, 0.35);
   transform-origin: top center;
 }
 
 .calMonth {
   align-self: stretch;
   padding: 4px 0 3px;
-  background: $primary-color;
+  background: hsl(var(--primary));
   color: #ffffff;
   font: 600 10.5px/1.2 Inter, sans-serif;
   letter-spacing: 0.08em;
@@ -117,7 +117,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
 // The name is the only coloured word in the line.
 .greetName {
-  color: $primary-color;
+  color: hsl(var(--primary));
 }
 
 .helloMeta {
@@ -132,7 +132,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
 .helloDate {
   padding-left: 14px;
-  border-left: 1px solid #d7dae0;
+  border-left: 1px solid hsl(var(--border));
 }
 
 .clock {
@@ -158,7 +158,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
 .clockIcon {
   margin-right: 6px;
-  color: #da9c11;
+  color: hsl(var(--warning));
 }
 
 @keyframes tick {
@@ -198,7 +198,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   &:focus-visible {
-    outline: 2px solid $primary-color;
+    outline: 2px solid hsl(var(--primary));
     outline-offset: 2px;
   }
 
@@ -209,31 +209,31 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
 .btnPrimary {
   @extend %btn;
-  border: 1px solid $primary-color;
-  background: $primary-color;
+  border: 1px solid hsl(var(--primary));
+  background: hsl(var(--primary));
   color: #ffffff;
 
   &:hover:not(:disabled) {
-    border-color: #2336cb;
-    background: #2336cb;
+    border-color: hsl(var(--primary));
+    background: hsl(var(--primary));
   }
 
   &:disabled {
-    border-color: #e9ecfc;
-    background: #e9ecfc;
-    color: #a8b1e3;
+    border-color: hsl(var(--tint));
+    background: hsl(var(--tint));
+    color: hsl(var(--primary) / 0.7);
   }
 }
 
 .btnGhost {
   @extend %btn;
-  border: 1px solid #dee1e6;
-  background: #ffffff;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
   color: $ink;
 
   &:hover:not(:disabled) {
-    border-color: #cbced4;
-    background: #fafbfc;
+    border-color: hsl(var(--input));
+    background: hsl(var(--muted) / 0.5);
   }
 }
 
@@ -254,36 +254,36 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   @extend %btnSmall;
   border: 1px solid $tint-line;
   background: $tint;
-  color: $primary-color;
+  color: hsl(var(--primary));
 
   &:disabled {
-    border-color: #e8ebf8;
-    background: #f4f5fd;
-    color: #b2bae3;
+    border-color: hsl(var(--primary) / 0.14);
+    background: hsl(var(--tint));
+    color: hsl(var(--primary) / 0.32);
   }
 
   &:hover:not(:disabled) {
-    border-color: $primary-color;
-    background: $primary-color;
+    border-color: hsl(var(--primary));
+    background: hsl(var(--primary));
     color: #ffffff;
   }
 }
 
 .btnSmallGhost {
   @extend %btnSmall;
-  border: 1px solid #dee1e6;
-  background: #ffffff;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
   color: $ink;
 
   &:hover {
-    border-color: #cbced4;
+    border-color: hsl(var(--input));
   }
 }
 
 .btnSmallDanger {
   @extend %btnSmall;
-  border: 1px solid #f6ccca;
-  background: #ffffff;
+  border: 1px solid hsl(var(--destructive) / 0.45);
+  background: hsl(var(--card));
   color: $risk;
 
   &:hover {
@@ -305,19 +305,19 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   &:disabled {
-    color: #c4c8cf;
+    color: hsl(var(--input));
     cursor: default;
   }
 
   &:focus-visible {
-    outline: 2px solid $primary-color;
+    outline: 2px solid hsl(var(--primary));
     outline-offset: 2px;
     border-radius: 3px;
   }
 }
 
 .textBtn {
-  color: $primary-color;
+  color: hsl(var(--primary));
 }
 
 .textBtnMuted {
@@ -345,7 +345,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   &:focus-visible {
-    outline: 2px solid $primary-color;
+    outline: 2px solid hsl(var(--primary));
     outline-offset: 1px;
   }
 }
@@ -402,7 +402,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   :global(.react-grid-placeholder) {
-    border: 1.5px dashed #a3a9b4;
+    border: 1.5px dashed hsl(var(--text-faint));
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.6);
     opacity: 1;
@@ -418,8 +418,8 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   z-index: 3;
   width: 12px !important;
   height: 12px !important;
-  border-right: 2px solid #a3a9b4;
-  border-bottom: 2px solid #a3a9b4;
+  border-right: 2px solid hsl(var(--text-faint));
+  border-bottom: 2px solid hsl(var(--text-faint));
   border-radius: 0 0 4px 0;
   background: none !important;
   cursor: se-resize;
@@ -451,12 +451,12 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   overflow: hidden;
   border: 1px solid $line;
   border-radius: 14px;
-  background: #ffffff;
+  background: hsl(var(--card));
   box-shadow: 0 1px 2px rgba(16, 20, 40, 0.04), 0 8px 24px -16px rgba(16, 20, 40, 0.14);
   transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
 
   &:hover {
-    border-color: #d9dce3;
+    border-color: hsl(var(--border));
     box-shadow: 0 1px 2px rgba(16, 20, 40, 0.05), 0 12px 28px -16px rgba(16, 20, 40, 0.2);
   }
 }
@@ -478,7 +478,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 30px;
   margin-top: 1px;
   border-radius: 8px;
-  background: #f4f5f6;
+  background: hsl(var(--muted));
   color: $muted;
 }
 
@@ -497,7 +497,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   width: 14px;
   height: 20px;
   border-radius: 4px;
-  color: #a3a9b4;
+  color: hsl(var(--text-faint));
   cursor: grab;
   opacity: 0;
   transition: opacity 140ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
@@ -583,7 +583,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   &:focus-visible {
-    outline: 2px solid $primary-color;
+    outline: 2px solid hsl(var(--primary));
     outline-offset: 1px;
   }
 }
@@ -626,12 +626,12 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   padding: 0 10px;
   border: 1px solid $line;
   border-radius: 8px;
-  background: #ffffff;
+  background: hsl(var(--card));
   color: $ink;
   font-size: 13px;
 
   &[aria-expanded='true'] {
-    border-color: $primary-color;
+    border-color: hsl(var(--primary));
   }
 }
 
@@ -645,7 +645,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   padding: 6px;
   border: 1px solid $line;
   border-radius: 12px;
-  background: #ffffff;
+  background: hsl(var(--card));
   box-shadow: 0 16px 36px -16px rgba(24, 24, 31, 0.3);
   font-family: Inter, sans-serif;
   animation: floatIn 140ms ease-out both;
@@ -715,11 +715,11 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   &[aria-selected='true'] {
-    color: $primary-color;
+    color: hsl(var(--primary));
     font-weight: 600;
 
     svg {
-      color: $primary-color;
+      color: hsl(var(--primary));
     }
   }
 }
@@ -739,7 +739,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   display: inline-flex;
   padding: 2px;
   border-radius: 8px;
-  background: #f0f1f3;
+  background: hsl(var(--line-2));
 }
 
 .segment {
@@ -752,14 +752,14 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   cursor: pointer;
 
   &[aria-checked='true'] {
-    background: #ffffff;
+    background: hsl(var(--card));
     color: $ink;
     font-weight: 600;
     box-shadow: 0 1px 2px rgba(24, 24, 31, 0.12);
   }
 
   &:focus-visible {
-    outline: 2px solid $primary-color;
+    outline: 2px solid hsl(var(--primary));
     outline-offset: 1px;
   }
 }
@@ -772,7 +772,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: #d5d7dc;
+  background: hsl(var(--input));
   cursor: pointer;
   transition: background-color 160ms ease-out;
 
@@ -783,13 +783,13 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: #ffffff;
+    background: hsl(var(--card));
     box-shadow: 0 1px 2px rgba(24, 24, 31, 0.2);
     transition: transform 160ms $ease;
   }
 
   &[aria-checked='true'] {
-    background: $primary-color;
+    background: hsl(var(--primary));
 
     i {
       transform: translateX(14px);
@@ -797,7 +797,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   &:focus-visible {
-    outline: 2px solid $primary-color;
+    outline: 2px solid hsl(var(--primary));
     outline-offset: 2px;
   }
 }
@@ -812,25 +812,25 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   padding: 5px 10px;
   border: 1px solid $line;
   border-radius: 7px;
-  background: #ffffff;
+  background: hsl(var(--card));
   color: $body;
   font: 500 12.5px/1.2 Inter, sans-serif;
   cursor: pointer;
   transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
 
   &:hover {
-    border-color: #cbced4;
+    border-color: hsl(var(--input));
   }
 
   &[aria-pressed='true'] {
     border-color: $tint-line;
     background: $tint;
-    color: $primary-color;
+    color: hsl(var(--primary));
     font-weight: 600;
   }
 
   &:focus-visible {
-    outline: 2px solid $primary-color;
+    outline: 2px solid hsl(var(--primary));
     outline-offset: 1px;
   }
 }
@@ -990,7 +990,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 6px;
   overflow: hidden;
   border-radius: 3px;
-  background: #f0f1f4;
+  background: hsl(var(--line-2));
 
   i {
     display: block;
@@ -1070,7 +1070,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   &:focus-visible {
-    outline: 2px solid $primary-color;
+    outline: 2px solid hsl(var(--primary));
     outline-offset: -2px;
   }
 }
@@ -1084,7 +1084,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #eff0f3;
+  background: hsl(var(--line-2));
   color: $body;
   font: 600 11px/1 $display;
   letter-spacing: 0.02em;
@@ -1098,9 +1098,9 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   place-items: center;
   width: 15px;
   height: 15px;
-  border: 1.5px solid #ffffff;
+  border: 1.5px solid hsl(var(--card));
   border-radius: 50%;
-  background: #ffffff;
+  background: hsl(var(--card));
   color: $muted;
   box-shadow: 0 0 0 1px $line;
 }
@@ -1192,7 +1192,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     padding: 6px 10px;
     border: 1px solid $line;
     border-radius: 8px;
-    background: #ffffff;
+    background: hsl(var(--card));
     color: $body;
     font-size: 12px;
 
@@ -1221,7 +1221,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border: 0;
   border-radius: 8px;
   background: none;
-  color: $primary-color;
+  color: hsl(var(--primary));
   font: 600 12.5px/1 Inter, sans-serif;
   cursor: pointer;
 
@@ -1247,7 +1247,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   gap: 6px;
   margin: 0;
   padding: 6px 8px 4px;
-  background: #ffffff;
+  background: hsl(var(--card));
   color: $ink;
   font: 600 12px/1.3 Inter, sans-serif;
 
@@ -1295,7 +1295,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   &:focus-visible {
-    outline: 2px solid $primary-color;
+    outline: 2px solid hsl(var(--primary));
     outline-offset: -2px;
   }
 }
@@ -1316,7 +1316,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     right: -13px;
     width: 9px;
     height: 1px;
-    background: #a3a9b4;
+    background: hsl(var(--text-faint));
   }
 }
 
@@ -1424,7 +1424,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: min(780px, 100%);
   overflow: hidden;
   border-radius: 16px;
-  background: #ffffff;
+  background: hsl(var(--card));
   box-shadow: 0 40px 80px -40px rgba(20, 20, 26, 0.5);
   font-family: Inter, sans-serif;
   color: $ink;
@@ -1463,12 +1463,12 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   padding: 0 11px;
   border: 1px solid $line;
   border-radius: 8px;
-  background: #ffffff;
+  background: hsl(var(--card));
   color: $faint;
   transition: border-color 150ms ease-out;
 
   &:focus-within {
-    border-color: $primary-color;
+    border-color: hsl(var(--primary));
   }
 
   input {
@@ -1537,7 +1537,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     padding: 3px 7px;
     border: 1px solid transparent;
     border-radius: 999px;
-    background: #edeef1;
+    background: hsl(var(--line-2));
     color: $muted;
     font: 600 11.5px/1 Inter, sans-serif;
     font-style: normal;
@@ -1546,15 +1546,15 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   &:hover {
-    background: #edeef1;
+    background: hsl(var(--line-2));
 
     em {
-      background: #e2e5ea;
+      background: hsl(var(--border));
     }
   }
 
   &[aria-current='page'] {
-    background: #ffffff;
+    background: hsl(var(--card));
     color: $ink;
     font-weight: 600;
     box-shadow: 0 0 0 1px $line;
@@ -1565,13 +1565,13 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
     em {
       border-color: $line;
-      background: #ffffff;
+      background: hsl(var(--card));
       color: $ink;
     }
   }
 
   &:focus-visible {
-    outline: 2px solid $primary-color;
+    outline: 2px solid hsl(var(--primary));
     outline-offset: -2px;
   }
 }
@@ -1652,11 +1652,11 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   overflow: hidden;
   border: 1px solid $line;
   border-radius: 12px;
-  background: #ffffff;
+  background: hsl(var(--card));
   transition: border-color 150ms ease-out;
 
   &:hover {
-    border-color: #d0d3d8;
+    border-color: hsl(var(--input));
   }
 }
 
@@ -1664,7 +1664,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 .cardArt {
   position: relative;
   border-bottom: 1px solid $hair;
-  background: linear-gradient(180deg, #f7f8f9 0%, $canvas 100%);
+  background: linear-gradient(180deg, hsl(var(--muted)) 0%, $canvas 100%);
 }
 
 .artSvg {
@@ -1689,29 +1689,29 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
 .artIcon {
-  fill: #eff0f3;
+  fill: hsl(var(--line-2));
 }
 
 .artLine {
-  fill: #e1e4e9;
+  fill: hsl(var(--border));
 }
 
 .artLineDark {
-  fill: #c4c8cf;
+  fill: hsl(var(--input));
 }
 
 .artFigure {
-  fill: #bbbfc7;
+  fill: hsl(var(--text-faint));
 }
 
 .artChip {
   fill: #ffffff;
-  stroke: #e0e2e7;
+  stroke: hsl(var(--border));
   stroke-width: 1;
 }
 
 .artTrack {
-  fill: #f0f1f4;
+  fill: hsl(var(--line-2));
 }
 
 .artRisk {
@@ -1731,66 +1731,66 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
 .artRiskSoftLine {
-  fill: #f2aaa8;
+  fill: hsl(var(--destructive) / 0.45);
 }
 
 .artGainSoftLine {
-  fill: #9edcb0;
+  fill: hsl(var(--success) / 0.4);
 }
 
 .artAvatar {
-  fill: #edeef1;
+  fill: hsl(var(--line-2));
 }
 
 .artNode {
   fill: #ffffff;
-  stroke: #cbced4;
+  stroke: hsl(var(--input));
   stroke-width: 1.2;
 }
 
 .artHairStroke {
-  stroke: #edeef1;
+  stroke: hsl(var(--line-2));
   stroke-width: 1;
 }
 
 .artStrip {
   fill: #ffffff;
-  stroke: #e0e2e7;
+  stroke: hsl(var(--border));
   stroke-width: 1;
 }
 
 .artLetterA {
-  fill: #e3e6fb;
+  fill: hsl(var(--primary) / 0.14);
 }
 
 .artLetterB {
-  fill: #edeef1;
+  fill: hsl(var(--line-2));
 }
 
 .artBrand {
   fill: none;
-  stroke: #606eda;
+  stroke: hsl(var(--primary));
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .artBrandFill {
-  fill: #b3bbf1;
+  fill: hsl(var(--primary) / 0.32);
 }
 
 // Each nugget's drawing sits on its own faint tint, so the cards tell apart at a glance.
-.cardArt.artTintRisk { background: linear-gradient(180deg, #f6f7f8 0%, #f8e9e8 100%); }
-.cardArt.artTintGain { background: linear-gradient(180deg, #f4f5f6 0%, #e6f6ea 100%); }
-.cardArt.artTintMail { background: linear-gradient(180deg, #f5f6f7 0%, #eaecf5 100%); }
-.cardArt.artTintAway { background: linear-gradient(180deg, #faf7ef 0%, #f5f0e2 100%); }
-.cardArt.artTintRule { background: linear-gradient(180deg, #f3f4fe 0%, #e7e9fc 100%); }
-.cardArt.artTintCompare { background: linear-gradient(180deg, #f4f5f6 0%, #e6ebf5 100%); }
-.cardArt.artTintRank { background: linear-gradient(180deg, #f5f6fc 0%, #ebebf3 100%); }
-.cardArt.artTintHealth { background: linear-gradient(180deg, #f4f5f6 0%, #e7f3ea 100%); }
-.cardArt.artTintPoor { background: linear-gradient(180deg, #f5f6f8 0%, #f7eee4 100%); }
-.cardArt.artTintOpportunity { background: linear-gradient(180deg, #eff9f4 0%, #e3f4ec 100%); }
-.cardArt.artTintKeywords { background: linear-gradient(180deg, #f5f6f8 0%, #e9edf9 100%); }
+.cardArt.artTintRisk { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--destructive) / 0.1) 100%); }
+.cardArt.artTintGain { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--success) / 0.12) 100%); }
+.cardArt.artTintMail { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--primary) / 0.14) 100%); }
+.cardArt.artTintAway { background: linear-gradient(180deg, hsl(var(--warning) / 0.12) 0%, hsl(var(--warning) / 0.12) 100%); }
+.cardArt.artTintRule { background: linear-gradient(180deg, hsl(var(--tint)) 0%, hsl(var(--primary) / 0.14) 100%); }
+.cardArt.artTintCompare { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--primary) / 0.14) 100%); }
+.cardArt.artTintRank { background: linear-gradient(180deg, hsl(var(--tint)) 0%, hsl(var(--primary) / 0.14) 100%); }
+.cardArt.artTintHealth { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--success) / 0.12) 100%); }
+.cardArt.artTintPoor { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--warning) / 0.12) 100%); }
+.cardArt.artTintOpportunity { background: linear-gradient(180deg, hsl(var(--success) / 0.12) 0%, hsl(var(--success) / 0.12) 100%); }
+.cardArt.artTintKeywords { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--primary) / 0.14) 100%); }
 
 .artRiskRing,
 .artRiskRing2,
@@ -1801,10 +1801,10 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
 .artRiskRing { stroke: $risk-bar; }
-.artRiskRing2 { stroke: #ec9390; }
-.artRiskRing3 { stroke: #f6c4c2; }
+.artRiskRing2 { stroke: hsl(var(--destructive) / 0.45); }
+.artRiskRing3 { stroke: hsl(var(--destructive) / 0.45); }
 
-.artGainArea { fill: rgba(70, 180, 104, 0.14); }
+.artGainArea { fill: hsl(var(--success) / 0.14); }
 
 .artGainLine {
   fill: none;
@@ -1820,46 +1820,46 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   stroke-width: 2;
 }
 
-.artAvatarDark { fill: #d6d9e0; }
+.artAvatarDark { fill: hsl(var(--input)); }
 
 // The unread count on the stack of messages.
-.artBadge { fill: #606eda; }
+.artBadge { fill: hsl(var(--primary)); }
 
 .artClockFace {
-  fill: #f7f8f9;
-  stroke: #e0e2e7;
+  fill: hsl(var(--muted));
+  stroke: hsl(var(--border));
   stroke-width: 1;
 }
 
 .artClockHand {
   fill: none;
-  stroke: #9aa0ab;
+  stroke: hsl(var(--text-faint));
   stroke-width: 2.4;
   stroke-linecap: round;
 }
 
-.artBrandArea { fill: rgba(96, 110, 218, 0.12); }
-.artLetterBlue { fill: #dbe2f1; }
-.artBarA { fill: #8893e4; }
-.artBarB { fill: #7a92c4; }
-.artRankFirst { fill: #e7eafc; }
-.artRankChip { fill: #f1f2f5; }
-.artRankTrack { fill: #f0f1f4; }
-.artRankBar { fill: #606eda; }
-.artRankBarSoft { fill: #b3baed; }
-.artHealthBar { fill: #46b468; }
-.artHealthMid { fill: #edb430; }
-.artHealthLow { fill: #db5b58; }
-.artPoorFirst { fill: #fadedd; }
-.artPoorBar { fill: #db5b58; }
-.artPoorBarSoft { fill: #ecaba9; }
-.artTile { fill: #f7f8f9; }
-.artOppFigure { fill: #46b468; }
-.artArrow { fill: none; stroke: #9aa0ab; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.artBrandArea { fill: hsl(var(--primary) / 0.12); }
+.artLetterBlue { fill: hsl(var(--primary) / 0.14); }
+.artBarA { fill: hsl(var(--primary) / 0.7); }
+.artBarB { fill: hsl(var(--primary)); }
+.artRankFirst { fill: hsl(var(--primary) / 0.14); }
+.artRankChip { fill: hsl(var(--muted)); }
+.artRankTrack { fill: hsl(var(--line-2)); }
+.artRankBar { fill: hsl(var(--primary)); }
+.artRankBarSoft { fill: hsl(var(--primary) / 0.32); }
+.artHealthBar { fill: hsl(var(--success)); }
+.artHealthMid { fill: hsl(var(--warning)); }
+.artHealthLow { fill: hsl(var(--destructive)); }
+.artPoorFirst { fill: hsl(var(--destructive) / 0.1); }
+.artPoorBar { fill: hsl(var(--destructive)); }
+.artPoorBarSoft { fill: hsl(var(--destructive) / 0.45); }
+.artTile { fill: hsl(var(--muted)); }
+.artOppFigure { fill: hsl(var(--success)); }
+.artArrow { fill: none; stroke: hsl(var(--text-faint)); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 
 .artDash {
   fill: none;
-  stroke: #b5b9c2;
+  stroke: hsl(var(--text-faint));
   stroke-width: 1.4;
   stroke-dasharray: 3 3;
   stroke-linecap: round;
@@ -1907,7 +1907,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   flex: none;
   align-items: center;
   gap: 4px;
-  color: $primary-color;
+  color: hsl(var(--primary));
   font-size: 12px;
   font-weight: 500;
 }
@@ -1919,7 +1919,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   padding: 4px 8px;
   border: 1px solid $line;
   border-radius: 999px;
-  background: #ffffff;
+  background: hsl(var(--card));
   font-size: 11px;
   font-weight: 600;
 }
@@ -1931,7 +1931,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   gap: 16px;
   padding: 12px 20px 12px 26px;
   border-top: 1px solid $hair;
-  background: #ffffff;
+  background: hsl(var(--card));
   color: $body;
   font-size: 13px;
 }
@@ -1982,7 +1982,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     height: 100%;
     overflow: hidden;
     border-radius: 6px;
-    background: #ffffff;
+    background: hsl(var(--card));
     box-shadow: 0 0 0 1px rgba(16, 20, 40, 0.05), 0 1px 2px rgba(16, 20, 40, 0.06);
     transition: transform 320ms $ease, box-shadow 320ms $ease;
   }
@@ -2022,7 +2022,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   width: 22px;
   height: 22px;
   border-radius: 6px;
-  background: #f4f5f6;
+  background: hsl(var(--muted));
   color: $body;
 }
 
@@ -2037,23 +2037,23 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   min-width: 0;
   height: 36px;
   padding: 0 12px;
-  border: 1px solid #d8dbe2;
+  border: 1px solid hsl(var(--border));
   border-radius: 8px;
-  background: #ffffff;
+  background: hsl(var(--card));
   color: $ink;
   font: 400 13px/1 Inter, sans-serif;
   outline: none;
 
   &::placeholder {
-    color: #7d838e;
+    color: hsl(var(--muted-foreground));
   }
 
   &:focus {
-    border-color: $primary-color;
+    border-color: hsl(var(--primary));
   }
 
   &:disabled {
-    background: #f5f6f7;
+    background: hsl(var(--muted));
     cursor: not-allowed;
   }
 }
@@ -2080,7 +2080,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   overflow: hidden;
   border: 1px solid $line;
   border-radius: 12px;
-  background: #ffffff;
+  background: hsl(var(--card));
 }
 
 // A template's layout: each widget as a labelled block at its real place and size.
@@ -2101,9 +2101,9 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     height: 100%;
     overflow: hidden;
     padding: 5px 6px;
-    border: 1px solid #dfe1e6;
+    border: 1px solid hsl(var(--border));
     border-radius: 5px;
-    background: #ffffff;
+    background: hsl(var(--card));
     color: $muted;
     font: 500 10px/1.2 Inter, sans-serif;
     font-style: normal;
@@ -2111,8 +2111,8 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
 .thumbBlank {
-  border: 1.5px dashed #d5d7dc;
-  background: #ffffff;
+  border: 1.5px dashed hsl(var(--input));
+  background: hsl(var(--card));
 }
 
 .tplInfo {
@@ -2180,9 +2180,9 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 28px;
   margin: -4px -6px;
   padding: 0 6px;
-  border: 1px solid $primary-color;
+  border: 1px solid hsl(var(--primary));
   border-radius: 6px;
-  background: #ffffff;
+  background: hsl(var(--card));
   color: $ink;
   font: 600 14px/1.3 Inter, sans-serif;
   outline: none;
@@ -2198,7 +2198,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
 @keyframes tplNew {
-  from { border-color: $primary-color; }
+  from { border-color: hsl(var(--primary)); }
   to { border-color: $line; }
 }
 
@@ -2244,7 +2244,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     border: 0;
     border-radius: 7px;
     background: none;
-    color: #c9d0fa;
+    color: hsl(var(--primary) / 0.14);
     font: 600 13px/1 Inter, sans-serif;
     cursor: pointer;
 
@@ -2276,7 +2276,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   padding: 4px;
   border: 1px solid $line;
   border-radius: 10px;
-  background: #ffffff;
+  background: hsl(var(--card));
 }
 
 .rcSides {
@@ -2327,7 +2327,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   &:focus-visible {
-    outline: 2px solid $primary-color;
+    outline: 2px solid hsl(var(--primary));
     outline-offset: 1px;
   }
 }
@@ -2382,8 +2382,8 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   width: 16px;
   height: 16px;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--c) 14%, #ffffff);
-  color: color-mix(in srgb, var(--c) 85%, #000000);
+  background: color-mix(in srgb, var(--c) 14%, hsl(var(--card)));
+  color: color-mix(in srgb, var(--c) 85%, hsl(var(--foreground)));
   font: 700 10px/1 $display;
   letter-spacing: 0;
 }
@@ -2455,15 +2455,15 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   place-items: center;
   width: 16px;
   height: 16px;
-  border: 1.5px solid #c5c8cf;
+  border: 1.5px solid hsl(var(--input));
   border-radius: 4px;
-  background: #ffffff;
+  background: hsl(var(--card));
   color: #ffffff;
   transition: background-color 120ms ease-out, border-color 120ms ease-out;
 
   &[data-on='true'] {
-    border-color: $primary-color;
-    background: $primary-color;
+    border-color: hsl(var(--primary));
+    background: hsl(var(--primary));
   }
 }
 
@@ -2504,7 +2504,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   color: $faint;
 
   &:focus-within {
-    border-color: $primary-color;
+    border-color: hsl(var(--primary));
   }
 
   input {
@@ -2552,7 +2552,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   &[aria-selected='true'] strong {
-    color: $primary-color;
+    color: hsl(var(--primary));
   }
 }
 
@@ -2592,7 +2592,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
 .rcPickTick {
   flex: none;
-  color: $primary-color;
+  color: hsl(var(--primary));
 }
 
 // Shared pieces
@@ -2649,7 +2649,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   padding: 9px 11px;
   border: 1px solid $line;
   border-radius: 8px;
-  background: #ffffff;
+  background: hsl(var(--card));
   box-shadow: 0 8px 20px -12px rgba(24, 24, 31, 0.3);
   font: 400 12px/1.3 Inter, sans-serif;
   font-variant-numeric: tabular-nums;
@@ -2835,7 +2835,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
 // The baseline bar is hatched, matching the dashed baseline line.
 .rcBarHatch {
-  background: repeating-linear-gradient(135deg, var(--c) 0 3px, color-mix(in srgb, var(--c) 45%, #ffffff) 3px 6px) !important;
+  background: repeating-linear-gradient(135deg, var(--c) 0 3px, color-mix(in srgb, var(--c) 45%, hsl(var(--card))) 3px 6px) !important;
 }
 
 .rcBarLabel {
@@ -2883,7 +2883,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   thead th {
     position: sticky;
     top: 0;
-    background: #ffffff;
+    background: hsl(var(--card));
     color: $faint;
     font-size: 11.5px;
     font-weight: 500;
@@ -3177,7 +3177,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   justify-content: space-between;
   padding: 9px 0;
   border-bottom: 1px solid $hair;
-  background: #ffffff;
+  background: hsl(var(--card));
   color: $faint;
   font: 500 11.5px/1.3 Inter, sans-serif;
 }
@@ -3235,14 +3235,14 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 6px;
   overflow: hidden;
   border-radius: 3px;
-  background: #f0f1f4;
+  background: hsl(var(--line-2));
 
   i {
     display: block;
     width: 100%;
     height: 100%;
     border-radius: 3px;
-    background: $primary-color;
+    background: hsl(var(--primary));
     opacity: 0.78;
     transform-origin: left center;
     transition: transform 320ms $ease;
@@ -3259,8 +3259,8 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 // One health bar for all the items (or the picked ones), a search to pick items, then a row per picked item that
 // opens to its details. The band colours the bar and its word only: green healthy, amber attention, red critical.
 
-$attention: #a67608;
-$attention-bar: #edb430;
+$attention: hsl(var(--warning));
+$attention-bar: hsl(var(--warning));
 
 .ih {
   display: flex;
@@ -3278,7 +3278,7 @@ $attention-bar: #edb430;
   padding: 14px;
   border: 1px solid $line;
   border-radius: 10px;
-  background: #ffffff;
+  background: hsl(var(--card));
 }
 
 .ihTotalTop {
@@ -3315,7 +3315,7 @@ $attention-bar: #edb430;
   height: 8px;
   overflow: hidden;
   border-radius: 4px;
-  background: #f0f1f4;
+  background: hsl(var(--line-2));
 
   i {
     display: block;
@@ -3354,7 +3354,7 @@ $attention-bar: #edb430;
 .ihSearch {
   flex: none;
   height: 36px;
-  background: #ffffff;
+  background: hsl(var(--card));
 }
 
 .ihResults {
@@ -3410,7 +3410,7 @@ $attention-bar: #edb430;
   list-style: none;
   border: 1px solid $line;
   border-radius: 10px;
-  background: #ffffff;
+  background: hsl(var(--card));
 }
 
 .ihItem + .ihItem {
@@ -3432,7 +3432,7 @@ $attention-bar: #edb430;
 
   &:hover { background: $rail; }
 
-  &:focus-visible { outline: 2px solid $primary-color; outline-offset: -2px; }
+  &:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: -2px; }
 }
 
 .ihItemCopy {
@@ -3536,7 +3536,7 @@ $attention-bar: #edb430;
   font: 500 12.5px/1.35 Inter, sans-serif;
   text-decoration: none;
 
-  &:hover { color: $primary-color; text-decoration: underline; }
+  &:hover { color: hsl(var(--primary)); text-decoration: underline; }
 }
 
 .ihAlertMeta,
@@ -3687,20 +3687,20 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
 
 .emptySlot {
   fill: $canvas;
-  stroke: #d9dce3;
+  stroke: hsl(var(--border));
   stroke-width: 1;
   stroke-dasharray: 4 4;
 }
 
 .emptyRingTrack {
   fill: none;
-  stroke: #f0f1f4;
+  stroke: hsl(var(--line-2));
   stroke-width: 6;
 }
 
 .emptyRing {
   fill: none;
-  stroke: #606eda;
+  stroke: hsl(var(--primary));
   stroke-width: 6;
   stroke-linecap: round;
 }
@@ -3757,7 +3757,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
   }
 
   &:focus-visible {
-    outline: 2px solid $primary-color;
+    outline: 2px solid hsl(var(--primary));
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -3780,7 +3780,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
   margin: 0;
   border: 1px solid $line;
   border-radius: 10px;
-  background: #ffffff;
+  background: hsl(var(--card));
 }
 
 .opStat {
@@ -3896,14 +3896,14 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
   align-items: center;
   align-self: flex-start;
   gap: 6px;
-  color: $primary-color;
+  color: hsl(var(--primary));
   font: 600 13px/1 Inter, sans-serif;
   text-decoration: none;
 
   &:hover { text-decoration: underline; }
 
   &:focus-visible {
-    outline: 2px solid $primary-color;
+    outline: 2px solid hsl(var(--primary));
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -3942,7 +3942,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
   padding: 14px;
   border: 1px solid $line;
   border-radius: 10px;
-  background: #ffffff;
+  background: hsl(var(--card));
 }
 
 .nkRouteHead {
@@ -4001,8 +4001,8 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
 // in any mix, with the link to the page it comes from pinned at the bottom. Colour only carries meaning: good, bad and
 // a warning, plus one quiet series palette for shares.
 
-$warn: #ad790c;
-$warn-bar: #edb430;
+$warn: hsl(var(--warning));
+$warn-bar: hsl(var(--warning));
 
 .in {
   display: flex;
@@ -4062,17 +4062,17 @@ $warn-bar: #edb430;
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: var(--seg, #bbbfc7);
+    background: var(--seg, hsl(var(--text-faint)));
     transform-origin: left;
     transition: transform 420ms $ease;
   }
 }
 
-.inSegA { --seg: #7289d5; }
-.inSegB { --seg: #6f86b8; }
-.inSegC { --seg: #4cb579; }
-.inSegD { --seg: #e9b43a; }
-.inSegN { --seg: #bbbfc7; }
+.inSegA { --seg: hsl(var(--primary)); }
+.inSegB { --seg: hsl(var(--primary)); }
+.inSegC { --seg: hsl(var(--success)); }
+.inSegD { --seg: hsl(var(--warning)); }
+.inSegN { --seg: hsl(var(--text-faint)); }
 .inSegGood { --seg: #{$gain-bar}; }
 .inSegBad { --seg: #{$risk-bar}; }
 .inSegWarn { --seg: #{$warn-bar}; }
@@ -4123,7 +4123,7 @@ $warn-bar: #edb430;
 }
 
 .inHeatOff i {
-  background: repeating-linear-gradient(135deg, #edeef1 0 3px, #f8f8f9 3px 6px) !important;
+  background: repeating-linear-gradient(135deg, hsl(var(--line-2)) 0 3px, hsl(var(--muted)) 3px 6px) !important;
 }
 
 .inHeatLegend {
@@ -4202,7 +4202,7 @@ $warn-bar: #edb430;
   overflow: hidden;
   padding: 2px 6px;
   border-radius: 6px;
-  background: #f1f2f5;
+  background: hsl(var(--muted));
   color: $muted;
   font: 600 10.5px/1.3 Inter, sans-serif;
   font-style: normal;
@@ -4230,7 +4230,7 @@ $warn-bar: #edb430;
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: #acb1bb;
+    background: hsl(var(--text-faint));
     transform-origin: left;
     transition: transform 420ms $ease;
   }
@@ -4295,7 +4295,7 @@ $warn-bar: #edb430;
   border: 1px solid $tint-line;
   border-radius: 6px;
   background: $tint;
-  color: $primary-color;
+  color: hsl(var(--primary));
   font: 600 10.5px/1 Inter, sans-serif;
   letter-spacing: 0.02em;
 }
@@ -4304,7 +4304,7 @@ $warn-bar: #edb430;
   position: absolute;
   top: 8px;
   right: 8px;
-  background: #ffffff;
+  background: hsl(var(--card));
 }
 
 .cardTitleRow {
@@ -4335,7 +4335,7 @@ $warn-bar: #edb430;
   }
 
   &:focus-visible {
-    outline: 2px solid $primary-color;
+    outline: 2px solid hsl(var(--primary));
     outline-offset: 1px;
   }
 }
@@ -4350,7 +4350,7 @@ $warn-bar: #edb430;
   padding: 14px 16px 15px;
   border: 1px solid $line;
   border-radius: 12px;
-  background: #ffffff;
+  background: hsl(var(--card));
   box-shadow: 0 14px 36px rgba(16, 20, 40, 0.14), 0 2px 6px rgba(16, 20, 40, 0.06);
   pointer-events: none;
   animation: tipIn 160ms $ease both;
@@ -4407,31 +4407,31 @@ $warn-bar: #edb430;
 // ── Library drawings for the newer nuggets ──────────────────────────────────────────────────
 // Each area has a faint tint for the card and one colour for the drawing's marks.
 
-.artGenAccent { fill: var(--art-accent, #606eda); }
-.artGenSoft { fill: var(--art-soft, #cdd2f3); }
-.artGenNode { fill: var(--art-accent, #606eda); }
-.artGaugeTrack { fill: none; stroke: #f0f1f4; stroke-width: 9; stroke-linecap: round; }
-.artGaugeFill { fill: none; stroke: var(--art-accent, #606eda); stroke-width: 9; stroke-linecap: round; }
-.artHeatOff { fill: #edeef1; }
+.artGenAccent { fill: var(--art-accent, hsl(var(--primary))); }
+.artGenSoft { fill: var(--art-soft, hsl(var(--primary) / 0.32)); }
+.artGenNode { fill: var(--art-accent, hsl(var(--primary))); }
+.artGaugeTrack { fill: none; stroke: hsl(var(--line-2)); stroke-width: 9; stroke-linecap: round; }
+.artGaugeFill { fill: none; stroke: var(--art-accent, hsl(var(--primary))); stroke-width: 9; stroke-linecap: round; }
+.artHeatOff { fill: hsl(var(--line-2)); }
 
-.artAreaSignals { --art-accent: #6f7ba8; --art-soft: #cfd4e6; }
-.artAreaRules { --art-accent: #606eda; --art-soft: #cdd2f3; }
-.artAreaAds { --art-accent: #7289d5; --art-soft: #d1daf6; }
-.artAreaCatalog { --art-accent: #5f73b0; --art-soft: #cbd2e8; }
-.artAreaInventory { --art-accent: #37b674; --art-soft: #bcead1; }
-.artAreaPricing { --art-accent: #e19e1a; --art-soft: #f7e0ad; }
-.artAreaProfit { --art-accent: #46b468; --art-soft: #bee9cb; }
-.artAreaMarket { --art-accent: #6d71b8; --art-soft: #d3d4ee; }
-.artAreaReviews { --art-accent: #ce6977; --art-soft: #f1cbd0; }
-.artAreaHealth { --art-accent: #61ad47; --art-soft: #c9ebbb; }
+.artAreaSignals { --art-accent: hsl(var(--primary)); --art-soft: hsl(var(--primary) / 0.32); }
+.artAreaRules { --art-accent: hsl(var(--primary)); --art-soft: hsl(var(--primary) / 0.32); }
+.artAreaAds { --art-accent: hsl(var(--primary)); --art-soft: hsl(var(--primary) / 0.14); }
+.artAreaCatalog { --art-accent: hsl(var(--primary)); --art-soft: hsl(var(--primary) / 0.32); }
+.artAreaInventory { --art-accent: hsl(var(--success)); --art-soft: hsl(var(--success) / 0.4); }
+.artAreaPricing { --art-accent: hsl(var(--warning)); --art-soft: hsl(var(--warning) / 0.45); }
+.artAreaProfit { --art-accent: hsl(var(--success)); --art-soft: hsl(var(--success) / 0.4); }
+.artAreaMarket { --art-accent: hsl(var(--primary)); --art-soft: hsl(var(--primary) / 0.14); }
+.artAreaReviews { --art-accent: hsl(var(--destructive)); --art-soft: hsl(var(--destructive) / 0.45); }
+.artAreaHealth { --art-accent: hsl(var(--success)); --art-soft: hsl(var(--success) / 0.4); }
 
-.cardArt.artAreaSignals { background: linear-gradient(180deg, #f5f6f7 0%, #eaecf5 100%); }
-.cardArt.artAreaRules { background: linear-gradient(180deg, #f3f4fe 0%, #e7e9fc 100%); }
-.cardArt.artAreaAds { background: linear-gradient(180deg, #f4f7fd 0%, #ebebf5 100%); }
-.cardArt.artAreaCatalog { background: linear-gradient(180deg, #f4f5f7 0%, #e8ebf5 100%); }
-.cardArt.artAreaInventory { background: linear-gradient(180deg, #eef9f3 0%, #e0f4e9 100%); }
-.cardArt.artAreaPricing { background: linear-gradient(180deg, #fdf8ec 0%, #f9f0da 100%); }
-.cardArt.artAreaProfit { background: linear-gradient(180deg, #f4f5f6 0%, #e4f6e8 100%); }
-.cardArt.artAreaMarket { background: linear-gradient(180deg, #f6f7f8 0%, #eaeaf5 100%); }
-.cardArt.artAreaReviews { background: linear-gradient(180deg, #f6f7f9 0%, #f6e8e9 100%); }
-.cardArt.artAreaHealth { background: linear-gradient(180deg, #f1fbee 0%, #e6f6df 100%); }
+.cardArt.artAreaSignals { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--primary) / 0.14) 100%); }
+.cardArt.artAreaRules { background: linear-gradient(180deg, hsl(var(--tint)) 0%, hsl(var(--primary) / 0.14) 100%); }
+.cardArt.artAreaAds { background: linear-gradient(180deg, hsl(var(--tint)) 0%, hsl(var(--primary) / 0.14) 100%); }
+.cardArt.artAreaCatalog { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--primary) / 0.14) 100%); }
+.cardArt.artAreaInventory { background: linear-gradient(180deg, hsl(var(--success) / 0.12) 0%, hsl(var(--success) / 0.12) 100%); }
+.cardArt.artAreaPricing { background: linear-gradient(180deg, hsl(var(--warning) / 0.12) 0%, hsl(var(--warning) / 0.12) 100%); }
+.cardArt.artAreaProfit { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--success) / 0.12) 100%); }
+.cardArt.artAreaMarket { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--primary) / 0.14) 100%); }
+.cardArt.artAreaReviews { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--destructive) / 0.1) 100%); }
+.cardArt.artAreaHealth { background: linear-gradient(180deg, hsl(var(--success) / 0.12) 0%, hsl(var(--success) / 0.12) 100%); }

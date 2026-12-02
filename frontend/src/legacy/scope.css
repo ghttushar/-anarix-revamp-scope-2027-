@@ -80,3 +80,7 @@
 .np-scope .np-app {
   color: hsl(var(--foreground));
 }
+
+/* Ported pages whose colours are now theme tokens (Glance, Signals): the frame follows light / dark as well. */
+.np-scope.np-themed { color: hsl(var(--foreground)); color-scheme: normal; }
+.np-page.np-themed { background-color: hsl(var(--background)); }

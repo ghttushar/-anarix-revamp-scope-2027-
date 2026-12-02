@@ -35,10 +35,10 @@ const STATUS_STYLES: Record<string, string> = {
 /** Column groups wear the Profitability moods (profit-kit.css): sales lilac, refunds rose, costs peach, profit mint. */
 const COL_TONE: Record<string, string> = {
   units: "pf-tone-lilac", gmv: "pf-tone-lilac", authSales: "pf-tone-lilac",
-  refundUnits: "pf-tone-rose", cancelledUnits: "pf-tone-rose", refundSales: "pf-tone-rose", cancelledSales: "pf-tone-rose",
+  refundUnits: "pf-tone-plum", cancelledUnits: "pf-tone-plum", refundSales: "pf-tone-plum", cancelledSales: "pf-tone-plum",
   adSpend: "pf-tone-peach", commissionProduct: "pf-tone-peach", commissionShipping: "pf-tone-peach",
   wfsFulfillmentFee: "pf-tone-peach", shippingFees: "pf-tone-peach", cogs: "pf-tone-peach", additionalFee: "pf-tone-peach",
-  netProfit: "pf-tone-mint",
+  netProfit: "pf-tone-teal",
 };
 const headTone = (id: string) => (COL_TONE[id] ? cn(COL_TONE[id], "pf-head") : undefined);
 /** Net profit reads as gain or loss; every other figure stays neutral. */

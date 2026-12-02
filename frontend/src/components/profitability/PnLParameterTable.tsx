@@ -7,6 +7,7 @@ import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
 import { PnLRow } from "@/types/profitability";
 import { cn } from "@/lib/utils";
+import { SortableTableHead, usePinning } from "@/components/tables/SortableTableHead";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -14,9 +15,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
  *  orders and units sky, and the bottom line (profit, margin) mint. */
 function toneOf(parameter: string): string | null {
   const p = parameter.toLowerCase();
-  if (p.includes("profit") || p.includes("margin")) return "pf-tone-mint";
+  if (p.includes("profit") || p.includes("margin")) return "pf-tone-teal";
   if (p.includes("cogs")) return "pf-tone-peach";
-  if (p.includes("expense")) return "pf-tone-rose";
+  if (p.includes("expense")) return "pf-tone-plum";
   if (p.includes("order") || p.includes("unit")) return "pf-tone-sky";
   if (p.includes("sales")) return "pf-tone-lilac";
   return null;
@@ -69,6 +70,11 @@ export function PnLParameterTable({ data, weeks, showDeltas = false }: PnLParame
   const expandAll = () => setExpandedRows(new Set(allExpandableIds));
   const collapseAll = () => setExpandedRows(new Set());
 
+  // A P&L statement reads top to bottom in a fixed order (sales → costs → profit, parents over children), so rows
+  // aren't sortable; the period and Total columns can be pinned.
+  const { pinnedColumns, handlePinToggle, ps, pc } = usePinning([...weeks, "total"]);
+  const pin = (field: string, className?: string, isHeader = false) => ({ style: ps(field), className: cn(className, pc(field, isHeader)) });
+
   const allExpanded = allExpandableIds.length > 0 && allExpandableIds.every((id) => expandedRows.has(id));
 
   const renderRow = (row: PnLRow, isCurrency: boolean = true, inherited: string | null = null, childIndex = 0) => {
@@ -108,7 +114,7 @@ export function PnLParameterTable({ data, weeks, showDeltas = false }: PnLParame
             </div>
           </TableCell>
           {weeks.map((week) => (
-            <TableCell key={week} className="text-right text-sm">
+            <TableCell key={week} {...pin(week, "text-right text-sm")}>
               <div className="flex items-center justify-end gap-1">
                 <span className={fig(row.weeklyValues[week])}>{formatValue(row.weeklyValues[week], isCurrency)}</span>
                 {showDeltas && row.weeklyValues[week] !== null && (
@@ -117,7 +123,7 @@ export function PnLParameterTable({ data, weeks, showDeltas = false }: PnLParame
               </div>
             </TableCell>
           ))}
-          <TableCell className="text-right font-medium text-sm">
+          <TableCell {...pin("total", "text-right font-medium text-sm")}>
             <div className="flex items-center justify-end gap-1">
               <span className={cn(fig(row.total), filled && !bottomLine && "pf-text")}>{formatValue(row.total, isCurrency)}</span>
               {showDeltas && row.total !== null && (
@@ -158,11 +164,11 @@ export function PnLParameterTable({ data, weeks, showDeltas = false }: PnLParame
                 </div>
               </TableHead>
               {weeks.map((week) => (
-                <TableHead key={week} className="pf-tone-lilac pf-head sticky top-0 z-10 bg-card text-right min-w-[100px] text-xs">
+                <SortableTableHead key={week} field={week} pinnedColumns={pinnedColumns} onPinToggle={handlePinToggle} align="right" {...pin(week, "pf-tone-lilac pf-head bg-card text-right min-w-[100px] text-xs", true)}>
                   {week}
-                </TableHead>
+                </SortableTableHead>
               ))}
-              <TableHead className="pf-tone-mint pf-head sticky top-0 z-10 bg-card text-right min-w-[120px] font-semibold text-xs">Total</TableHead>
+              <SortableTableHead field="total" pinnedColumns={pinnedColumns} onPinToggle={handlePinToggle} align="right" {...pin("total", "pf-tone-teal pf-head bg-card text-right min-w-[120px] font-semibold text-xs", true)}>Total</SortableTableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

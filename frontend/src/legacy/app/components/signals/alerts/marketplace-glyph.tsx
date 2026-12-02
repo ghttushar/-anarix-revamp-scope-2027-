@@ -3,7 +3,7 @@ import type { MpBrand, PrototypeAlert } from '@legacy/constants/signals/prototyp
 import { HoverTip } from './hover-tip';
 
 const BRAND: Record<MpBrand, { bg: string; fg: string }> = {
-  amazon: { bg: '#FF9900', fg: '#FFFFFF' },
+  amazon: { bg: '#FF9900', fg: 'hsl(var(--card))' },
   walmart: { bg: '#0071CE', fg: '#FFC220' },
 };
 
@@ -25,7 +25,7 @@ export function Badge({ brand, size, style }: { brand: MpBrand; size: number; st
       style={{
         width: size, height: size, borderRadius: '50%', background: BRAND[brand].bg,
         display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none',
-        boxShadow: '0 0 0 1.5px #ffffff',
+        boxShadow: '0 0 0 1.5px hsl(var(--card))',
         ...style,
       }}
     >

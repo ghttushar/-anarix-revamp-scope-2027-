@@ -26,6 +26,8 @@ import { UploadDialog } from "@/components/advertising/UploadDialog";
 import { cn } from "@/lib/utils";
 import { Check as CheckIcon, Loader2 } from "lucide-react";
 import { GlideTooltipGroup } from "@/components/motion/GlideTooltip";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { EASE } from "@/lib/motion";
 import { MagnifyDock } from "@/components/motion/MagnifyDock";
 import { MorphButton } from "@/components/motion/MorphButton";
 import { RollingNumber } from "@/components/motion/RollingNumber";
@@ -69,6 +71,8 @@ interface DataTableToolbarProps {
   filterFields?: string[];
   /** A segmented switch before the search (Products | Orders, State | Product). */
   view?: { value: string; onChange: (value: string) => void; items: SegmentItem<string>[] };
+  /** Sits in the toolbar's top-left corner, before everything else (e.g. an EdgeRailTabs view switcher). */
+  leading?: ReactNode;
   /** The one labelled button (Create campaign, Add keyword…). */
   primaryAction?: TablePrimaryAction;
   /** The page puts its search somewhere else (the page bar), so the toolbar shows none. */
@@ -136,6 +140,7 @@ export function DataTableToolbar({
   showViewToggle = false,
   filterFields = [],
   view,
+  leading,
   primaryAction,
   selection,
   editActions,
@@ -160,10 +165,36 @@ export function DataTableToolbar({
   const [uploadOpen, setUploadOpen] = useState(false);
   const [editConfirmOpen, setEditConfirmOpen] = useState(false);
   const [sortPopoverOpen, setSortPopoverOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
+  // The Filter tool's two faces: hovering it (with filters applied) peeks a small sub-menu of what's applied;
+  // clicking opens the full editor. Applied filters never sit on the table itself.
+  const [filterMode, setFilterMode] = useState<"peek" | "edit">("edit");
+  const peekTimer = useRef<number>();
+  const openPeek = () => {
+    window.clearTimeout(peekTimer.current);
+    if (activeFilters.length === 0 || (filterOpen && filterMode === "edit")) return;
+    peekTimer.current = window.setTimeout(() => {
+      setFilterMode("peek");
+      setFilterOpen(true);
+    }, 120);
+  };
+  const closePeek = () => {
+    window.clearTimeout(peekTimer.current);
+    if (filterMode !== "peek") return;
+    peekTimer.current = window.setTimeout(() => setFilterOpen(false), 180);
+  };
+  useEffect(() => () => window.clearTimeout(peekTimer.current), []);
 
   const handleOpenFilter = () => {
+    window.clearTimeout(peekTimer.current);
     setDraftFilters(activeFilters.length > 0 ? [...activeFilters] : [{ id: crypto.randomUUID(), field: filterFields[0] || "", operator: "is", value: "" }]);
+    setFilterMode("edit");
     setFilterOpen(true);
+  };
+  const removeApplied = (id: string) => {
+    const next = activeFilters.filter((f) => f.id !== id);
+    onFiltersChange?.(next);
+    if (next.length === 0) setFilterOpen(false);
   };
 
   const addFilterRule = () => {
@@ -294,7 +325,8 @@ export function DataTableToolbar({
           The primary (Create / Add / Save) has exactly one home on every table: the far left, away from the table tools.
           The icon actions keep this order on every table; a table only switches them on or off. */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          {leading}
           {primaryWithReason}
           {editing ? (
             <>
@@ -326,19 +358,39 @@ export function DataTableToolbar({
         </div>
 
         <div className="flex shrink-0 items-center gap-0.5" data-tb-actions>
+          {/* Edit mode: the bulk actions slide out of the tool dock's left edge, as an extension of the toolbar. */}
+          <AnimatePresence initial={false}>
+            {editing && (
+              <motion.div
+                key="bulk"
+                data-tb-bulk
+                className="flex items-center overflow-hidden"
+                initial={reduceMotion ? { opacity: 0 } : { width: 0 }}
+                animate={reduceMotion ? { opacity: 1 } : { width: "auto" }}
+                exit={reduceMotion ? { opacity: 0 } : { width: 0 }}
+                transition={{ duration: 0.55, ease: EASE }}
+              >
+                {/* Like a drawer: the whole strip slides out from behind the dock (clipped by the opening), rather
+                    than fading in place. */}
+                <motion.div
+                  className="flex shrink-0 items-center gap-0.5 whitespace-nowrap pr-1"
+                  initial={reduceMotion ? false : { x: "100%" }}
+                  animate={{ x: 0 }}
+                  exit={reduceMotion ? undefined : { x: "100%" }}
+                  transition={{ duration: 0.55, ease: EASE }}
+                >
+                  <span className="mr-1 pl-1 text-2xs font-medium uppercase tracking-wider text-faint">Bulk actions</span>
+                  <GlideTooltipGroup className="flex items-center gap-0.5" side="top">
+                    {editActions}
+                  </GlideTooltipGroup>
+                  <BarDivider className="ml-1 mr-0.5" />
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
           {(() => {
-            const editToggle = showViewToggle && onViewModeChange && (
-              <BarIconButton
-                key="edit"
-                data-write-action
-                icon={Pencil}
-                label={viewMode === "edit" ? "Save & exit edit mode" : "Edit table"}
-                active={viewMode === "edit"}
-                tone="danger"
-                onClick={handleEditToggle}
-              />
-            );
-            const groups: ReactNode[][] = editing ? [[editToggle], [<div key="bulk" className="flex items-center gap-0.5" data-tb-bulk>{editActions}</div>]] : [
+            // The same tools in view and edit mode; edit mode only adds the bulk actions on the left.
+            const groups: ReactNode[][] = [
               [
                 showViewToggle && onViewModeChange && (
                   <BarIconButton
@@ -399,7 +451,7 @@ export function DataTableToolbar({
                   </Popover>
                 ),
                 filterFields.length > 0 && (
-                  <Popover key="filter" open={filterOpen} onOpenChange={setFilterOpen}>
+                  <Popover key="filter" open={filterOpen} onOpenChange={(o) => { setFilterOpen(o); if (!o) setFilterMode("edit"); }}>
                     <PopoverTrigger asChild>
                       <BarIconButton
                         icon={Filter}
@@ -407,9 +459,59 @@ export function DataTableToolbar({
                         hint={activeFilters.length > 0 ? `${activeFilters.length} applied` : undefined}
                         active={activeFilters.length > 0}
                         badge={activeFilters.length}
-                        onClick={handleOpenFilter}
+                        onClick={(e) => {
+                          // a click while peeking moves on to the editor instead of closing
+                          if (filterOpen && filterMode === "peek") e.preventDefault();
+                          handleOpenFilter();
+                        }}
+                        onPointerEnter={openPeek}
+                        onPointerLeave={closePeek}
                       />
                     </PopoverTrigger>
+                    {filterMode === "peek" ? (
+                      <PopoverContent
+                        align="end"
+                        sideOffset={6}
+                        className="w-[280px] p-1"
+                        onOpenAutoFocus={(e) => e.preventDefault()}
+                        onPointerEnter={openPeek}
+                        onPointerLeave={closePeek}
+                      >
+                        <p className="flex items-baseline justify-between px-2 pb-1 pt-1.5 text-2xs font-medium uppercase tracking-wider text-faint">
+                          <span>{activeFilters.length} filter{activeFilters.length === 1 ? "" : "s"} applied</span>
+                          <button onClick={clearAllFilters} className="normal-case tracking-normal text-muted-foreground hover:text-foreground">
+                            Clear all
+                          </button>
+                        </p>
+                        <ul>
+                          {activeFilters.map((f) => (
+                            <li key={f.id} className="group/filter flex items-center gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-hover">
+                              <span className="min-w-0 flex-1 truncate">
+                                <span className="font-medium text-foreground">{f.field}</span>{" "}
+                                <span className="text-muted-foreground">{f.operator}</span>{" "}
+                                <span className="text-foreground">{f.value}</span>
+                              </span>
+                              <button
+                                onClick={() => removeApplied(f.id)}
+                                aria-label={`Remove filter ${f.field} ${f.operator} ${f.value}`}
+                                className="shrink-0 rounded p-0.5 text-muted-foreground opacity-60 hover:bg-control hover:text-foreground group-hover/filter:opacity-100"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="mt-1 border-t border-border pt-1">
+                          <button
+                            onClick={handleOpenFilter}
+                            className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs text-primary hover:bg-hover"
+                          >
+                            <Pencil className="h-3 w-3" />
+                            Edit filters
+                          </button>
+                        </div>
+                      </PopoverContent>
+                    ) : (
                     <PopoverContent align="end" className="w-[520px] max-w-[92vw] p-3 space-y-2">
                 <p className="text-xs font-medium text-foreground">Filters</p>
                 <div className="space-y-1.5">
@@ -450,6 +552,7 @@ export function DataTableToolbar({
                   </div>
                 </div>
               </PopoverContent>
+                    )}
                   </Popover>
                 ),
                 columns.length > 0 && onColumnToggle && (
@@ -550,24 +653,7 @@ export function DataTableToolbar({
         </div>
       </div>
 
-      {/* Active Filters Display */}
-      {activeFilters.length > 0 && !filterOpen && (
-        <div className="flex flex-wrap items-center gap-1.5 py-1.5">
-          {activeFilters.map((filter) => (
-            <Badge key={filter.id} variant="outline" className="gap-1 pr-1 text-2xs h-6 bg-muted/70 border-border">
-              <span className="font-medium text-foreground">{filter.field}:</span>
-              <span className="text-muted-foreground">{filter.operator}</span>
-              <span className="text-foreground">{filter.value}</span>
-              <button onClick={() => onFiltersChange?.(activeFilters.filter((f) => f.id !== filter.id))} className="ml-0.5 rounded-full p-0.5 hover:bg-muted-foreground/20 cursor-pointer">
-                <X className="h-2.5 w-2.5" />
-              </button>
-            </Badge>
-          ))}
-          <button onClick={clearAllFilters} className="text-2xs text-muted-foreground hover:text-foreground cursor-pointer">
-            Clear all
-          </button>
-        </div>
-      )}
+      {/* Applied filters live in the Filter tool: its badge counts them and hovering it lists them (no row on the table). */}
 
       {/* Upload Dialog */}
       <UploadDialog
@@ -613,9 +699,10 @@ function ToolbarSearch({ value, onChange, hint }: { value: string; onChange: (v:
     if (open) inputRef.current?.focus();
   }, [open]);
   const label = hint && hint !== "Search..." ? hint.replace(/(\.\.\.|…)$/, "") : "Search";
-  if (!open) return <BarIconButton icon={Search} name="Search" label={label} hint="Click to search" onClick={() => setOpen(true)} />;
+  // Search always shows a solid outline, closed or open.
+  if (!open) return <BarIconButton icon={Search} name="Search" label={label} hint="Click to search" onClick={() => setOpen(true)} className="border border-[hsl(var(--control-border))]" />;
   return (
-    <div className="relative h-[var(--k-control-h)] w-60 shrink-0 overflow-hidden rounded-md bg-field animate-in fade-in-0 slide-in-from-left-1 duration-200">
+    <div className="relative h-[var(--k-control-h)] w-60 shrink-0 overflow-hidden rounded-md border border-[hsl(var(--control-border))] bg-field animate-in fade-in-0 slide-in-from-left-1 duration-200 focus-within:border-primary/50">
       <Search
         aria-hidden
         className={cn("pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground transition-opacity", open ? "opacity-100" : "opacity-0")}

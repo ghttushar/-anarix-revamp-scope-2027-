@@ -38,7 +38,7 @@ export function RegionStatsPanel({ region, dateRange }: RegionStatsPanelProps) {
 
       {/* Key Metrics */}
       <div className="pf-stagger mb-4 grid grid-cols-2 gap-3">
-        <div className="pf-tone-mint pf-bar pf-lift rounded-lg border border-border bg-card p-3">
+        <div className="pf-tone-teal pf-bar pf-lift rounded-lg border border-border bg-card p-3">
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">Sales</p>
           <p className="mt-1 text-xl font-semibold text-foreground"><Count value={region.sales} format={formatCurrency} /></p>
         </div>
@@ -50,7 +50,7 @@ export function RegionStatsPanel({ region, dateRange }: RegionStatsPanelProps) {
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">Orders</p>
           <p className="mt-1 text-xl font-semibold text-foreground"><Count value={region.orders} format={(v) => formatNumber(Math.round(v))} /></p>
         </div>
-        <div className="pf-tone-rose pf-bar pf-lift rounded-lg border border-border bg-card p-3">
+        <div className="pf-tone-plum pf-bar pf-lift rounded-lg border border-border bg-card p-3">
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">Total Expenses</p>
           <p className="mt-1 text-xl font-semibold text-foreground"><Count value={region.amazonFees} format={formatCurrency} /></p>
         </div>

@@ -7,13 +7,7 @@ function CountUpValue({ value, format }: { value: number; format: string }) {
   const shown = useCountUp(value);
   return <>{formatValue(shown, format)}</>;
 }
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { MetricPicker } from "./MetricPicker";
 
 interface KPIItem {
   label: string;
@@ -27,6 +21,10 @@ interface AvailableMetric {
   key: string;
   label: string;
   format: "currency" | "number" | "percentage" | "decimal";
+  /** Current value, shown beside the metric in the picker. */
+  value?: number;
+  /** A few recent points for the picker's tiny trend line. */
+  spark?: number[];
 }
 
 interface InlineKPIStripProps {
@@ -43,6 +41,7 @@ function formatValue(value: number, format: string): string {
     case "currency":
       if (value >= 1000000) return `$${(value / 1000000).toFixed(1)}M`;
       if (value >= 100000) return `$${(value / 1000).toFixed(0)}K`;
+      if (value < 100) return `$${value.toFixed(2)}`; // small money (CPC) keeps its cents
       return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value);
     case "percentage":
       return `${value.toFixed(2)}%`;
@@ -76,14 +75,16 @@ function calculateDelta(current: number, previous: number): number {
 }
 
 
-/** KPI accents map onto the Profitability moods (profit-kit.css): a 3px side bar, nothing louder (colour dots belong to charts only). */
+/** KPI accents map onto the calm moods (profit-kit.css): a 3px side bar, nothing louder (colour dots belong to charts
+ *  only). Never red or green: those mean profit and loss, and a KPI card isn't a P&L. */
 const accentTones: Record<string, string> = {
   primary: "pf-tone-lilac",
-  success: "pf-tone-mint",
+  success: "pf-tone-teal",
   warning: "pf-tone-peach",
-  destructive: "pf-tone-rose",
+  destructive: "pf-tone-plum",
   accent: "pf-tone-sky",
 };
+const keyOf = (metrics: AvailableMetric[] | undefined, label: string) => metrics?.find((m) => m.label === label)?.key;
 
 export function InlineKPIStrip({ items, availableMetrics, onMetricChange, variant = "cards" }: InlineKPIStripProps) {
   const isSwappable = !!(availableMetrics && onMetricChange);
@@ -102,36 +103,45 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
 
         const cardContent = (
           <div
+            data-kpi-card
             style={{ ["--pf-i" as string]: index }}
             className={cn(
               "flex flex-1 flex-col gap-0.5 min-w-0",
               tone,
               zone ? "px-4 py-3" : "pf-bar pf-rise bg-card px-3 py-2.5 first:rounded-l-md last:rounded-r-md",
-              isSwappable && "cursor-pointer hover:bg-hover transition-colors"
             )}
           >
             <div className="flex items-center justify-between">
               {isSwappable ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button className="flex items-center gap-1 text-2xs font-medium uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
-                      
-                      {item.label}
-                      <ChevronDown className="h-2.5 w-2.5" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="max-h-[240px] overflow-auto">
-                    {availableMetrics!.map((metric) => (
-                      <DropdownMenuItem
-                        key={metric.key}
-                        onClick={() => onMetricChange!(index, metric.key)}
-                        className="text-xs cursor-pointer"
-                      >
-                        {metric.label}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <MetricPicker
+                  current={keyOf(availableMetrics, item.label) ?? ""}
+                  metrics={availableMetrics!.map((m) => ({
+                    key: m.key,
+                    label: m.label,
+                    value: m.value === undefined ? undefined : formatValue(m.value, m.format),
+                  }))}
+                  shownOn={Object.fromEntries(
+                    items.flatMap((it, j) => {
+                      const k = keyOf(availableMetrics, it.label);
+                      return k && j !== index ? [[k, j + 1]] : [];
+                    }),
+                  )}
+                  onPick={(key) => {
+                    // Already on another card: swap the two, so no metric ever shows twice.
+                    const other = items.findIndex((it, j) => j !== index && keyOf(availableMetrics, it.label) === key);
+                    const mine = keyOf(availableMetrics, item.label);
+                    onMetricChange!(index, key);
+                    if (other >= 0 && mine) onMetricChange!(other, mine);
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="-mx-1 flex items-center gap-1 rounded px-1 text-2xs font-medium uppercase tracking-wider text-muted-foreground transition-colors hover:bg-hover hover:text-foreground data-[state=open]:bg-selected data-[state=open]:text-foreground"
+                  >
+                    {item.label}
+                    <ChevronDown className="h-2.5 w-2.5" />
+                  </button>
+                </MetricPicker>
               ) : (
                 <span className="flex items-center gap-1 text-2xs font-medium uppercase tracking-wider text-muted-foreground">
                   
@@ -146,7 +156,7 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
               <div
                 className={cn(
                   "flex items-center gap-0.5 text-2xs font-medium tabular-nums shrink-0",
-                  isNeutral ? "text-muted-foreground" : isPositive ? "text-success" : "text-destructive"
+                  isNeutral ? "text-muted-foreground" : "text-foreground/70"
                 )}
               >
                 {isNeutral ? (
@@ -164,15 +174,6 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
             </span>
           </div>
         );
-
-        if (isSwappable) {
-          return (
-            <Tooltip key={`${item.label}-${index}`}>
-              <TooltipTrigger asChild>{cardContent}</TooltipTrigger>
-              <TooltipContent>Click to change metric</TooltipContent>
-            </Tooltip>
-          );
-        }
 
         return <div key={`${item.label}-${index}`} className="flex flex-1 min-w-0">{cardContent}</div>;
       })}

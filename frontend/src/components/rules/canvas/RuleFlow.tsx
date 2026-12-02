@@ -13,8 +13,8 @@ const BLOCKS: { key: BlockKey; eyebrow: string; title: string; tone: string; ico
   { key: "when", eyebrow: "When", title: "Runs", tone: "pf-tone-sky", icon: <AnxSchedule className="h-3.5 w-3.5" />, empty: "Tell Aan how often it should run" },
   { key: "scope", eyebrow: "For", title: "Looks at", tone: "pf-tone-lilac", icon: <AnxTargeting className="h-3.5 w-3.5" />, empty: "Which keywords, targets or campaigns" },
   { key: "if", eyebrow: "If", title: "Conditions", tone: "pf-tone-peach", icon: <AnxFilter className="h-3.5 w-3.5" />, empty: "Waiting for a condition — e.g. ACOS over 35%" },
-  { key: "then", eyebrow: "Then", title: "Actions", tone: "pf-tone-mint", icon: <AnxRun className="h-3.5 w-3.5" />, empty: "Waiting for an action — e.g. lower the bid 10%" },
-  { key: "guard", eyebrow: "Limits", title: "Limits", tone: "pf-tone-rose", icon: <ShieldCheck className="h-3.5 w-3.5" />, empty: "Optional — e.g. never below $0.20", optional: true },
+  { key: "then", eyebrow: "Then", title: "Actions", tone: "pf-tone-teal", icon: <AnxRun className="h-3.5 w-3.5" />, empty: "Waiting for an action — e.g. lower the bid 10%" },
+  { key: "guard", eyebrow: "Limits", title: "Limits", tone: "pf-tone-plum", icon: <ShieldCheck className="h-3.5 w-3.5" />, empty: "Optional — e.g. never below $0.20", optional: true },
 ];
 
 function Lines({ block, draft }: { block: BlockKey; draft: RuleDraft }) {

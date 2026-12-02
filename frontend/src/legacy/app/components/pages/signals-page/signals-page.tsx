@@ -429,9 +429,9 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ position: 'relative' }}>
             <button className={styles.dateRangeBtn} onClick={() => setAccountFilterOpen(!accountFilterOpen)}>
-              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 3h12l-4.5 5.5V13l-3-1.5V8.5L2 3z" stroke="#2235c4" strokeWidth="1.4" strokeLinejoin="round" /></svg>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 3h12l-4.5 5.5V13l-3-1.5V8.5L2 3z" stroke="hsl(var(--primary))" strokeWidth="1.4" strokeLinejoin="round" /></svg>
               {accountFilterLabel}
-              <CaretDown size={9} color="#2235c4" weight="bold" />
+              <CaretDown size={9} color="hsl(var(--primary))" weight="bold" />
             </button>
             {accountFilterOpen && (
               <AccountFilterDropdown
@@ -447,9 +447,9 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
           </span>
           <span style={{ position: 'relative' }}>
             <button className={styles.dateRangeBtn} onClick={() => setCalendarOpen(!calendarOpen)}>
-              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10.5" rx="1.5" stroke="#2235c4" strokeWidth="1.4" /><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" stroke="#2235c4" strokeWidth="1.4" strokeLinecap="round" /></svg>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10.5" rx="1.5" stroke="hsl(var(--primary))" strokeWidth="1.4" /><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" stroke="hsl(var(--primary))" strokeWidth="1.4" strokeLinecap="round" /></svg>
               {rangeLabel}
-              <CaretDown size={9} color="#2235c4" weight="bold" />
+              <CaretDown size={9} color="hsl(var(--primary))" weight="bold" />
             </button>
             {calendarOpen && (
               <CalendarPopover

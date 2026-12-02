@@ -61,8 +61,8 @@ export function KPICard({
   const TrendIcon = trend === "up" ? TrendingUp : trend === "down" ? TrendingDown : Minus;
   
   const trendColorClass = 
-    trend === "up" ? "text-success" : 
-    trend === "down" ? "text-destructive" : 
+    trend === "up" ? "text-foreground/70" : 
+    trend === "down" ? "text-foreground/70" : 
     "text-muted-foreground";
 
   return (

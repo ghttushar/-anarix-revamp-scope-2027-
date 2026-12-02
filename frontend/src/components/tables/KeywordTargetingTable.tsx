@@ -24,7 +24,7 @@ const matchTypeColors: Record<string, string> = {
   phrase: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
 };
 
-const PINNABLE = ["adGroupName", "campaignName", "minBid", "maxBid", "bid", "impressions", "clicks", "ctr", "adUnits", "cvr", "cpc", "adSpend"];
+const PINNABLE = ["matchType", "adGroupName", "campaignName", "minBid", "maxBid", "bid", "impressions", "clicks", "ctr", "adUnits", "cvr", "cpc", "adSpend"];
 const FIXED_OFFSET = 296;
 
 export function KeywordTargetingTable({ searchQuery = "", showDeltas = false }: KeywordTargetingTableProps) {
@@ -76,9 +76,9 @@ export function KeywordTargetingTable({ searchQuery = "", showDeltas = false }: 
         <Table>
           <TableHeader>
             <TableRow className="bg-card hover:bg-card">
-              <TableHead className="w-24 sticky left-0 z-10 bg-card">Status</TableHead>
+              <SortableTableHead field="status" {...sp} isFixed className="w-24 sticky left-0 z-10 bg-card">Status</SortableTableHead>
               <SortableTableHead field="keyword" {...sp} isFixed className="min-w-[200px] sticky left-[96px] z-10 bg-card">Keyword</SortableTableHead>
-              <TableHead className="w-24">Match Type</TableHead>
+              <SortableTableHead field="matchType" {...sp} className={cn("w-24", pc("matchType", true))} style={ps("matchType")}>Match Type</SortableTableHead>
               <SortableTableHead field="adGroupName" {...sp} className={cn("min-w-[150px]", pc("adGroupName", true))} style={ps("adGroupName")}>Ad Group</SortableTableHead>
               <SortableTableHead field="campaignName" {...sp} className={cn("min-w-[180px]", pc("campaignName", true))} style={ps("campaignName")}>Campaign</SortableTableHead>
               <TableHead className="text-center">Bid Auto</TableHead>
@@ -99,7 +99,7 @@ export function KeywordTargetingTable({ searchQuery = "", showDeltas = false }: 
               <TableRow key={keyword.id} className="group cursor-pointer hover:bg-hover transition-colors">
                 <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors"><StatusBadge status={keyword.status} /></TableCell>
                 <TableCell className="font-medium text-foreground sticky left-[96px] z-10 bg-card group-hover:bg-hover transition-colors">{keyword.keyword}</TableCell>
-                <TableCell><Badge variant="outline" className={cn("text-xs uppercase", matchTypeColors[keyword.matchType])}>{keyword.matchType}</Badge></TableCell>
+                <TableCell style={ps("matchType")} className={cn(pc("matchType"))}><Badge variant="outline" className={cn("text-xs uppercase", matchTypeColors[keyword.matchType])}>{keyword.matchType}</Badge></TableCell>
                 <TableCell style={ps("adGroupName")} className={cn("text-foreground", pc("adGroupName"))}>{keyword.adGroupName}</TableCell>
                 <TableCell style={ps("campaignName")} className={cn(pc("campaignName"))}>
                   <div className="flex items-center gap-2">

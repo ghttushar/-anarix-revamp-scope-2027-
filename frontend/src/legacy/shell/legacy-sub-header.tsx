@@ -77,7 +77,7 @@ export function LegacySubHeader() {
   return (
     <div
       className={styles.subHeader}
-      style={{ marginTop: 'calc(-0.2 * var(--np-rem))', height: 'auto', width: '100%', transition: 'width 0.2s ease-in', backgroundColor: '#f5f6f8' }}
+      style={{ marginTop: 'calc(-0.2 * var(--np-rem))', height: 'auto', width: '100%', transition: 'width 0.2s ease-in', backgroundColor: 'hsl(var(--background))' }}
       data-test="sub-header"
     >
       <div className={styles.subHeaderContent}>
@@ -219,7 +219,7 @@ function LegacyDateRangeChip({
           fontWeight: 400,
           fontSize: 'calc(1.2 * var(--np-rem))',
           marginBottom: 'calc(0.2 * var(--np-rem))',
-          color: item.disabled ? '#bbbbbb' : 'initial',
+          color: item.disabled ? 'hsl(var(--text-faint))' : 'hsl(var(--muted-foreground))',
         }}
       >
         Date Range

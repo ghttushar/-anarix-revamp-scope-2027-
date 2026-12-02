@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { SortableTableHead } from "@/components/tables/SortableTableHead";
+import { useTableSortPin } from "@/components/tables/sortRows";
 import { X, Download, ChevronDown, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -36,6 +38,7 @@ interface AanArtifactViewerProps {
 export function AanArtifactViewer({ artifact, onClose }: AanArtifactViewerProps) {
   const [currentVersion, setCurrentVersion] = useState(1);
   const [editInput, setEditInput] = useState("");
+  const campaignTable = useTableSortPin(["name", "impressions", "clicks", "spend", "sales", "roas"]);
   const versions = [1, 2, 3]; // Mock versions
 
   const handleEditSubmit = () => {
@@ -137,23 +140,23 @@ export function AanArtifactViewer({ artifact, onClose }: AanArtifactViewerProps)
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-card">
-                        <TableHead className="font-semibold">Campaign</TableHead>
-                        <TableHead className="text-right font-semibold">Impr</TableHead>
-                        <TableHead className="text-right font-semibold">Clicks</TableHead>
-                        <TableHead className="text-right font-semibold">Spend</TableHead>
-                        <TableHead className="text-right font-semibold">Sales</TableHead>
-                        <TableHead className="text-right font-semibold">ROAS</TableHead>
+                        <SortableTableHead field="name" {...campaignTable.sp} {...campaignTable.pin("name", "font-semibold", true)}>Campaign</SortableTableHead>
+                        <SortableTableHead field="impressions" {...campaignTable.sp} align="right" {...campaignTable.pin("impressions", "text-right font-semibold", true)}>Impr</SortableTableHead>
+                        <SortableTableHead field="clicks" {...campaignTable.sp} align="right" {...campaignTable.pin("clicks", "text-right font-semibold", true)}>Clicks</SortableTableHead>
+                        <SortableTableHead field="spend" {...campaignTable.sp} align="right" {...campaignTable.pin("spend", "text-right font-semibold", true)}>Spend</SortableTableHead>
+                        <SortableTableHead field="sales" {...campaignTable.sp} align="right" {...campaignTable.pin("sales", "text-right font-semibold", true)}>Sales</SortableTableHead>
+                        <SortableTableHead field="roas" {...campaignTable.sp} align="right" {...campaignTable.pin("roas", "text-right font-semibold", true)}>ROAS</SortableTableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {mockCampaignData.map((campaign, idx) => (
-                        <TableRow key={idx}>
-                          <TableCell className="font-medium">{campaign.name}</TableCell>
-                          <TableCell className="text-right text-muted-foreground">{campaign.impressions}</TableCell>
-                          <TableCell className="text-right text-muted-foreground">{campaign.clicks}</TableCell>
-                          <TableCell className="text-right">{campaign.spend}</TableCell>
-                          <TableCell className="text-right">{campaign.sales}</TableCell>
-                          <TableCell className="text-right font-semibold text-primary">{campaign.roas}</TableCell>
+                      {campaignTable.sort(mockCampaignData).map((campaign) => (
+                        <TableRow key={campaign.name} className="group">
+                          <TableCell {...campaignTable.pin("name", "font-medium")}>{campaign.name}</TableCell>
+                          <TableCell {...campaignTable.pin("impressions", "text-right text-muted-foreground")}>{campaign.impressions}</TableCell>
+                          <TableCell {...campaignTable.pin("clicks", "text-right text-muted-foreground")}>{campaign.clicks}</TableCell>
+                          <TableCell {...campaignTable.pin("spend", "text-right")}>{campaign.spend}</TableCell>
+                          <TableCell {...campaignTable.pin("sales", "text-right")}>{campaign.sales}</TableCell>
+                          <TableCell {...campaignTable.pin("roas", "text-right font-semibold text-primary")}>{campaign.roas}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>

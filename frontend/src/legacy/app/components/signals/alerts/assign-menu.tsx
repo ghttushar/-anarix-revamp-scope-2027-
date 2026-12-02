@@ -24,8 +24,8 @@ export function initials(name: string): string {
 /** `vivid` is the saturated-blue treatment used for the "currently assigned" avatar on the Alerts row; the default muted tone stays for the assign lists/popups. */
 export function Avatar({ name, size = 24, vivid = false }: { name: string; size?: number; vivid?: boolean }) {
   const isJiva = name.includes('Aan');
-  const bg = isJiva ? '#eff1fd' : vivid ? '#2f52ed' : '#eceef1';
-  const fg = isJiva ? '#2235c4' : vivid ? '#ffffff' : '#5c626e';
+  const bg = isJiva ? 'hsl(var(--tint))' : vivid ? 'hsl(var(--primary))' : 'hsl(var(--line-2))';
+  const fg = isJiva ? 'hsl(var(--primary))' : vivid ? 'hsl(var(--card))' : 'hsl(var(--muted-foreground))';
   return (
     <span
       style={{
@@ -34,10 +34,10 @@ export function Avatar({ name, size = 24, vivid = false }: { name: string; size?
         background: bg,
         color: fg,
         font: `700 ${Math.round(size * 0.42)}px/1 Inter,sans-serif`,
-        boxShadow: vivid ? '0 0 0 1.5px #ffffff' : undefined,
+        boxShadow: vivid ? '0 0 0 1.5px hsl(var(--card))' : undefined,
       }}
     >
-      {isJiva ? <SparkleIcon size={Math.round(size * 0.5)} color="#2235c4" /> : initials(name)}
+      {isJiva ? <SparkleIcon size={Math.round(size * 0.5)} color="hsl(var(--primary))" /> : initials(name)}
     </span>
   );
 }
@@ -62,16 +62,16 @@ export function AssignDropdownList({ assignees, onSelect }: { assignees: Assigne
             key={a.id}
             onClick={(e) => { e.stopPropagation(); onSelect(a); }}
             style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '8px 10px', borderRadius: 6, cursor: 'pointer', transition: 'background 120ms ease-out' }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = '#f4f6fd')}
+            onMouseEnter={(e) => (e.currentTarget.style.background = 'hsl(var(--tint))')}
             onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
           >
             <Avatar name={a.name} size={20} />
-            <span style={{ font: '500 12px/1 Inter,sans-serif', color: '#3d424b' }}>{a.name}</span>
-            <span style={{ marginLeft: 'auto', font: '400 10px/1 Inter,sans-serif', color: '#9a9fa8' }}>{a.role}</span>
+            <span style={{ font: '500 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{a.name}</span>
+            <span style={{ marginLeft: 'auto', font: '400 10px/1 Inter,sans-serif', color: 'hsl(var(--text-faint))' }}>{a.role}</span>
           </div>
         ))}
         {filtered.length === 0 && (
-          <div style={{ padding: '10px', textAlign: 'center', font: '400 11px/1.5 Inter,sans-serif', color: '#9a9fa8' }}>No matches</div>
+          <div style={{ padding: '10px', textAlign: 'center', font: '400 11px/1.5 Inter,sans-serif', color: 'hsl(var(--text-faint))' }}>No matches</div>
         )}
       </div>
     </>
@@ -95,15 +95,15 @@ export function AssignPopupModal({ assignees, variant = 'overlay', onSelect, onC
     <div
       className={variant === 'overlay' ? motion.overlayIn : undefined}
       style={variant === 'inline'
-        ? { flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: '#ffffff', border: '1px solid #e6e8ec', borderRadius: 10, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
-        : { width: 480, maxHeight: '78vh', background: '#ffffff', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 24px 60px rgba(20, 22, 33, .28)' }}
+        ? { flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
+        : { width: 480, maxHeight: '78vh', background: 'hsl(var(--card))', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 24px 60px rgba(20, 22, 33, .28)' }}
       onClick={(e) => e.stopPropagation()}
     >
-      <div style={{ padding: '16px 20px', borderBottom: '1px solid #e6e8ec', flex: 'none' }}>
+      <div style={{ padding: '16px 20px', borderBottom: '1px solid hsl(var(--border))', flex: 'none' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {variant === 'inline' && <span onClick={onClose} className={motion.pressable} style={{ display: 'flex', cursor: 'pointer' }}><BackArrowIcon size={14} /></span>}
-          <span style={{ font: '700 15px/1 Inter,sans-serif', color: '#23232d' }}>Assign to</span>
-          <span style={{ font: '400 12px/1 Inter,sans-serif', color: '#6b6f78' }}>{assignees.length} people</span>
+          <span style={{ font: '700 15px/1 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>Assign to</span>
+          <span style={{ font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{assignees.length} people</span>
           {variant === 'overlay' && <span onClick={onClose} className={motion.pressable} style={{ display: 'flex', marginLeft: 'auto', cursor: 'pointer', padding: '0 4px' }}><CloseIcon size={13} /></span>}
         </div>
         <SearchField size="fill" className="mt-3" autoFocus value={q} onChange={setQ} placeholder="Search people or role…" />
@@ -114,18 +114,18 @@ export function AssignPopupModal({ assignees, variant = 'overlay', onSelect, onC
             key={a.id}
             onClick={() => onSelect(a)}
             style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '10px 12px', borderRadius: 8, cursor: 'pointer', transition: 'background 120ms ease-out' }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = '#f4f6fd')}
+            onMouseEnter={(e) => (e.currentTarget.style.background = 'hsl(var(--tint))')}
             onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
           >
             <Avatar name={a.name} size={30} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ font: '600 12.5px/1.3 Inter,sans-serif', color: '#23232d' }}>{a.name}</div>
-              <div style={{ font: '400 11px/1.4 Inter,sans-serif', color: '#6b6f78' }}>{a.role}</div>
+              <div style={{ font: '600 12.5px/1.3 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>{a.name}</div>
+              <div style={{ font: '400 11px/1.4 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{a.role}</div>
             </div>
           </div>
         ))}
         {filtered.length === 0 && (
-          <div style={{ padding: '30px 20px', textAlign: 'center', font: '400 12px/1.6 Inter,sans-serif', color: '#6b6f78' }}>No one matches “{q}”.</div>
+          <div style={{ padding: '30px 20px', textAlign: 'center', font: '400 12px/1.6 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>No one matches “{q}”.</div>
         )}
       </div>
     </div>

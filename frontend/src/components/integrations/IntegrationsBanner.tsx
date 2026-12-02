@@ -10,9 +10,5 @@ export type { BannerConnect };
  * (onConnect); elsewhere they open Integrations with that panel already open.
  */
 export function IntegrationsBanner({ onConnect, className }: { onConnect?: (kind: BannerConnect) => void; className?: string }) {
-  return (
-    <div className={cn("np-scope", className)}>
-      <DashboardBanner onConnect={onConnect} />
-    </div>
-  );
+  return <DashboardBanner onConnect={onConnect} wrapperClassName={cn("np-scope", className)} />;
 }

@@ -8,7 +8,7 @@ import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { SortableTableHead } from "@/components/tables/SortableTableHead";
+import { SortableTableHead, usePinning } from "@/components/tables/SortableTableHead";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { Button } from "@/components/ui/button";
 import { RunDetailDialog } from "@/components/rules/RunDetailDialog";
@@ -16,7 +16,8 @@ import { HistoryEmpty, StatusPill, TriggerMark, downloadCsv } from "@/components
 import { formatDuration, ruleTypes, runsFor, type RuleRun } from "@/data/mockRuleHistory";
 import { cn } from "@/lib/utils";
 
-type SortField = "executedAt" | "status" | "processed" | "actioned";
+type SortField = "executedAt" | "status" | "trigger" | "processed" | "actioned" | "durationMs";
+const PINNABLE: SortField[] = ["executedAt", "status", "trigger", "processed", "actioned", "durationMs"];
 const STATUS_ORDER = { failed: 0, partial: 1, success: 2 } as const;
 
 const STATUS_OPTIONS = [
@@ -65,7 +66,8 @@ export default function RulesHistory() {
     const dir = sortDirection === "asc" ? 1 : -1;
     const val = (r: RuleRun) =>
       sortField === "executedAt" ? r.executedAt.getTime() : sortField === "status" ? STATUS_ORDER[r.status] : r[sortField];
-    return [...list].sort((a, b) => (val(a) - val(b)) * dir);
+    if (sortField === "trigger") return [...list].sort((a, b) => a.trigger.localeCompare(b.trigger) * dir);
+    return [...list].sort((a, b) => ((val(a) as number) - (val(b) as number)) * dir);
   }, [allRuns, range, status, trigger, sortField, sortDirection]);
 
   const filtered = status !== "all" || trigger !== "all";
@@ -85,7 +87,10 @@ export default function RulesHistory() {
     }
     setPage(1);
   };
-  const sp = { sortField, sortDirection, onSort };
+  const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(PINNABLE);
+  const sp = { sortField, sortDirection, onSort, pinnedColumns, onPinToggle: handlePinToggle };
+  /** Pinned column: sticky style + opaque background (header or body). */
+  const pin = (field: SortField, className?: string, isHeader = false) => ({ style: ps(field), className: cn(className, pc(field, isHeader)) });
 
   const switchType = (id: string) => {
     setTypeId(id);
@@ -158,12 +163,12 @@ export default function RulesHistory() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <SortableTableHead field="executedAt" {...sp} className="min-w-[180px]">Run date &amp; time</SortableTableHead>
-                    <SortableTableHead field="status" {...sp}>Status</SortableTableHead>
-                    <TableHead>Trigger</TableHead>
-                    <SortableTableHead field="processed" {...sp} align="right" className="text-right">Entities processed</SortableTableHead>
-                    <SortableTableHead field="actioned" {...sp} align="right" className="text-right">Entities actioned</SortableTableHead>
-                    <TableHead className="text-right">Duration</TableHead>
+                    <SortableTableHead field="executedAt" {...sp} {...pin("executedAt", "min-w-[180px]", true)}>Run date &amp; time</SortableTableHead>
+                    <SortableTableHead field="status" {...sp} {...pin("status", undefined, true)}>Status</SortableTableHead>
+                    <SortableTableHead field="trigger" {...sp} {...pin("trigger", undefined, true)}>Trigger</SortableTableHead>
+                    <SortableTableHead field="processed" {...sp} align="right" {...pin("processed", "text-right", true)}>Entities processed</SortableTableHead>
+                    <SortableTableHead field="actioned" {...sp} align="right" {...pin("actioned", "text-right", true)}>Entities actioned</SortableTableHead>
+                    <SortableTableHead field="durationMs" {...sp} align="right" {...pin("durationMs", "text-right", true)}>Duration</SortableTableHead>
                     <TableHead className="w-[120px] text-right">
                       <span className="sr-only">Details</span>
                     </TableHead>
@@ -172,19 +177,19 @@ export default function RulesHistory() {
                 <TableBody>
                   {pageRuns.map((r) => (
                     <TableRow key={r.id} className="group cursor-pointer" onClick={() => setOpenRun(r)}>
-                      <TableCell>
+                      <TableCell {...pin("executedAt")}>
                         <span className="font-medium text-foreground">{format(r.executedAt, "dd MMM yyyy")}</span>
                         <span className="ml-1.5 text-muted-foreground">{format(r.executedAt, "HH:mm")}</span>
                       </TableCell>
-                      <TableCell><StatusPill status={r.status} /></TableCell>
-                      <TableCell><TriggerMark trigger={r.trigger} /></TableCell>
-                      <TableCell className="text-right tabular-nums">{r.processed.toLocaleString()}</TableCell>
-                      <TableCell className="text-right tabular-nums">
+                      <TableCell {...pin("status")}><StatusPill status={r.status} /></TableCell>
+                      <TableCell {...pin("trigger")}><TriggerMark trigger={r.trigger} /></TableCell>
+                      <TableCell {...pin("processed", "text-right tabular-nums")}>{r.processed.toLocaleString()}</TableCell>
+                      <TableCell {...pin("actioned", "text-right tabular-nums")}>
                         <span className={cn("font-medium", r.actioned > 0 ? "text-success" : "text-muted-foreground")}>{r.actioned.toLocaleString()}</span>
                         <span className="ml-1 text-2xs text-faint">of {r.processed.toLocaleString()}</span>
                         {r.failed > 0 && <span className="ml-1.5 text-2xs text-destructive">· {r.failed} failed</span>}
                       </TableCell>
-                      <TableCell className="text-right tabular-nums text-muted-foreground">{formatDuration(r.durationMs)}</TableCell>
+                      <TableCell {...pin("durationMs", "text-right tabular-nums text-muted-foreground")}>{formatDuration(r.durationMs)}</TableCell>
                       <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                         <Button variant="outline" size="xs" className="gap-1" onClick={() => setOpenRun(r)} aria-label="View run details">
                           View details

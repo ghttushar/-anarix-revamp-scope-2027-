@@ -24,7 +24,7 @@ const matchTypeColors: Record<string, string> = {
   phrase: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
 };
 
-const PINNABLE = ["keyword", "adGroupName", "campaignName", "impressions", "clicks", "ctr", "adUnits", "cvr", "cpc", "adSpend", "adSales", "roas", "acos"];
+const PINNABLE = ["matchType", "keyword", "adGroupName", "campaignName", "impressions", "clicks", "ctr", "adUnits", "cvr", "cpc", "adSpend", "adSales", "roas", "acos"];
 const FIXED_OFFSET = 240;
 
 export function SearchTermsTable({ searchQuery = "", showDeltas = false }: SearchTermsTableProps) {
@@ -90,7 +90,7 @@ export function SearchTermsTable({ searchQuery = "", showDeltas = false }: Searc
               </TableHead>
               <SortableTableHead field="searchTerm" {...sp} isFixed className="min-w-[200px] sticky left-[40px] z-10 bg-card">Search Term</SortableTableHead>
               <SortableTableHead field="keyword" {...sp} className={cn("min-w-[150px]", pc("keyword", true))} style={ps("keyword")}>Keyword</SortableTableHead>
-              <TableHead className="w-24">Match Type</TableHead>
+              <SortableTableHead field="matchType" {...sp} className={cn("w-24", pc("matchType", true))} style={ps("matchType")}>Match Type</SortableTableHead>
               <SortableTableHead field="adGroupName" {...sp} className={cn("min-w-[150px]", pc("adGroupName", true))} style={ps("adGroupName")}>Ad Group</SortableTableHead>
               <SortableTableHead field="campaignName" {...sp} className={cn("min-w-[180px]", pc("campaignName", true))} style={ps("campaignName")}>Campaign</SortableTableHead>
               <SortableTableHead field="impressions" {...sp} className={cn("text-right", pc("impressions", true))} style={ps("impressions")} align="right">Impressions</SortableTableHead>
@@ -113,7 +113,7 @@ export function SearchTermsTable({ searchQuery = "", showDeltas = false }: Searc
                 </TableCell>
                 <TableCell className="font-medium text-foreground sticky left-[40px] z-10 bg-card group-hover:bg-hover transition-colors">{term.searchTerm}</TableCell>
                 <TableCell style={ps("keyword")} className={cn("text-foreground", pc("keyword"))}>{term.keyword}</TableCell>
-                <TableCell><Badge variant="outline" className={cn("text-xs uppercase", matchTypeColors[term.matchType])}>{term.matchType}</Badge></TableCell>
+                <TableCell style={ps("matchType")} className={cn(pc("matchType"))}><Badge variant="outline" className={cn("text-xs uppercase", matchTypeColors[term.matchType])}>{term.matchType}</Badge></TableCell>
                 <TableCell style={ps("adGroupName")} className={cn("text-foreground", pc("adGroupName"))}>{term.adGroupName}</TableCell>
                 <TableCell style={ps("campaignName")} className={cn(pc("campaignName"))}>
                   {(() => {

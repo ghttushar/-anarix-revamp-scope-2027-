@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
-import { useAccounts, ConnectedAccount } from "@/contexts/AccountContext";
+import { useAccounts, ConnectedAccount, storesOf } from "@/contexts/AccountContext";
 import { Marketplace } from "@/contexts/MarketplaceContext";
 import { NavLink } from "react-router-dom";
 import { Plus } from "lucide-react";
@@ -96,7 +96,10 @@ export function MarketplaceHoverPopup({
               )}
             >
               <StatusDot status={acc.status} />
-              <span className="truncate">{acc.merchantName}</span>
+              <span className="min-w-0 flex-1 truncate">{acc.merchantName}</span>
+              {storesOf(acc).length > 1 && (
+                <span className="shrink-0 text-2xs font-normal text-muted-foreground">{storesOf(acc).length} stores</span>
+              )}
             </button>
           ))
         ) : (

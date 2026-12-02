@@ -21,7 +21,7 @@ interface PnLSection {
 }
 
 /** Breakdown sections in the Profitability moods: revenue lilac, cost of goods peach, expenses rose. */
-const SECTION_TONE: Record<string, string> = { revenue: "pf-tone-lilac", cogs: "pf-tone-peach", expenses: "pf-tone-rose" };
+const SECTION_TONE: Record<string, string> = { revenue: "pf-tone-lilac", cogs: "pf-tone-peach", expenses: "pf-tone-plum" };
 
 export function ProductDetailPanel({ product, isOpen, onClose }: ProductDetailPanelProps) {
   const { formatCurrency: fmt } = useCurrency();
@@ -110,7 +110,7 @@ export function ProductDetailPanel({ product, isOpen, onClose }: ProductDetailPa
       <ScrollArea className="flex-1 min-h-0">
         <div className="space-y-5 p-4">
           {/* Net Profit Hero + Sparkline */}
-          <div className={cn(product.netProfit < 0 ? "pf-tone-rose" : "pf-tone-mint", "pf-bar pf-rise overflow-hidden rounded-lg border border-border bg-card p-3")}>
+          <div className={cn(product.netProfit < 0 ? "pf-tone-plum" : "pf-tone-teal", "pf-bar pf-rise overflow-hidden rounded-lg border border-border bg-card p-3")}>
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-2xs text-muted-foreground font-medium">What this product keeps</div>
@@ -186,7 +186,7 @@ export function ProductDetailPanel({ product, isOpen, onClose }: ProductDetailPa
               })}
 
               {/* Net Profit total row */}
-              <div className={cn(product.netProfit < 0 ? "pf-tone-rose" : "pf-tone-mint", "pf-bar flex items-center justify-between rounded-md bg-card px-3 py-2 border border-border mt-2")}>
+              <div className={cn(product.netProfit < 0 ? "pf-tone-plum" : "pf-tone-teal", "pf-bar flex items-center justify-between rounded-md bg-card px-3 py-2 border border-border mt-2")}>
                 <span className="text-sm font-semibold text-foreground">Net Profit</span>
                 <span className={cn("text-sm font-bold", product.netProfit >= 0 ? "text-success" : "text-destructive")}>
                   {fmt(product.netProfit)}

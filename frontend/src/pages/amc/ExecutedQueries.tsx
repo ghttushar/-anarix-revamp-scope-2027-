@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { SortableTableHead } from "@/components/tables/SortableTableHead";
+import { useTableSortPin } from "@/components/tables/sortRows";
 import { mockExecutedQueries } from "@/data/mockAMC";
 import { Loader2 } from "lucide-react";
 import { toast } from "@/lib/toast";
@@ -25,9 +27,15 @@ const breadcrumbItems = [
 export default function AMCExecutedQueries() {
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filtered = mockExecutedQueries.filter((eq) =>
+  const t = useTableSortPin(["queryName", "status", "executionTime", "resultsCount", "executedAt"]);
+  const matches = mockExecutedQueries.filter((eq) =>
     eq.queryName.toLowerCase().includes(searchQuery.toLowerCase())
   );
+  const filtered = t.sort(matches, (r, f) => {
+    if (f !== "executionTime") return (r as unknown as Record<string, unknown>)[f];
+    const m = /(?:(\d+)m)?\s*(?:(\d+)s)?/.exec(r.executionTime);
+    return m && (m[1] || m[2]) ? Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0) : null;
+  });
 
   return (
     <AppLayout>
@@ -46,26 +54,26 @@ export default function AMCExecutedQueries() {
           <Table>
             <TableHeader>
               <TableRow className="bg-card hover:bg-card">
-                <TableHead>Query Name</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Execution Time</TableHead>
-                <TableHead>Results</TableHead>
-                <TableHead>Executed At</TableHead>
+                <SortableTableHead field="queryName" {...t.sp} {...t.pin("queryName", undefined, true)}>Query Name</SortableTableHead>
+                <SortableTableHead field="status" {...t.sp} {...t.pin("status", undefined, true)}>Status</SortableTableHead>
+                <SortableTableHead field="executionTime" {...t.sp} {...t.pin("executionTime", undefined, true)}>Execution Time</SortableTableHead>
+                <SortableTableHead field="resultsCount" {...t.sp} {...t.pin("resultsCount", undefined, true)}>Results</SortableTableHead>
+                <SortableTableHead field="executedAt" {...t.sp} {...t.pin("executedAt", undefined, true)}>Executed At</SortableTableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filtered.map(eq => (
-                <TableRow key={eq.id}>
-                  <TableCell className="font-medium">{eq.queryName}</TableCell>
-                  <TableCell>
+                <TableRow key={eq.id} className="group">
+                  <TableCell {...t.pin("queryName", "font-medium")}>{eq.queryName}</TableCell>
+                  <TableCell {...t.pin("status")}>
                     <Badge className={statusColors[eq.status]}>
                       {eq.status === "running" && <Loader2 className="h-3 w-3 mr-1 animate-spin" />}
                       {eq.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">{eq.executionTime}</TableCell>
-                  <TableCell>{eq.resultsCount > 0 ? eq.resultsCount.toLocaleString() : "—"}</TableCell>
-                  <TableCell className="text-muted-foreground">{eq.executedAt}</TableCell>
+                  <TableCell {...t.pin("executionTime", "text-muted-foreground")}>{eq.executionTime}</TableCell>
+                  <TableCell {...t.pin("resultsCount")}>{eq.resultsCount > 0 ? eq.resultsCount.toLocaleString() : "—"}</TableCell>
+                  <TableCell {...t.pin("executedAt", "text-muted-foreground")}>{eq.executedAt}</TableCell>
                 </TableRow>
               ))}
               {filtered.length === 0 && (

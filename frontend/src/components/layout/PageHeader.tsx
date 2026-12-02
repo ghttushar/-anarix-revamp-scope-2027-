@@ -1,5 +1,4 @@
-import { ReactNode } from "react";
-import { cn } from "@/lib/utils";
+import { ReactNode, useEffect } from "react";
 
 interface PageHeaderProps {
   title: string;
@@ -9,16 +8,20 @@ interface PageHeaderProps {
   actions?: ReactNode;
 }
 
-export function PageHeader({ title, accent, subtitle, actions }: PageHeaderProps) {
-  return (
-    <div className="flex items-center justify-between gap-4">
-      <div>
-        <h1 className={cn("font-heading text-2xl font-semibold text-foreground", accent && "pf-rise")}>
-          {accent ? `${title} ${accent}` : title}
-        </h1>
-        {subtitle && <p className={cn("mt-0.5 text-sm text-muted-foreground", accent && "pf-rise")} style={accent ? { ["--pf-i" as string]: 1 } : undefined}>{subtitle}</p>}
-      </div>
-      {actions && <div className="flex items-center gap-3">{actions}</div>}
-    </div>
-  );
+/**
+ * Pages carry no visible heading: the breadcrumb in the page bar already says where you are. The title still names the
+ * browser tab, and any page actions render as a right-aligned row. With no actions, nothing renders at all.
+ */
+export function PageHeader({ title, accent, actions }: PageHeaderProps) {
+  const name = accent ? `${title} ${accent}` : title;
+  useEffect(() => {
+    const prev = document.title;
+    document.title = `${name} · Anarix`;
+    return () => {
+      document.title = prev;
+    };
+  }, [name]);
+
+  if (!actions) return null;
+  return <div className="flex items-center justify-end gap-3">{actions}</div>;
 }

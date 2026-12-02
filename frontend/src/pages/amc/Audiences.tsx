@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { SortableTableHead } from "@/components/tables/SortableTableHead";
+import { useTableSortPin } from "@/components/tables/sortRows";
 import { mockAudiences } from "@/data/mockAMC";
 import { toast } from "@/lib/toast";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
@@ -24,10 +26,12 @@ const breadcrumbItems = [
 export default function AMCAudiences() {
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filtered = mockAudiences.filter((a) =>
+  const t = useTableSortPin(["name", "size", "source", "createdAt", "status"]);
+  const matches = mockAudiences.filter((a) =>
     a.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     a.source.toLowerCase().includes(searchQuery.toLowerCase())
   );
+  const filtered = t.sort(matches);
 
   return (
     <AppLayout>
@@ -46,21 +50,21 @@ export default function AMCAudiences() {
           <Table>
             <TableHeader>
               <TableRow className="bg-card hover:bg-card">
-                <TableHead>Audience Name</TableHead>
-                <TableHead>Size</TableHead>
-                <TableHead>Source Query</TableHead>
-                <TableHead>Created</TableHead>
-                <TableHead>Status</TableHead>
+                <SortableTableHead field="name" {...t.sp} {...t.pin("name", undefined, true)}>Audience Name</SortableTableHead>
+                <SortableTableHead field="size" {...t.sp} {...t.pin("size", undefined, true)}>Size</SortableTableHead>
+                <SortableTableHead field="source" {...t.sp} {...t.pin("source", undefined, true)}>Source Query</SortableTableHead>
+                <SortableTableHead field="createdAt" {...t.sp} {...t.pin("createdAt", undefined, true)}>Created</SortableTableHead>
+                <SortableTableHead field="status" {...t.sp} {...t.pin("status", undefined, true)}>Status</SortableTableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filtered.map(a => (
-                <TableRow key={a.id}>
-                  <TableCell className="font-medium">{a.name}</TableCell>
-                  <TableCell>{a.size.toLocaleString()}</TableCell>
-                  <TableCell className="text-muted-foreground">{a.source}</TableCell>
-                  <TableCell className="text-muted-foreground">{a.createdAt}</TableCell>
-                  <TableCell><Badge className={statusColors[a.status]}>{a.status}</Badge></TableCell>
+                <TableRow key={a.id} className="group">
+                  <TableCell {...t.pin("name", "font-medium")}>{a.name}</TableCell>
+                  <TableCell {...t.pin("size")}>{a.size.toLocaleString()}</TableCell>
+                  <TableCell {...t.pin("source", "text-muted-foreground")}>{a.source}</TableCell>
+                  <TableCell {...t.pin("createdAt", "text-muted-foreground")}>{a.createdAt}</TableCell>
+                  <TableCell {...t.pin("status")}><Badge className={statusColors[a.status]}>{a.status}</Badge></TableCell>
                 </TableRow>
               ))}
               {filtered.length === 0 && (

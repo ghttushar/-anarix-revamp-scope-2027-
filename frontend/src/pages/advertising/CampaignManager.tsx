@@ -166,6 +166,19 @@ const AVAILABLE_METRICS = [
   { key: "cpc", label: "CPC", format: "currency" as const },
 ];
 
+/** Figures for every metric the KPI picker offers (current, previous period). */
+const METRIC_FIGURES: Record<string, { value: number; previousValue: number }> = {
+  ...Object.fromEntries(mockKPIData.map((k) => [k.label, { value: k.value, previousValue: k.previousValue }])),
+  Clicks: { value: 18432, previousValue: 16910 },
+  "Ad Orders": { value: 1104, previousValue: 1012 },
+  ACOS: { value: 22.12, previousValue: 22.29 },
+  CTR: { value: 1.48, previousValue: 1.54 },
+  CPC: { value: 0.46, previousValue: 0.43 },
+};
+const PICKER_METRICS = AVAILABLE_METRICS.map((m) => ({
+  ...m,
+  value: METRIC_FIGURES[m.label]?.value,
+}));
 
 const breadcrumbItems = [
   { label: "Advertising", href: "/advertising/campaigns" },
@@ -217,13 +230,15 @@ function CampaignManagerInner() {
   const discardEdits = () => { discardDrafts(); setSelectedIds(new Set()); setEdited(new Set()); };
   const { formatCurrency } = useCurrency();
 
-  const kpiItems = mockKPIData
-    .filter((kpi) => selectedKPIs.includes(kpi.label))
+  // Cards follow the chosen order, and any metric in the picker can go on a card (not only the first five).
+  const kpiItems = selectedKPIs
+    .map((label) => METRIC_FIGURES[label] && { label, ...METRIC_FIGURES[label] })
+    .filter(Boolean)
     .map((kpi, index) => ({
-      label: kpi.label,
-      value: kpi.value,
-      previousValue: kpi.previousValue,
-      format: kpi.format as "currency" | "number" | "percentage" | "decimal",
+      label: kpi!.label,
+      value: kpi!.value,
+      previousValue: kpi!.previousValue,
+      format: (AVAILABLE_METRICS.find((m) => m.label === kpi!.label)?.format ?? "number") as "currency" | "number" | "percentage" | "decimal",
       accentColor: index === 0 ? "primary" : index === 1 ? "success" : index === 2 ? "accent" : index === 3 ? "warning" : "destructive",
     }));
 
@@ -317,7 +332,7 @@ function CampaignManagerInner() {
             search={{ value: searchQuery, onChange: setSearchQuery, placeholder: `Search ${(tabs.find((t) => t.value === activeTab)?.label ?? "").toLowerCase()}…` }}
           />
 
-          <InlineKPIStrip items={kpiItems} availableMetrics={AVAILABLE_METRICS} onMetricChange={handleKPISwap} />
+          <InlineKPIStrip items={kpiItems} availableMetrics={PICKER_METRICS} onMetricChange={handleKPISwap} />
           <PerformanceChart
             data={mockChartData}
             showImpact={showImpact}
@@ -335,7 +350,11 @@ function CampaignManagerInner() {
                 adSpend: "Ad Spend", adSales: "Ad Sales", roas: "ROAS",
                 impressions: "Impressions", clicks: "Clicks", ctr: "CTR", cpc: "CPC", acos: "ACOS",
               };
-              setSelectedKPIs(next.map((k) => keyToLabel[k] || k));
+              // The chart's lines lead the cards, but the strip keeps its five cards: the rest fill in from before.
+              setSelectedKPIs((prev) => {
+                const lead = Array.from(new Set(next.map((k) => keyToLabel[k] || k)));
+                return [...lead, ...prev.filter((l) => !lead.includes(l))].slice(0, Math.max(5, lead.length));
+              });
             }}
           />
           <UnderlineTabs tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as TabValue)} />

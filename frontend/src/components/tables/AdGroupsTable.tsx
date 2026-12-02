@@ -70,7 +70,7 @@ export function AdGroupsTable({ searchQuery = "", showDeltas = false, onRowClick
         <Table>
           <TableHeader>
             <TableRow className="bg-card hover:bg-card">
-              <TableHead className="w-24 sticky left-0 z-10 bg-card">Status</TableHead>
+              <SortableTableHead field="status" {...sp} isFixed className="w-24 sticky left-0 z-10 bg-card">Status</SortableTableHead>
               <SortableTableHead field="name" {...sp} isFixed className="min-w-[200px] sticky left-[96px] z-10 bg-card">Ad Group</SortableTableHead>
               <SortableTableHead field="campaignName" {...sp} className={cn("min-w-[200px]", pc("campaignName", true))} style={ps("campaignName")}>Campaign</SortableTableHead>
               <TableHead className="text-center">Bid Auto</TableHead>

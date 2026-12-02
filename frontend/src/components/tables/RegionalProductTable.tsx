@@ -7,7 +7,8 @@ import { profitabilityProducts } from "@/data/mockProfitability";
 import { cn } from "@/lib/utils";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { TablePagination } from "@/components/tables/TablePagination";
-import { SortableTableHead, sortData, usePinning } from "@/components/tables/SortableTableHead";
+import { SortableTableHead, getSortHandler, usePinning } from "@/components/tables/SortableTableHead";
+import { sortRows } from "@/components/tables/sortRows";
 
 interface RegionalProductTableProps {
   searchValue?: string;
@@ -39,6 +40,10 @@ export function RegionalProductTable({ searchValue = "", showDeltas = false, sor
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(PINNABLE, FIXED_OFFSET);
+  // Header sort wins; the sort props are the fallback.
+  const [sortField, setSortField] = useState<string | null>(null);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+  const handleSort = getSortHandler(sortField, setSortField, sortDirection, setSortDirection);
 
   const allProducts = regionAssignments.flatMap((ra) =>
     ra.products.map((p) => ({ ...p, regionName: ra.region, regionFlag: ra.flag }))
@@ -50,7 +55,12 @@ export function RegionalProductTable({ searchValue = "", showDeltas = false, sor
     p.sku.toLowerCase().includes(searchValue.toLowerCase())
   );
 
-  const sorted = sortData(filtered, externalSortField, externalSortDirection);
+  const sorted = sortRows(
+    filtered,
+    sortField ?? externalSortField,
+    sortField ? sortDirection : externalSortDirection,
+    (p, f) => (f === "margin" ? (p.gmv > 0 ? p.netProfit / p.gmv : 0) : (p as unknown as Record<string, unknown>)[f]),
+  );
   const paginated = sorted.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const totals = filtered.reduce(
@@ -65,7 +75,7 @@ export function RegionalProductTable({ searchValue = "", showDeltas = false, sor
   );
   const totalMargin = totals.gmv > 0 ? (totals.netProfit / totals.gmv) * 100 : 0;
 
-  const sp = { pinnedColumns, onPinToggle: handlePinToggle };
+  const sp = { sortField, sortDirection, onSort: handleSort, pinnedColumns, onPinToggle: handlePinToggle };
 
   return (
     <div data-table-frame className="rounded-lg border border-border bg-card">
@@ -78,8 +88,8 @@ export function RegionalProductTable({ searchValue = "", showDeltas = false, sor
               <SortableTableHead field="gmv" {...sp} className={cn("text-right pf-tone-lilac pf-head", pc("gmv", true))} style={ps("gmv")} align="right">GMV</SortableTableHead>
               <SortableTableHead field="authSales" {...sp} className={cn("text-right pf-tone-lilac pf-head", pc("authSales", true))} style={ps("authSales")} align="right">Auth Sales</SortableTableHead>
               <SortableTableHead field="adSpend" {...sp} className={cn("text-right pf-tone-peach pf-head", pc("adSpend", true))} style={ps("adSpend")} align="right">Ad Spend</SortableTableHead>
-              <SortableTableHead field="netProfit" {...sp} className={cn("text-right pf-tone-mint pf-head", pc("netProfit", true))} style={ps("netProfit")} align="right">Net Profit</SortableTableHead>
-              <SortableTableHead field="margin" {...sp} className={cn("text-right pf-tone-mint pf-head", pc("margin", true))} style={ps("margin")} align="right">Margin</SortableTableHead>
+              <SortableTableHead field="netProfit" {...sp} className={cn("text-right pf-tone-teal pf-head", pc("netProfit", true))} style={ps("netProfit")} align="right">Net Profit</SortableTableHead>
+              <SortableTableHead field="margin" {...sp} className={cn("text-right pf-tone-teal pf-head", pc("margin", true))} style={ps("margin")} align="right">Margin</SortableTableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

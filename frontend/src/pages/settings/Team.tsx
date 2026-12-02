@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { SortableTableHead } from "@/components/tables/SortableTableHead";
+import { useTableSortPin } from "@/components/tables/sortRows";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -87,6 +89,8 @@ export default function Team() {
   };
 
   const [memberSearch, setMemberSearch] = useState("");
+  const members = useTableSortPin(["name", "email", "role", "status", "lastLogin"]);
+  const invites = useTableSortPin(["email", "role", "status", "sentAt"]);
 
   return (
     <AppLayout>
@@ -111,21 +115,21 @@ export default function Team() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Last Login</TableHead>
+                    <SortableTableHead field="name" {...members.sp} {...members.pin("name", undefined, true)}>Name</SortableTableHead>
+                    <SortableTableHead field="email" {...members.sp} {...members.pin("email", undefined, true)}>Email</SortableTableHead>
+                    <SortableTableHead field="role" {...members.sp} {...members.pin("role", undefined, true)}>Role</SortableTableHead>
+                    <SortableTableHead field="status" {...members.sp} {...members.pin("status", undefined, true)}>Status</SortableTableHead>
+                    <SortableTableHead field="lastLogin" {...members.sp} {...members.pin("lastLogin", undefined, true)}>Last Login</SortableTableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {mockUsers.filter(u => `${u.name} ${u.email}`.toLowerCase().includes(memberSearch.trim().toLowerCase())).map(u => (
-                    <TableRow key={u.id}>
-                      <TableCell className="font-medium">{u.name}</TableCell>
-                      <TableCell className="text-muted-foreground">{u.email}</TableCell>
-                      <TableCell><Badge className={roleColors[u.role]}>{u.role}</Badge></TableCell>
-                      <TableCell><Badge className={userStatusColors[u.status]}>{u.status}</Badge></TableCell>
-                      <TableCell className="text-muted-foreground">{u.lastLogin}</TableCell>
+                  {members.sort(mockUsers.filter(u => `${u.name} ${u.email}`.toLowerCase().includes(memberSearch.trim().toLowerCase()))).map(u => (
+                    <TableRow key={u.id} className="group">
+                      <TableCell {...members.pin("name", "font-medium")}>{u.name}</TableCell>
+                      <TableCell {...members.pin("email", "text-muted-foreground")}>{u.email}</TableCell>
+                      <TableCell {...members.pin("role")}><Badge className={roleColors[u.role]}>{u.role}</Badge></TableCell>
+                      <TableCell {...members.pin("status")}><Badge className={userStatusColors[u.status]}>{u.status}</Badge></TableCell>
+                      <TableCell {...members.pin("lastLogin", "text-muted-foreground")}>{u.lastLogin}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -159,19 +163,19 @@ export default function Team() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Sent</TableHead>
+                    <SortableTableHead field="email" {...invites.sp} {...invites.pin("email", undefined, true)}>Email</SortableTableHead>
+                    <SortableTableHead field="role" {...invites.sp} {...invites.pin("role", undefined, true)}>Role</SortableTableHead>
+                    <SortableTableHead field="status" {...invites.sp} {...invites.pin("status", undefined, true)}>Status</SortableTableHead>
+                    <SortableTableHead field="sentAt" {...invites.sp} {...invites.pin("sentAt", undefined, true)}>Sent</SortableTableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {mockInvites.map(inv => (
-                    <TableRow key={inv.id}>
-                      <TableCell className="font-medium">{inv.email}</TableCell>
-                      <TableCell className="text-muted-foreground">{inv.role}</TableCell>
-                      <TableCell><Badge className={inviteStatusColors[inv.status]}>{inv.status}</Badge></TableCell>
-                      <TableCell className="text-muted-foreground">{inv.sentAt}</TableCell>
+                  {invites.sort(mockInvites).map(inv => (
+                    <TableRow key={inv.id} className="group">
+                      <TableCell {...invites.pin("email", "font-medium")}>{inv.email}</TableCell>
+                      <TableCell {...invites.pin("role", "text-muted-foreground")}>{inv.role}</TableCell>
+                      <TableCell {...invites.pin("status")}><Badge className={inviteStatusColors[inv.status]}>{inv.status}</Badge></TableCell>
+                      <TableCell {...invites.pin("sentAt", "text-muted-foreground")}>{inv.sentAt}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

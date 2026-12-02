@@ -67,19 +67,20 @@ export function GlideTooltipGroup({ children, side = "bottom", className }: { ch
               key="glide-tip"
               role="tooltip"
               className="pointer-events-none fixed left-0 top-0 z-[100]"
-              initial={{ opacity: 0, scale: 0.96, x: tip.x, y: side === "bottom" ? tip.bottom + 8 : tip.top - 8 }}
-              animate={{ opacity: 1, scale: 1, x: tip.x, y: side === "bottom" ? tip.bottom + 8 : tip.top - 8 }}
-              exit={{ opacity: 0, scale: 0.96 }}
+              initial={{ opacity: 0, x: tip.x, y: side === "bottom" ? tip.bottom + 8 : tip.top - 8 }}
+              animate={{ opacity: 1, x: tip.x, y: side === "bottom" ? tip.bottom + 8 : tip.top - 8 }}
+              exit={{ opacity: 0 }}
               transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 38, opacity: { duration: 0.12 } }}
             >
               <div
                 className="k-tooltip whitespace-nowrap rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-md"
                 style={{ transform: `translate(-50%, ${side === "top" ? "-100%" : "0"})` }}
               >
-                <motion.p layout={!reduce} className="font-medium">
-                  {tip.label}
-                </motion.p>
-                {tip.hint && <p className="text-muted-foreground">{tip.hint}</p>}
+                {/* One line, never scaled: the label, then the hint after a dot. */}
+                <p>
+                  <span className="font-medium">{tip.label}</span>
+                  {tip.hint && <span className="text-muted-foreground"> · {tip.hint}</span>}
+                </p>
               </div>
             </motion.div>
           )}

@@ -297,8 +297,8 @@ export default function HourlyData() {
                   <Table>
                     <TableHeader>
                       <tr className="bg-card hover:bg-card">
-                        <SortableTableHead field="name" isFixed className="min-w-[260px]" {...sp}>Campaign</SortableTableHead>
-                        <SortableTableHead field="status" align="center" {...sp}>Status</SortableTableHead>
+                        <SortableTableHead field="name" {...sp} style={ps("name")} className={cn("min-w-[260px]", pc("name", true))}>Campaign</SortableTableHead>
+                        <SortableTableHead field="status" align="center" {...sp} style={ps("status")} className={cn("text-center", pc("status", true))}>Status</SortableTableHead>
                         <SortableTableHead field="budget" align="right" {...sp} style={ps("budget")} className={cn(pc("budget", true))}>Budget</SortableTableHead>
                         <SortableTableHead field="spend" align="right" {...sp} style={ps("spend")} className={cn(pc("spend", true))}>Spend</SortableTableHead>
                         <SortableTableHead field="revenue" align="right" {...sp} style={ps("revenue")} className={cn(pc("revenue", true))}>Revenue</SortableTableHead>
@@ -313,13 +313,13 @@ export default function HourlyData() {
                         <TableRow
                           key={row.id}
                           className={cn(
-                            "hover:bg-hover cursor-pointer",
+                            "group hover:bg-hover cursor-pointer",
                             selectedCampaigns.includes(row.id) && "bg-primary/[0.08]"
                           )}
                           onClick={() => setSelectedCampaigns([row.id])}
                         >
-                          <TableCell className="font-medium">{row.name}</TableCell>
-                          <TableCell className="text-center">
+                          <TableCell style={ps("name")} className={cn("font-medium", pc("name"))}>{row.name}</TableCell>
+                          <TableCell style={ps("status")} className={cn("text-center", pc("status"))}>
                             <Badge variant="outline" className={cn("capitalize", row.status === "enabled" ? "bg-success/10 text-success border-success/30" : "bg-muted text-muted-foreground")}>
                               {row.status}
                             </Badge>
