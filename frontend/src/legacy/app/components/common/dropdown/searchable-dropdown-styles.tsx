@@ -2,7 +2,7 @@ import { hexToRGBA } from '@legacy/utils';
 
 export const inputLabelStyles = {
   fontSize: 'calc(1.2 * var(--np-rem))',
-  color: '#000000',
+  color: 'hsl(var(--foreground))',
   display: 'flex',
 };
 
@@ -24,7 +24,7 @@ export const selectStyles = {
   '& .MuiAutocomplete-input': {
     padding: 'calc(0 * var(--np-rem))',
     borderRadius: 'calc(0 * var(--np-rem))',
-    color: '#000000',
+    color: 'hsl(var(--foreground))',
     fontWeight: 600,
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
@@ -36,16 +36,16 @@ export const selectStyles = {
   },
 
   '.MuiOutlinedInput-notchedOutline': {
-    border: '1px solid #dadceb !important',
+    border: '1px solid hsl(var(--primary) / 0.14) !important',
   },
   '&:hover .MuiOutlinedInput-notchedOutline': {
-    border: '1px solid #464646 !important',
+    border: '1px solid hsl(var(--text-body)) !important',
   },
   '&.Mui-active .MuiOutlinedInput-notchedOutline': {
-    border: '1px solid #3f4fda !important',
+    border: '1px solid hsl(var(--primary)) !important',
   },
   '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-    border: '1px solid #3f4fda !important',
+    border: '1px solid hsl(var(--primary)) !important',
   },
 };
 
@@ -61,7 +61,7 @@ export const chipStyles = {
     boxShadow: 'none',
     borderRadius: 'calc(0 * var(--np-rem))',
     flex: '1 1 auto',
-    color: '#000000',
+    color: 'hsl(var(--foreground))',
     minHeight: 'calc(3 * var(--np-rem))',
     width: 'calc(24 * var(--np-rem))',
     fontSize: 'calc(1.2 * var(--np-rem))',
@@ -75,7 +75,7 @@ export const chipStyles = {
     padding: 'calc(0 * var(--np-rem))',
     boxShadow: 'none',
     borderRadius: 'calc(0 * var(--np-rem))',
-    color: '#000000',
+    color: 'hsl(var(--foreground))',
     fontWeight: 600,
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -86,16 +86,16 @@ export const chipStyles = {
   },
 
   '.MuiOutlinedInput-notchedOutline': {
-    border: '1px solid #dadceb !important',
+    border: '1px solid hsl(var(--primary) / 0.14) !important',
   },
   '&:hover .MuiOutlinedInput-notchedOutline': {
-    border: '1px solid #3f4fda !important',
+    border: '1px solid hsl(var(--primary)) !important',
   },
   '&.Mui-active .MuiOutlinedInput-notchedOutline': {
-    border: '1px solid #3f4fda !important',
+    border: '1px solid hsl(var(--primary)) !important',
   },
   '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-    border: '1px solid #3f4fda !important',
+    border: '1px solid hsl(var(--primary)) !important',
   },
 
   '&.MuiSvgIcon-fontSizeMedium .MuiChip-deleteIcon .MuiChip-deleteIconMedium': {
@@ -111,7 +111,7 @@ export const chipStyles = {
 export const customPaperStyle = {
   padding: 'calc(0.1 * var(--np-rem))',
   borderRadius: 'calc(0.4 * var(--np-rem))',
-  backgroundColor: '#ffffff',
+  backgroundColor: 'hsl(var(--card))',
   boxShadow: '0 0 calc(0.4 * var(--np-rem)) 0 rgba(0, 0, 0, 0.2)',
   marginTop: 'calc(0.7 * var(--np-rem))',
   maxHeight: 'auto',
@@ -130,17 +130,17 @@ export const customOptionStyle = {
 
 export const chipPropStyles = {
   '& .MuiChip-deleteIcon': {
-    color: '#e4e7ff',
+    color: 'hsl(var(--primary) / 0.14)',
   },
   '&:hover .MuiChip-deleteIcon': {
-    color: '#3f4fda',
+    color: 'hsl(var(--primary))',
   },
   '& .MuiAutocomplete-tag': {
     margin: 'calc(0.2 * var(--np-rem))',
   },
   '& .MuiButtonBase-root MuiChip-root .MuiChip-outlined': {
-    borderColor: '#3f4fda !important',
-    border: '1px solid #3f4fda !important',
+    borderColor: 'hsl(var(--primary)) !important',
+    border: '1px solid hsl(var(--primary)) !important',
   },
 };
 
@@ -156,7 +156,7 @@ export const autocompleteStyles = {
     boxShadow: 'none',
     borderRadius: 'calc(0 * var(--np-rem))',
     flex: '1 1 auto',
-    color: '#000000',
+    color: 'hsl(var(--foreground))',
     fontSize: 'calc(1.2 * var(--np-rem))',
   },
 
@@ -169,7 +169,7 @@ export const autocompleteStyles = {
     padding: 'calc(0 * var(--np-rem))',
     boxShadow: 'none',
     borderRadius: 'calc(0 * var(--np-rem))',
-    color: '#000000',
+    color: 'hsl(var(--foreground))',
     fontWeight: 600,
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -180,16 +180,16 @@ export const autocompleteStyles = {
   },
 
   '.MuiOutlinedInput-notchedOutline': {
-    border: '1px solid #dadceb !important',
+    border: '1px solid hsl(var(--primary) / 0.14) !important',
   },
   '&:hover .MuiOutlinedInput-notchedOutline': {
-    border: '1px solid #8b8b8b !important',
+    border: '1px solid hsl(var(--muted-foreground)) !important',
   },
   '&.Mui-active .MuiOutlinedInput-notchedOutline': {
-    border: '1px solid #3f4fda !important',
+    border: '1px solid hsl(var(--primary)) !important',
   },
   '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-    border: '1px solid #3f4fda !important',
+    border: '1px solid hsl(var(--primary)) !important',
   },
 };
 
@@ -211,20 +211,20 @@ export const autoCompleteMenuStyles = {
       },
 
       '&:hover': {
-        color: '#3F4FDA',
+        color: 'hsl(var(--primary))',
       },
 
       '&.Mui-selected': {
-        backgroundColor: hexToRGBA('#3F4FDA', 0.2),
-        color: '#3F4FDA',
+        backgroundColor: hexToRGBA('hsl(var(--primary))', 0.2),
+        color: 'hsl(var(--primary))',
 
         '&.Mui-focused': {
-          backgroundColor: hexToRGBA('#3F4FDA', 0.4),
-          color: '#3F4FDA',
+          backgroundColor: hexToRGBA('hsl(var(--primary))', 0.4),
+          color: 'hsl(var(--primary))',
         },
         '&.Mui-focusVisible': {
-          backgroundColor: hexToRGBA('#3F4FDA', 0.4),
-          color: '#3F4FDA',
+          backgroundColor: hexToRGBA('hsl(var(--primary))', 0.4),
+          color: 'hsl(var(--primary))',
         },
       },
     },

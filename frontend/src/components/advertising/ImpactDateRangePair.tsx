@@ -47,7 +47,6 @@ function RangePill({
         <PopoverContent className="w-auto p-0" align="start">
           <DateRangePanel
             value={range}
-            presets={false}
             onCancel={() => setOpen(false)}
             onApply={(r) => {
               onApply(r);

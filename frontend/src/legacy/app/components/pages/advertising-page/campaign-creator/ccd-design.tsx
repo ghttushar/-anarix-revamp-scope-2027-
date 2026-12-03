@@ -22,7 +22,7 @@ function targetingSub(draft: CcDraft): string | undefined {
 }
 
 /** Signals' page tint — what every card sits on. */
-export const PAGE_TINT = '#f5f6f8';
+export const PAGE_TINT = 'hsl(var(--muted))';
 export const DISPLAY = "'Inter Tight', Inter, sans-serif";
 
 // ── Card ──────────────────────────────────────────────────────────────────────────────────────
@@ -32,7 +32,7 @@ export function Panel({ children, title, aside, pad = 20, style, className }: {
   children: React.ReactNode; title?: React.ReactNode; aside?: React.ReactNode; pad?: number | string; style?: React.CSSProperties; className?: string;
 }) {
   return (
-    <section className={`ccd-panel ${className ?? ''}`} style={{ background: '#ffffff', border: `1px solid ${BORDER}`, borderRadius: 16, overflow: 'hidden', minWidth: 0, ...style }}>
+    <section className={`ccd-panel ${className ?? ''}`} style={{ background: 'hsl(var(--card))', border: `1px solid ${BORDER}`, borderRadius: 16, overflow: 'hidden', minWidth: 0, ...style }}>
       {title && (
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '14px 20px', borderBottom: `1px solid ${HAIR}` }}>
           <h2 style={{ margin: 0, font: `600 14px/1.3 ${DISPLAY}`, color: TEXT_PRIMARY, letterSpacing: '-0.01em' }}>{title}</h2>
@@ -96,7 +96,7 @@ export function LiveSummary({ step, draft, selectedProducts, onJump }: {
   const rows = liveRows(step, draft, selectedProducts);
   const done = rows.filter((r) => r.set).length;
   return (
-    <aside className="ccd-summary" style={{ background: '#ffffff', border: `1px solid ${BORDER}`, borderRadius: 18, overflow: 'hidden', boxShadow: 'var(--ccd-shadow-card)' }}>
+    <aside className="ccd-summary" style={{ background: 'hsl(var(--card))', border: `1px solid ${BORDER}`, borderRadius: 18, overflow: 'hidden', boxShadow: 'var(--ccd-shadow-card)' }}>
       <div style={{ padding: '18px 20px 16px', background: 'var(--ccd-summary-head)', color: '#ffffff' }}>
         <div style={{ font: `600 10.5px/1 ${FONT}`, letterSpacing: '.12em', textTransform: 'uppercase', opacity: 0.75 }}>Your campaign</div>
         <div style={{ marginTop: 8, display: 'flex', alignItems: 'baseline', gap: 6 }}>
@@ -104,7 +104,7 @@ export function LiveSummary({ step, draft, selectedProducts, onJump }: {
           <span style={{ font: `500 13px/1 ${FONT}`, opacity: 0.8 }}>of {rows.length} decisions made</span>
         </div>
         <div style={{ marginTop: 14, height: 4, borderRadius: 4, background: 'rgba(255, 255, 255, .2)', overflow: 'hidden' }}>
-          <motion.div initial={false} animate={{ width: `${(done / rows.length) * 100}%` }} transition={{ type: 'spring', stiffness: 180, damping: 26 }} style={{ height: '100%', borderRadius: 4, background: '#ffffff' }} />
+          <motion.div initial={false} animate={{ width: `${(done / rows.length) * 100}%` }} transition={{ type: 'spring', stiffness: 180, damping: 26 }} style={{ height: '100%', borderRadius: 4, background: 'hsl(var(--card))' }} />
         </div>
       </div>
       <ul style={{ listStyle: 'none', margin: 0, padding: 8 }}>
@@ -114,7 +114,7 @@ export function LiveSummary({ step, draft, selectedProducts, onJump }: {
             <li key={r.id}>
               <button type="button" disabled={!r.set} onClick={() => r.set && onJump(r.id)} className={r.set ? 'ccd-row' : undefined} title={r.set ? `Edit ${r.label.toLowerCase()}` : undefined}
                 style={{ width: '100%', display: 'flex', alignItems: 'flex-start', gap: 12, padding: '11px 12px', border: 'none', borderRadius: 12, textAlign: 'left', background: current ? 'var(--ccd-brand-tint)' : 'transparent', cursor: r.set ? 'pointer' : 'default' }}>
-                <span style={{ flex: 'none', marginTop: 1, width: 20, height: 20, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: r.set ? '#e4fbe9' : current ? '#ffffff' : '#f4f5f6', boxShadow: r.set ? 'inset 0 0 0 1px #bcf4c8' : current ? `inset 0 0 0 1.5px ${BRAND}` : 'none' }}>
+                <span style={{ flex: 'none', marginTop: 1, width: 20, height: 20, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: r.set ? 'hsl(var(--success) / 0.12)' : current ? 'hsl(var(--card))' : 'hsl(var(--muted))', boxShadow: r.set ? 'inset 0 0 0 1px hsl(var(--success) / 0.4)' : current ? `inset 0 0 0 1.5px ${BRAND}` : 'none' }}>
                   {r.set ? <CheckIcon size={11} color={GOOD} /> : current ? <span className="ccd-pulse" style={{ width: 6, height: 6, borderRadius: '50%', background: BRAND }} /> : null}
                 </span>
                 <span style={{ minWidth: 0, flex: 1 }}>
@@ -126,7 +126,7 @@ export function LiveSummary({ step, draft, selectedProducts, onJump }: {
                         {r.sub && <span style={{ display: 'block', marginTop: 1, font: `400 12px/1.4 ${FONT}`, color: TEXT_MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.sub}</span>}
                       </motion.span>
                     ) : (
-                      <motion.span key="e" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ display: 'block', marginTop: 3, font: `400 13px/1.35 ${FONT}`, color: current ? '#3d424b' : TEXT_FAINT }}>
+                      <motion.span key="e" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ display: 'block', marginTop: 3, font: `400 13px/1.35 ${FONT}`, color: current ? 'hsl(var(--text-body))' : TEXT_FAINT }}>
                         {current ? 'Deciding now…' : 'Not set yet'}
                       </motion.span>
                     )}

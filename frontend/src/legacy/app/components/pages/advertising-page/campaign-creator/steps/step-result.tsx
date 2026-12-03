@@ -81,7 +81,7 @@ export default function StepResult({ draft, selectedProducts }: { draft: CcDraft
     : state === 'partial'
       ? `${createdCampaigns.length} campaign${createdCampaigns.length === 1 ? ' was' : 's were'} created successfully. ${missing} campaign${missing === 1 ? '' : 's'} could not be created.`
       : 'Nothing was created. Your products, goals, targeting and structure are still saved, so you can retry without starting over.';
-  const tone = state === 'success' ? { bg: '#e5fcea', fg: GOOD } : state === 'partial' ? { bg: '#f6f7f8', fg: WARN } : { bg: '#feebec', fg: BAD };
+  const tone = state === 'success' ? { bg: 'hsl(var(--success) / 0.12)', fg: GOOD } : state === 'partial' ? { bg: 'hsl(var(--muted))', fg: WARN } : { bg: 'hsl(var(--destructive) / 0.1)', fg: BAD };
 
   function retry(id: string) { setRetried((prev) => new Set(prev).add(id)); }
 
@@ -89,12 +89,12 @@ export default function StepResult({ draft, selectedProducts }: { draft: CcDraft
     <div className={`ccd-result ccd-result--${state}`}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, marginBottom: 14 }}>
         <span style={{ font: `400 12px/1 ${FONT}`, color: TEXT_FAINT }}>Prototype outcome</span>
-        <div role="radiogroup" aria-label="Simulated outcome" style={{ display: 'inline-flex', padding: 2, borderRadius: 8, background: '#f1f2f4' }}>
+        <div role="radiogroup" aria-label="Simulated outcome" style={{ display: 'inline-flex', padding: 2, borderRadius: 8, background: 'hsl(var(--muted))' }}>
           {OUTCOMES.map((o) => (
             <button
               key={o.id} type="button" role="radio" aria-checked={outcome === o.id} className="ccd-btn"
               onClick={() => { setOutcome(o.id); setRetried(new Set()); setRuleRetried(false); }}
-              style={{ padding: '6px 11px', border: 'none', borderRadius: 6, background: outcome === o.id ? '#ffffff' : 'transparent', font: `600 12px/1 ${FONT}`, color: outcome === o.id ? TEXT_PRIMARY : TEXT_MUTED, cursor: 'pointer' }}
+              style={{ padding: '6px 11px', border: 'none', borderRadius: 6, background: outcome === o.id ? 'hsl(var(--card))' : 'transparent', font: `600 12px/1 ${FONT}`, color: outcome === o.id ? TEXT_PRIMARY : TEXT_MUTED, cursor: 'pointer' }}
             >{o.label}</button>
           ))}
         </div>

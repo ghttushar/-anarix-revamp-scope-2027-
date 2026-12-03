@@ -61,7 +61,7 @@ export default function CreationActivity({ runs, finished, onRetry }: {
         {rows.length === 0 ? (
           <p className="ccd-act-empty">Nothing is being created and nothing has failed.</p>
         ) : (
-          <div className="ccd-scroll" style={{ border: `1px solid ${BORDER}`, borderRadius: 10, overflow: 'auto', background: '#ffffff' }}>
+          <div className="ccd-scroll" style={{ border: `1px solid ${BORDER}`, borderRadius: 10, overflow: 'auto', background: 'hsl(var(--card))' }}>
             <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0 }}>
               <thead>
                 <tr>

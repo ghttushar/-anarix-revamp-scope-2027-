@@ -72,6 +72,7 @@ import HourlyData from "./pages/dayparting/HourlyData";
 import Glance from "./pages/glance/Glance";
 import Kit from "./pages/kit/Kit";
 import TabsLab from "./pages/lab/TabsLab";
+import TabsLab2 from "./pages/lab/TabsLab2";
 import FiltersLab from "./pages/lab/FiltersLab";
 
 // Aan
@@ -166,6 +167,7 @@ function AppRoutes() {
       {/* The "pro" UI kit showcase (pilot) */}
       <Route path="/kit" element={<Kit />} />
       <Route path="/lab/tabs" element={<TabsLab />} />
+      <Route path="/lab/tabs-2" element={<TabsLab2 />} />
       <Route path="/lab/filters" element={<FiltersLab />} />
 
       {/* Profitability */}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isPicked } from "@/lib/adPickerItems";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { Input } from "@/components/ui/input";
 import {
@@ -12,12 +13,14 @@ import { cn } from "@/lib/utils";
 
 interface PageTypeTableProps {
   searchQuery?: string;
+  /** Rows kept in the page bar's multi-select search; empty = all rows. */
+  pickedIds?: string[];
   showDeltas?: boolean;
 }
 
 const PINNABLE = ["bidModifier", "impressions", "clicks", "ctr", "cpc", "adSpend", "adSales", "roas", "acos"];
 
-export function PageTypeTable({ searchQuery = "", showDeltas = false }: PageTypeTableProps) {
+export function PageTypeTable({ searchQuery = "", pickedIds, showDeltas = false }: PageTypeTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [sortField, setSortField] = useState<string | null>(null);
@@ -29,9 +32,9 @@ export function PageTypeTable({ searchQuery = "", showDeltas = false }: PageType
     return initial;
   });
 
-  const filteredTypes = mockPageTypes.filter((pt) =>
+  const filteredTypes = mockPageTypes.filter((pt) => isPicked(pickedIds, pt.id) && (
     pt.pageType.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  ));
 
   const handleSort = (field: string) => {
     if (sortField === field) {

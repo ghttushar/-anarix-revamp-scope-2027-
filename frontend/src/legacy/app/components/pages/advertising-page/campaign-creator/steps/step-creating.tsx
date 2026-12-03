@@ -70,13 +70,13 @@ export default function StepCreating({ draft, selectedProducts, onDone }: {
               key={row.label}
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.06, duration: 0.3 }}
-              style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 14px', borderRadius: 10, background: active ? 'var(--ccd-brand-tint)' : done ? '#f8f8f9' : 'transparent', border: `1px solid ${active ? '#d8ddfa' : 'transparent'}`, transition: 'background-color 240ms ease-out, border-color 240ms ease-out' }}
+              style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 14px', borderRadius: 10, background: active ? 'var(--ccd-brand-tint)' : done ? 'hsl(var(--muted))' : 'transparent', border: `1px solid ${active ? 'hsl(var(--primary) / 0.14)' : 'transparent'}`, transition: 'background-color 240ms ease-out, border-color 240ms ease-out' }}
             >
-              <span className={active ? 'ccd-pulse' : undefined} style={{ width: 22, height: 22, borderRadius: '50%', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: done ? 'var(--ccd-gradient-good)' : '#ffffff', border: `1.5px solid ${done ? GOOD : active ? BRAND : '#d5d9e0'}` }}>
+              <span className={active ? 'ccd-pulse' : undefined} style={{ width: 22, height: 22, borderRadius: '50%', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: done ? 'var(--ccd-gradient-good)' : 'hsl(var(--card))', border: `1.5px solid ${done ? GOOD : active ? BRAND : 'hsl(var(--input))'}` }}>
                 {done ? <span className="ccd-pop" style={{ display: 'flex' }}><CheckIcon size={11} /></span> : active ? <span style={{ width: 7, height: 7, borderRadius: '50%', background: BRAND }} /> : null}
               </span>
               <span style={{ flex: 1, font: `${active || done ? 500 : 400} 14px/1.3 ${FONT}`, color: done || active ? TEXT_PRIMARY : TEXT_FAINT }}>{row.label}</span>
-              {row.total > 1 && (done || active) && <span className="ccd-num" style={{ font: `600 12.5px/1 ${FONT}`, color: done ? GOOD : BRAND, padding: '4px 8px', borderRadius: 999, background: '#ffffff', border: `1px solid ${HAIR}` }}>{progress[i]}/{row.total}</span>}
+              {row.total > 1 && (done || active) && <span className="ccd-num" style={{ font: `600 12.5px/1 ${FONT}`, color: done ? GOOD : BRAND, padding: '4px 8px', borderRadius: 999, background: 'hsl(var(--card))', border: `1px solid ${HAIR}` }}>{progress[i]}/{row.total}</span>}
             </motion.li>
           );
         })}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isPicked } from "@/lib/adPickerItems";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { CampaignTypeMark } from "@/components/advertising/CampaignTypeMark";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +16,8 @@ import { SortableTableHead, sortData, usePinning } from "./SortableTableHead";
 
 interface SearchTermsTableProps {
   searchQuery?: string;
+  /** Rows kept in the page bar's multi-select search; empty = all rows. */
+  pickedIds?: string[];
   showDeltas?: boolean;
 }
 
@@ -27,7 +30,7 @@ const matchTypeColors: Record<string, string> = {
 const PINNABLE = ["matchType", "keyword", "adGroupName", "campaignName", "impressions", "clicks", "ctr", "adUnits", "cvr", "cpc", "adSpend", "adSales", "roas", "acos"];
 const FIXED_OFFSET = 240;
 
-export function SearchTermsTable({ searchQuery = "", showDeltas = false }: SearchTermsTableProps) {
+export function SearchTermsTable({ searchQuery = "", pickedIds, showDeltas = false }: SearchTermsTableProps) {
   const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -35,11 +38,11 @@ export function SearchTermsTable({ searchQuery = "", showDeltas = false }: Searc
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(PINNABLE, FIXED_OFFSET);
 
-  const filteredTerms = mockSearchTerms.filter((term) =>
+  const filteredTerms = mockSearchTerms.filter((term) => isPicked(pickedIds, term.id) && (
     term.searchTerm.toLowerCase().includes(searchQuery.toLowerCase()) ||
     term.productName.toLowerCase().includes(searchQuery.toLowerCase()) ||
     term.keyword.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  ));
 
   const handleSort = (field: string) => {
     if (sortField === field) {

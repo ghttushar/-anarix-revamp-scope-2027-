@@ -123,15 +123,15 @@ const SearchableDropdown = <T,>(props: IDropdownProps<T>) => {
             ...selectStyles,
             '& .MuiOutlinedInput-notchedOutline': isNewDesign
               ? {
-                  border: '0.5px solid #acacac !important',
+                  border: '0.5px solid hsl(var(--text-faint)) !important',
                 }
               : {
                   border:
                     dropShadow === false
-                      ? '1px solid #dadceb !important'
+                      ? '1px solid hsl(var(--primary) / 0.14) !important'
                       : '1px solid white !important',
                   '&:hover': {
-                    border: '1px solid #464646 !important',
+                    border: '1px solid hsl(var(--text-body)) !important',
                   },
                 },
             '&:hover .MuiOutlinedInput-notchedOutline': isNewDesign
@@ -152,7 +152,7 @@ const SearchableDropdown = <T,>(props: IDropdownProps<T>) => {
                 : 'none',
 
               flex: '1 1 auto',
-              color: '#000000',
+              color: 'hsl(var(--foreground))',
               height: 'calc(3.2 * var(--np-rem))',
               width: width ? width : '100%',
               fontSize: 'calc(1.2 * var(--np-rem))',
@@ -168,7 +168,7 @@ const SearchableDropdown = <T,>(props: IDropdownProps<T>) => {
                   marginLeft: showImg === true ? 'calc(1.6 * var(--np-rem))' : 'initial',
                   fontWeight: isNewDesign ? '400 !important' : fontWeight,
                 },
-                background: 'white',
+                background: 'hsl(var(--card))',
                 borderRadius: isNewDesign ? '8px' : 'calc(0.4 * var(--np-rem))',
                 height,
               }}

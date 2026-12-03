@@ -17,6 +17,8 @@ import { ImpactLegend, ImpactLineChart } from "@/components/charts/ImpactLineCha
 import { ChartCard } from "@/components/charts/ChartCard";
 import { DateRange, ImpactMetricKey, addDays } from "@/lib/utils/impactSeries";
 import { mockImpactAdGroups, mockImpactCampaigns } from "@/data/mockImpactData";
+import { MultiSearchPicker } from "@/components/bars";
+import { isPicked } from "@/lib/adPickerItems";
 
 const SORTABLE_FIELDS = [
   { id: "name", label: "Name" },
@@ -39,10 +41,11 @@ export default function ImpactCampaignDetail() {
   const navigate = useNavigate();
   const { campaignId = "" } = useParams();
   const campaign = mockImpactCampaigns.find((c) => c.id === campaignId);
-  const data = useMemo(() => mockImpactAdGroups.filter((ag) => ag.campaignId === campaignId), [campaignId]);
+  const allData = useMemo(() => mockImpactAdGroups.filter((ag) => ag.campaignId === campaignId), [campaignId]);
 
   const viewKey = useLocation().pathname; // this view's saved state (§15)
-  const [searchQuery, setSearchQuery] = usePersistentState(`${viewKey}:searchQuery`, "");
+  const [picked, setPicked] = usePersistentState<string[]>(`${viewKey}:picked`, []);
+  const data = useMemo(() => allData.filter((d) => isPicked(picked, d.id)), [allData, picked]);
   const [selectedMetrics, setSelectedMetrics] = useState<ImpactMetricKey[]>(["adSpend", "adSales"]);
   const [{ previous, impact }, setRanges] = useState(defaultRanges());
   const [sortField, setSortField] = usePersistentState<string | null>(`${viewKey}:sortField`, null);
@@ -64,6 +67,15 @@ export default function ImpactCampaignDetail() {
           breadcrumbs={[{ label: "Impact Analysis", href: "/advertising/impact" }, { label: campaign?.name ?? "Campaign" }]}
           showRunButton
           onRun={() => mockRequest()}
+          searchSlot={
+            <MultiSearchPicker
+              items={allData.map((d) => ({ id: d.id, name: d.name, meta: [{ value: `${d.impactPercentage > 0 ? "+" : ""}${d.impactPercentage.toFixed(1)}% impact` }] }))}
+              selected={picked}
+              onChange={setPicked}
+              noun="ad groups"
+              placeholder="Search ad groups…"
+            />
+          }
         >
           <ImpactDateRangePair previous={previous} impact={impact} onChange={setRanges} />
         </AppTaskbar>
@@ -81,9 +93,9 @@ export default function ImpactCampaignDetail() {
         </ChartCard>
 
         <DataTableToolbar
-          searchValue={searchQuery}
-          onSearchChange={setSearchQuery}
-          searchPlaceholder="Search ad groups..."
+          searchValue=""
+          onSearchChange={() => {}}
+          hideSearch
           onDownload={handleDownload}
           sortableFields={SORTABLE_FIELDS}
           sortField={sortField}
@@ -93,7 +105,7 @@ export default function ImpactCampaignDetail() {
 
         <ImpactTable
           data={data}
-          searchQuery={searchQuery}
+          searchQuery=""
           selectedIds={selectedIds}
           onSelectionChange={setSelectedIds}
           onRowClick={(id) => navigate(`/advertising/impact/campaigns/${campaignId}/${id}`)}

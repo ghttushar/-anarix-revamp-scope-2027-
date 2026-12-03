@@ -563,7 +563,7 @@ function resetOutput() {
 
 function writeReport(inventory: SyncInventory) {
   const lines = [
-    "# Anarix Lovable-to-Figma Sync Report",
+    "# Anarix-to-Figma Sync Report",
     "",
     `Generated: ${inventory.generatedAt}`,
     `Base URL: ${inventory.source.baseUrl}`,

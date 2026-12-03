@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isPicked } from "@/lib/adPickerItems";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { CampaignTypeMark } from "@/components/advertising/CampaignTypeMark";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +16,8 @@ import { SortableTableHead, sortData, usePinning } from "./SortableTableHead";
 
 interface AdGroupsTableProps {
   searchQuery?: string;
+  /** Rows kept in the page bar's multi-select search; empty = all rows. */
+  pickedIds?: string[];
   showDeltas?: boolean;
   onRowClick?: (adGroup: typeof import("@/data/mockAdGroups").mockAdGroups[0]) => void;
 }
@@ -22,17 +25,17 @@ interface AdGroupsTableProps {
 const PINNABLE = ["campaignName", "minBid", "maxBid", "targetRoas", "impressions", "clicks", "ctr", "adUnits", "cvr", "cpc", "adSpend", "adSales", "roas", "acos"];
 const FIXED_OFFSET = 296;
 
-export function AdGroupsTable({ searchQuery = "", showDeltas = false, onRowClick }: AdGroupsTableProps) {
+export function AdGroupsTable({ searchQuery = "", pickedIds, showDeltas = false, onRowClick }: AdGroupsTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [sortField, setSortField] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(PINNABLE, FIXED_OFFSET);
 
-  const filteredGroups = mockAdGroups.filter((group) =>
+  const filteredGroups = mockAdGroups.filter((group) => isPicked(pickedIds, group.id) && (
     group.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     group.campaignName.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  ));
 
   const handleSort = (field: string) => {
     if (sortField === field) {

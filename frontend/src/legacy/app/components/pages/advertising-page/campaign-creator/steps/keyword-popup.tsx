@@ -232,7 +232,7 @@ export default function KeywordPopup({ campaigns, marketplace, onAdd, onClose }:
             <div className="ccd-kw-title">
               <h2>Add {def.label.toLowerCase()}</h2>
               <span className="ccd-kw-limit ccd-num" aria-label={`${used} of ${def.limit} used`}>{used.toLocaleString()}/{def.limit.toLocaleString()}</span>
-              <span className="ccd-kw-info" title={`You can add up to ${def.limit.toLocaleString()} ${def.noun}s at a time.`}><InfoIcon size={13} color="#8a909b" /></span>
+              <span className="ccd-kw-info" title={`You can add up to ${def.limit.toLocaleString()} ${def.noun}s at a time.`}><InfoIcon size={13} color="hsl(var(--text-faint))" /></span>
             </div>
 
             <div className="ccd-kw-field">

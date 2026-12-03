@@ -184,7 +184,10 @@
     --input: 230 20% 84%; /* field outlines: a step stronger than dividers */
     --ring: 229 65% 57%;
 
-    --radius: 0.5rem;
+    --radius: 24px;      /* cards, panels, dialogs (squircle) */
+    --radius-md: 10px;   /* controls: buttons, inputs, chips (circle corners inside cards) */
+    --radius-sm: 7px;    /* small parts: tags, small icon buttons */
+    --radius-panel: 20px;/* popovers and menus */
 
     /* Motion (UI/UX guidelines §16): one curve for related UI transitions, a 160ms press. src/lib/motion.ts mirrors these. */
     --motion-ease: cubic-bezier(0.65, 0, 0.35, 1);
@@ -291,7 +294,10 @@
 @layer base {
   [data-kit="pro"] {
     --background: 240 20% 97.5%;         /* #F7F7FA app shell: a white shade used nowhere else (cards are #FFF) */
-    --radius: 0.5rem;                    /* 9px cards / menus (as the product website); md 7px controls; sm 5px */
+    --radius: 24px;                      /* squircle cards / panels 24 · menus 20 · circle controls 10 · small parts 7 */
+    --radius-md: 10px;
+    --radius-sm: 7px;
+    --radius-panel: 20px;
     /* Text: four tones like the website's app mockups (and dark mode), not two. */
     --muted-foreground: 219 8% 43%;      /* #646A76 muted: subtitles, meta, table headers */
     --text-body: 216 10% 27%;            /* #3D424B body: table cells, descriptions */
@@ -1463,15 +1469,119 @@ body:has([data-dragging]), body:has([data-dragging]) * { cursor: var(--cur-grabb
 /* last, so it wins: things you can't use right now */
 :is(:disabled, [aria-disabled="true"], .cursor-not-allowed, [style*="cursor: not-allowed"]) { cursor: var(--cur-not-allowed) !important; }
 
-/* Rule Agents: Aan's live section — a coral edge drawn in on arrival, then a comet of light circling it. */
+/* Rule Agents: Aan's live section — a coral edge drawn in on arrival, then a comet of light that circles it once and
+   fades out (it only loops while Aan is building). */
 .rules-hero-edge { fill: none; stroke: hsl(var(--highlight) / 0.55); stroke-width: 1.5; stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: rules-edge-in 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.35s forwards; }
-.rules-hero-comet { fill: none; stroke: hsl(var(--highlight)); stroke-width: 2.25; stroke-linecap: round; stroke-dasharray: 70 930; opacity: 0; filter: drop-shadow(0 0 4px hsl(var(--highlight) / 0.85)); animation: rules-comet 7s linear 1.4s infinite, rules-fade-in 0.6s ease 1.4s forwards; }
+.rules-hero-comet { fill: none; stroke: hsl(var(--highlight)); stroke-width: 2.25; stroke-linecap: round; stroke-dasharray: 70 930; opacity: 0; filter: drop-shadow(0 0 4px hsl(var(--highlight) / 0.85)); animation: rules-comet-once 4.5s linear 1.4s 1 forwards; }
 [data-rules-hero] { box-shadow: 0 18px 40px -28px hsl(var(--highlight) / 0.55); }
-[data-rules-hero][data-building] .rules-hero-comet { animation-duration: 1.1s; stroke-dasharray: 160 840; }
+[data-rules-hero][data-building] .rules-hero-comet { animation: rules-comet 1.1s linear infinite; opacity: 1; stroke-dasharray: 160 840; }
 @keyframes rules-edge-in { to { stroke-dashoffset: 0; } }
 @keyframes rules-comet { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -1000; } }
-@keyframes rules-fade-in { to { opacity: 1; } }
+@keyframes rules-comet-once {
+  0% { stroke-dashoffset: 0; opacity: 0; }
+  8% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { stroke-dashoffset: -1000; opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .rules-hero-edge { animation: none; stroke-dashoffset: 0; }
   .rules-hero-comet { display: none; }
 }
+
+/* Page bar with squircle corners (Campaign Manager): a superellipse instead of a quarter circle, a step larger so it
+   reads as soft as before. Browsers without corner-shape keep the round corner. */
+[data-app-taskbar][data-squircle] { border-radius: var(--radius); corner-shape: squircle; }
+
+/* ───────────── Corner shapes: squircle containers, circle contents ─────────────
+   Container cards (cards, panels, the page bar, table and chart cards, dialogs, popovers and menus, the old-design
+   pages' cards / panels / widgets) have squircle (superellipse) corners. Everything inside a card — buttons, inputs,
+   chips, inner boxes, even a card nested in a card — keeps plain circular corners. (corner-shape: Chrome / Edge;
+   other browsers show circular corners throughout.) */
+:is(
+  [data-chart-card],
+  [data-table-frame],
+  [data-table-toolbar],
+  [data-app-taskbar],
+  [data-inline-kpi-strip],
+  [data-rules-hero],
+  main .rounded-lg.border,
+  main .rounded-xl.border,
+  [role="dialog"],
+  [role="alertdialog"],
+  [data-radix-popper-content-wrapper] > :not([role="tooltip"]),
+  .np-scope [class*="card" i],
+  .np-scope [class*="panel" i],
+  .np-scope [class*="widget" i],
+  .np-scope [class*="modal" i],
+  .np-scope [class*="drawer" i]
+) {
+  corner-shape: squircle;
+}
+:is(
+  [data-chart-card],
+  [data-table-frame],
+  [data-table-toolbar],
+  [data-app-taskbar],
+  [data-inline-kpi-strip],
+  [data-rules-hero],
+  main .rounded-lg.border,
+  main .rounded-xl.border,
+  [role="dialog"],
+  [role="alertdialog"],
+  [data-radix-popper-content-wrapper] > :not([role="tooltip"]),
+  .np-scope [class*="card" i],
+  .np-scope [class*="panel" i],
+  .np-scope [class*="widget" i],
+  .np-scope [class*="modal" i],
+  .np-scope [class*="drawer" i]
+) :is(
+  [data-chart-card],
+  [data-table-frame],
+  [data-table-toolbar],
+  [data-app-taskbar],
+  [data-inline-kpi-strip],
+  [data-rules-hero],
+  main .rounded-lg.border,
+  main .rounded-xl.border,
+  [role="dialog"],
+  [role="alertdialog"],
+  [data-radix-popper-content-wrapper] > :not([role="tooltip"]),
+  .np-scope [class*="card" i],
+  .np-scope [class*="panel" i],
+  .np-scope [class*="widget" i],
+  .np-scope [class*="modal" i],
+  .np-scope [class*="drawer" i]
+) {
+  corner-shape: round;
+}
+
+/* ───────────── Concentric corners: inner radius = outer radius − the padding between them ─────────────
+   A nested shape only looks parallel to its container when its corner is the container's corner minus the gap.
+   Applied where the padding is known; where the formula would go below a control's own radius, the control keeps it. */
+/* Page bar: its chips, search and buttons 10px (circle corners; a full 24 − 8 = 16px read as pills). */
+[data-app-taskbar] { --radius-md: 10px; --radius-sm: 7px; }
+/* KPI strip: 24px corner, 4px padding → the cards inside 14px (toned down from 20 so they read as cards, not pills). */
+[data-inline-kpi-strip] { --radius-md: 14px; }
+/* A tool group strip: controls (10px) + its 2px padding → 12px around them. */
+[data-kit="pro"] .k-group { border-radius: calc(var(--radius-md) + 2px); }
+/* Popovers and menus: 20px panel; menu rows 10px. Tooltips 8px. */
+[data-radix-popper-content-wrapper] > :is([role="menu"], [role="dialog"], [role="listbox"], div):not([role="tooltip"]) { border-radius: var(--radius-panel); }
+[data-radix-popper-content-wrapper] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"]) { border-radius: 10px; }
+[data-radix-popper-content-wrapper] > [role="tooltip"], .k-tooltip { border-radius: 8px; }
+
+
+/* Table scrollbars (the one above the table and the one below it): a visible thumb on a faint track, so the top bar
+   between the toolbar and the column heads is easy to find and grab. */
+.pulse-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / 0.45) hsl(var(--muted) / 0.6);
+}
+
+/* Fixed-height tables: rows scroll inside the box, heads stick to its top, totals stick to its bottom with the sideways
+   scrollbar directly under them (the "totals bar"). */
+.pulse-scroll[data-table-scroll] { max-height: min(560px, calc(100vh - 180px)); overscroll-behavior: contain; }
+.pulse-scroll[data-table-scroll] > table > thead > tr:first-child > th { position: sticky; top: 0; z-index: 12; background-color: hsl(var(--card)); }
+.pulse-scroll[data-table-scroll] > table > thead > tr:first-child > th:is(.sticky, [style*="sticky"]) { z-index: 14; }
+.pulse-scroll[data-table-scroll] > table > tfoot[data-totals-foot] > tr > td { position: sticky; bottom: 0; z-index: 12; }
+.pulse-scroll[data-table-scroll] > table > tfoot[data-totals-foot] > tr > td:is(.sticky, [style*="sticky"]) { z-index: 13; }
+.pulse-scroll[data-table-scroll] > table > thead > tr:first-child > th { box-shadow: inset 0 -1px 0 hsl(var(--border)); }

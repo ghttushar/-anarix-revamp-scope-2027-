@@ -57,6 +57,7 @@ export default function RuleCreation() {
   const template = ruleTemplates.find((t) => t.id === templateId);
   const isEdit = !!ruleId;
 
+
   const [ruleName, setRuleName] = useState(template ? `${template.name}` : "");
   const [status, setStatus] = useState(true);
   const [lookback, setLookback] = useState("14");

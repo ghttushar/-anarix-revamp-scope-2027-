@@ -207,7 +207,7 @@ const CategorySearchableDropdown = <T,>(
             <TextField
               {...params}
               sx={{
-                background: 'white',
+                background: 'hsl(var(--card))',
                 borderRadius: 'calc(0.4 * var(--np-rem))',
                 '& .MuiOutlinedInput-input': {
                   marginLeft: 'initial',

@@ -78,7 +78,14 @@ interface DataTableToolbarProps {
   /** The page puts its search somewhere else (the page bar), so the toolbar shows none. */
   hideSearch?: boolean;
   /** While rows are selected the left zone shows the count, Clear and these actions instead of the view and search. */
-  selection?: { count: number; onClear: () => void; actions?: ReactNode; total?: number };
+  selection?: {
+    count: number;
+    onClear: () => void;
+    actions?: ReactNode;
+    total?: number;
+    /** Select every row on every page (not just the visible page). Shows a checkbox inside the "n of N" count. */
+    onSelectAll?: () => void;
+  };
   /**
    * Edit mode's bulk actions (Active, Pause, Tag, End date, budgets, Bulk upload). While the table is in edit mode they
    * replace the view actions (Delta, Group, Filter, Columns, Upload, Export) on the right, after the Edit toggle, and
@@ -326,17 +333,39 @@ export function DataTableToolbar({
           The icon actions keep this order on every table; a table only switches them on or off. */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          {/* Search always sits at the toolbar's far left, before everything else. */}
+          {!hideSearch && !(selection && selection.count > 0 && !editing) && (
+            <ToolbarSearch value={searchValue} onChange={onSearchChange} hint={searchPlaceholder} />
+          )}
           {leading}
           {primaryWithReason}
           {editing ? (
             <>
-              {!hideSearch && <ToolbarSearch value={searchValue} onChange={onSearchChange} hint={searchPlaceholder} />}
               {selection && (
                 <div className="flex h-7 items-center gap-1 text-xs text-muted-foreground" data-tb-selection>
-                  <span>
-                    <RollingNumber value={selection.count} className={cn("font-medium", selection.count > 0 ? "text-primary" : "text-foreground")} />
-                    {selection.total !== undefined && <> of {selection.total}</>} selected
-                  </span>
+                  {/* The count doubles as "select all across pages": its checkbox ticks every row in the table, on
+                      every page — the column-head checkbox only covers the page you're on. */}
+                  {selection.onSelectAll && selection.total !== undefined ? (
+                    <label
+                      className="flex h-7 cursor-pointer items-center gap-2 rounded-md px-1.5 transition-colors hover:bg-hover"
+                      title={selection.count === selection.total ? "Clear the selection" : `Select all ${selection.total} rows on every page`}
+                    >
+                      <Checkbox
+                        checked={selection.count > 0 && selection.count === selection.total ? true : selection.count > 0 ? "indeterminate" : false}
+                        onCheckedChange={() => (selection.count === selection.total ? selection.onClear() : selection.onSelectAll!())}
+                        aria-label={`Select all ${selection.total} rows across every page`}
+                      />
+                      <span>
+                        <RollingNumber value={selection.count} className={cn("font-medium", selection.count > 0 ? "text-primary" : "text-foreground")} />
+                        {" "}of {selection.total} selected
+                      </span>
+                    </label>
+                  ) : (
+                    <span>
+                      <RollingNumber value={selection.count} className={cn("font-medium", selection.count > 0 ? "text-primary" : "text-foreground")} />
+                      {selection.total !== undefined && <> of {selection.total}</>} selected
+                    </span>
+                  )}
                   {selection.count > 0 && (
                     <Button variant="ghost" size="xs" className="h-6 px-1.5 text-muted-foreground" onClick={selection.onClear}>Clear</Button>
                   )}
@@ -352,7 +381,6 @@ export function DataTableToolbar({
           ) : (
             <>
               {view && <BarSegmented value={view.value} onChange={view.onChange} items={view.items} aria-label="View" />}
-              {!hideSearch && <ToolbarSearch value={searchValue} onChange={onSearchChange} hint={searchPlaceholder} />}
             </>
           )}
         </div>

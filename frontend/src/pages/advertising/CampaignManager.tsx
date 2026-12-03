@@ -34,6 +34,8 @@ import { useActivePanel } from "@/contexts/ActivePanelContext";
 import { TagsProvider, useTags } from "@/contexts/TagsContext";
 import { CampaignBulkActions, type CampaignBulkUpdate } from "@/components/advertising/CampaignBulkActionsBar";
 import { useCurrency } from "@/contexts/CurrencyContext";
+import { MultiSearchPicker } from "@/components/bars";
+import { adPickerItems, AD_LEVEL_NOUN, isPicked } from "@/lib/adPickerItems";
 type TabValue = "campaigns" | "ad-groups" | "product-ads" | "keywords" | "product-targeting" | "search-terms" | "page-type" | "platform";
 
 interface FilterRule {
@@ -201,6 +203,10 @@ function CampaignManagerInner() {
   // Tab, search, filters, columns and sort survive opening a campaign and coming Back (§15).
   const [activeTab, setActiveTab] = usePersistentState<TabValue>("cm:tab", "campaigns");
   const [searchQuery, setSearchQuery] = usePersistentState("cm:search", "");
+  // The page bar's multi-select search: what's kept on each tab (empty = everything shows).
+  const [pickedByTab, setPickedByTab] = usePersistentState<Record<string, string[]>>("cm:picked", {});
+  const picked = pickedByTab[activeTab] ?? [];
+  const setPicked = (ids: string[]) => setPickedByTab((prev) => ({ ...prev, [activeTab]: ids }));
   const [viewMode, setViewMode] = useState<"view" | "edit">("view");
   const [activeFilters, setActiveFilters] = usePersistentState<FilterRule[]>("cm:filters", []);
   const [hiddenColumns, setHiddenColumns] = usePersistentState<Set<string>>("cm:hidden", new Set());
@@ -298,18 +304,21 @@ function CampaignManagerInner() {
     setCampaigns((prev) => [newCampaign, ...prev]);
   };
 
+  // Every campaign the table holds across all its pages (it filters by the search the same way).
+  const matchingCampaignIds = campaigns.filter((c) => isPicked(picked, c.id)).map((c) => c.id);
+
   const renderTable = () => {
     // Mobile uses the same desktop tables — CSS handles the horizontal
     // scroll + sticky first column. Drill-down detail screens keep their
     switch (activeTab) {
-      case "campaigns": return <CampaignTable campaigns={campaigns} onActiveToggle={handleActiveToggle} onCampaignUpdate={handleCampaignUpdate} showTotalBudget={isWalmart} searchQuery={searchQuery} viewMode={viewMode} onRowClick={(id) => guard(() => navigate(`/advertising/campaigns/${id}`))} hiddenColumns={hiddenColumns} showDeltas={showDeltas} selectedIds={selectedIds} onSelectionChange={setSelectedIds} editedIds={edited} />;
-      case "ad-groups": return <AdGroupsTable searchQuery={searchQuery} showDeltas={showDeltas} />;
-      case "product-ads": return <ProductAdsTable searchQuery={searchQuery} showDeltas={showDeltas} />;
-      case "keywords": return <KeywordTargetingTable searchQuery={searchQuery} showDeltas={showDeltas} />;
-      case "product-targeting": return <ProductTargetingTable searchQuery={searchQuery} showDeltas={showDeltas} />;
-      case "search-terms": return <SearchTermsTable searchQuery={searchQuery} showDeltas={showDeltas} />;
-      case "page-type": return <PageTypeTable searchQuery={searchQuery} showDeltas={showDeltas} />;
-      case "platform": return <PlatformTable searchQuery={searchQuery} showDeltas={showDeltas} />;
+      case "campaigns": return <CampaignTable campaigns={campaigns} onActiveToggle={handleActiveToggle} onCampaignUpdate={handleCampaignUpdate} showTotalBudget={isWalmart} pickedIds={picked} viewMode={viewMode} onRowClick={(id) => guard(() => navigate(`/advertising/campaigns/${id}`))} hiddenColumns={hiddenColumns} showDeltas={showDeltas} selectedIds={selectedIds} onSelectionChange={setSelectedIds} editedIds={edited} />;
+      case "ad-groups": return <AdGroupsTable pickedIds={picked} showDeltas={showDeltas} />;
+      case "product-ads": return <ProductAdsTable pickedIds={picked} showDeltas={showDeltas} />;
+      case "keywords": return <KeywordTargetingTable pickedIds={picked} showDeltas={showDeltas} />;
+      case "product-targeting": return <ProductTargetingTable pickedIds={picked} showDeltas={showDeltas} />;
+      case "search-terms": return <SearchTermsTable pickedIds={picked} showDeltas={showDeltas} />;
+      case "page-type": return <PageTypeTable pickedIds={picked} showDeltas={showDeltas} />;
+      case "platform": return <PlatformTable pickedIds={picked} showDeltas={showDeltas} />;
       default: return null;
     }
   };
@@ -324,13 +333,25 @@ function CampaignManagerInner() {
           />
           <IntegrationsBanner />
           <AppTaskbar
+            squircle
             showDateRange
             showAdType
             showFrequency
             showRunButton
             onRun={() => mockRequest()}
-            search={{ value: searchQuery, onChange: setSearchQuery, placeholder: `Search ${(tabs.find((t) => t.value === activeTab)?.label ?? "").toLowerCase()}…` }}
+            searchSlot={
+              <MultiSearchPicker
+                key={activeTab}
+                items={adPickerItems(activeTab, campaigns)}
+                selected={picked}
+                onChange={setPicked}
+                noun={AD_LEVEL_NOUN[activeTab]}
+                placeholder={`Search ${AD_LEVEL_NOUN[activeTab]}…`}
+              />
+            }
           />
+          {/* The table views sit right under the page bar, above the KPIs and chart they drive. */}
+          <UnderlineTabs tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as TabValue)} />
 
           <InlineKPIStrip items={kpiItems} availableMetrics={PICKER_METRICS} onMetricChange={handleKPISwap} />
           <PerformanceChart
@@ -357,7 +378,6 @@ function CampaignManagerInner() {
               });
             }}
           />
-          <UnderlineTabs tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as TabValue)} />
 
           <DataTableToolbar
             searchValue={searchQuery}
@@ -385,8 +405,9 @@ function CampaignManagerInner() {
             onEditDiscard={discardEdits}
             selection={viewMode === "edit" && activeTab === "campaigns" ? {
               count: selectedIds.size,
-              total: campaigns.length,
+              total: matchingCampaignIds.length,
               onClear: () => setSelectedIds(new Set()),
+              onSelectAll: () => setSelectedIds(new Set(matchingCampaignIds)),
             } : undefined}
             editActions={activeTab === "campaigns" ? (
               <CampaignBulkActions selectedIds={Array.from(selectedIds)} onBulkUpdate={handleBulkUpdate} />

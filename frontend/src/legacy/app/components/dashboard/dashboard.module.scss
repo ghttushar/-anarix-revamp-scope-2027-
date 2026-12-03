@@ -21,7 +21,7 @@ $tint-line: hsl(var(--primary) / 0.14);
 $risk: hsl(var(--destructive));
 $risk-soft: hsl(var(--destructive) / 0.1);
 $risk-bar: hsl(var(--destructive));
-$gain: #13913b;
+$gain: hsl(var(--success));
 $gain-soft: hsl(var(--success) / 0.12);
 $gain-bar: hsl(var(--success));
 $display: 'Inter Tight', Inter, sans-serif;
@@ -64,7 +64,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   width: 62px;
   overflow: hidden;
   border: 1px solid $line;
-  border-radius: 12px;
+  border-radius: 22px;
   background: hsl(var(--card));
   box-shadow: 0 1px 0 hsl(var(--line-2)), 0 8px 18px -14px rgba(24, 24, 31, 0.35);
   transform-origin: top center;
@@ -187,7 +187,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   gap: 7px;
   height: 36px;
   padding: 0 14px;
-  border-radius: 8px;
+  border-radius: 15px;
   font: 600 13px/1 Inter, sans-serif;
   white-space: nowrap;
   cursor: pointer;
@@ -246,7 +246,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   gap: 5px;
   height: 30px;
   padding: 0 11px;
-  border-radius: 7px;
+  border-radius: 13px;
   font-size: 12.5px;
 }
 
@@ -332,7 +332,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: 13px;
   background: none;
   color: $faint;
   cursor: pointer;
@@ -372,7 +372,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   animation: fadeIn 200ms ease-out both;
 
   span {
-    border-radius: 8px;
+    border-radius: 15px;
     background: rgba(24, 24, 31, 0.035);
   }
 }
@@ -403,8 +403,8 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
   :global(.react-grid-placeholder) {
     border: 1.5px dashed hsl(var(--text-faint));
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.6);
+    border-radius: 22px;
+    background: hsl(var(--card) / 0.6);
     opacity: 1;
     transition-duration: 120ms;
   }
@@ -420,7 +420,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 12px !important;
   border-right: 2px solid hsl(var(--text-faint));
   border-bottom: 2px solid hsl(var(--text-faint));
-  border-radius: 0 0 4px 0;
+  border-radius: 0 0 7px 0;
   background: none !important;
   cursor: se-resize;
   transform: none !important;
@@ -450,7 +450,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 100%;
   overflow: hidden;
   border: 1px solid $line;
-  border-radius: 14px;
+  border-radius: 27px;
   background: hsl(var(--card));
   box-shadow: 0 1px 2px rgba(16, 20, 40, 0.04), 0 8px 24px -16px rgba(16, 20, 40, 0.14);
   transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
@@ -477,7 +477,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   width: 30px;
   height: 30px;
   margin-top: 1px;
-  border-radius: 8px;
+  border-radius: 15px;
   background: hsl(var(--muted));
   color: $muted;
 }
@@ -496,7 +496,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   place-items: center;
   width: 14px;
   height: 20px;
-  border-radius: 4px;
+  border-radius: 7px;
   color: hsl(var(--text-faint));
   cursor: grab;
   opacity: 0;
@@ -595,7 +595,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   margin-right: 2px;
   padding: 0 8px 0 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 11px;
   background: hsl(var(--muted) / 0.5);
   color: hsl(var(--foreground));
   font-size: 12px;
@@ -609,7 +609,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 .selectPlain {
   padding: 4px 7px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 11px;
   background: none;
   color: $muted;
 
@@ -625,7 +625,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 34px;
   padding: 0 10px;
   border: 1px solid $line;
-  border-radius: 8px;
+  border-radius: 15px;
   background: hsl(var(--card));
   color: $ink;
   font-size: 13px;
@@ -644,7 +644,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   z-index: 1500;
   padding: 6px;
   border: 1px solid $line;
-  border-radius: 12px;
+  border-radius: 22px;
   background: hsl(var(--card));
   box-shadow: 0 16px 36px -16px rgba(24, 24, 31, 0.3);
   font-family: Inter, sans-serif;
@@ -688,7 +688,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   width: 100%;
   padding: 8px 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 15px;
   background: none;
   color: $ink;
   font: 500 13px/1.3 Inter, sans-serif;
@@ -738,14 +738,14 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 .segmented {
   display: inline-flex;
   padding: 2px;
-  border-radius: 8px;
+  border-radius: 15px;
   background: hsl(var(--line-2));
 }
 
 .segment {
   padding: 6px 11px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 11px;
   background: none;
   color: $muted;
   font: 500 12.5px/1 Inter, sans-serif;
@@ -811,7 +811,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 .chip {
   padding: 5px 10px;
   border: 1px solid $line;
-  border-radius: 7px;
+  border-radius: 13px;
   background: hsl(var(--card));
   color: $body;
   font: 500 12.5px/1.2 Inter, sans-serif;
@@ -915,7 +915,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   gap: 3px;
   height: 22px;
   padding: 0 7px;
-  border-radius: 6px;
+  border-radius: 11px;
   font: 600 12px/1 Inter, sans-serif;
   font-variant-numeric: tabular-nums;
 
@@ -1039,7 +1039,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
 .msg {
-  border-radius: 10px;
+  border-radius: 18px;
   transition: background-color 160ms ease-out;
 }
 
@@ -1055,7 +1055,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   width: 100%;
   padding: 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 18px;
   background: none;
   font-family: Inter, sans-serif;
   text-align: left;
@@ -1191,7 +1191,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     max-width: 100%;
     padding: 6px 10px;
     border: 1px solid $line;
-    border-radius: 8px;
+    border-radius: 15px;
     background: hsl(var(--card));
     color: $body;
     font-size: 12px;
@@ -1219,7 +1219,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   width: 100%;
   padding: 9px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 15px;
   background: none;
   color: hsl(var(--primary));
   font: 600 12.5px/1 Inter, sans-serif;
@@ -1284,7 +1284,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   width: 100%;
   padding: 8px 10px 8px 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 18px;
   background: none;
   font-family: Inter, sans-serif;
   text-align: left;
@@ -1350,7 +1350,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
 .awayHigh {
   padding: 2px 6px;
-  border-radius: 5px;
+  border-radius: 10px;
   background: $risk-soft;
   color: $risk;
   font-weight: 600;
@@ -1423,7 +1423,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   width: min(1120px, 100%);
   height: min(780px, 100%);
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 29px;
   background: hsl(var(--card));
   box-shadow: 0 40px 80px -40px rgba(20, 20, 26, 0.5);
   font-family: Inter, sans-serif;
@@ -1462,7 +1462,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 36px;
   padding: 0 11px;
   border: 1px solid $line;
-  border-radius: 8px;
+  border-radius: 15px;
   background: hsl(var(--card));
   color: $faint;
   transition: border-color 150ms ease-out;
@@ -1515,7 +1515,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 40px;
   padding: 0 10px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 17px;
   background: none;
   color: $body;
   font: 500 13.5px/1 Inter, sans-serif;
@@ -1651,7 +1651,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   flex-direction: column;
   overflow: hidden;
   border: 1px solid $line;
-  border-radius: 12px;
+  border-radius: 22px;
   background: hsl(var(--card));
   transition: border-color 150ms ease-out;
 
@@ -1682,7 +1682,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
 .artCard {
-  fill: #ffffff;
+  fill: hsl(var(--card));
   stroke: $line;
   stroke-width: 1;
   filter: drop-shadow(0 6px 10px rgba(16, 20, 40, 0.06));
@@ -1705,7 +1705,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
 .artChip {
-  fill: #ffffff;
+  fill: hsl(var(--card));
   stroke: hsl(var(--border));
   stroke-width: 1;
 }
@@ -1743,7 +1743,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
 .artNode {
-  fill: #ffffff;
+  fill: hsl(var(--card));
   stroke: hsl(var(--input));
   stroke-width: 1.2;
 }
@@ -1754,7 +1754,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
 .artStrip {
-  fill: #ffffff;
+  fill: hsl(var(--card));
   stroke: hsl(var(--border));
   stroke-width: 1;
 }
@@ -1783,13 +1783,13 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 .cardArt.artTintRisk { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--destructive) / 0.1) 100%); }
 .cardArt.artTintGain { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--success) / 0.12) 100%); }
 .cardArt.artTintMail { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--primary) / 0.14) 100%); }
-.cardArt.artTintAway { background: linear-gradient(180deg, hsl(var(--warning) / 0.12) 0%, hsl(var(--warning) / 0.12) 100%); }
+.cardArt.artTintAway { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--warning) / 0.12) 100%); }
 .cardArt.artTintRule { background: linear-gradient(180deg, hsl(var(--tint)) 0%, hsl(var(--primary) / 0.14) 100%); }
 .cardArt.artTintCompare { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--primary) / 0.14) 100%); }
 .cardArt.artTintRank { background: linear-gradient(180deg, hsl(var(--tint)) 0%, hsl(var(--primary) / 0.14) 100%); }
 .cardArt.artTintHealth { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--success) / 0.12) 100%); }
 .cardArt.artTintPoor { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--warning) / 0.12) 100%); }
-.cardArt.artTintOpportunity { background: linear-gradient(180deg, hsl(var(--success) / 0.12) 0%, hsl(var(--success) / 0.12) 100%); }
+.cardArt.artTintOpportunity { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--success) / 0.12) 100%); }
 .cardArt.artTintKeywords { background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--primary) / 0.14) 100%); }
 
 .artRiskRing,
@@ -1815,7 +1815,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
 .artGainDot {
-  fill: #ffffff;
+  fill: hsl(var(--card));
   stroke: $gain-bar;
   stroke-width: 2;
 }
@@ -1981,7 +1981,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     width: 100%;
     height: 100%;
     overflow: hidden;
-    border-radius: 6px;
+    border-radius: 11px;
     background: hsl(var(--card));
     box-shadow: 0 0 0 1px rgba(16, 20, 40, 0.05), 0 1px 2px rgba(16, 20, 40, 0.06);
     transition: transform 320ms $ease, box-shadow 320ms $ease;
@@ -2021,7 +2021,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: 6px;
+  border-radius: 11px;
   background: hsl(var(--muted));
   color: $body;
 }
@@ -2038,7 +2038,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 36px;
   padding: 0 12px;
   border: 1px solid hsl(var(--border));
-  border-radius: 8px;
+  border-radius: 15px;
   background: hsl(var(--card));
   color: $ink;
   font: 400 13px/1 Inter, sans-serif;
@@ -2079,7 +2079,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   flex-direction: column;
   overflow: hidden;
   border: 1px solid $line;
-  border-radius: 12px;
+  border-radius: 22px;
   background: hsl(var(--card));
 }
 
@@ -2088,7 +2088,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   position: relative;
   height: 132px;
   margin: 12px 12px 0;
-  border-radius: 8px;
+  border-radius: 15px;
   background: $canvas;
 
   span {
@@ -2102,7 +2102,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     overflow: hidden;
     padding: 5px 6px;
     border: 1px solid hsl(var(--border));
-    border-radius: 5px;
+    border-radius: 10px;
     background: hsl(var(--card));
     color: $muted;
     font: 500 10px/1.2 Inter, sans-serif;
@@ -2143,7 +2143,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   margin: -3px -6px;
   padding: 3px 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 11px;
   background: none;
   color: $ink;
   font: 600 14px/1.3 Inter, sans-serif;
@@ -2181,7 +2181,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   margin: -4px -6px;
   padding: 0 6px;
   border: 1px solid hsl(var(--primary));
-  border-radius: 6px;
+  border-radius: 11px;
   background: hsl(var(--card));
   color: $ink;
   font: 600 14px/1.3 Inter, sans-serif;
@@ -2233,7 +2233,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   width: max-content;
   margin: 0 auto;
   padding: 8px 8px 8px 16px;
-  border-radius: 10px;
+  border-radius: 18px;
   background: $ink;
   color: #ffffff;
   font: 500 13px/1.3 Inter, sans-serif;
@@ -2242,7 +2242,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   button {
     padding: 6px 10px;
     border: 0;
-    border-radius: 7px;
+    border-radius: 13px;
     background: none;
     color: hsl(var(--primary) / 0.14);
     font: 600 13px/1 Inter, sans-serif;
@@ -2275,7 +2275,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   min-width: 0;
   padding: 4px;
   border: 1px solid $line;
-  border-radius: 10px;
+  border-radius: 18px;
   background: hsl(var(--card));
 }
 
@@ -2311,7 +2311,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   gap: 8px;
   min-width: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 15px;
   background: none;
   color: $ink;
   cursor: pointer;
@@ -2381,7 +2381,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   place-items: center;
   width: 16px;
   height: 16px;
-  border-radius: 4px;
+  border-radius: 7px;
   background: color-mix(in srgb, var(--c) 14%, hsl(var(--card)));
   color: color-mix(in srgb, var(--c) 85%, hsl(var(--foreground)));
   font: 700 10px/1 $display;
@@ -2416,7 +2416,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   width: 100%;
   padding: 7px 9px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 13px;
   background: none;
   color: $ink;
   font: 500 13px/1.2 Inter, sans-serif;
@@ -2456,7 +2456,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   width: 16px;
   height: 16px;
   border: 1.5px solid hsl(var(--input));
-  border-radius: 4px;
+  border-radius: 7px;
   background: hsl(var(--card));
   color: #ffffff;
   transition: background-color 120ms ease-out, border-color 120ms ease-out;
@@ -2500,7 +2500,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 32px;
   padding: 0 10px;
   border: 1px solid $line;
-  border-radius: 8px;
+  border-radius: 15px;
   color: $faint;
 
   &:focus-within {
@@ -2540,7 +2540,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   width: 100%;
   padding: 8px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 13px;
   background: none;
   text-align: left;
   cursor: pointer;
@@ -2583,7 +2583,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 .rcPickTag {
   flex: none;
   padding: 2px 6px;
-  border-radius: 6px;
+  border-radius: 11px;
   background: $hair;
   color: $muted;
   font: 600 10.5px/1.4 Inter, sans-serif;
@@ -2603,7 +2603,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   gap: 3px;
   height: 21px;
   padding: 0 7px;
-  border-radius: 6px;
+  border-radius: 11px;
   font: 600 12px/1 Inter, sans-serif;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -2648,7 +2648,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   min-width: 150px;
   padding: 9px 11px;
   border: 1px solid $line;
-  border-radius: 8px;
+  border-radius: 15px;
   background: hsl(var(--card));
   box-shadow: 0 8px 20px -12px rgba(24, 24, 31, 0.3);
   font: 400 12px/1.3 Inter, sans-serif;
@@ -2739,7 +2739,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   gap: 2px;
   min-width: 0;
   padding: 9px 10px 6px;
-  border-radius: 9px;
+  border-radius: 17px;
   background: $rail;
 }
 
@@ -2826,7 +2826,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     width: 100%;
     max-width: 30px;
     height: calc((100% - 16px) * var(--h));
-    border-radius: 5px 5px 2px 2px;
+    border-radius: 10px 10px 2px 2px;
     background: var(--c);
     transform-origin: bottom;
     animation: rcGrow 420ms $ease both;
@@ -2940,7 +2940,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   gap: 6px;
   min-width: 0;
   padding: 12px 12px 11px;
-  border-radius: 10px;
+  border-radius: 18px;
   background: $rail;
 }
 
@@ -3277,7 +3277,7 @@ $attention-bar: hsl(var(--warning));
   gap: 10px;
   padding: 14px;
   border: 1px solid $line;
-  border-radius: 10px;
+  border-radius: 18px;
   background: hsl(var(--card));
 }
 
@@ -3314,14 +3314,14 @@ $attention-bar: hsl(var(--warning));
   display: block;
   height: 8px;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 7px;
   background: hsl(var(--line-2));
 
   i {
     display: block;
     width: 100%;
     height: 100%;
-    border-radius: 4px;
+    border-radius: 7px;
     transform-origin: left center;
     transition: transform 320ms $ease;
   }
@@ -3409,7 +3409,7 @@ $attention-bar: hsl(var(--warning));
   padding: 0;
   list-style: none;
   border: 1px solid $line;
-  border-radius: 10px;
+  border-radius: 18px;
   background: hsl(var(--card));
 }
 
@@ -3424,7 +3424,7 @@ $attention-bar: hsl(var(--warning));
   width: 100%;
   padding: 11px 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 18px;
   background: none;
   text-align: left;
   cursor: pointer;
@@ -3612,7 +3612,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
     // A 2px clear border keeps the visible thumb at 4px while the grab area stays 8px.
     &::-webkit-scrollbar-thumb {
       border: 2px solid transparent;
-      border-radius: 8px;
+      border-radius: 15px;
       background: $scroll-thumb;
       background-clip: padding-box;
     }
@@ -3680,7 +3680,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
 }
 
 .emptyBoard {
-  fill: #ffffff;
+  fill: hsl(var(--card));
   stroke: $line;
   stroke-width: 1;
 }
@@ -3759,7 +3759,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
   &:focus-visible {
     outline: 2px solid hsl(var(--primary));
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 7px;
   }
 }
 
@@ -3779,7 +3779,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
   border: 1px solid $line;
-  border-radius: 10px;
+  border-radius: 18px;
   background: hsl(var(--card));
 }
 
@@ -3905,7 +3905,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
   &:focus-visible {
     outline: 2px solid hsl(var(--primary));
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 7px;
   }
 }
 
@@ -3941,7 +3941,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
   min-width: 0;
   padding: 14px;
   border: 1px solid $line;
-  border-radius: 10px;
+  border-radius: 18px;
   background: hsl(var(--card));
 }
 
@@ -4116,7 +4116,7 @@ $warn-bar: hsl(var(--warning));
     i {
       display: block;
       height: 24px;
-      border-radius: 4px;
+      border-radius: 7px;
       background: $gain-bar;
     }
   }
@@ -4201,7 +4201,7 @@ $warn-bar: hsl(var(--warning));
   max-width: 50%;
   overflow: hidden;
   padding: 2px 6px;
-  border-radius: 6px;
+  border-radius: 11px;
   background: hsl(var(--muted));
   color: $muted;
   font: 600 10.5px/1.3 Inter, sans-serif;
@@ -4293,7 +4293,7 @@ $warn-bar: hsl(var(--warning));
   align-items: center;
   padding: 3px 6px;
   border: 1px solid $tint-line;
-  border-radius: 6px;
+  border-radius: 11px;
   background: $tint;
   color: hsl(var(--primary));
   font: 600 10.5px/1 Inter, sans-serif;
@@ -4323,7 +4323,7 @@ $warn-bar: hsl(var(--warning));
   margin: -3px -6px 0 0;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: 13px;
   background: none;
   color: $faint;
   cursor: help;
@@ -4349,7 +4349,7 @@ $warn-bar: hsl(var(--warning));
   width: min(320px, calc(100vw - 24px));
   padding: 14px 16px 15px;
   border: 1px solid $line;
-  border-radius: 12px;
+  border-radius: 22px;
   background: hsl(var(--card));
   box-shadow: 0 14px 36px rgba(16, 20, 40, 0.14), 0 2px 6px rgba(16, 20, 40, 0.06);
   pointer-events: none;

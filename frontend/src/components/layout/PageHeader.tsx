@@ -1,4 +1,4 @@
-import { ReactNode, useEffect } from "react";
+import { ReactNode } from "react";
 
 interface PageHeaderProps {
   title: string;
@@ -9,19 +9,10 @@ interface PageHeaderProps {
 }
 
 /**
- * Pages carry no visible heading: the breadcrumb in the page bar already says where you are. The title still names the
- * browser tab, and any page actions render as a right-aligned row. With no actions, nothing renders at all.
+ * Pages carry no visible heading: the breadcrumb in the page bar already says where you are, and the browser tab
+ * always reads just "Anarix". Any page actions render as a right-aligned row; with no actions, nothing renders.
  */
-export function PageHeader({ title, accent, actions }: PageHeaderProps) {
-  const name = accent ? `${title} ${accent}` : title;
-  useEffect(() => {
-    const prev = document.title;
-    document.title = `${name} · Anarix`;
-    return () => {
-      document.title = prev;
-    };
-  }, [name]);
-
+export function PageHeader({ actions }: PageHeaderProps) {
   if (!actions) return null;
   return <div className="flex items-center justify-end gap-3">{actions}</div>;
 }

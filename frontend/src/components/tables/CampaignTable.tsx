@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isPicked } from "@/lib/adPickerItems";
 import { SortableTableHead, usePinning } from "@/components/tables/SortableTableHead";
 import { sortRows } from "@/components/tables/sortRows";
 import {
@@ -32,6 +33,8 @@ interface CampaignTableProps {
   onCampaignUpdate?: (id: string, updates: Partial<Campaign>) => void;
   showTotalBudget?: boolean;
   searchQuery?: string;
+  /** Rows kept in the page bar's multi-select search; empty = all rows. */
+  pickedIds?: string[];
   viewMode?: "view" | "edit";
   onRowClick?: (id: string) => void;
   hiddenColumns?: Set<string>;
@@ -108,7 +111,7 @@ export function CampaignTable({
   onActiveToggle,
   onCampaignUpdate,
   showTotalBudget = true,
-  searchQuery = "",
+  searchQuery = "", pickedIds,
   viewMode = "view",
   onRowClick,
   hiddenColumns,
@@ -119,9 +122,9 @@ export function CampaignTable({
 }: CampaignTableProps) {
   const { formatCurrency } = useCurrency();
   const show = (col: string) => !hiddenColumns?.has(col);
-  const filteredCampaigns = campaigns.filter((c) =>
+  const filteredCampaigns = campaigns.filter((c) => isPicked(pickedIds, c.id) && (
     c.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  ));
   const [sortField, setSortField] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const [page, setPage] = useState(1);

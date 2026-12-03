@@ -9,8 +9,8 @@ import {
 export const DEFAULT_SCOPE_ID = 'default';
 
 /** Muted colours that tell the groups apart: a dot beside a name, never a coloured box. Ungrouped products stay grey. */
-export const GROUP_COLORS = ['#13b05a', '#df9e11', '#3b58d4', '#d84658', '#37c21d', '#778fd4'];
-export const UNGROUPED_COLOR = '#abb0ba';
+export const GROUP_COLORS = ['hsl(var(--success))', 'hsl(var(--warning))', 'hsl(var(--primary))', 'hsl(var(--destructive))', 'hsl(var(--success))', 'hsl(var(--primary))'];
+export const UNGROUPED_COLOR = 'hsl(var(--text-faint))';
 
 /** A group's colour comes from its id, so it never changes, and finding it costs nothing however many groups there are. */
 export function groupColor(id: string): string {

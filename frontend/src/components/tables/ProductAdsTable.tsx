@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isPicked } from "@/lib/adPickerItems";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { CampaignTypeMark } from "@/components/advertising/CampaignTypeMark";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -18,6 +19,8 @@ import { cn } from "@/lib/utils";
 
 interface ProductAdsTableProps {
   searchQuery?: string;
+  /** Rows kept in the page bar's multi-select search; empty = all rows. */
+  pickedIds?: string[];
   showAddButton?: boolean;
   showDeltas?: boolean;
   onRowClick?: (productAd: typeof import("@/data/mockProductAds").mockProductAds[0]) => void;
@@ -26,7 +29,7 @@ interface ProductAdsTableProps {
 const PINNABLE = ["adGroupName", "campaignName", "impressions", "clicks", "ctr", "adUnits", "cvr", "cpc", "adSpend", "adSales", "roas", "acos"];
 const FIXED_OFFSET = 436;
 
-export function ProductAdsTable({ searchQuery = "", showAddButton = false, showDeltas = false, onRowClick }: ProductAdsTableProps) {
+export function ProductAdsTable({ searchQuery = "", pickedIds, showAddButton = false, showDeltas = false, onRowClick }: ProductAdsTableProps) {
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
   const [currentPage, setCurrentPage] = useState(1);
@@ -36,11 +39,11 @@ export function ProductAdsTable({ searchQuery = "", showAddButton = false, showD
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(PINNABLE, FIXED_OFFSET);
 
-  const filteredAds = mockProductAds.filter((ad) =>
+  const filteredAds = mockProductAds.filter((ad) => isPicked(pickedIds, ad.id) && (
     ad.productName.toLowerCase().includes(searchQuery.toLowerCase()) ||
     ad.sku.toLowerCase().includes(searchQuery.toLowerCase()) ||
     ad.itemId.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  ));
 
   const handleSort = (field: string) => {
     if (sortField === field) {

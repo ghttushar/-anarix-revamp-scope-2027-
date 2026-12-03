@@ -13,7 +13,7 @@ function JivaBubble({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', gap: 9, alignItems: 'flex-start' }}>
       <span style={{ width: 24, height: 24, borderRadius: 8, background: BRAND_TINT, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><SparkleGlyph size={12} /></span>
-      <div style={{ flex: 1, minWidth: 0, font: '400 12.5px/1.6 Inter,sans-serif', color: '#3d424b' }}>{children}</div>
+      <div style={{ flex: 1, minWidth: 0, font: '400 12.5px/1.6 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{children}</div>
     </div>
   );
 }
@@ -26,7 +26,7 @@ function ProposalTree({ proposal, selectedProducts, grouped }: { proposal: CcCam
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 280, overflowY: 'auto' }}>
         {proposal.map((c) => (
-          <div key={c.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '8px 11px', borderRadius: 8, background: '#fbfbfc', border: `1px solid ${BORDER}` }}>
+          <div key={c.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '8px 11px', borderRadius: 8, background: 'hsl(var(--muted) / 0.5)', border: `1px solid ${BORDER}` }}>
             <span style={{ font: '600 11.5px/1.4 Inter,sans-serif', color: TEXT_PRIMARY, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{c.name}</span>
             <span style={{ font: '500 10.5px/1 Inter,sans-serif', color: TEXT_FAINT, flex: 'none' }}>{c.adGroups.length} ad group{c.adGroups.length === 1 ? '' : 's'}</span>
           </div>
@@ -38,13 +38,13 @@ function ProposalTree({ proposal, selectedProducts, grouped }: { proposal: CcCam
     .map((p) => ({ product: p, campaigns: proposal.filter((c) => c.productIds[0] === p.id) }))
     .filter((g) => g.campaigns.length > 0);
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: 280, overflowY: 'auto', padding: '10px 11px', borderRadius: 8, background: '#fbfbfc', border: `1px solid ${BORDER}` }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: 280, overflowY: 'auto', padding: '10px 11px', borderRadius: 8, background: 'hsl(var(--muted) / 0.5)', border: `1px solid ${BORDER}` }}>
       {groups.map(({ product, campaigns }) => (
         <div key={product.id}>
           <div style={{ font: '700 11.5px/1.4 Inter,sans-serif', color: TEXT_PRIMARY, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{product.title}</div>
           <div style={{ marginTop: 4, marginLeft: 4, paddingLeft: 12, borderLeft: `1.5px solid ${HAIR}`, display: 'flex', flexDirection: 'column', gap: 3 }}>
             {campaigns.map((c) => (
-              <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, font: '500 11.5px/1.5 Inter,sans-serif', color: '#3d424b' }}>
+              <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, font: '500 11.5px/1.5 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>
                 <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{c.name.replace(`${product.title} — `, '')}</span>
                 <span style={{ font: '500 10.5px/1.6 Inter,sans-serif', color: TEXT_FAINT, flex: 'none' }}>{c.adGroups.length} ad group{c.adGroups.length === 1 ? '' : 's'}</span>
               </div>
@@ -117,7 +117,7 @@ export default function JivaStructurePanel({ draft, selectedProducts, onChange, 
   }
 
   return (
-    <aside style={{ width: 380, flex: 'none', display: 'flex', flexDirection: 'column', background: '#ffffff', border: '1px solid #e6e8ec', borderRadius: 10, overflow: 'hidden', minHeight: 0 }}>
+    <aside style={{ width: 380, flex: 'none', display: 'flex', flexDirection: 'column', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'hidden', minHeight: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 18px', borderBottom: `1px solid ${BORDER}` }}>
         <span style={{ width: 28, height: 28, borderRadius: 9, background: BRAND, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><SparkleGlyph size={14} color="#ffffff" /></span>
         <div style={{ flex: 1 }}>
@@ -137,7 +137,7 @@ export default function JivaStructurePanel({ draft, selectedProducts, onChange, 
         {!draft.customPrompt && !thinking && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingLeft: 33 }}>
             {SUGGESTIONS.map((s) => (
-              <button key={s} onClick={() => send(s)} style={{ textAlign: 'left' as const, padding: '9px 12px', borderRadius: 10, border: `1px solid ${BORDER}`, background: '#ffffff', font: '500 12px/1.5 Inter,sans-serif', color: '#3d424b', cursor: 'pointer' }}>{s}</button>
+              <button key={s} onClick={() => send(s)} style={{ textAlign: 'left' as const, padding: '9px 12px', borderRadius: 10, border: `1px solid ${BORDER}`, background: 'hsl(var(--card))', font: '500 12px/1.5 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>{s}</button>
             ))}
           </div>
         )}
@@ -171,7 +171,7 @@ export default function JivaStructurePanel({ draft, selectedProducts, onChange, 
       </div>
 
       <div style={{ padding: 14, borderTop: `1px solid ${BORDER}` }}>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, padding: '8px 8px 8px 12px', border: `1px solid ${BORDER}`, borderRadius: 12, background: '#ffffff' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, padding: '8px 8px 8px 12px', border: `1px solid ${BORDER}`, borderRadius: 12, background: 'hsl(var(--card))' }}>
           <textarea
             ref={inputRef}
             value={input}
@@ -185,7 +185,7 @@ export default function JivaStructurePanel({ draft, selectedProducts, onChange, 
             onClick={() => send(input)}
             disabled={!input.trim() || thinking}
             aria-label="Send"
-            style={{ width: 30, height: 30, borderRadius: 9, border: 'none', background: !input.trim() || thinking ? '#e7eafb' : BRAND, cursor: !input.trim() || thinking ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}
+            style={{ width: 30, height: 30, borderRadius: 9, border: 'none', background: !input.trim() || thinking ? 'hsl(var(--primary) / 0.14)' : BRAND, cursor: !input.trim() || thinking ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}
           >
             <svg width={14} height={14} viewBox="0 0 16 16" fill="none" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" /></svg>
           </button>

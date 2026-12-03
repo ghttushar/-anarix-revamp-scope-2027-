@@ -14,6 +14,7 @@ import { useFilter } from "@/contexts/FilterContext";
 import { useVisualEffects } from "@/contexts/VisualEffectsContext";
 import { useMarketplace } from "@/contexts/MarketplaceContext";
 import { useAccounts } from "@/contexts/AccountContext";
+import { MarketplaceMark } from "@/components/layout/MarketplaceMark";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Check, ChevronDown } from "lucide-react";
 import { useAan } from "@/components/aan";
@@ -92,6 +93,8 @@ export interface BarCrumb {
 }
 
 interface AppTaskbarProps {
+  /** Squircle (superellipse) corners instead of circular ones, where the browser supports corner-shape. */
+  squircle?: boolean;
   /** Where this page sits when it is a level inside another (Campaign Manager › campaign › ad group). Drawn first,
    *  and only when there are at least two levels; top-level pages have none. */
   breadcrumbs?: BarCrumb[];
@@ -126,7 +129,7 @@ interface AppTaskbarProps {
  *
  * Only the middle slot changes from page to page. See components/bars/README.md.
  */
-export function AppTaskbar({ breadcrumbs, showAdType = false, showFrequency = false, showDateRange = false, showRunButton = false, onRun, children, filters, search, searchSlot, dateRangeOverride, onDateRangeOverrideChange }: AppTaskbarProps) {
+export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFrequency = false, showDateRange = false, showRunButton = false, onRun, children, filters, search, searchSlot, dateRangeOverride, onDateRangeOverrideChange }: AppTaskbarProps) {
   const { adType, setAdType, frequency, setFrequency, dateRange: ctxDateRange, setDateRange: setCtxDateRange } = useFilter();
   const dateRange = dateRangeOverride ?? ctxDateRange;
   const setDateRange = onDateRangeOverrideChange ?? setCtxDateRange;
@@ -199,6 +202,7 @@ export function AppTaskbar({ breadcrumbs, showAdType = false, showFrequency = fa
     <div
       ref={barRef}
       data-app-taskbar
+      data-squircle={squircle || undefined}
       data-tour-id="taskbar"
       data-stuck={stuck || undefined}
       className={cn(
@@ -232,8 +236,11 @@ export function AppTaskbar({ breadcrumbs, showAdType = false, showFrequency = fa
         </>
       )}
 
-      {/* Variable zone: the date range always first, then this page's settings. */}
+      {/* Variable zone: search always first (the bar's far left), then the date range, then this page's settings.
+          There's no Run button: settings apply as soon as they change. */}
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+        {search && !searchSlot && <BarSearch value={search.value} onChange={search.onChange} placeholder={search.placeholder} />}
+        {searchSlot}
         {showDateRange && (
           <Popover open={datePopoverOpen} onOpenChange={setDatePopoverOpen}>
             <PopoverTrigger asChild>
@@ -261,12 +268,7 @@ export function AppTaskbar({ breadcrumbs, showAdType = false, showFrequency = fa
         {showFrequency && <BarChip label="Frequency" value={frequency} options={FREQUENCY_OPTIONS} onChange={(v) => setFrequency(v as typeof frequency)} />}
         {filters?.map(({ key, ...f }) => <BarChip key={key} {...(f as BarChipProps<string>)} />)}
         {children}
-        {/* Run applies the settings, so it always sits right after the last one. */}
-        {showRunButton && (
-          <MorphButton size="xs" className="ml-0.5 gap-1.5" icon={<Play />} label="Run" workingLabel="Running" doneLabel="Updated" doneMs={1200} onAction={() => onRun?.()} data-bar-run />
-        )}
-        {search && !searchSlot && <BarSearch value={search.value} onChange={search.onChange} placeholder={search.placeholder} className="ml-auto" />}
-        {searchSlot}
+        {/* (showRunButton / onRun are accepted but no longer draw a button: the user removed Run everywhere.) */}
       </div>
 
       {/* Fixed zone: account and sync, then (island off) the utilities. */}
@@ -277,7 +279,7 @@ export function AppTaskbar({ breadcrumbs, showAdType = false, showFrequency = fa
             <TooltipTrigger asChild>
               <DropdownMenuTrigger asChild>
                 <Button variant="primary-ghost" size="xs" className="gap-1.5 px-2" aria-label={`Store: ${storeName}. Change store`} disabled={!currentAccount}>
-                  <span className="flex items-center" style={{ color: marketplaceColor }}>{renderMarketplaceLogo()}</span>
+                  <MarketplaceMark marketplace={marketplace} size={14} />
                   <span className="taskbar-account-name max-w-[140px] truncate font-medium">{storeName}</span>
                   <ChevronDown className="!size-3 opacity-70" />
                 </Button>
@@ -295,6 +297,7 @@ export function AppTaskbar({ breadcrumbs, showAdType = false, showFrequency = fa
             </DropdownMenuLabel>
             {stores.map((st) => (
               <DropdownMenuItem key={st.id} onSelect={() => setCurrentStore(st.id)} className="gap-2 text-xs">
+                <MarketplaceMark marketplace={marketplace} size={13} />
                 <span className="min-w-0 flex-1 truncate">{st.name}</span>
                 {st.status !== "connected" && (
                   <span className="text-2xs text-muted-foreground">{st.status === "syncing" ? "Syncing…" : "Needs attention"}</span>

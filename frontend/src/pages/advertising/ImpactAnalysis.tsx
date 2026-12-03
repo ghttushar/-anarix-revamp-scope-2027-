@@ -1,3 +1,5 @@
+import { MultiSearchPicker } from "@/components/bars";
+import { isPicked } from "@/lib/adPickerItems";
 import { useMemo, useState } from "react";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { mockRequest } from "@/lib/mockApi";
@@ -64,14 +66,17 @@ export default function ImpactAnalysis() {
   const navigate = useNavigate();
   const viewKey = useLocation().pathname; // this view's saved state (§15)
   const [activeTab, setActiveTab] = usePersistentState<ImpactTab>(`${viewKey}:activeTab`, "campaigns");
-  const [searchQuery, setSearchQuery] = usePersistentState(`${viewKey}:searchQuery`, "");
+  // The page bar's multi-select search: what's kept on each tab (empty = everything shows).
+  const [pickedByTab, setPickedByTab] = usePersistentState<Record<string, string[]>>(`${viewKey}:picked`, {});
+  const picked = pickedByTab[activeTab] ?? [];
+  const setPicked = (ids: string[]) => setPickedByTab((prev) => ({ ...prev, [activeTab]: ids }));
   const [selectedMetrics, setSelectedMetrics] = useState<ImpactMetricKey[]>(["adSpend", "adSales"]);
   const [{ previous, impact }, setRanges] = useState(defaultRanges());
   const [sortField, setSortField] = usePersistentState<string | null>(`${viewKey}:sortField`, null);
   const [sortDirection, setSortDirection] = usePersistentState<"asc" | "desc">(`${viewKey}:sortDirection`, "asc");
   const [activeFilters, setActiveFilters] = usePersistentState<{ id: string; field: string; operator: string; value: string }[]>(`${viewKey}:activeFilters`, []);
 
-  const data = useMemo(() => {
+  const tabData = useMemo(() => {
     switch (activeTab) {
       case "campaigns": return mockImpactCampaigns;
       case "ad-groups": return mockImpactAdGroups;
@@ -81,6 +86,8 @@ export default function ImpactAnalysis() {
       default: return mockImpactCampaigns;
     }
   }, [activeTab]);
+  const data = useMemo(() => tabData.filter((d) => isPicked(picked, d.id)), [tabData, picked]);
+  const noun = tabs.find((t) => t.value === activeTab)?.label.toLowerCase() ?? "items";
 
   const selectedItems = data;
 
@@ -98,6 +105,16 @@ export default function ImpactAnalysis() {
         <AppTaskbar
           showRunButton
           onRun={() => mockRequest()}
+          searchSlot={
+            <MultiSearchPicker
+              key={activeTab}
+              items={tabData.map((d) => ({ id: d.id, name: d.name, meta: [{ value: `${d.impactPercentage > 0 ? "+" : ""}${d.impactPercentage.toFixed(1)}% impact` }] }))}
+              selected={picked}
+              onChange={setPicked}
+              noun={noun}
+              placeholder={`Search ${noun}…`}
+            />
+          }
         >
           <ImpactDateRangePair
             previous={previous}
@@ -105,6 +122,8 @@ export default function ImpactAnalysis() {
             onChange={setRanges}
           />
         </AppTaskbar>
+
+        <UnderlineTabs tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as ImpactTab)} />
 
         <ChartCard
           title="Performance Comparison"
@@ -116,12 +135,10 @@ export default function ImpactAnalysis() {
           {({ height }) => <ImpactLineChart items={selectedItems} previous={previous} impact={impact} metrics={selectedMetrics} height={height} />}
         </ChartCard>
 
-        <UnderlineTabs tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as ImpactTab)} />
-
         <DataTableToolbar
-          searchValue={searchQuery}
-          onSearchChange={setSearchQuery}
-          searchPlaceholder={`Search ${activeTab.replace("-", " ")}...`}
+          searchValue=""
+          onSearchChange={() => {}}
+          hideSearch
           onDownload={handleDownload}
           activeFilters={activeFilters}
           onFiltersChange={setActiveFilters}
@@ -134,7 +151,7 @@ export default function ImpactAnalysis() {
 
         <ImpactTable
           data={data}
-          searchQuery={searchQuery}
+          searchQuery=""
           hideSelection
           onRowClick={activeTab === "campaigns" ? (id) => navigate(`/advertising/impact/campaigns/${id}`) : undefined}
         />

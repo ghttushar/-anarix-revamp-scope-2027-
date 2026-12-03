@@ -208,7 +208,7 @@ function RuleRow({ rule, attached, total, onAttach }: {
           <span className="ccd-rl-name">{rule.name}</span>
         </div>
         <span className="ccd-rl-cell">{rule.type}</span>
-        <span className="ccd-rl-cell ccd-rl-status"><i style={{ background: active ? GOOD : '#abb0ba' }} />{rule.status}</span>
+        <span className="ccd-rl-cell ccd-rl-status"><i style={{ background: active ? GOOD : 'hsl(var(--text-faint))' }} />{rule.status}</span>
         <span className="ccd-rl-cell">
           <span className="ccd-rl-linked">{rule.assignedCampaigns} campaigns</span>
           {attached > 0 && <span className="ccd-rl-new">+{attached} new</span>}

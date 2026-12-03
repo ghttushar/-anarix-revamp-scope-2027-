@@ -2,7 +2,7 @@ import CustomBadge from '@legacy/app/components/common/custom-badge/custom-badge
 import Dropdown, { type IDropdownItem } from '@legacy/app/components/common/dropdown/dropdown';
 import InfoIcon from '@legacy/app/components/common/info-icon/info-icon';
 import styles from '@legacy/app/components/common/sub-header/sub-header.module.scss';
-import { DateRangePicker } from '@/components/kit/DatePicker';
+import { DateRangePicker, withStandardPresets } from '@/components/kit/DatePicker';
 import { customRangeFilterOption } from '@legacy/constants';
 import { range as defaultRangeOptions } from '@legacy/constants/advertising-filter.constants';
 import { DropdownLabelEnum } from '@legacy/enums/index.enums';
@@ -231,7 +231,7 @@ function LegacyDateRangeChip({
         label={presetLabel}
         align="end"
         disabled={{ after: getTodayByTimeZone(timeZone) }}
-        presets={legacyPresets}
+        presets={withStandardPresets(legacyPresets)}
       />
     </div>
   );

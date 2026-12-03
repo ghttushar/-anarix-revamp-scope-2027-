@@ -194,7 +194,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                             <ChevronRight className={cn("h-4 w-4 transition-transform duration-200 ease-out", isExpanded && "rotate-90")} />
                           </button>
                           {cat.image && (
-                            <img src={cat.image} alt={cat.key} className={cn("h-9 w-9 rounded-md object-cover flex-shrink-0 ring-2 ring-offset-1 ring-offset-card", ((cat.agg as any).netProfit ?? 0) < 0 ? "ring-[hsl(var(--danger-300))]" : "ring-[hsl(var(--positive-150))]")} />
+                            <img src={cat.image} alt={cat.key} className="h-9 w-9 flex-shrink-0 rounded-md object-cover" />
                           )}
                           <div className="flex flex-col min-w-0">
                             <span className="font-medium text-foreground line-clamp-1">{cat.key}</span>

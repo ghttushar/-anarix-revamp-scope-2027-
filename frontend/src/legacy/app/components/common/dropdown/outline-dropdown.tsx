@@ -112,7 +112,7 @@ const OutLineDropdown = <T,>(props: IDropdownProps<T>) => {
                   fontSize: 'calc(1.2 * var(--np-rem))',
                   fontWeight: fontWeight ? fontWeight : 400,
                   letterSpacing: 0,
-                  color: fontColor ? fontColor : '#474747',
+                  color: fontColor ? fontColor : 'hsl(var(--text-body))',
                   '&.Mui-disabled': {
                     cursor: 'not-allowed',
                   },
@@ -167,11 +167,11 @@ const OutLineDropdown = <T,>(props: IDropdownProps<T>) => {
                 '.MuiListItemIcon-root': {
                   pointerEvents: 'all',
                 },
-                '&:hover .MuiTypography-body1': { color: '#3F4FDA' },
+                '&:hover .MuiTypography-body1': { color: 'hsl(var(--primary))' },
                 '&.Mui-selected': {
-                  backgroundColor: hexToRGBA('#3F4FDA', 0.2),
+                  backgroundColor: hexToRGBA('hsl(var(--primary))', 0.2),
                   '&.Mui-focusVisible': {
-                    backgroundColor: hexToRGBA('#3F4FDA', 0.4),
+                    backgroundColor: hexToRGBA('hsl(var(--primary))', 0.4),
                   },
                 },
                 cursor: option.isDisabled

@@ -9,7 +9,7 @@ export const noOutlineSelectStyles = {
   height: 'calc(2 * var(--np-rem))',
 
   maxWidth: { width },
-  color: '#000000',
+  color: 'hsl(var(--foreground))',
 
   boxShadow: 'none',
   flex: '1 1 auto',
@@ -18,7 +18,7 @@ export const noOutlineSelectStyles = {
     paddingRight: 'calc(2 * var(--np-rem)) !important',
   },
   '&:hover .MuiOutlinedInput-notchedOutline': {
-    border: '1px solid #3F4FDA !important',
+    border: '1px solid hsl(var(--primary)) !important',
   },
   '&.Mui-active .MuiOutlinedInput-notchedOutline': {
     border: 'none !important',
@@ -27,7 +27,7 @@ export const noOutlineSelectStyles = {
     border: 'none !important',
   },
   '&.Mui-error .MuiOutlinedInput-notchedOutline': {
-    border: '1px solid #ff050b !important',
+    border: '1px solid hsl(var(--destructive)) !important',
   },
   '& .MuiSelect-icon': {
     top: 'calc(20% - calc(1 * var(--np-rem)))',
@@ -64,7 +64,7 @@ export const listItemStyles = {
   padding: 'calc(0 * var(--np-rem))',
   '& .MuiTypography-body1': {
     fontSize: 'calc(1.2 * var(--np-rem))',
-    color: '#000000',
+    color: 'hsl(var(--foreground))',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
   },
@@ -79,7 +79,7 @@ export const formStyles = {
 
 export const inputLabelStyles = {
   fontSize: 'calc(1.2 * var(--np-rem))',
-  color: '#000000',
+  color: 'hsl(var(--foreground))',
   marginRight: 'calc(0.5 * var(--np-rem))',
   display: 'flex',
   width: '100%',
@@ -90,7 +90,7 @@ export const inputLabelNewStyles = {
   fontSize: 'calc(1 * var(--np-rem))',
   fontWeight: 600,
   lineHeight: '144%',
-  color: '#464646',
+  color: 'hsl(var(--text-body))',
   marginRight: 'calc(0.5 * var(--np-rem))',
   display: 'flex',
   width: '100%',
@@ -101,7 +101,7 @@ export const selectStyles = {
   fontSize: 'calc(1.2 * var(--np-rem))',
   padding: 'calc(0 * var(--np-rem))',
   height: 'calc(3 * var(--np-rem))',
-  color: '#000000',
+  color: 'hsl(var(--foreground))',
   boxShadow: 'none',
   flex: '1 1 auto',
   textAlign: 'left',
@@ -130,11 +130,11 @@ export const selectOldStyles = {
   borderRadius: 'calc(0.4 * var(--np-rem))',
 
   '&:hover': {
-    border: '1px solid #464646 !important',
+    border: '1px solid hsl(var(--text-body)) !important',
   },
 
   '&.Mui-active, &.Mui-focused': {
-    border: '1px solid #3F4FDA !important',
+    border: '1px solid hsl(var(--primary)) !important',
   },
 };
 
@@ -143,13 +143,13 @@ export const selectNewStyles = {
   fontWeight: '400 !important',
 
   '&:hover': {
-    border: '0.5px solid #000000 !important',
-    background: '#ffffff',
+    border: '0.5px solid hsl(var(--foreground)) !important',
+    background: 'hsl(var(--card))',
   },
 
   '&.Mui-active, &.Mui-focused': {
-    border: '0.5px solid #000000 !important',
-    background: '#ffffff',
+    border: '0.5px solid hsl(var(--foreground)) !important',
+    background: 'hsl(var(--card))',
   },
 };
 
@@ -166,19 +166,19 @@ export const menuPropsStyles = {
         cursor: 'not-allowed !important',
       },
       '&:hover .MuiTypography-body1': {
-        color: '#3F4FDA',
+        color: 'hsl(var(--primary))',
       },
       '&.Mui-selected': {
-        backgroundColor: '#F1F2F3',
+        backgroundColor: 'hsl(var(--line-2))',
         '.MuiTypography-body1': {
-          color: '#3F4FDA',
+          color: 'hsl(var(--primary))',
           fontWeight: 500,
         },
 
         '&.Mui-focusVisible': {
-          backgroundColor: '#F1F2F3',
+          backgroundColor: 'hsl(var(--line-2))',
           '.MuiTypography-body1': {
-            color: '#3F4FDA',
+            color: 'hsl(var(--primary))',
             fontWeight: 500,
           },
         },
@@ -199,7 +199,7 @@ export const paperPropsNewStyles = {
   borderRadius: 'calc(0.8 * var(--np-rem))',
   border: '0.5px solid transparent !important',
   background:
-    'linear-gradient(#ffffff, #ffffff) padding-box, ' +
+    'linear-gradient(hsl(var(--card)), hsl(var(--card))) padding-box, ' +
     'linear-gradient(90.2deg, rgba(101, 133, 249, 1) 0.09%, rgba(42, 79, 244, 1) 99.55%) border-box',
   boxShadow: '0 0 16px 3px rgba(42, 79, 244, 0.25)',
 };
@@ -210,13 +210,13 @@ export const paperPropsOldStyles = {
 
 export const listItemTextStyles = {
   fontSize: 'calc(1.2 * var(--np-rem))',
-  color: '#000000',
+  color: 'hsl(var(--foreground))',
   padding: 'calc(0 * var(--np-rem))',
   overflow: 'hidden',
   whiteSpace: 'pre-wrap',
   '& .MuiTypography-body1': {
     fontSize: 'calc(1.2 * var(--np-rem))',
-    color: '#000000',
+    color: 'hsl(var(--foreground))',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
   },
@@ -224,7 +224,7 @@ export const listItemTextStyles = {
 
 export const formControlStyles = {
   borderRadius: 'calc(0.8 * var(--np-rem))',
-  backgroundColor: '#ffffff',
+  backgroundColor: 'hsl(var(--card))',
   margin: 0,
   transition: 'all 0.2s ease',
 
@@ -239,37 +239,37 @@ export const formControlStyles = {
 
 export const menuItemStyles = {
   '&.Mui-selected': {
-    backgroundColor: '#E9EBFF',
+    backgroundColor: 'hsl(var(--tint))',
     color: '#ffffff',
     margin: 0,
     '&:hover': {
-      backgroundColor: '#F1F2F3',
+      backgroundColor: 'hsl(var(--line-2))',
       boxShadow: 'none',
     },
   },
 
   '&:hover': {
-    backgroundColor: '#F1F2F3',
+    backgroundColor: 'hsl(var(--line-2))',
     boxShadow: 'none',
   },
 };
 
 export const checkboxStyles = {
-  color: '#3f4fda',
+  color: 'hsl(var(--primary))',
   borderRadius: 'calc(0.4 * var(--np-rem))',
   '&.Mui-checked': {
-    color: '#3f4fda',
+    color: 'hsl(var(--primary))',
   },
   '& .MuiSvgIcon-root': { fontSize: 'calc(1.6 * var(--np-rem))', borderRadius: 'calc(0.4 * var(--np-rem))' },
   padding: 'calc(0.2 * var(--np-rem)) calc(0.5 * var(--np-rem))',
   '&.Mui-disabled': {
-    color: '#464646',
+    color: 'hsl(var(--text-body))',
   },
 };
 
 export const listSubHeaderStyles = {
   fontSize: 'calc(1.3 * var(--np-rem))',
-  color: '#000000',
+  color: 'hsl(var(--foreground))',
   lineHeight: 'calc(2.8 * var(--np-rem))',
   fontWeight: 700,
 };

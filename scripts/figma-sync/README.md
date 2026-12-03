@@ -1,4 +1,4 @@
-# Lovable-to-Figma Sync
+# Anarix-to-Figma Sync
 
 Run this from the repository root:
 
@@ -6,7 +6,7 @@ Run this from the repository root:
 npm run sync-to-figma
 ```
 
-The command captures user-visible routes from the live Lovable/Vercel app, converts each rendered page through `@builder.io/html-to-figma`, and writes a static screen inventory under `figma-sync/`.
+The command captures user-visible routes from the live (Vercel) app, converts each rendered page through `@builder.io/html-to-figma`, and writes a static screen inventory under `figma-sync/`.
 
 Useful environment variables:
 
@@ -27,6 +27,6 @@ Generated outputs:
 - `figma-sync/plugin/manifest.json`: local Figma plugin manifest
 - `figma-sync/plugin/direct-write.use-figma.js`: optional Codex/Figma MCP direct-write script
 
-To import through Figma, open the target Figma file, load `figma-sync/plugin/manifest.json` as a development plugin, then run **Anarix Lovable Screen Sync**.
+To import through Figma, open the target Figma file, load `figma-sync/plugin/manifest.json` as a development plugin, then run **Anarix Screen Sync**.
 
 Do not commit a real Figma personal access token. If a token was pasted into a chat or terminal history, rotate it.

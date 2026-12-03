@@ -10,7 +10,7 @@ import { MATCH_LABEL, NumField, campaignLabel } from './preview-cells';
 
 export const FIELD: React.CSSProperties = {
   padding: '6px 8px', border: `1px solid ${BORDER}`, borderRadius: 6, font: `400 13px/1.2 ${FONT}`,
-  color: TEXT_PRIMARY, background: '#ffffff', outline: 'none', minWidth: 0,
+  color: TEXT_PRIMARY, background: 'hsl(var(--card))', outline: 'none', minWidth: 0,
 };
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -125,7 +125,7 @@ const parseTerms = (text: string): string[] => {
 
 // ── Small marks ───────────────────────────────────────────────────────────────────────────────
 
-const Info = ({ tip }: { tip: string }) => <span className="ccd-tm-info" title={tip}><InfoIcon size={13} color="#8a909b" /></span>;
+const Info = ({ tip }: { tip: string }) => <span className="ccd-tm-info" title={tip}><InfoIcon size={13} color="hsl(var(--text-faint))" /></span>;
 const FunnelIcon = () => <svg width={13} height={13} viewBox="0 0 16 16" fill="none" aria-hidden><path d="M2.5 3.5h11L9.4 8.4v4l-2.8 1.3V8.4z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>;
 const TrashIcon = () => <svg width={13} height={13} viewBox="0 0 16 16" fill="none" aria-hidden><path d="M3 4.5h10M6.2 4.5V3h3.6v1.5M4.4 4.5l.6 8.5h6l.6-8.5M6.6 7v3.8M9.4 7v3.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const PencilIcon = () => <svg width={13} height={13} viewBox="0 0 16 16" fill="none" aria-hidden><path d="M2.5 13.5l.7-3 7.6-7.6a1.4 1.4 0 0 1 2 0l.3.3a1.4 1.4 0 0 1 0 2l-7.6 7.6z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;

@@ -10,6 +10,8 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
+import { MultiSearchPicker } from "@/components/bars";
+import { adPickerItems, AD_LEVEL_NOUN, type AdLevel } from "@/lib/adPickerItems";
 import { InlineKPIStrip } from "@/components/advertising/InlineKPIStrip";
 import { PerformanceChart } from "@/components/charts/PerformanceChart";
 import { AdGroupInfoCard } from "@/components/advertising/AdGroupInfoCard";
@@ -40,6 +42,11 @@ export default function AdGroupDetail() {
   const viewKey = useLocation().pathname; // this view's saved state (§15)
   const [activeTab, setActiveTab] = usePersistentState<TabValue>(`${viewKey}:activeTab`, "product-ads");
   const [searchQuery, setSearchQuery] = usePersistentState(`${viewKey}:searchQuery`, "");
+  // The page bar's multi-select search: what's kept on each tab (empty = everything shows).
+  const [pickedByTab, setPickedByTab] = usePersistentState<Record<string, string[]>>(`${viewKey}:picked`, {});
+  const level = activeTab as AdLevel;
+  const picked = pickedByTab[level] ?? [];
+  const setPicked = (ids: string[]) => setPickedByTab((prev) => ({ ...prev, [level]: ids }));
   const [showImpact, setShowImpact] = useState(false);
   const [showDeltas, setShowDeltas] = usePersistentState(`${viewKey}:showDeltas`, false);
 
@@ -59,9 +66,9 @@ export default function AdGroupDetail() {
 
   const renderTable = () => {
     switch (activeTab) {
-      case "product-ads": return <ProductAdsTable searchQuery={searchQuery} showAddButton showDeltas={showDeltas} onRowClick={(pa) => navigate(`/advertising/campaigns/${campaignId}/${adGroupId}/${pa.id}`)} />;
-      case "keywords": return <KeywordTargetingTable searchQuery={searchQuery} showDeltas={showDeltas} />;
-      case "search-terms": return <SearchTermsTable searchQuery={searchQuery} showDeltas={showDeltas} />;
+      case "product-ads": return <ProductAdsTable pickedIds={picked} showAddButton showDeltas={showDeltas} onRowClick={(pa) => navigate(`/advertising/campaigns/${campaignId}/${adGroupId}/${pa.id}`)} />;
+      case "keywords": return <KeywordTargetingTable pickedIds={picked} showDeltas={showDeltas} />;
+      case "search-terms": return <SearchTermsTable pickedIds={picked} showDeltas={showDeltas} />;
       default: return null;
     }
   };
@@ -78,22 +85,33 @@ export default function AdGroupDetail() {
               { label: campaignName, href: `/advertising/campaigns/${campaignId}` },
               { label: adGroupName },
             ]}
-            showDateRange showFrequency showRunButton onRun={() => mockRequest()} />
+            showDateRange showFrequency
+            searchSlot={
+              <MultiSearchPicker
+                key={level}
+                items={adPickerItems(level)}
+                selected={picked}
+                onChange={setPicked}
+                noun={AD_LEVEL_NOUN[level]}
+                placeholder={`Search ${AD_LEVEL_NOUN[level]}…`}
+              />
+            }
+          />
+          <UnderlineTabs tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as TabValue)} />
 
           {adGroup && <AdGroupInfoCard adGroup={adGroup} />}
 
           <div className="space-y-3">
-            <h2 className="text-base font-semibold text-foreground">Performance Overview</h2>
             <InlineKPIStrip items={kpiItems} />
             <PerformanceChart data={mockChartData} showImpact={showImpact} onShowImpactChange={setShowImpact} />
           </div>
 
-          <UnderlineTabs tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as TabValue)} />
 
           <DataTableToolbar
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder={`Search ${activeTab.replace("-", " ")}...`}
+            hideSearch
             onDownload={() => exportVisibleTable(null, "ad-group-detail.csv", "product ads")}
             showDeltas={showDeltas}
             onShowDeltasChange={setShowDeltas}

@@ -127,10 +127,14 @@ export default {
         "in-out": "var(--motion-ease)",
       },
       transitionDuration: { press: "160ms" },
+      // Squircle-sized scale: lg = cards / panels, md = controls, sm = small parts. Nested pieces follow the
+      // concentric rule (inner = outer − padding) in index.css.
       borderRadius: {
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        md: "var(--radius-md)",
+        sm: "var(--radius-sm)",
+        xl: "calc(var(--radius) + 4px)",
+        "2xl": "calc(var(--radius) + 8px)",
       },
       keyframes: {
         "k-fade-up": { from: { opacity: "0", transform: "translateY(6px)" }, to: { opacity: "1", transform: "none" } },

@@ -3,14 +3,13 @@ import { SearchX } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { metricHeadClass } from "@/lib/metricTone";
-import { createTotalsDock, layoutPinnedOrder, layoutStickyColumns, setupResizableColumns } from "./table-columns";
+import { layoutPinnedOrder, layoutStickyColumns, setupResizableColumns } from "./table-columns";
 
 /**
  * The app's one table style: "Pulse".
  *  - hairline rows, no column lines, small caps header labels, tabular numbers
- *  - totals live in a footer (<TableFooter data-totals-foot><TableTotalsRow/></TableFooter>); while that row is below
- *    the fold, a fixed copy docks at the bottom of the screen (the Campaign Creator footer's level), lined up with
- *    the columns, so the totals are always in view and never move as you scroll
+ *  - a fixed-height scroll box: heads stick to its top; totals (<TableFooter data-totals-foot><TableTotalsRow/>)
+ *    stick to its bottom with the horizontal scrollbar right under them, so they're always in view
  *  - crosshair hover: the hovered cell's column lights up with its row, and the sorted column is tinted
  *    (CSS in index.css under `.pulse-table`; layered as a background-image so opaque sticky cells stay opaque)
  */
@@ -54,28 +53,10 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
         ro?.disconnect();
       };
     }, [relayout]);
-    // Totals always in view: a fixed dock at the bottom of the screen while the real totals row is below the fold.
-    const dockRef = React.useRef<ReturnType<typeof createTotalsDock> | null>(null);
-    React.useLayoutEffect(() => {
-      const table = innerRef.current;
-      if (!table) return;
-      dockRef.current ??= createTotalsDock(table);
-      dockRef.current.rebuild();
-    });
-    React.useEffect(() => {
-      const place = () => dockRef.current?.place();
-      const rebuild = () => dockRef.current?.rebuild();
-      document.addEventListener("scroll", place, true); // capture: the page's and the table's own scrolling
-      window.addEventListener("resize", rebuild);
-      return () => {
-        document.removeEventListener("scroll", place, true);
-        window.removeEventListener("resize", rebuild);
-        dockRef.current?.destroy();
-        dockRef.current = null;
-      };
-    }, []);
+    // One scroll box of a fixed height: more rows scroll inside it instead of growing the page. The column heads
+    // stick to its top and the totals row to its bottom, with the sideways scrollbar right under the totals.
     return (
-      <div className="pulse-scroll relative w-full overflow-auto">
+      <div className="pulse-scroll relative w-full overflow-auto" data-table-scroll>
         <table ref={setRef} className={cn("pulse-table w-full caption-bottom border-collapse text-xs", className)} {...props} />
       </div>
     );

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { forwardRef, useEffect, useState, type ReactNode } from "react";
 import {
   differenceInCalendarDays, endOfMonth, endOfQuarter, endOfWeek, format, isSameDay, isSameYear, isValid, parseISO, startOfMonth, startOfQuarter,
   startOfWeek, subDays, subMonths, subQuarters, subWeeks,
@@ -41,6 +41,16 @@ export const DATE_PRESETS: DatePreset[] = [
   { group: "Quarters", label: "This quarter", get: () => ({ from: startOfQuarter(today()), to: today() }) },
   { group: "Quarters", label: "Last quarter", get: () => { const s = startOfQuarter(subQuarters(today(), 1)); return { from: s, to: endOfQuarter(s) }; } },
 ];
+
+/** A page's own presets (kept first, as they are) followed by the standard weeks / months / quarters, so every range
+ *  picker offers "This week" … "Last quarter" like the page bar does. Labels the page already has aren't repeated. */
+export function withStandardPresets(own: DatePreset[]): DatePreset[] {
+  const have = new Set(own.map((p) => p.label.toLowerCase()));
+  return [
+    ...own.map((p) => ({ group: "Days", ...p })),
+    ...DATE_PRESETS.filter((p) => p.group !== "Days" && !have.has(p.label.toLowerCase())),
+  ];
+}
 
 /** "Nov 12 – 30", "Nov 12 – Dec 3", "Dec 28, 2025 – Jan 4, 2026", or one day — the year only when it isn't this one. */
 export function formatRange(r: Range) {
@@ -202,9 +212,11 @@ export function DateRangePicker({
   );
 }
 
-function FieldTrigger({ children, className, placeholder, ...rest }: { children?: ReactNode; className?: string; placeholder?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+// forwardRef so Radix's PopoverTrigger asChild can hand it a ref (positioning + focus return).
+const FieldTrigger = forwardRef<HTMLButtonElement, { children?: ReactNode; className?: string; placeholder?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>>(function FieldTrigger({ children, className, placeholder, ...rest }, ref) {
   return (
     <button
+      ref={ref}
       type="button"
       {...rest}
       className={cn(
@@ -218,7 +230,7 @@ function FieldTrigger({ children, className, placeholder, ...rest }: { children?
       <span className={cn("min-w-0 flex-1 truncate tabular-nums", placeholder ? "text-muted-foreground" : "text-foreground")}>{children}</span>
     </button>
   );
-}
+});
 
 /** One date. */
 export function DatePicker({

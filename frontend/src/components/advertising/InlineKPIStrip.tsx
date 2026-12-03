@@ -108,7 +108,7 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
             className={cn(
               "flex flex-1 flex-col gap-0.5 min-w-0",
               tone,
-              zone ? "px-4 py-3" : "pf-bar pf-rise bg-card px-3 py-2.5 first:rounded-l-md last:rounded-r-md",
+              zone ? "px-4 py-3" : "pf-bar pf-rise bg-card px-3 py-2.5 rounded-md",
             )}
           >
             <div className="flex items-center justify-between">

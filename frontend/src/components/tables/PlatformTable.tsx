@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isPicked } from "@/lib/adPickerItems";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { Input } from "@/components/ui/input";
 import {
@@ -12,12 +13,14 @@ import { cn } from "@/lib/utils";
 
 interface PlatformTableProps {
   searchQuery?: string;
+  /** Rows kept in the page bar's multi-select search; empty = all rows. */
+  pickedIds?: string[];
   showDeltas?: boolean;
 }
 
 const PINNABLE = ["bidModifier", "impressions", "clicks", "ctr", "cpc", "adSpend", "adSales", "roas", "acos"];
 
-export function PlatformTable({ searchQuery = "", showDeltas = false }: PlatformTableProps) {
+export function PlatformTable({ searchQuery = "", pickedIds, showDeltas = false }: PlatformTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [sortField, setSortField] = useState<string | null>(null);
@@ -29,9 +32,9 @@ export function PlatformTable({ searchQuery = "", showDeltas = false }: Platform
     return initial;
   });
 
-  const filteredPlatforms = mockPlatforms.filter((p) =>
+  const filteredPlatforms = mockPlatforms.filter((p) => isPicked(pickedIds, p.id) && (
     p.platform.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  ));
 
   const handleSort = (field: string) => {
     if (sortField === field) {

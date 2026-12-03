@@ -166,7 +166,7 @@ const Dropdown = <T,>(props: IDropdownProps<T>) => {
         <InputLabel
           sx={{
             ...(isNewDesign ? inputLabelNewStyles : inputLabelStyles),
-            color: disabled ? '#bbbbbb' : 'initial',
+            color: disabled ? 'hsl(var(--text-faint))' : 'hsl(var(--muted-foreground))',
             cursor: disabled ? 'not-allowed' : 'pointer',
           }}
           style={labelStyles}
@@ -268,7 +268,7 @@ const Dropdown = <T,>(props: IDropdownProps<T>) => {
             background: background ? background : 'inherit',
             border:
               dropShadow === false
-                ? '0.5px solid #acacac !important'
+                ? '0.5px solid hsl(var(--text-faint)) !important'
                 : '1px solid white !important',
 
             ...(isNewDesign ? selectNewStyles : selectOldStyles),
@@ -303,7 +303,7 @@ const Dropdown = <T,>(props: IDropdownProps<T>) => {
                 cursor: option.isDisabled ? 'not-allowed' : 'pointer',
                 opacity: option.isDisabled ? '0.5' : '1',
                 '&:hover .MuiTypography-body1': {
-                  color: option.isDisabled ? '#000000 !important' : '',
+                  color: option.isDisabled ? 'hsl(var(--foreground)) !important' : '',
                 },
               }}
             >

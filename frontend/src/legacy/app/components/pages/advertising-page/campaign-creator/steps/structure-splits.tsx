@@ -11,7 +11,7 @@ import { InfoIcon, Radio, WarningIcon } from '../campaign-creator-ui';
 // one also needs an Auto option ticked, as those options are what it splits by. Walmart says items where Amazon says products.
 
 const Info = ({ tip }: { tip: string }) => (
-  <span className="ccd-tm-info" title={tip} role="img" aria-label={tip}><InfoIcon size={13} color="#8a909b" /></span>
+  <span className="ccd-tm-info" title={tip} role="img" aria-label={tip}><InfoIcon size={13} color="hsl(var(--text-faint))" /></span>
 );
 
 function Toggle({ on, labelledBy, onToggle }: { on: boolean; labelledBy: string; onToggle: () => void }) {
@@ -100,7 +100,7 @@ export default function PerformanceEnhancer({ draft, productCount, onChange }: {
           <p className="ccd-pe__result">{campaignPart}, {adGroupPart}.</p>
           {offOptions.length > 0 && (
             <p className="ccd-pe__note">
-              <InfoIcon size={11} color="#a3a8b2" />
+              <InfoIcon size={11} color="hsl(var(--text-faint))" />
               {offOptions.map((o) => `${o.label} is off: ${(o.reason ?? '').charAt(0).toLowerCase()}${(o.reason ?? '').slice(1)}.`).join(' ')}
             </p>
           )}

@@ -66,7 +66,7 @@ function FilterGroup<T extends string>({ label, value, options, onChange }: {
           return (
             <button
               key={o.value} type="button" role="radio" aria-checked={on} className="ccd-btn ccd-pick" onClick={() => onChange(o.value)}
-              style={{ padding: '6px 11px', borderRadius: 999, cursor: 'pointer', border: `1.5px solid ${on ? BRAND : BORDER}`, background: on ? BRAND_TINT : '#ffffff', color: on ? BRAND : TEXT_PRIMARY, font: `500 12.5px/1.2 ${FONT}` }}
+              style={{ padding: '6px 11px', borderRadius: 999, cursor: 'pointer', border: `1.5px solid ${on ? BRAND : BORDER}`, background: on ? BRAND_TINT : 'hsl(var(--card))', color: on ? BRAND : TEXT_PRIMARY, font: `500 12.5px/1.2 ${FONT}` }}
             >{o.label}</button>
           );
         })}
@@ -92,8 +92,8 @@ function ToolButton({ children, onClick, disabled, primary, active, expanded, ha
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 12px', borderRadius: 8, whiteSpace: 'nowrap',
         cursor: disabled ? 'not-allowed' : 'pointer', font: `500 12.5px/1.2 ${FONT}`,
-        border: `1px solid ${on ? BRAND : active ? BRAND_LINE : BORDER}`, background: on ? BRAND : active ? BRAND_TINT : '#ffffff',
-        color: on ? '#ffffff' : disabled ? TEXT_FAINT : active ? BRAND : TEXT_PRIMARY, opacity: disabled ? 0.65 : 1,
+        border: `1px solid ${on ? BRAND : active ? BRAND_LINE : BORDER}`, background: on ? BRAND : active ? BRAND_TINT : 'hsl(var(--card))',
+        color: on ? 'hsl(var(--card))' : disabled ? TEXT_FAINT : active ? BRAND : TEXT_PRIMARY, opacity: disabled ? 0.65 : 1,
       }}
     >{children}</button>
   );
@@ -113,7 +113,7 @@ function FilterButton({ filters, onChange }: { filters: Filters; onChange: (f: F
           <div style={{ position: 'fixed', inset: 0, zIndex: 20 }} onMouseDown={() => setOpen(false)} />
           <div
             role="dialog" aria-label="Filter products" className="ccd-enter"
-            style={{ position: 'absolute', top: 'calc(100% + 8px)', right: 0, zIndex: 21, width: 330, padding: 16, display: 'flex', flexDirection: 'column', gap: 18, background: '#ffffff', border: `1px solid ${BORDER}`, borderRadius: 12, boxShadow: '0 14px 32px rgba(20, 22, 33, .14)' }}
+            style={{ position: 'absolute', top: 'calc(100% + 8px)', right: 0, zIndex: 21, width: 330, padding: 16, display: 'flex', flexDirection: 'column', gap: 18, background: 'hsl(var(--card))', border: `1px solid ${BORDER}`, borderRadius: 12, boxShadow: '0 14px 32px rgba(20, 22, 33, .14)' }}
           >
             <FilterGroup label="Status" value={filters.status} options={STATUS_OPTIONS} onChange={(status) => onChange({ ...filters, status })} />
             <FilterGroup label="Inventory" value={filters.inventory} options={INVENTORY_OPTIONS} onChange={(inventory) => onChange({ ...filters, inventory })} />
@@ -176,7 +176,7 @@ const RECOMMENDED_GROUPS: { name: string; match: RegExp }[] = [
 
 const TH: React.CSSProperties = {
   textAlign: 'left', padding: '12px 12px', font: `600 13px/1 ${FONT}`, color: TEXT_PRIMARY,
-  background: '#ffffff', borderBottom: `1px solid ${BORDER}`, whiteSpace: 'nowrap',
+  background: 'hsl(var(--card))', borderBottom: `1px solid ${BORDER}`, whiteSpace: 'nowrap',
   // Each header cell sticks to the top on its own (a sticky row alone does not hold in every browser).
   position: 'sticky', top: 0, zIndex: 1,
 };
@@ -193,7 +193,7 @@ function ProductCell({ title, color, sku, asin, reason, eligible = true, indent,
       <div style={{ minWidth: 0, flex: 1 }}>
         <div title={title} style={{ font: `500 13px/1.35 ${FONT}`, color: TEXT_PRIMARY, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</div>
         <div className="ccd-num" style={{ font: `400 12px/1.4 ${FONT}`, color: TEXT_MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          SKU - {sku} <span style={{ color: '#d1d4da' }}>|</span> ASIN - {asin} {!(hideStatus && eligible) && <><span style={{ color: '#d1d4da' }}>|</span>{' '}</>}
+          SKU - {sku} <span style={{ color: 'hsl(var(--input))' }}>|</span> ASIN - {asin} {!(hideStatus && eligible) && <><span style={{ color: 'hsl(var(--input))' }}>|</span>{' '}</>}
           {hideStatus && eligible ? null : eligible ? <span style={{ color: GOOD }}>Eligible</span> : <span style={{ color: BAD }}>{reason ?? 'Ineligible'}</span>}
         </div>
       </div>
@@ -251,10 +251,10 @@ const AddedRow = memo(function AddedRow({ product: p, group, checked, factor, on
 }) {
   return (
     <tr className="ccd-row">
-      <td className="ccd-sticky" style={{ ...TD, ...CHECK_COL, ...STICKY_CHECK, background: '#ffffff' }}>
+      <td className="ccd-sticky" style={{ ...TD, ...CHECK_COL, ...STICKY_CHECK, background: 'hsl(var(--card))' }}>
         <RowCheck checked={checked} label={`Select ${p.title}`} onToggle={() => onToggle(p.id)} />
       </td>
-      <td className="ccd-sticky" style={{ ...TD, ...STICKY_PRODUCT, overflow: 'hidden', background: '#ffffff' }}>
+      <td className="ccd-sticky" style={{ ...TD, ...STICKY_PRODUCT, overflow: 'hidden', background: 'hsl(var(--card))' }}>
         <ProductCell title={p.title} color={p.thumbnailColor} sku={p.sku} asin={p.asin} eligible={p.eligible} reason={p.ineligibleReason} indent={Boolean(p.parentTitle)} />
       </td>
       <td style={TD}><GroupCell product={p} group={group} onOpen={onOpenGroup} /></td>
@@ -264,11 +264,11 @@ const AddedRow = memo(function AddedRow({ product: p, group, checked, factor, on
 });
 
 function Metrics({ inventory, sales, adSpend, adSales, acos, seed, all = true, factor = 1 }: { inventory: number; sales: number; adSpend: number; adSales: number; acos: number; seed: string; all?: boolean; factor?: number }) {
-  const acosColor = acos > 28 ? '#cb8b1c' : TEXT_MUTED;
+  const acosColor = acos > 28 ? 'hsl(var(--warning))' : TEXT_MUTED;
   const d = derive(seed, adSpend, adSales, factor);
   return (
     <>
-      <td className="ccd-num" style={{ ...NUM, color: inventory === 0 ? BAD : inventory < LOW_STOCK_BELOW ? '#cb8b1c' : TEXT_MUTED }}>{inventory.toLocaleString()}</td>
+      <td className="ccd-num" style={{ ...NUM, color: inventory === 0 ? BAD : inventory < LOW_STOCK_BELOW ? 'hsl(var(--warning))' : TEXT_MUTED }}>{inventory.toLocaleString()}</td>
       {all && <td className="ccd-num" style={NUM}>{compactMoney(sales * factor)}</td>}
       {all && <td className="ccd-num" style={NUM}>{compactMoney(adSpend * factor)}</td>}
       {all && <td className="ccd-num" style={NUM}>{compactMoney(adSales * factor)}</td>}
@@ -281,7 +281,7 @@ function Metrics({ inventory, sales, adSpend, adSales, acos, seed, all = true, f
   );
 }
 
-const PANEL_TABLE: React.CSSProperties = { border: `1px solid ${BORDER}`, borderRadius: 10, overflow: 'auto', background: '#ffffff' };
+const PANEL_TABLE: React.CSSProperties = { border: `1px solid ${BORDER}`, borderRadius: 10, overflow: 'auto', background: 'hsl(var(--card))' };
 
 // ── Step ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -506,10 +506,10 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
                   return (
                     <Fragment key={p.id}>
                       <tr className="ccd-row" onClick={() => canAdd && toggleParent(p)} style={{ cursor: canAdd ? 'pointer' : 'default', opacity: p.eligible && !isAdded ? 1 : 0.6 }}>
-                        <td className="ccd-sticky" style={{ ...TD, ...CHECK_COL, ...STICKY_CHECK, background: '#ffffff' }}>
+                        <td className="ccd-sticky" style={{ ...TD, ...CHECK_COL, ...STICKY_CHECK, background: 'hsl(var(--card))' }}>
                           <RowCheck checked={!isAdded && staged.has(p.id)} disabled={!canAdd} label={`Select ${p.title}`} onToggle={() => toggleParent(p)} />
                         </td>
-                        <td className="ccd-sticky" style={{ ...TD, ...STICKY_PRODUCT, overflow: 'hidden', background: '#ffffff' }}>
+                        <td className="ccd-sticky" style={{ ...TD, ...STICKY_PRODUCT, overflow: 'hidden', background: 'hsl(var(--card))' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, overflow: 'hidden' }}>
                             {kids.length > 0 ? (
                               <button

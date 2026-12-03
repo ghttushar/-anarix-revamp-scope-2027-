@@ -15,7 +15,7 @@
     margin: 0;
     display: flex;
     font-size: calc(0.9 * var(--np-rem));
-    background-color: #ebebeb;
+    background-color: hsl(var(--line-2));
     padding: calc(0.4 * var(--np-rem));
     border-radius: calc(1 * var(--np-rem));
     align-items: center;

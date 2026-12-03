@@ -1,4 +1,4 @@
-import { DateRangePicker } from '@/components/kit/DatePicker';
+import { DateRangePicker, withStandardPresets } from '@/components/kit/DatePicker';
 import { ChevronRightIcon } from '../campaign-creator-ui';
 
 // One date range for the Products step: both tables show their metrics for it.
@@ -52,7 +52,7 @@ export default function DateRangeSelect({ value, onChange }: { value: DateRange;
       onChange={(r) => onChange(fromPicked(r))}
       align="end"
       disabled={{ after: today() }}
-      presets={PRESETS.map((p) => ({ label: p.label, get: () => { const r = rangeFor(p.id as Exclude<DateRange['preset'], 'custom'>); return { from: parse(r.from), to: parse(r.to) }; } }))}
+      presets={withStandardPresets(PRESETS.map((p) => ({ label: p.label, get: () => { const r = rangeFor(p.id as Exclude<DateRange['preset'], 'custom'>); return { from: parse(r.from), to: parse(r.to) }; } })))}
       maxDays={MAX_DAYS}
       hint="Inventory is always today's stock; the other columns follow this range."
       trigger={

@@ -3,19 +3,19 @@
 // Colours mirror the --ccd-* tokens in src/styles.css; they stay as hex here because SVG presentation
 // attributes (fill/stroke) cannot read CSS variables.
 
-export const BRAND = '#3f4fda';
-export const BRAND_HOVER = '#2335cd';
-export const BRAND_TINT = '#f3f5fe';
-export const BRAND_LINE = '#d8ddfa';
-export const BORDER = '#e6e8ec';
-export const HAIR = '#eeeff5';
-export const SURFACE_MUTED = '#fafbfc';
-export const TEXT_PRIMARY = '#1f1f27';
-export const TEXT_MUTED = '#646a76';
-export const TEXT_FAINT = '#9aa0ab';
-export const GOOD = '#0b9e30';
-export const WARN = '#d09016';
-export const BAD = '#d92929';
+export const BRAND = 'hsl(var(--primary))';
+export const BRAND_HOVER = 'hsl(var(--primary))';
+export const BRAND_TINT = 'hsl(var(--tint))';
+export const BRAND_LINE = 'hsl(var(--primary) / 0.14)';
+export const BORDER = 'hsl(var(--border))';
+export const HAIR = 'hsl(var(--primary) / 0.14)';
+export const SURFACE_MUTED = 'hsl(var(--muted) / 0.5)';
+export const TEXT_PRIMARY = 'hsl(var(--foreground))';
+export const TEXT_MUTED = 'hsl(var(--muted-foreground))';
+export const TEXT_FAINT = 'hsl(var(--text-faint))';
+export const GOOD = 'hsl(var(--success))';
+export const WARN = 'hsl(var(--warning))';
+export const BAD = 'hsl(var(--destructive))';
 
 export const FONT = 'Inter, sans-serif';
 
@@ -64,19 +64,19 @@ export function CcGlobalStyles() {
 
       /* Selectable tiles */
       .ccd-pick { transition: border-color 180ms ease-out, background-color 180ms ease-out, box-shadow 220ms ease-out, transform 180ms cubic-bezier(.2,.8,.3,1); }
-      .ccd-pick:hover:not([aria-disabled="true"]) { border-color: #b7c0f3 !important; transform: translateY(-2px); box-shadow: var(--ccd-shadow-pick-hover); }
+      .ccd-pick:hover:not([aria-disabled="true"]) { border-color: hsl(var(--primary) / 0.32) !important; transform: translateY(-2px); box-shadow: var(--ccd-shadow-pick-hover); }
       .ccd-pick[aria-checked="true"], .ccd-pick[aria-pressed="true"], .ccd-pick[aria-selected="true"],
       .ccd-pick[aria-checked="true"]:hover:not([aria-disabled="true"]), .ccd-pick[aria-pressed="true"]:hover:not([aria-disabled="true"]), .ccd-pick[aria-selected="true"]:hover:not([aria-disabled="true"]) { box-shadow: none; }
 
       /* Inputs */
       .ccd-input { transition: border-color 140ms ease-out, box-shadow 160ms ease-out, background-color 140ms ease-out; }
-      .ccd-input:hover { border-color: #d0d3d9 !important; }
-      .ccd-input:focus { border-color: var(--ccd-brand) !important; outline: none; background-color: #ffffff; }
+      .ccd-input:hover { border-color: hsl(var(--input)) !important; }
+      .ccd-input:focus { border-color: var(--ccd-brand) !important; outline: none; background-color: hsl(var(--card)); }
       .ccd-num { font-variant-numeric: tabular-nums; }
 
       .ccd-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
-      .ccd-scroll::-webkit-scrollbar-thumb { background: #d7dae0; border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
-      .ccd-scroll::-webkit-scrollbar-thumb:hover { background-color: #b7bee9; }
+      .ccd-scroll::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+      .ccd-scroll::-webkit-scrollbar-thumb:hover { background-color: hsl(var(--primary) / 0.32); }
 
       /* Entrances */
       @keyframes ccd-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -139,8 +139,8 @@ export function Checkbox({ checked, disabled, size = 17 }: { checked: boolean; d
       aria-hidden
       style={{
         width: size, height: size, borderRadius: 5, flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-        border: `1.5px solid ${checked ? BRAND : '#d1d4da'}`,
-        background: checked ? 'var(--ccd-gradient-primary)' : disabled ? '#f1f2f4' : '#ffffff',
+        border: `1.5px solid ${checked ? BRAND : 'hsl(var(--text-faint))'}`,
+        background: checked ? 'var(--ccd-gradient-primary)' : disabled ? 'hsl(var(--muted))' : 'hsl(var(--card))',
         boxShadow: 'inset 0 1px 1px rgba(16, 20, 40, .04)',
         transition: 'background-color 140ms ease-out, border-color 140ms ease-out, box-shadow 160ms ease-out',
       }}
@@ -170,7 +170,7 @@ export function Radio({ checked, disabled }: { checked: boolean; disabled?: bool
       aria-hidden
       style={{
         width: 18, height: 18, borderRadius: '50%', flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-        border: `1.5px solid ${checked ? BRAND : '#d1d4da'}`, background: disabled ? '#f1f2f4' : '#ffffff',
+        border: `1.5px solid ${checked ? BRAND : 'hsl(var(--text-faint))'}`, background: disabled ? 'hsl(var(--muted))' : 'hsl(var(--card))',
         boxShadow: 'none',
         transition: 'border-color 140ms ease-out, box-shadow 200ms ease-out',
       }}
@@ -186,7 +186,7 @@ export function PrimaryButton({ children, onClick, disabled, 'aria-describedby':
       type="button" className="ccd-btn ccd-primary" onClick={onClick} disabled={disabled} aria-describedby={describedBy}
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 8, padding: '11px 20px', borderRadius: 10, border: 'none',
-        background: disabled ? '#e9ecfc' : BRAND, color: disabled ? '#b2bae9' : '#ffffff', font: `600 13.5px/1 ${FONT}`,
+        background: disabled ? 'hsl(var(--tint))' : BRAND, color: disabled ? 'hsl(var(--primary) / 0.32)' : 'hsl(var(--card))', font: `600 13.5px/1 ${FONT}`,
         letterSpacing: '-0.005em', cursor: disabled ? 'not-allowed' : 'pointer',
         // wakes the moment its requirement is met (§8)
         transition: 'background-color 160ms var(--motion-ease), color 160ms var(--motion-ease), transform 160ms var(--motion-ease)',
@@ -201,7 +201,7 @@ export function GhostButton({ children, onClick }: { children: React.ReactNode; 
   return (
     <button
       type="button" className="ccd-btn ccd-ghost" onClick={onClick}
-      style={{ padding: '11px 16px', borderRadius: 10, border: `1px solid ${BORDER}`, background: '#ffffff', color: '#3d424b', font: `600 13.5px/1 ${FONT}`, cursor: 'pointer', boxShadow: '0 1px 2px rgba(16, 20, 40, .04)' }}
+      style={{ padding: '11px 16px', borderRadius: 10, border: `1px solid ${BORDER}`, background: 'hsl(var(--card))', color: 'hsl(var(--text-body))', font: `600 13.5px/1 ${FONT}`, cursor: 'pointer', boxShadow: '0 1px 2px rgba(16, 20, 40, .04)' }}
     >
       {children}
     </button>
@@ -256,7 +256,7 @@ export function SectionTitle({ children, aside }: { children: React.ReactNode; a
 export function Note({ tone = 'info', children }: { tone?: 'info' | 'warn'; children: React.ReactNode }) {
   const warn = tone === 'warn';
   return (
-    <div className="ccd-enter" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '11px 14px', borderRadius: 10, background: warn ? 'linear-gradient(135deg,#f5f6f8,#fef6e5)' : 'linear-gradient(135deg,#f5f6fe,#edeffd)', border: `1px solid ${warn ? '#f9e5bc' : BRAND_LINE}`, font: `400 12.5px/1.55 ${FONT}`, color: '#3d424b' }}>
+    <div className="ccd-enter" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '11px 14px', borderRadius: 10, background: warn ? 'linear-gradient(135deg,hsl(var(--muted)),hsl(var(--warning) / 0.12))' : 'linear-gradient(135deg,hsl(var(--tint)),hsl(var(--tint)))', border: `1px solid ${warn ? 'hsl(var(--warning) / 0.12)' : BRAND_LINE}`, font: `400 12.5px/1.55 ${FONT}`, color: 'hsl(var(--text-body))' }}>
       <span style={{ flex: 'none', marginTop: 2 }}>{warn ? <WarningIcon size={12} color={WARN} /> : <SparkleGlyph size={12} />}</span>
       <span>{children}</span>
     </div>

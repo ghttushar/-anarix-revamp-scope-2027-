@@ -16,7 +16,7 @@
     border-collapse: separate;
     border-spacing: 0;
     border: 1px solid $disable-color;
-    border-radius: 5px;
+    border-radius: 10px;
     overflow: hidden;
 
     th,
@@ -29,20 +29,20 @@
     }
 
     th:first-child {
-      border-top-left-radius: 5px;
+      border-top-left-radius: 10px;
     }
 
     th:last-child {
-      border-top-right-radius: 5px;
+      border-top-right-radius: 10px;
       border-right: none;
     }
 
     tr:last-child td:first-child {
-      border-bottom-left-radius: 5px;
+      border-bottom-left-radius: 10px;
     }
 
     tr:last-child td:last-child {
-      border-bottom-right-radius: 5px;
+      border-bottom-right-radius: 10px;
     }
 
     tr td:last-child {

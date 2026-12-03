@@ -38,6 +38,8 @@ import { Field } from "@/components/kit/Field";
 import { DisabledReason } from "@/components/kit/DisabledReason";
 import { removeWithUndo } from "@/lib/undo";
 import { mockRequest } from "@/lib/mockApi";
+import { MultiSearchPicker } from "@/components/bars";
+import { isPicked } from "@/lib/adPickerItems";
 
 type AmazonTab = "product-action" | "keyword-negation" | "product-negation" | "history" | "archive";
 type WalmartTab = "keyword-action" | "history" | "archive";
@@ -90,7 +92,10 @@ export default function TargetingActions() {
   const defaultTab = (isWalmart ? "keyword-action" : "product-action") as AmazonTab | WalmartTab;
 
   const [activeTab, setActiveTab] = useState<AmazonTab | WalmartTab>(defaultTab);
-  const [searchQuery, setSearchQuery] = useState("");
+  // The page bar's multi-select search, kept per tab (empty = everything shows).
+  const [pickedByTab, setPickedByTab] = useState<Record<string, string[]>>({});
+  const picked = pickedByTab[activeTab] ?? [];
+  const setPicked = (ids: string[]) => setPickedByTab((prev) => ({ ...prev, [activeTab]: ids }));
   const [bidAction, setBidAction] = useState("increase_pct");
   const [bidValue, setBidValue] = useState("");
   const [addKeywordsOpen, setAddKeywordsOpen] = useState(false);
@@ -112,10 +117,12 @@ export default function TargetingActions() {
     setSelectedRowIds(new Set());
   }, [defaultTab]);
 
+  const inTab = (action: (typeof mockTargetingActions)[number]) => {
+    const isArchived = archivedIds.has(action.id);
+    return activeTab === "archive" ? isArchived : activeTab === "history" ? true : !isArchived;
+  };
   const matchingActions = mockTargetingActions.filter((action) => {
-    const matchesSearch =
-      action.searchTerm.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      action.normalizedTerm.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = isPicked(picked, action.id);
     const isArchived = archivedIds.has(action.id);
     if (activeTab === "archive") return matchesSearch && isArchived;
     if (activeTab === "history") return matchesSearch;
@@ -229,14 +236,29 @@ export default function TargetingActions() {
           ]}
           showRunButton
           onRun={handleFetchKeywords}
+          searchSlot={
+            <MultiSearchPicker
+              key={activeTab}
+              items={mockTargetingActions.filter(inTab).map((a) => ({
+                id: a.id,
+                name: a.searchTerm,
+                meta: [{ label: "Normalized", value: a.normalizedTerm }, { label: "Campaign", value: a.sourceCampaignName }],
+                keywords: a.sourceAdGroupName,
+              }))}
+              selected={picked}
+              onChange={setPicked}
+              noun="search terms"
+              placeholder="Search terms…"
+            />
+          }
         />
 
         <UnderlineTabs tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as any)} />
 
         <DataTableToolbar
-          searchValue={searchQuery}
-          onSearchChange={setSearchQuery}
-          searchPlaceholder="Search terms..."
+          searchValue=""
+          onSearchChange={() => {}}
+          hideSearch
           activeFilters={activeFilters}
           onFiltersChange={setActiveFilters}
           filterFields={FILTER_FIELDS}
@@ -410,8 +432,8 @@ export default function TargetingActions() {
                 })}
                 </AnimatePresence>
                 {filteredActions.length === 0 && (
-                  searchQuery ? (
-                    <TableEmpty colSpan={20} kind="no-results" query={searchQuery} tip="Try a shorter search term." action={{ label: "Clear search", onClick: () => setSearchQuery("") }} />
+                  picked.length > 0 ? (
+                    <TableEmpty colSpan={20} kind="filtered" title="None of the kept search terms are on this tab" tip="Clear the search in the page bar to see them all." action={{ label: "Clear search", onClick: () => setPicked([]) }} />
                   ) : activeTab === "archive" ? (
                     <TableEmpty colSpan={20} title="Nothing archived" tip="Search terms you archive land here, and you can restore them any time." action={{ label: "Back to actions", onClick: () => setActiveTab(defaultTab) }} />
                   ) : activeTab === "history" ? (

@@ -15,7 +15,7 @@ import {
 
 // ── Custom iconography for the structure diagram (circle = Auto, diamond = Manual, square = Ad Group) ──
 
-const GLYPH = { auto: '#2f52ed', manual: '#3f4fda', product: '#2b9652', more: TEXT_FAINT };
+const GLYPH = { auto: 'hsl(var(--primary))', manual: 'hsl(var(--primary))', product: 'hsl(var(--success))', more: TEXT_FAINT };
 
 function CircleGlyph({ color, size = 28 }: { color: string; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke={color} strokeWidth="1.7" fill="none" /></svg>;
@@ -65,7 +65,7 @@ function StructureOption({ id, number, name, tagline, meta, recommended, committ
     >
       {!plain && <span className="ccd-so__num">0{number}</span>}
       <div className="ccd-so__copy">
-        <strong>{name}{info && <span className="ccd-tm-info ccd-so__tip" title={info} role="img" aria-label={info}><InfoIcon size={12} color="#8a909b" /></span>}{soon && <em className="ccd-so__soon">Coming soon</em>}</strong>
+        <strong>{name}{info && <span className="ccd-tm-info ccd-so__tip" title={info} role="img" aria-label={info}><InfoIcon size={12} color="hsl(var(--text-faint))" /></span>}{soon && <em className="ccd-so__soon">Coming soon</em>}</strong>
         <span>{tagline}</span>
         {!plain && (meta || disabled) && (
           <div className="ccd-so__facts">
@@ -127,7 +127,7 @@ function UnavailablePanel({ total, available, alternatives, onPick, onJiva }: {
   total: number; available: number; alternatives: { id: StructureId; label: string }[]; onPick: (id: StructureId) => void; onJiva: () => void;
 }) {
   return (
-    <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 8, background: '#f6f7f8', font: `400 12.5px/1.55 ${FONT}`, color: '#3d424b', maxWidth: 520 }}>
+    <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 8, background: 'hsl(var(--muted))', font: `400 12.5px/1.55 ${FONT}`, color: 'hsl(var(--text-body))', maxWidth: 520 }}>
       <div style={{ display: 'flex', gap: 9, alignItems: 'flex-start' }}>
         <span style={{ flex: 'none', marginTop: 2 }}><WarningIcon size={12} color={WARN} /></span>
         <span>This structure would create <b>{total.toLocaleString()}</b> campaigns, which exceeds the account's available campaign limit (<b>{available.toLocaleString()}</b>).</span>
@@ -163,7 +163,7 @@ function CompareTable({ activeId, estimateFor, limit, catalog, mode }: { activeI
   const showAuto = mode !== 'manual';
   const showManual = mode !== 'auto';
   const th: React.CSSProperties = { textAlign: 'left', padding: '9px 10px', font: `600 11.5px/1.3 ${FONT}`, color: TEXT_MUTED, borderBottom: `1px solid ${BORDER}` };
-  const td: React.CSSProperties = { padding: '9px 10px', font: `400 12.5px/1.4 ${FONT}`, color: '#3d424b', borderTop: `1px solid ${HAIR}`, verticalAlign: 'top' };
+  const td: React.CSSProperties = { padding: '9px 10px', font: `400 12.5px/1.4 ${FONT}`, color: 'hsl(var(--text-body))', borderTop: `1px solid ${HAIR}`, verticalAlign: 'top' };
   return (
     <div className="ccd-structure-compare-table">
       <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
@@ -188,7 +188,7 @@ function CompareTable({ activeId, estimateFor, limit, catalog, mode }: { activeI
                 {showManual && <td style={{ ...td, background: rowBg }}>{COMPARE_COPY[s.id].manual}</td>}
                 <td style={{ ...td, background: rowBg }}>{s.id === 'custom' ? 'User-defined' : s.productSeparation ? 'Yes' : 'No'}</td>
                 <td style={{ ...td, background: rowBg }}>{s.granularity}</td>
-                <td className="ccd-num" style={{ ...td, background: rowBg, color: est !== null && est > limit ? BAD : '#3d424b' }}>
+                <td className="ccd-num" style={{ ...td, background: rowBg, color: est !== null && est > limit ? BAD : 'hsl(var(--text-body))' }}>
                   {est === null ? 'User-defined' : <>{est.toLocaleString()}{est > limit && <span style={{ color: BAD }}> · over limit</span>}</>}
                 </td>
               </tr>
@@ -207,7 +207,7 @@ const campaignLabel = (c: CcCampaign) => (c.kind === 'auto' ? c.targetingLabel.r
 function WrittenStructure({ campaigns, products }: { campaigns: CcCampaign[]; products: CcProduct[] }) {
   const groups = groupCampaigns(campaigns, products);
   return (
-    <div className="ccd-scroll" style={{ maxHeight: 400, overflowY: 'auto', background: '#ffffff', border: `1px solid ${BORDER}`, borderRadius: 10 }}>
+    <div className="ccd-scroll" style={{ maxHeight: 400, overflowY: 'auto', background: 'hsl(var(--card))', border: `1px solid ${BORDER}`, borderRadius: 10 }}>
       {groups.map((g, gi) => (
         <div key={g.key} style={{ borderTop: gi === 0 ? 'none' : `1px solid ${BORDER}` }}>
           <div style={{ padding: '11px 14px 6px', font: `600 13px/1.4 ${FONT}`, color: TEXT_PRIMARY }}>{g.title}</div>
@@ -493,9 +493,9 @@ export default function StepStructure({ draft, selectedProducts, campaignLimit, 
               <div style={{ marginTop: 18 }}>
                 <button
                   type="button" className="ccd-btn ccd-primary" onClick={() => onJivaChange(true)} disabled={jivaOpen}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 18px', borderRadius: 8, border: 'none', background: jivaOpen ? '#e7eafb' : BRAND, color: jivaOpen ? '#b7bee9' : '#ffffff', font: `600 13px/1 ${FONT}`, cursor: jivaOpen ? 'not-allowed' : 'pointer' }}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 18px', borderRadius: 8, border: 'none', background: jivaOpen ? 'hsl(var(--primary) / 0.14)' : BRAND, color: jivaOpen ? 'hsl(var(--primary) / 0.32)' : 'hsl(var(--card))', font: `600 13px/1 ${FONT}`, cursor: jivaOpen ? 'not-allowed' : 'pointer' }}
                 >
-                  <SparkleGlyph size={12} color={jivaOpen ? '#b7bee9' : '#ffffff'} /> Ask Aan
+                  <SparkleGlyph size={12} color={jivaOpen ? 'hsl(var(--primary) / 0.32)' : 'hsl(var(--card))'} /> Ask Aan
                 </button>
               </div>
             </>

@@ -49,11 +49,8 @@ export default function BrandSOV() {
               { value: "weekly", label: "Weekly" },
             ] },
           ]}
-          showRunButton
-          onRun={() => mockRequest()}
-        >
-          <SearchField ariaLabel="Search keyword" placeholder="Search keyword…" value={keyword} onChange={setKeyword} />
-        </AppTaskbar>
+          searchSlot={<SearchField ariaLabel="Search keyword" placeholder="Search keyword…" value={keyword} onChange={setKeyword} />}
+        />
 
         <SOVKPIStrip metrics={sovMetrics} />
         <SOVChart data={sovTrendData} title="Share of Voice Trend" subtitle={`Jan 31 (${frequency})`} />

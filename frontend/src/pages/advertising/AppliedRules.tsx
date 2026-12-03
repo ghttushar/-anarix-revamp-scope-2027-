@@ -9,6 +9,8 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
+import { MultiSearchPicker } from "@/components/bars";
+import { isPicked } from "@/lib/adPickerItems";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -46,7 +48,8 @@ export default function AppliedRules() {
 
   const viewKey = useLocation().pathname; // this view's saved state (§15)
   const [activeTab, setActiveTab] = useState(initialTab);
-  const [search, setSearch] = usePersistentState(`${viewKey}:search`, "");
+  // The page bar's multi-select search (empty = every rule shows).
+  const [picked, setPicked] = usePersistentState<string[]>(`${viewKey}:picked`, []);
   const [rowsPerPage, setRowsPerPage] = usePersistentState(`${viewKey}:rows`, "10");
   const [page, setPage] = usePersistentState(`${viewKey}:page`, 0);
   const [sortKey, setSortKey] = usePersistentState<SortKey>(`${viewKey}:sortKey`, "name");
@@ -69,7 +72,7 @@ export default function AppliedRules() {
   const filteredRules = (activeTab === "all"
     ? appliedRules
     : appliedRules.filter((rule) => rule.status === activeTab)
-  ).filter((rule) => !search || rule.name.toLowerCase().includes(search.toLowerCase()));
+  ).filter((rule) => isPicked(picked, rule.id));
 
   const sorted = sortRows(filteredRules, sortKey, sortDir);
 
@@ -92,15 +95,25 @@ export default function AppliedRules() {
           title="Applied Rules"
           subtitle="Every rule you've switched on — and what each one is up to"
         />
-        <AppTaskbar />
+        <AppTaskbar
+          searchSlot={
+            <MultiSearchPicker
+              items={appliedRules.map((r) => ({ id: r.id, name: r.name, meta: [{ value: r.ruleType }, { value: ((x: string) => x.charAt(0).toUpperCase() + x.slice(1))(r.status) }, { label: r.frequency, value: `· ${r.entitiesCount} ${r.entityLabel}` }] }))}
+              selected={picked}
+              onChange={(ids) => { setPicked(ids); setPage(0); }}
+              noun="rules"
+              placeholder="Search rules…"
+            />
+          }
+        />
 
         {/* Status Filter Tabs */}
         <UnderlineTabs tabs={statusTabs} value={activeTab} onChange={handleTabChange} />
 
         <DataTableToolbar
-          searchValue={search}
-          onSearchChange={(v) => { setSearch(v); setPage(0); }}
-          searchPlaceholder="Search rules..."
+          searchValue=""
+          onSearchChange={() => {}}
+          hideSearch
           primaryAction={{ label: "Create rule", write: true, onClick: () => navigate("/advertising/rules/agents") }}
         />
 
@@ -119,8 +132,8 @@ export default function AppliedRules() {
             </TableHeader>
             <TableBody>
               {pageData.length === 0 ? (
-                search ? (
-                  <TableEmpty colSpan={7} kind="no-results" query={search} tip="Try part of the rule's name." action={{ label: "Clear search", onClick: () => setSearch("") }} />
+                picked.length > 0 ? (
+                  <TableEmpty colSpan={7} kind="filtered" title="None of the kept rules are on this tab" tip="Clear the search in the page bar to see every rule." action={{ label: "Clear search", onClick: () => setPicked([]) }} />
                 ) : activeTab === "all" ? (
                   <TableEmpty colSpan={7} title="No rules yet" tip="Rules watch your campaigns and adjust bids and budgets for you. Start from a template or describe one to Aan." action={{ label: "Create rule", onClick: () => navigate("/advertising/rules/agents") }} />
                 ) : (

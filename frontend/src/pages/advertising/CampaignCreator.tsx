@@ -6,7 +6,7 @@ import { LegacyPage } from "@legacy/shell/legacy-page";
 export default function CampaignCreator() {
   return (
     <AppLayout fullBleed>
-      <LegacyPage>
+      <LegacyPage themed>
         <CampaignCreatorPage />
       </LegacyPage>
     </AppLayout>

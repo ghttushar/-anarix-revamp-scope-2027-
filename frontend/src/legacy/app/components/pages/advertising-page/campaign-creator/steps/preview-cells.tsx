@@ -94,7 +94,7 @@ export function CounterInput({ value, max, onChange, label, prefix, width }: {
       <span style={{ position: 'relative', flex: 1, minWidth: 0, display: 'block' }}>
         <input
           className="ccd-input" value={value} maxLength={max} onChange={(e) => onChange(e.target.value)} aria-label={label}
-          style={{ width: '100%', padding: '8px 52px 8px 10px', border: `1px solid ${BORDER}`, borderRadius: 7, font: `400 13px/1.2 ${FONT}`, color: TEXT_PRIMARY, outline: 'none', background: '#ffffff' }}
+          style={{ width: '100%', padding: '8px 52px 8px 10px', border: `1px solid ${BORDER}`, borderRadius: 7, font: `400 13px/1.2 ${FONT}`, color: TEXT_PRIMARY, outline: 'none', background: 'hsl(var(--card))' }}
         />
         <span className="ccd-num" style={{ position: 'absolute', right: 9, top: '50%', transform: 'translateY(-50%)', font: `400 11px/1 ${FONT}`, color: TEXT_FAINT, pointerEvents: 'none' }}>{value.length}/{max}</span>
       </span>
@@ -132,7 +132,7 @@ export function PlacementCell({ value, onChange, campaignName }: { value: Placem
       {anchor && createPortal(
         <>
           <div style={{ position: 'fixed', inset: 0, zIndex: 239 }} onMouseDown={close} />
-          <div role="dialog" aria-label="Adjust bids by placement" className="ccd-enter" onMouseDown={(e) => e.stopPropagation()} style={{ position: 'fixed', top, left, width: 300, padding: 16, background: '#ffffff', border: `1px solid ${BORDER}`, borderRadius: 12, boxShadow: '0 16px 36px rgba(20, 22, 33, .2)', zIndex: 240, fontFamily: FONT }}>
+          <div role="dialog" aria-label="Adjust bids by placement" className="ccd-enter" onMouseDown={(e) => e.stopPropagation()} style={{ position: 'fixed', top, left, width: 300, padding: 16, background: 'hsl(var(--card))', border: `1px solid ${BORDER}`, borderRadius: 12, boxShadow: '0 16px 36px rgba(20, 22, 33, .2)', zIndex: 240, fontFamily: FONT }}>
             <div style={{ font: `600 13px/1.3 ${FONT}`, color: TEXT_PRIMARY }}>Adjust bids by placement</div>
             <div style={{ font: `400 12px/1.5 ${FONT}`, color: TEXT_MUTED, margin: '3px 0 12px' }}>Raise or lower the bid for a placement, from -90% to +900%. Leave blank for no change.</div>
             {rows.map(([k, label]) => (

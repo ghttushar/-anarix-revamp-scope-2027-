@@ -170,7 +170,7 @@ export default function MultiSelectDropdown<T>({
             background: background ?? 'inherit',
             fontWeight: fontWeight ?? 600,
             whiteSpace: 'pre-wrap',
-            border: '1px solid #dadceb ',
+            border: '1px solid hsl(var(--primary) / 0.14) ',
             ...(isNewDesign ? selectNewStyles : selectOldStyles),
           }}
           MenuProps={{
@@ -208,7 +208,7 @@ export default function MultiSelectDropdown<T>({
               disabled={option.isDisabled}
               sx={{
                 ...menuItemStyles,
-                background: option.selected ? '#F1F2F3' : '',
+                background: option.selected ? 'hsl(var(--line-2))' : '',
                 ...(horizontalDisplay && {
                   padding: 'calc(0.4 * var(--np-rem)) calc(0.6 * var(--np-rem))',
                   minHeight: 'auto',
@@ -222,7 +222,7 @@ export default function MultiSelectDropdown<T>({
               <CustomCheckbox
                 checked={option.selected}
                 disabled={option.isDisabled}
-                checkboxColor="#3f4fda"
+                checkboxColor="hsl(var(--primary))"
                 debounceDelay={100}
               />
               <ListItemText

@@ -7,6 +7,8 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
+import { MultiSearchPicker } from "@/components/bars";
+import { adPickerItems, AD_LEVEL_NOUN, type AdLevel } from "@/lib/adPickerItems";
 import { InlineKPIStrip } from "@/components/advertising/InlineKPIStrip";
 import { PerformanceChart } from "@/components/charts/PerformanceChart";
 import { SearchTermsTable } from "@/components/tables/SearchTermsTable";
@@ -30,6 +32,11 @@ export default function ProductAdDetail() {
   const { setDataPanel } = useActivePanel();
   const viewKey = useLocation().pathname; // this view's saved state (§15)
   const [searchQuery, setSearchQuery] = usePersistentState(`${viewKey}:searchQuery`, "");
+  // The page bar's multi-select search: what's kept on each tab (empty = everything shows).
+  const [pickedByTab, setPickedByTab] = usePersistentState<Record<string, string[]>>(`${viewKey}:picked`, {});
+  const level = "search-terms" as AdLevel;
+  const picked = pickedByTab[level] ?? [];
+  const setPicked = (ids: string[]) => setPickedByTab((prev) => ({ ...prev, [level]: ids }));
   const [showImpact, setShowImpact] = useState(false);
   const [showDeltas, setShowDeltas] = usePersistentState(`${viewKey}:showDeltas`, false);
   const [activeFilters, setActiveFilters] = usePersistentState<any[]>(`${viewKey}:activeFilters`, []);
@@ -65,7 +72,18 @@ export default function ProductAdDetail() {
               { label: adGroupName, href: `/advertising/campaigns/${campaignId}/${adGroupId}` },
               { label: productAdName },
             ]}
-            showDateRange showFrequency showRunButton onRun={() => mockRequest()} />
+            showDateRange showFrequency
+            searchSlot={
+              <MultiSearchPicker
+                key={level}
+                items={adPickerItems(level)}
+                selected={picked}
+                onChange={setPicked}
+                noun={AD_LEVEL_NOUN[level]}
+                placeholder={`Search ${AD_LEVEL_NOUN[level]}…`}
+              />
+            }
+          />
 
           {productAd && (
             <div className="rounded-lg border border-border bg-card p-4">
@@ -91,7 +109,6 @@ export default function ProductAdDetail() {
           )}
 
           <div className="space-y-3">
-            <h2 className="text-base font-semibold text-foreground">Performance Overview</h2>
             <InlineKPIStrip items={kpiItems} />
             <PerformanceChart data={mockChartData} showImpact={showImpact} onShowImpactChange={setShowImpact} />
           </div>
@@ -100,6 +117,7 @@ export default function ProductAdDetail() {
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder="Search search terms..."
+            hideSearch
             onDownload={() => exportVisibleTable(null, "product-ad-detail.csv", "targets")}
             showDeltas={showDeltas}
             onShowDeltasChange={setShowDeltas}
@@ -110,7 +128,7 @@ export default function ProductAdDetail() {
           />
 
 
-          <SearchTermsTable searchQuery={searchQuery} showDeltas={showDeltas} />
+          <SearchTermsTable pickedIds={picked} showDeltas={showDeltas} />
         </div>
 
         <AddProductAdsPanel />

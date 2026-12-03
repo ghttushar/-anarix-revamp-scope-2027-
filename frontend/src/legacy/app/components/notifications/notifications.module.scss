@@ -38,7 +38,7 @@ $warn-tint: #fdf3dc;
   height: 40px;
   padding: 0;
   border: 1px solid #ffffff;
-  border-radius: 8px;
+  border-radius: 15px;
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(31, 31, 39, 0.06);
   color: $body;
@@ -66,7 +66,7 @@ $warn-tint: #fdf3dc;
 .bellGlow {
   position: absolute;
   inset: -2px;
-  border-radius: 10px;
+  border-radius: 18px;
   background: #e9ebfd;
   pointer-events: none;
 }
@@ -75,7 +75,7 @@ $warn-tint: #fdf3dc;
   position: absolute;
   inset: 0;
   border: 2px solid $primary-color;
-  border-radius: 8px;
+  border-radius: 15px;
   pointer-events: none;
 }
 
@@ -83,7 +83,7 @@ $warn-tint: #fdf3dc;
   position: absolute;
   inset: 0;
   border: 2px solid $primary-color;
-  border-radius: 8px;
+  border-radius: 15px;
   pointer-events: none;
 }
 
@@ -94,7 +94,7 @@ $warn-tint: #fdf3dc;
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
-  border-radius: 8px;
+  border-radius: 15px;
   background: $primary-color;
   box-shadow: 0 0 0 2px #f5f6f8;
   color: #ffffff;
@@ -146,7 +146,7 @@ $warn-tint: #fdf3dc;
   background: #ffffff;
   border-left: 1px solid $line;
   box-shadow: -24px 0 48px -24px rgba(17, 24, 43, 0.28);
-  border-radius: 12px 0 0 12px;
+  border-radius: 22px 0 0 22px;
   overflow: hidden;
   outline: none;
 }
@@ -174,7 +174,7 @@ $warn-tint: #fdf3dc;
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 11px;
   background: transparent;
   color: $muted;
   cursor: pointer;
@@ -228,7 +228,7 @@ $warn-tint: #fdf3dc;
   &:focus-visible {
     outline: 2px solid $primary-color;
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 7px;
   }
 }
 
@@ -272,7 +272,7 @@ $warn-tint: #fdf3dc;
   &:focus-visible {
     outline: 2px solid $primary-color;
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 7px;
   }
 }
 
@@ -293,7 +293,7 @@ $warn-tint: #fdf3dc;
 
   &::-webkit-scrollbar-thumb {
     border: 2px solid #ffffff;
-    border-radius: 8px;
+    border-radius: 15px;
     background: #d2d5db;
   }
 }
@@ -385,7 +385,7 @@ $read-hover: #f8f8f9;
   &:focus-visible {
     outline: 2px solid $primary-color;
     outline-offset: -2px;
-    border-radius: 6px;
+    border-radius: 11px;
   }
 }
 
@@ -395,7 +395,7 @@ $read-hover: #f8f8f9;
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: 15px;
   background: $tile;
   color: #7b808a;
   transition: background-color 160ms ease-out, color 160ms ease-out;
@@ -505,7 +505,7 @@ button.meta {
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: 13px;
   background: none;
   color: $muted;
   cursor: pointer;
@@ -552,7 +552,7 @@ button.meta {
 
 .fact {
   padding: 8px 11px;
-  border-radius: 8px;
+  border-radius: 15px;
   background: #f5f6f8;
 
   dt {
@@ -598,7 +598,7 @@ button.meta {
   &:focus-visible {
     outline: 2px solid $primary-color;
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 7px;
   }
 }
 
@@ -673,7 +673,7 @@ button.meta {
     height: 34px;
     padding: 0 10px 0 32px;
     border: 1px solid $line;
-    border-radius: 8px;
+    border-radius: 15px;
     background: #ffffff;
     color: $ink;
     font-size: 13px;
@@ -695,7 +695,7 @@ button.meta {
   height: 34px;
   padding: 0 28px 0 12px;
   border: 1px solid $line;
-  border-radius: 8px;
+  border-radius: 15px;
   background: #ffffff;
   color: $ink;
   font-size: 13px;
@@ -714,7 +714,7 @@ button.meta {
 
 .pageCard {
   border: 1px solid $line;
-  border-radius: 12px;
+  border-radius: 22px;
   background: #ffffff;
   box-shadow: 0 12px 30px -28px rgba(31, 31, 39, 0.6);
 }
@@ -733,7 +733,7 @@ button.meta {
   height: 32px;
   padding: 0 8px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 15px;
   background: none;
   color: $muted;
   font-size: 13px;
@@ -791,7 +791,7 @@ button.meta {
   height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 11px;
   background: none;
   color: $primary-color;
   cursor: pointer;
@@ -852,7 +852,7 @@ button.meta {
 
 .pageBody {
   padding: 0 0 8px;
-  border-radius: 0 0 12px 12px;
+  border-radius: 0 0 22px 22px;
   background: #ffffff;
 }
 
@@ -867,7 +867,7 @@ button.meta {
   margin: 4px auto 16px;
   padding: 8px 16px;
   border: 1px solid $line;
-  border-radius: 8px;
+  border-radius: 15px;
   background: #ffffff;
   color: $ink;
   font-size: 13px;
@@ -909,7 +909,7 @@ button.meta {
   width: 300px;
   padding: 12px 14px;
   border: 1px solid $line;
-  border-radius: 12px;
+  border-radius: 22px;
   background: #ffffff;
   box-shadow: 0 16px 32px -16px rgba(17, 24, 43, 0.32);
   color: inherit;
@@ -974,7 +974,7 @@ button.meta {
   gap: 2px;
   margin: 14px 20px 0;
   padding: 3px;
-  border-radius: 9px;
+  border-radius: 17px;
   background: $tile;
 }
 
@@ -982,7 +982,7 @@ button.meta {
   position: relative;
   padding: 6px 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: 13px;
   background: none;
   color: $muted;
   font-size: 12px;
@@ -1004,7 +1004,7 @@ button.meta {
 .previewPill {
   position: absolute;
   inset: 0;
-  border-radius: 7px;
+  border-radius: 13px;
   background: #ffffff;
 }
 

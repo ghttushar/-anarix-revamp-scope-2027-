@@ -179,7 +179,7 @@ export default function MultiSelectSearchableDropdown<T>({
           '& .Mui-disabled': {
             cursor: 'not-allowed',
             '&:hover .MuiOutlinedInput-notchedOutline': {
-              border: '1px solid #dadceb !important',
+              border: '1px solid hsl(var(--primary) / 0.14) !important',
             },
           },
         }}
@@ -226,7 +226,7 @@ export default function MultiSelectSearchableDropdown<T>({
                 indeterminateIcon={
                   <IndeterminateCheckBoxIcon
                     style={{
-                      color: '#3f4fda',
+                      color: 'hsl(var(--primary))',
                     }}
                   />
                 }
@@ -245,7 +245,7 @@ export default function MultiSelectSearchableDropdown<T>({
               boxShadow: 'none',
               borderRadius: 'calc(0.4 * var(--np-rem))',
               flex: '1 1 auto',
-              color: '#000000',
+              color: 'hsl(var(--foreground))',
               fontSize: 'calc(1.2 * var(--np-rem))',
             },
           }}

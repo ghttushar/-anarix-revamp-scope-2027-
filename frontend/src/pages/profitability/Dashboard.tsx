@@ -14,8 +14,7 @@ import { ProductDetailPanel } from "@/components/profitability/ProductDetailPane
 import { ProductTrendsModal } from "@/components/profitability/ProductTrendsModal";
 import { PeriodBreakdownPanel } from "@/components/profitability/PeriodBreakdownPanel";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
-import { EdgeRailTabs } from "@/components/tabs/EdgeRailTabs";
-import { AnxCatalog, AnxInbox } from "@/components/icons";
+import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { profitabilitySummaries, profitabilityProducts, profitabilityOrders, trendDataByPeriod } from "@/data/mockProfitability";
 import { ProfitabilityProduct, ProfitabilitySummary } from "@/types/profitability";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -156,20 +155,17 @@ export default function ProfitabilityDashboard() {
             onPeriodChange={(p) => setSelectedPeriod(p as typeof selectedPeriod)}
           />
 
+          {/* Products / Orders: the app's numbered browser tabs, right above the table (press 1 or 2). */}
+          <UnderlineTabs
+            tabs={[
+              { value: "products", label: "Products" },
+              { value: "orders", label: "Orders" },
+            ]}
+            value={tableTab}
+            onChange={(v) => handleTabChange(v as "products" | "orders")}
+          />
           <div className="space-y-3">
             <DataTableToolbar
-              /* Products / Orders as an edge rail in the table's top-left corner (hover it for names and counts). */
-              leading={
-                <EdgeRailTabs
-                  label="Table view"
-                  value={tableTab}
-                  onChange={handleTabChange}
-                  tabs={[
-                    { value: "products", label: "Products", icon: AnxCatalog, count: filteredProducts.length },
-                    { value: "orders", label: "Orders", icon: AnxInbox, count: filteredOrders.length },
-                  ]}
-                />
-              }
               searchValue={searchValue}
               onSearchChange={setSearchValue}
               searchPlaceholder={tableTab === "products" ? "Search by Product Name / Item ID / SKU..." : "Search by Order ID / Country / Product..."}

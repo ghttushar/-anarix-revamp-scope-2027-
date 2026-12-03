@@ -28,7 +28,7 @@ export function LegacyPage({
 }) {
   return (
     <Provider store={legacyStore}>
-      <LegacyMuiTheme>
+      <LegacyMuiTheme themed={themed}>
         <LegacySubHeaderProvider>
           <div className={themed ? "np-scope np-page np-themed" : "np-scope np-page"} style={fill ? { height: '100%' } : undefined}>
             <LegacyToastBridge />

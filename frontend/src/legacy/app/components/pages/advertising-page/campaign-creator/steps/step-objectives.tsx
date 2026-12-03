@@ -125,7 +125,7 @@ function OptionRow({ kind, checked, disabled, label, caption, info, onToggle }: 
     <div className="ccd-option-row">
       <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} className={`ccd-nm-toggle${checked ? ' is-on' : ''}`} onClick={onToggle}><i /></button>
       {text}
-      {info && <span className="ccd-tm-info" title={info}><InfoIcon size={13} color="#8a909b" /></span>}
+      {info && <span className="ccd-tm-info" title={info}><InfoIcon size={13} color="hsl(var(--text-faint))" /></span>}
     </div>
   );
 }
@@ -142,7 +142,7 @@ function NumberField({ id, value, placeholder, prefix, suffix, step = 1, min = 0
         id={id} className="ccd-input" type="number" inputMode="decimal" step={step} min={min} max={max} disabled={disabled}
         value={value ?? ''} placeholder={placeholder} aria-invalid={Boolean(error)}
         onChange={(e) => { const raw = e.target.value.trim(); const n = raw === '' ? null : Number(raw); onChange(n !== null && Number.isNaN(n) ? value : n); }}
-        style={{ width, padding: '9px 12px', border: `1px solid ${error ? '#ec9897' : BORDER}`, borderRadius: 8, font: `500 14px/1.2 ${FONT}`, color: disabled ? '#a3a8b1' : TEXT_PRIMARY, outline: 'none', background: disabled ? '#f6f7f9' : '#ffffff', cursor: disabled ? 'not-allowed' : undefined }}
+        style={{ width, padding: '9px 12px', border: `1px solid ${error ? 'hsl(var(--destructive) / 0.45)' : BORDER}`, borderRadius: 8, font: `500 14px/1.2 ${FONT}`, color: disabled ? 'hsl(var(--text-faint))' : TEXT_PRIMARY, outline: 'none', background: disabled ? 'hsl(var(--muted))' : 'hsl(var(--card))', cursor: disabled ? 'not-allowed' : undefined }}
       />
       {suffix && <span className="ccd-num-field__unit">{suffix}</span>}
     </div>
@@ -276,7 +276,7 @@ function WalmartBudgetCard({ draft, onChange, issue }: { draft: CcDraft; onChang
           <NumberField id="ccd-obj-total" value={draft.totalBudget} placeholder="1500" prefix="$" width={LIST_WIDTH} error={Boolean(totalError)} disabled={!usesTotal} onChange={(n) => onChange({ totalBudget: n })} />
         </FieldRow>
         {/* Always Yes for now: shown so the setting is known, but it can't be changed yet. */}
-        <FieldRow label={<>Rollover <span className="ccd-tm-info" title="The indicator to suggest if the unspent daily budget from the previous day should be carried forward to next day’s daily budget."><InfoIcon size={13} color="#8a909b" /></span></>} disabled>
+        <FieldRow label={<>Rollover <span className="ccd-tm-info" title="The indicator to suggest if the unspent daily budget from the previous day should be carried forward to next day’s daily budget."><InfoIcon size={13} color="hsl(var(--text-faint))" /></span></>} disabled>
           <div className="ccd-seg" role="radiogroup" aria-label="Rollover" title="Not available to change at the moment">
             <button type="button" role="radio" aria-checked className="is-on" disabled>YES</button>
             <button type="button" role="radio" aria-checked={false} disabled>NO</button>

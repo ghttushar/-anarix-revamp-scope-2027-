@@ -178,8 +178,8 @@ function compactStyle(style: SemanticNode["style"]) {
 
 function pluginManifest() {
   return {
-    name: "Anarix Lovable Screen Sync",
-    id: "anarix-lovable-screen-sync",
+    name: "Anarix Screen Sync",
+    id: "anarix-screen-sync",
     api: "1.0.0",
     main: "code.js",
     ui: "ui.html",

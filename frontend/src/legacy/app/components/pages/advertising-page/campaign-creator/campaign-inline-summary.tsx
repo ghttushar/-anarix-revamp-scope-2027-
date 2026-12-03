@@ -33,13 +33,13 @@ function ProductStack({ products }: { products: ReturnType<typeof useCampaignSum
 function BudgetStack({ budget }: { budget: number }) {
   const lit = budget <= 0 ? 0 : budget < 100 ? 1 : budget < 500 ? 2 : 3;
   const heights = [14, 23, 32];
-  const shades = ['#919cf2', '#6875e9', '#3f4fda'];
+  const shades = ['hsl(var(--primary) / 0.7)', 'hsl(var(--primary) / 0.7)', 'hsl(var(--primary))'];
   return (
     <span className="ccd-dyn" aria-hidden>
       {heights.map((h, i) => (
         <motion.i
           key={i} className="ccd-dyn-bar" style={{ left: 6 + i * 16 }}
-          initial={{ height: 6, opacity: 0 }} animate={{ height: h, opacity: 1, backgroundColor: i < lit ? shades[i] : '#e8eaed' }}
+          initial={{ height: 6, opacity: 0 }} animate={{ height: h, opacity: 1, backgroundColor: i < lit ? shades[i] : 'hsl(var(--line-2))' }}
           transition={{ type: 'spring', stiffness: 220, damping: 22, delay: i * 0.05 }}
         />
       ))}
@@ -58,14 +58,14 @@ function KeywordsMark({ count }: { count: number }) {
           const on = i < lit;
           return (
             <g key={i}>
-              <rect x="3" y={3 + i * 12} width="40" height="9.5" rx="4.75" fill="#ffffff" stroke={on ? '#5a68df' : '#e0e2ec'} strokeWidth="1.2" style={{ transition: 'stroke 240ms ease-out' }} />
-              <circle cx="8.6" cy={7.75 + i * 12} r="2" fill={on ? '#3f4fda' : '#e8eaed'} style={{ transition: 'fill 240ms ease-out' }} />
-              <rect x="14" y={6.5 + i * 12} width={bars[i] + 8} height="2.5" rx="1.25" fill={on ? '#cbced4' : '#edeff2'} />
+              <rect x="3" y={3 + i * 12} width="40" height="9.5" rx="4.75" fill="hsl(var(--card))" stroke={on ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.14)'} strokeWidth="1.2" style={{ transition: 'stroke 240ms ease-out' }} />
+              <circle cx="8.6" cy={7.75 + i * 12} r="2" fill={on ? 'hsl(var(--primary))' : 'hsl(var(--line-2))'} style={{ transition: 'fill 240ms ease-out' }} />
+              <rect x="14" y={6.5 + i * 12} width={bars[i] + 8} height="2.5" rx="1.25" fill={on ? 'hsl(var(--input))' : 'hsl(var(--line-2))'} />
             </g>
           );
         })}
-        <circle cx="48" cy="26" r="6" fill="#ffffff" stroke="#3f4fda" strokeWidth="1.6" />
-        <path d="m52.4 30.4 3.4 3.4" stroke="#3f4fda" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="48" cy="26" r="6" fill="hsl(var(--card))" stroke="hsl(var(--primary))" strokeWidth="1.6" />
+        <path d="m52.4 30.4 3.4 3.4" stroke="hsl(var(--primary))" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
     </span>
   );
@@ -76,16 +76,16 @@ function AdFormatMark() {
   return (
     <span className="ccd-dyn" aria-hidden>
       <svg width="58" height="40" viewBox="0 0 58 40" fill="none">
-        <rect x="4" y="3" width="50" height="34" rx="7" fill="#ffffff" stroke="#e0e2ec" strokeWidth="1.2" />
-        <rect x="10" y="8" width="26" height="4" rx="2" fill="#e8eaed" />
-        <rect x="10" y="30" width="36" height="3.5" rx="1.75" fill="#edeff2" />
+        <rect x="4" y="3" width="50" height="34" rx="7" fill="hsl(var(--card))" stroke="hsl(var(--primary) / 0.14)" strokeWidth="1.2" />
+        <rect x="10" y="8" width="26" height="4" rx="2" fill="hsl(var(--line-2))" />
+        <rect x="10" y="30" width="36" height="3.5" rx="1.75" fill="hsl(var(--line-2))" />
         <motion.g initial={{ y: 9, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.1 }}>
-          <rect x="7.5" y="14.5" width="43" height="13.5" rx="4.5" fill="#ffffff" stroke="#5a68df" strokeWidth="1.3" />
-          <rect x="11" y="17.5" width="8" height="8" rx="2.4" fill="#e7eafc" />
-          <path d="M12.6 22.4a2.4 2.4 0 0 1 4.8 0" stroke="#3f4fda" strokeWidth="1.2" strokeLinecap="round" />
-          <rect x="22" y="18" width="16" height="2.4" rx="1.2" fill="#cbced4" />
-          <rect x="22" y="22.4" width="11" height="2.2" rx="1.1" fill="#e6e8ec" />
-          <rect x="40" y="19.5" width="8" height="4.5" rx="2.25" fill="#3f4fda" />
+          <rect x="7.5" y="14.5" width="43" height="13.5" rx="4.5" fill="hsl(var(--card))" stroke="hsl(var(--primary))" strokeWidth="1.3" />
+          <rect x="11" y="17.5" width="8" height="8" rx="2.4" fill="hsl(var(--primary) / 0.14)" />
+          <path d="M12.6 22.4a2.4 2.4 0 0 1 4.8 0" stroke="hsl(var(--primary))" strokeWidth="1.2" strokeLinecap="round" />
+          <rect x="22" y="18" width="16" height="2.4" rx="1.2" fill="hsl(var(--input))" />
+          <rect x="22" y="22.4" width="11" height="2.2" rx="1.1" fill="hsl(var(--border))" />
+          <rect x="40" y="19.5" width="8" height="4.5" rx="2.25" fill="hsl(var(--primary))" />
         </motion.g>
       </svg>
     </span>
@@ -104,14 +104,14 @@ function RouteDots({ routes, keywordsOnly }: { routes: string[]; keywordsOnly?: 
     // Walmart has no product targeting, so no product row.
     ...(keywordsOnly ? [] : [{ y: 26, ids: ['product', 'asin-expanded', 'category'] }]),
   ];
-  const LIT = '#3f4fda';
-  const UNLIT = '#eaecf0';
+  const LIT = 'hsl(var(--primary))';
+  const UNLIT = 'hsl(var(--line-2))';
   const W = (54 - 4) / 3;
   let n = 0;
   return (
     <span className="ccd-dyn" aria-hidden>
       <svg width="58" height="40" viewBox="0 0 58 40" fill="none">
-        <motion.rect x="2" y="2" width="54" height="7" rx="3.5" initial={false} animate={{ fill: on.has('auto') ? '#7b828f' : UNLIT }} transition={{ duration: 0.28 }} />
+        <motion.rect x="2" y="2" width="54" height="7" rx="3.5" initial={false} animate={{ fill: on.has('auto') ? 'hsl(var(--muted-foreground))' : UNLIT }} transition={{ duration: 0.28 }} />
         {rows.map((r) => (
           <g key={r.y}>
             {r.ids.map((id, k) => (
@@ -136,12 +136,12 @@ function StructureNodes({ structureId }: { structureId?: string }) {
     <span className="ccd-dyn" aria-hidden>
       <svg width="58" height="40" viewBox="0 0 58 40" fill="none">
         {xs.map((x) => (
-          <motion.path key={'l' + x + leaves} d={`M29 14V20H${x + 7}V26`} stroke={set ? '#b7c0f2' : '#e1e3e8'} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"
+          <motion.path key={'l' + x + leaves} d={`M29 14V20H${x + 7}V26`} stroke={set ? 'hsl(var(--primary) / 0.32)' : 'hsl(var(--border))'} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"
             initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.4 }} />
         ))}
-        <rect x="22" y="3" width="14" height="11" rx="3" fill={set ? '#3f4fda' : '#ffffff'} stroke={set ? '#3f4fda' : '#cbced4'} strokeWidth="1.4" strokeDasharray={set ? undefined : '2.5 2.5'} />
+        <rect x="22" y="3" width="14" height="11" rx="3" fill={set ? 'hsl(var(--primary))' : 'hsl(var(--card))'} stroke={set ? 'hsl(var(--primary))' : 'hsl(var(--input))'} strokeWidth="1.4" strokeDasharray={set ? undefined : '2.5 2.5'} />
         {xs.map((x, i) => (
-          <motion.rect key={'n' + x + leaves} x={x} y="26" width="14" height="11" rx="3" fill={set ? '#e7eafc' : '#ffffff'} stroke={set ? '#6875e9' : '#cbced4'} strokeWidth="1.4" strokeDasharray={set ? undefined : '2.5 2.5'}
+          <motion.rect key={'n' + x + leaves} x={x} y="26" width="14" height="11" rx="3" fill={set ? 'hsl(var(--primary) / 0.14)' : 'hsl(var(--card))'} stroke={set ? 'hsl(var(--primary) / 0.7)' : 'hsl(var(--input))'} strokeWidth="1.4" strokeDasharray={set ? undefined : '2.5 2.5'}
             initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.08 * i, type: 'spring', stiffness: 260, damping: 20 }} style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
         ))}
       </svg>
@@ -154,12 +154,12 @@ function PreviewMark() {
   return (
     <span className="ccd-dyn" aria-hidden>
       <svg width="58" height="40" viewBox="0 0 58 40" fill="none">
-        <rect x="16" y="2" width="38" height="26" rx="6" fill="#f7f8f9" stroke="#e0e2ec" strokeWidth="1.2" />
-        <rect x="10" y="7" width="38" height="26" rx="6" fill="#ffffff" stroke="#dadde3" strokeWidth="1.2" />
-        <rect x="4" y="12" width="38" height="26" rx="6" fill="#ffffff" stroke="#5a68df" strokeWidth="1.3" />
-        <rect x="9" y="17" width="14" height="4" rx="2" fill="#3f4fda" />
-        <rect x="9" y="25" width="26" height="2.6" rx="1.3" fill="#e1e3e8" />
-        <rect x="9" y="30" width="18" height="2.6" rx="1.3" fill="#eaecf0" />
+        <rect x="16" y="2" width="38" height="26" rx="6" fill="hsl(var(--muted))" stroke="hsl(var(--primary) / 0.14)" strokeWidth="1.2" />
+        <rect x="10" y="7" width="38" height="26" rx="6" fill="hsl(var(--card))" stroke="hsl(var(--border))" strokeWidth="1.2" />
+        <rect x="4" y="12" width="38" height="26" rx="6" fill="hsl(var(--card))" stroke="hsl(var(--primary))" strokeWidth="1.3" />
+        <rect x="9" y="17" width="14" height="4" rx="2" fill="hsl(var(--primary))" />
+        <rect x="9" y="25" width="26" height="2.6" rx="1.3" fill="hsl(var(--border))" />
+        <rect x="9" y="30" width="18" height="2.6" rx="1.3" fill="hsl(var(--line-2))" />
       </svg>
     </span>
   );
