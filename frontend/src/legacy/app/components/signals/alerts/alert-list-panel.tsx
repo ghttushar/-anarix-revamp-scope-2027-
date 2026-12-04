@@ -10,6 +10,7 @@ import scrollStyles from './alerts-scroll.module.scss';
 import motion from './motion.module.scss';
 import rowStyles from './alert-row.module.scss';
 import { SearchField } from '@/components/bars';
+import { BackButton } from '@/components/kit/BackButton';
 
 interface Props {
   selectedAlertId: string | null;
@@ -338,7 +339,7 @@ function AlertRow({ al, selected, status, actioned = 0, unread, onSelect, onOpen
               <MenuItem icon={<EnvelopeSmallIcon size={12} />} label="Email" onClick={() => setMenuFor(null)} />
               <MenuItem icon={<WorkspaceSmallIcon size={12} />} label="Workspace · Nutrabay pod" onClick={() => setMenuFor(null)} />
               <MenuItem icon={<WorkspaceSmallIcon size={12} />} label="Workspace · Leadership" onClick={() => setMenuFor(null)} />
-              <div onClick={() => setMenuMode('main')} style={{ padding: '8px 10px 4px', font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--primary))', cursor: 'pointer' }}>← Back</div>
+              <BackButton size="xs" onClick={() => setMenuMode('main')} className="mx-1 mt-1" />
             </>
           )}
         </div>

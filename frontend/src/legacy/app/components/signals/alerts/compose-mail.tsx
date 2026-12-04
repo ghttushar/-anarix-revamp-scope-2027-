@@ -4,6 +4,7 @@ import type { ActionType } from '@legacy/constants/signals/action-types.constant
 import { BackArrowIcon, CloseIcon, AiDraftBadge } from './icons';
 import scrollStyles from './alerts-scroll.module.scss';
 import motion from './motion.module.scss';
+import { Button } from '@/components/ui/button';
 
 interface Props {
   alert: PrototypeAlert;
@@ -123,7 +124,7 @@ export function ComposeMail({ alert, actionType, variant = 'overlay', onClose, o
         >
           {sent ? (<><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 4.5" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>Sent</>) : 'Send'}
         </span>
-        <span onClick={onClose} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ padding: '9px 14px', borderRadius: 7, border: '1px solid hsl(var(--border))', font: '500 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>Discard</span>
+        <Button variant="text" size="sm" onClick={onClose}>Discard</Button>
         <span style={{ marginLeft: 'auto', font: '400 10px/1 Inter,sans-serif', color: 'hsl(var(--text-faint))' }}>Prototype — no message is actually delivered.</span>
       </div>
     </div>

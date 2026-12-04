@@ -22,6 +22,28 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { originFromEvent } from "@/lib/theme-transition";
 import { cn } from "@/lib/utils";
 import { IconGallery } from "@/components/icons";
+import { HoldButton } from "@/components/motion/HoldButton";
+import { BackButton } from "@/components/kit/BackButton";
+import { AskAanButton } from "@/components/aan/AskAanButton";
+import { DateRangePicker, DatePicker, type Range } from "@/components/kit/DatePicker";
+import { DateComparePicker } from "@/components/kit/DateComparePicker";
+import { useAan } from "@/components/aan/AanContext";
+
+/** The one set of date controls: range chip, single-date field, comparison chip. */
+function DateSpecs() {
+  const day = 86400000;
+  const now = new Date();
+  const [range, setRange] = useState<Range>({ from: new Date(now.getTime() - 6 * day), to: now });
+  const [single, setSingle] = useState<Date | undefined>(now);
+  const [cmp, setCmp] = useState({ current: range, previous: { from: new Date(now.getTime() - 13 * day), to: new Date(now.getTime() - 7 * day) } });
+  return (
+    <div className="flex flex-wrap items-end gap-4">
+      <Spec label="range (bar chip)"><DateRangePicker value={range} onChange={setRange} /></Spec>
+      <Spec label="single date (field · Today / Clear)"><DatePicker value={single} onChange={setSingle} clearable className="w-44" /></Spec>
+      <Spec label="comparison (one chip, both ranges)"><DateComparePicker value={cmp} onChange={setCmp} labels={{ current: "Current", previous: "Previous" }} /></Spec>
+    </div>
+  );
+}
 
 /** A labelled specimen. */
 function Spec({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
@@ -58,6 +80,7 @@ const KPIS = [
  */
 export default function Kit() {
   const { resolvedTheme, setTheme } = useTheme();
+  const { openAan } = useAan();
   const [freq, setFreq] = useState("Daily");
   const [metrics, setMetrics] = useState(["Ad Spend", "Ad Sales"]);
   const [seg, setSeg] = useState("products");
@@ -154,9 +177,12 @@ export default function Kit() {
           <Zone header={<ZoneHeader title="Buttons" />}>
             <div className="flex flex-wrap items-end gap-4">
               <Spec label="primary"><Button size="xs"><Plus /> Create campaign</Button></Spec>
-              <Spec label="secondary (inset)"><Button size="xs" variant="outline">Cancel</Button></Spec>
+              <Spec label="hold to save"><HoldButton tone="primary" size="xs" onConfirm={() => new Promise((r) => setTimeout(r, 700))}>Save</HoldButton></Spec>
+              <Spec label="Cancel (text)"><Button size="xs" variant="text">Cancel</Button></Spec>
+              <Spec label="Back (text + arrow)"><BackButton size="xs" /></Spec>
               <Spec label="ghost"><Button size="xs" variant="ghost">Reset</Button></Spec>
-              <Spec label="danger"><Button size="xs" variant="destructive">Archive</Button></Spec>
+              <Spec label="hold to delete / archive"><HoldButton size="xs" onConfirm={() => undefined}>Archive</HoldButton></Spec>
+              <Spec label="Ask Aan (opens the side panel)"><AskAanButton onClick={() => openAan({ context: { page: "Kit" } })} /></Spec>
               <Spec label="disabled"><Button size="xs" disabled>Run</Button></Spec>
               <Spec label="icon actions · active · badge">
                 <BarIconButton icon={Pencil} label="Edit" />
@@ -167,6 +193,9 @@ export default function Kit() {
                 <BarIconButton icon={Download} label="Export" />
               </Spec>
             </div>
+          </Zone>
+          <Zone header={<ZoneHeader title="Dates" context="one range, one single date, one comparison" />}>
+            <DateSpecs />
           </Zone>
           <Zone header={<ZoneHeader title="Fields & switches" context="inset wells inside a sheet — no white on white" />}>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -248,14 +277,14 @@ export default function Kit() {
             <div className="flex flex-wrap items-center gap-3">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild><Button size="xs" variant="outline">Menu <ChevronDown /></Button></DropdownMenuTrigger>
-                <DropdownMenuContent align="start"><DropdownMenuItem>Duplicate</DropdownMenuItem><DropdownMenuItem>Pause</DropdownMenuItem><DropdownMenuItem>Archive</DropdownMenuItem></DropdownMenuContent>
+                <DropdownMenuContent align="start"><DropdownMenuItem>Duplicate</DropdownMenuItem><DropdownMenuItem>Pause</DropdownMenuItem><DropdownMenuItem onSelect={(e) => e.preventDefault()} className="p-0 focus:bg-transparent"><HoldButton size="xs" className="w-full" onConfirm={() => undefined}>Archive</HoldButton></DropdownMenuItem></DropdownMenuContent>
               </DropdownMenu>
               <Dialog>
                 <DialogTrigger asChild><Button size="xs" variant="outline">Dialog</Button></DialogTrigger>
                 <DialogContent>
                   <DialogHeader><DialogTitle>Rename campaign</DialogTitle><DialogDescription>Fields inside raised surfaces are inset wells.</DialogDescription></DialogHeader>
                   <Input defaultValue="Brand Awareness Q1" className="text-xs" />
-                  <DialogFooter><Button size="xs" variant="outline">Cancel</Button><Button size="xs">Save</Button></DialogFooter>
+                  <DialogFooter><Button size="xs" variant="text">Cancel</Button><HoldButton tone="primary" size="xs" onConfirm={() => undefined}>Save</HoldButton></DialogFooter>
                 </DialogContent>
               </Dialog>
               <Tooltip>

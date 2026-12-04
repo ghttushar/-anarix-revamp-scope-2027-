@@ -8,27 +8,26 @@ import { SIGNAL_TAB_ICONS } from '../../signals/common/signals-icons';
 import SignalsBrief from '../../signals/brief/signals-brief';
 import { AlertListPanel } from '../../signals/alerts/alert-list-panel';
 import { AlertDetailPanel } from '../../signals/alerts/alert-detail-panel';
-import { AskJivaPanel } from '../../signals/alerts/ask-jiva-panel';
 import { pendingItems, type ItemBatch } from '../../signals/alerts/item-batches';
 import { MeetingListPanel } from '../../signals/meetings/meeting-list-panel';
 import { MeetingDetailPanel } from '../../signals/meetings/meeting-detail-panel';
 import { MeetingMOM } from '../../signals/meetings/meeting-mom';
-import { AskJivaMeetingPanel } from '../../signals/meetings/ask-jiva-meeting-panel';
 import { WorkStation } from '../../signals/work-station/work-station';
-import { CalendarPopover } from '../../signals/common/calendar-popover';
+import { DateRangePicker, type Range } from '@/components/kit/DatePicker';
 import { AccountFilterDropdown } from '../../signals/common/account-filter-dropdown';
 import { CollapsedPeek, PEEK_SLIVER_WIDTH } from '../../signals/common/collapsed-peek';
 import { ResizeHandle, useResizableColumn } from '../../signals/common/resizable-column';
-import { PROTOTYPE_ALERTS, COMPLETED_MEETINGS, MEETING_LIST, type LoggedActionItem, type MpBrand, type AlertStatus } from '@legacy/constants/signals/prototype-data';
+import { PROTOTYPE_ALERTS, COMPLETED_MEETINGS, type LoggedActionItem, type MpBrand, type AlertStatus } from '@legacy/constants/signals/prototype-data';
 import DiamondMascot from '../../common/diamond-mascot/diamond-mascot';
 import motion from '../../signals/alerts/motion.module.scss';
+import { useAan, useAanResponder } from '@/components/aan/AanContext';
+import { alertReply, meetingReply, meetingTitle } from '../../signals/aan-replies';
 
 /** Props the design-handoff preview can force on mount — never set by the real app. */
 export interface SignalsPagePreview {
   accountFilterOpen?: boolean;
   calendarOpen?: boolean;
-  globalJivaOpen?: boolean;
-  workStation?: Omit<React.ComponentProps<typeof WorkStation>, 'onOpenAlert' | 'onOpenMeeting' | 'forceJivaOpen'>;
+  workStation?: Omit<React.ComponentProps<typeof WorkStation>, 'onOpenAlert' | 'onOpenMeeting'>;
 }
 
 export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
@@ -41,9 +40,7 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
   const [activeTab, setActiveTab] = useState<SignalTabKey>(initialTab);
   const [selectedAlertId, setSelectedAlertId] = useState<string | null>(null);
   const [selectedMeetingId, setSelectedMeetingId] = useState<string | null>(null);
-  const [meetingAskJivaOpen, setMeetingAskJivaOpen] = useState(false);
-  const [calendarOpen, setCalendarOpen] = useState(preview?.calendarOpen ?? false);
-  const [rangeLabel, setRangeLabel] = useState('Today · 1 Nov');
+  const [headerRange, setHeaderRange] = useState<Range>(() => { const to = new Date(); return { from: new Date(to.getTime() - 6 * 864e5), to }; });
   const [accountFilterOpen, setAccountFilterOpen] = useState(preview?.accountFilterOpen ?? false);
   const [filterMarketplaces, setFilterMarketplaces] = useState<MpBrand[]>([]);
   const [filterCountries, setFilterCountries] = useState<string[]>([]);
@@ -64,17 +61,34 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
   const [alertStatusMap, setAlertStatusMap] = useState<Record<string, AlertStatus>>({ a3: 'in_progress', a5: 'resolved', a6: 'needs_attention' });
   const [readAlertIds, setReadAlertIds] = useState<Set<string>>(new Set(['a2']));
   const [filteredAlertIds, setFilteredAlertIds] = useState<string[]>(() => PROTOTYPE_ALERTS.map((a) => a.id));
-  const [askJivaOpen, setAskJivaOpen] = useState(false);
-  const [globalJivaOpen, setGlobalJivaOpen] = useState(preview?.globalJivaOpen ?? false);
+  // What the Aan side panel is talking about, when Signals opened it: answers come from that alert or meeting.
+  const [aanTopic, setAanTopic] = useState<{ kind: 'alert' | 'meeting'; id: string } | null>(null);
+  const { openAan } = useAan();
   const [applyCategoryFilter, setApplyCategoryFilter] = useState<{ category: string; nonce: number } | null>(null);
   const [applyMeetingFilter, setApplyMeetingFilter] = useState<{ kind: 'day' | 'status' | 'clear'; value?: string; nonce: number } | null>(null);
 
   const selectedAlert = PROTOTYPE_ALERTS.find((a) => a.id === selectedAlertId) ?? null;
-  // The Ask Aan variation is a one-alert concept demo, anchored to whichever alert leads today's list.
   const firstAlertId = PROTOTYPE_ALERTS.find((a) => a.day === 'today')?.id ?? PROTOTYPE_ALERTS[0]?.id;
-  // The header's persistent Ask Aan button has no alert/meeting of its own to anchor to — fall back to whichever one is selected, or today's first, or the very first.
-  const globalJivaAlert = selectedAlert ?? PROTOTYPE_ALERTS.find((a) => a.id === firstAlertId) ?? PROTOTYPE_ALERTS[0];
-  const globalJivaMeetingId = selectedMeetingId ?? MEETING_LIST.find((m) => m.isToday)?.id ?? MEETING_LIST[0]?.id ?? null;
+
+  useAanResponder(aanTopic ? (text) => {
+    if (aanTopic.kind === 'alert') {
+      const a = PROTOTYPE_ALERTS.find((x) => x.id === aanTopic.id);
+      return a ? alertReply(a, text) : '';
+    }
+    return meetingReply(aanTopic.id, text);
+  } : null);
+
+  const askAanAboutAlert = useCallback((id: string) => {
+    const a = PROTOTYPE_ALERTS.find((x) => x.id === id);
+    if (!a) return;
+    setAanTopic({ kind: 'alert', id });
+    openAan({ context: { page: 'Alert', detail: a.title } });
+  }, [openAan]);
+
+  const createPresentation = useCallback((id: string) => {
+    setAanTopic({ kind: 'meeting', id });
+    openAan({ context: { page: 'Meeting', detail: meetingTitle(id) }, prompt: 'Build the presentation for this meeting', autoSend: true });
+  }, [openAan]);
 
   // Column widths: List and Aan are user-resizable (drag the handle on their shared border);
   // Detail always just fills whatever's left. Only the list/overview column collapses below a
@@ -83,9 +97,7 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
   // minWidth is 260, not a round 220 — alert cards' badge row and detail lines genuinely need that
   // much room; narrower and content clips/overlaps instead of wrapping cleanly (confirmed live).
   const alertsListCol = useResizableColumn({ defaultWidth: 320, minWidth: 260, maxWidth: 480, collapseBelow: 160, collapsedWidth: PEEK_SLIVER_WIDTH });
-  const alertsJivaCol = useResizableColumn({ defaultWidth: 340, minWidth: 260, maxWidth: 480, edge: 'left' });
   const meetingsListCol = useResizableColumn({ defaultWidth: 320, minWidth: 260, maxWidth: 480, collapseBelow: 160, collapsedWidth: PEEK_SLIVER_WIDTH });
-  const meetingsJivaCol = useResizableColumn({ defaultWidth: 340, minWidth: 260, maxWidth: 480, edge: 'left' });
 
   const logAction = useCallback((item: LoggedActionItem) => {
     setLoggedActions((prev) => [item, ...prev]);
@@ -129,9 +141,8 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
     setActiveTab(tab);
     setSelectedAlertId(null);
     setSelectedMeetingId(null);
-    setMeetingAskJivaOpen(false);
     setAlertPhase('view');
-    setAskJivaOpen(false);
+    setAanTopic(null);
   }, []);
 
   // Links can open a tab directly (?tab=meetings), from the dashboard or from a Brief nugget. The parameter is read once
@@ -148,13 +159,11 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
     setActiveTab('alerts');
     setSelectedAlertId(id);
     setAlertPhase('view');
-    setAskJivaOpen(false);
     markAlertRead(id);
   }, [markAlertRead]);
 
   const openMeeting = useCallback((id: string) => {
     setSelectedMeetingId(id);
-    setMeetingAskJivaOpen(false);
   }, []);
 
   const executeTimerRef = useRef<number | null>(null);
@@ -269,17 +278,13 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (calendarOpen) setCalendarOpen(false);
-        else if (selectedAlertId) setSelectedAlertId(null);
-        else if (selectedMeetingId) {
-          setSelectedMeetingId(null);
-          setMeetingAskJivaOpen(false);
-        }
+        if (selectedAlertId) setSelectedAlertId(null);
+        else if (selectedMeetingId) setSelectedMeetingId(null);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [calendarOpen, selectedAlertId, selectedMeetingId]);
+  }, [selectedAlertId, selectedMeetingId]);
 
   // "7 of 14 actioned" on list rows for alerts worked through in batches.
   const actionedCounts: Record<string, number> = Object.fromEntries(Object.entries(itemLog)
@@ -307,7 +312,7 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
         onDismiss={handleDismiss}
         onUndoExecute={handleUndoExecute}
         isFirstAlert={!!selectedAlertId && selectedAlertId === firstAlertId}
-        onOpenAskJiva={() => { setAskJivaOpen(true); setGlobalJivaOpen(false); }}
+        onAskAan={() => selectedAlertId && askAanAboutAlert(selectedAlertId)}
         onFilterCategory={(category) => setApplyCategoryFilter({ category, nonce: Date.now() })}
         onBack={() => setSelectedAlertId(null)}
       />
@@ -316,13 +321,7 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
         <div style={{ display: 'flex', gap: 16, flex: 1, minHeight: 0 }}>
-          {askJivaOpen && selectedAlert ? (
-            <>
-              {detailPanel}
-              <AskJivaPanel alert={selectedAlert} onClose={() => setAskJivaOpen(false)} />
-            </>
-          ) : (
-            <>
+          <>
               {alertsListCol.collapsed ? (
                 <CollapsedPeek col={alertsListCol}>
                   <AlertListPanel
@@ -330,7 +329,7 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
                     alertStatusMap={alertStatusMap}
                     actionedCounts={actionedCounts}
                     readAlertIds={readAlertIds}
-                    onSelectAlert={(id) => { setSelectedAlertId(id); setAlertPhase('view'); setAskJivaOpen(false); markAlertRead(id); }}
+                    onSelectAlert={(id) => { setSelectedAlertId(id); setAlertPhase('view'); markAlertRead(id); }}
                     onOpenItemsForAlert={(id) => { setSelectedAlertId(id); setAlertPhase('view'); setItemsModalOpen(true); markAlertRead(id); }}
                     onFilteredChange={setFilteredAlertIds}
                     applyCategoryFilter={applyCategoryFilter}
@@ -343,7 +342,7 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
                   alertStatusMap={alertStatusMap}
                   actionedCounts={actionedCounts}
                   readAlertIds={readAlertIds}
-                  onSelectAlert={(id) => { setSelectedAlertId(id); setAlertPhase('view'); setAskJivaOpen(false); markAlertRead(id); }}
+                  onSelectAlert={(id) => { setSelectedAlertId(id); setAlertPhase('view'); markAlertRead(id); }}
                   onOpenItemsForAlert={(id) => { setSelectedAlertId(id); setAlertPhase('view'); setItemsModalOpen(true); markAlertRead(id); }}
                   onFilteredChange={setFilteredAlertIds}
                   applyCategoryFilter={applyCategoryFilter}
@@ -354,14 +353,7 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
                 {detailPanel}
                 <ResizeHandle dragHandleProps={alertsListCol.dragHandleProps} active={alertsListCol.dragging} side="left" />
               </div>
-              {globalJivaOpen && (
-                <div style={{ position: 'relative' as const, display: 'flex', flex: `0 0 ${alertsJivaCol.width}px`, height: '100%' }}>
-                  <ResizeHandle dragHandleProps={alertsJivaCol.dragHandleProps} active={alertsJivaCol.dragging} side="left" />
-                  <AskJivaPanel key={globalJivaAlert.id} alert={globalJivaAlert} onClose={() => setGlobalJivaOpen(false)} width={alertsJivaCol.width} />
-                </div>
-              )}
-            </>
-          )}
+          </>
         </div>
       </div>
     );
@@ -373,17 +365,11 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
     const detailPanel = isCompleted ? (
       <MeetingMOM meetingId={selectedMeetingId} onGoWorkstation={() => goTab('workstation')} onBack={() => setSelectedMeetingId(null)} />
     ) : (
-      <MeetingDetailPanel meetingId={selectedMeetingId} onCreatePresentation={() => { setMeetingAskJivaOpen(true); setGlobalJivaOpen(false); }} onFilterCategory={(f) => setApplyMeetingFilter({ ...f, nonce: Date.now() })} onOpenMeeting={openMeeting} onBack={() => setSelectedMeetingId(null)} />
+      <MeetingDetailPanel meetingId={selectedMeetingId} onCreatePresentation={() => selectedMeetingId && createPresentation(selectedMeetingId)} onFilterCategory={(f) => setApplyMeetingFilter({ ...f, nonce: Date.now() })} onOpenMeeting={openMeeting} onBack={() => setSelectedMeetingId(null)} />
     );
 
     return (
       <div style={{ display: 'flex', gap: 16, height: '100%' }}>
-        {meetingAskJivaOpen && selectedMeetingId && !isCompleted ? (
-          <>
-            {detailPanel}
-            <AskJivaMeetingPanel meetingId={selectedMeetingId} onClose={() => setMeetingAskJivaOpen(false)} />
-          </>
-        ) : (
           <>
             {meetingsListCol.collapsed ? (
               <CollapsedPeek col={meetingsListCol}>
@@ -396,14 +382,7 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
               {detailPanel}
               <ResizeHandle dragHandleProps={meetingsListCol.dragHandleProps} active={meetingsListCol.dragging} side="left" />
             </div>
-            {globalJivaOpen && !isCompleted && globalJivaMeetingId && (
-              <div style={{ position: 'relative' as const, display: 'flex', flex: `0 0 ${meetingsJivaCol.width}px`, height: '100%' }}>
-                <ResizeHandle dragHandleProps={meetingsJivaCol.dragHandleProps} active={meetingsJivaCol.dragging} side="left" />
-                <AskJivaMeetingPanel key={globalJivaMeetingId} meetingId={globalJivaMeetingId} onClose={() => setGlobalJivaOpen(false)} width={meetingsJivaCol.width} />
-              </div>
-            )}
           </>
-        )}
       </div>
     );
   };
@@ -418,8 +397,7 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
           <WorkStation
             {...preview?.workStation}
             onOpenAlert={openAlert}
-            onOpenMeeting={(id) => { setActiveTab('meetings'); setSelectedMeetingId(id); setMeetingAskJivaOpen(false); }}
-            forceJivaOpen={globalJivaOpen}
+            onOpenMeeting={(id) => { setActiveTab('meetings'); setSelectedMeetingId(id); }}
           />
         );
     }
@@ -445,29 +423,20 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
               />
             )}
           </span>
-          <span style={{ position: 'relative' }}>
-            <button className={styles.dateRangeBtn} onClick={() => setCalendarOpen(!calendarOpen)}>
-              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10.5" rx="1.5" stroke="hsl(var(--primary))" strokeWidth="1.4" /><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" stroke="hsl(var(--primary))" strokeWidth="1.4" strokeLinecap="round" /></svg>
-              {rangeLabel}
-              <CaretDown size={9} color="hsl(var(--primary))" weight="bold" />
-            </button>
-            {calendarOpen && (
-              <CalendarPopover
-                onToday={() => { setRangeLabel('Today · 1 Nov'); setCalendarOpen(false); }}
-                onThisWeek={() => { setRangeLabel('This week · 26 Oct – 1 Nov'); setCalendarOpen(false); }}
-                onClose={() => setCalendarOpen(false)}
-              />
-            )}
-          </span>
+          {/* The one kit range picker (bar chip). */}
+          <DateRangePicker value={headerRange} onChange={setHeaderRange} />
         </div>
   );
 
   return (
     <div className={styles.signalsPage}>
-      <div className={styles.header}>
-        <span className={styles.headerTitle}>Signals</span>
-        {!bar && headerControls}
-      </div>
+      {/* In the app the page bar replaces this heading row (no page title, as on every page). */}
+      {!bar && (
+        <div className={styles.header}>
+          <span className={styles.headerTitle}>Signals</span>
+          {headerControls}
+        </div>
+      )}
       {bar && <div className={`np-app ${styles.bar}`}>{bar}</div>}
 
       <nav className={styles.tabBar}>

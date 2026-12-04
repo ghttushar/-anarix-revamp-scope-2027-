@@ -5,6 +5,9 @@ import { BackArrowIcon, CloseIcon } from './icons';
 import scrollStyles from './alerts-scroll.module.scss';
 import motion from './motion.module.scss';
 import { SearchField } from '@/components/bars';
+import { BackButton } from '@/components/kit/BackButton';
+import { HoldButton } from '@/components/motion/HoldButton';
+import { DateField } from '@/components/kit/DatePicker';
 
 interface Props {
   alert: PrototypeAlert;
@@ -117,7 +120,7 @@ export function ActionPicker({ alert, initialSearch, variant = 'overlay', onClos
           <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
             <div style={{ flex: 1 }}>
               <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', marginBottom: 7 }}>Due date</div>
-              <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className={motion.focusRing} style={{ width: '100%', padding: '8px 10px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', outline: 'none' }} />
+              <DateField value={dueDate} onChange={setDueDate} clearable placeholder="No due date" aria-label="Due date" className="w-full" />
             </div>
             <div style={{ flex: 1 }}>
               <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', marginBottom: 7 }}>Assignee</div>
@@ -128,8 +131,8 @@ export function ActionPicker({ alert, initialSearch, variant = 'overlay', onClos
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginTop: 18 }}>
-            <span onClick={() => onSave(picked, note, dueDate, assignee)} className={`${motion.pressable} ${motion.btnPrimary}`} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Inter,sans-serif', cursor: 'pointer' }}>Save action</span>
-            <span onClick={() => setPicked(null)} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ padding: '9px 14px', borderRadius: 7, border: '1px solid hsl(var(--border))', font: '500 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>← Back</span>
+            <HoldButton tone="primary" onConfirm={() => onSave(picked, note, dueDate, assignee)}>Save action</HoldButton>
+            <BackButton onClick={() => setPicked(null)} />
             <span onClick={() => onRequestEmail(picked)} className={motion.pressable} style={{ marginLeft: 'auto', font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--primary))', cursor: 'pointer' }}>Send as email instead →</span>
           </div>
         </div>

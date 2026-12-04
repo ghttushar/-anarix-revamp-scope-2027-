@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from '@legacy/shell/legacy-portal';
+import { HoldButton } from '@/components/motion/HoldButton';
 import type { ProductGroup } from '../campaign-creator.types';
 import { searchGroups } from '../product-groups';
 import VirtualList from '../virtual-list';
@@ -30,7 +31,6 @@ export default function GroupManager({ anchor, groups, viewingId, onRename, onDe
 }) {
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
-  const [asking, setAsking] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [box, setBox] = useState({ top: 0, left: 0 });
@@ -82,15 +82,6 @@ export default function GroupManager({ anchor, groups, viewingId, onRename, onDe
           items={rows} rowHeight={ROW} height={LIST_HEIGHT} className="ccd-gm-list" label="Groups"
           getKey={(g) => g.id}
           renderRow={(g) => {
-            if (asking === g.id) {
-              return (
-                <div className="ccd-gm-row is-asking" role="alertdialog" aria-label={`Delete ${g.name}?`}>
-                  <span>Delete <strong>{g.name}</strong>? Its {g.productIds.length.toLocaleString()} {g.productIds.length === 1 ? 'product becomes' : 'products become'} ungrouped.</span>
-                  <button type="button" className="ccd-gm-danger" autoFocus onClick={() => { onDelete(g.id); setAsking(null); }}>Delete</button>
-                  <button type="button" className="ccd-gm-keep" onClick={() => setAsking(null)}>Keep</button>
-                </div>
-              );
-            }
             if (editing === g.id) {
               return (
                 <div className="ccd-gm-row is-editing">
@@ -110,7 +101,7 @@ export default function GroupManager({ anchor, groups, viewingId, onRename, onDe
                 <span className="ccd-gm-count ccd-num">{g.productIds.length.toLocaleString()}</span>
                 <button type="button" className="ccd-gm-view" onClick={() => onView(viewingId === g.id ? null : g.id)}>{viewingId === g.id ? 'Showing' : 'Show'}</button>
                 <button type="button" className="ccd-gm-act" aria-label={`Rename ${g.name}`} title="Rename" onClick={() => { setEditing(g.id); setName(g.name); setError(null); }}><Pencil /></button>
-                <button type="button" className="ccd-gm-act ccd-gm-act--danger" aria-label={`Delete ${g.name}`} title="Delete group" onClick={() => setAsking(g.id)}><Trash /></button>
+                <HoldButton variant="icon" className="h-6 w-6" hint={`Hold to delete · its ${g.productIds.length.toLocaleString()} ${g.productIds.length === 1 ? 'product becomes' : 'products become'} ungrouped`} aria-label={`Hold to delete ${g.name}`} onConfirm={() => onDelete(g.id)}><Trash /></HoldButton>
               </div>
             );
           }}

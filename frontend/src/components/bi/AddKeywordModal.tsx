@@ -93,7 +93,7 @@ export function AddKeywordModal({ isOpen, onClose, onAdd }: AddKeywordModalProps
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="text" onClick={onClose}>
             Cancel
           </Button>
           <Button onClick={handleSubmit} disabled={!keyword.trim() || (!organic && !sponsored)}>

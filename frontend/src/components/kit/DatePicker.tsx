@@ -145,7 +145,7 @@ export function DateRangePanel({
             {!complete ? "Pick a start date" : tooLong ? `${span} days · up to ${maxDays}` : formatRange(complete)}
           </span>
           {onCancel && (
-            <Button variant="ghost" size="xs" onClick={onCancel}>Cancel</Button>
+            <Button variant="text" size="xs" onClick={onCancel}>Cancel</Button>
           )}
           <Button size="xs" disabled={!complete || tooLong} onClick={() => complete && !tooLong && onApply(complete)}>Apply</Button>
         </div>
@@ -168,6 +168,7 @@ export function DateRangePicker({
   hint,
   className,
   trigger,
+  readOnly,
 }: {
   value: Range;
   onChange: (r: Range) => void;
@@ -181,6 +182,8 @@ export function DateRangePicker({
   className?: string;
   /** Replace the trigger entirely (it must forward a ref, e.g. a Button). */
   trigger?: ReactNode;
+  /** Shows the range but can't be opened (a widget preview, a locked form). */
+  readOnly?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const text = formatRange(value);
@@ -189,9 +192,9 @@ export function DateRangePicker({
       <PopoverTrigger asChild>
         {trigger ??
           (variant === "chip" ? (
-            <BarChipTrigger icon={<AnxCalendar />} label={label} value={text} aria-label={label ?? "Date range"} className={className} />
+            <BarChipTrigger icon={<AnxCalendar />} label={label} value={text} aria-label={label ?? "Date range"} className={className} disabled={readOnly} />
           ) : (
-            <FieldTrigger className={className} aria-label={label ?? "Date range"}>{text}</FieldTrigger>
+            <FieldTrigger className={className} aria-label={label ?? "Date range"} disabled={readOnly}>{text}</FieldTrigger>
           ))}
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align={align} side="bottom">
@@ -243,6 +246,8 @@ export function DatePicker({
   className,
   id,
   align = "start",
+  formatValue = formatDay,
+  popoverClassName,
   "aria-label": ariaLabel,
 }: {
   value?: Date;
@@ -254,6 +259,10 @@ export function DatePicker({
   className?: string;
   id?: string;
   align?: "start" | "center" | "end";
+  /** The face text for a picked date (default "Dec 3"); e.g. the whole month a picked day stands for. */
+  formatValue?: (d: Date) => string;
+  /** Extra classes for the popover (e.g. a z-index above a drawer). */
+  popoverClassName?: string;
   "aria-label"?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -261,10 +270,10 @@ export function DatePicker({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <FieldTrigger id={id} className={className} disabled={disabled} placeholder={!value} aria-label={ariaLabel}>
-          {value ? formatDay(value) : placeholder}
+          {value ? formatValue(value) : placeholder}
         </FieldTrigger>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align={align}>
+      <PopoverContent className={cn("w-auto p-0", popoverClassName)} align={align}>
         <Calendar
           mode="single"
           selected={value}

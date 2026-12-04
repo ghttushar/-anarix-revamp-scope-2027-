@@ -144,7 +144,7 @@ export function BarChip<V extends string = string>(props: BarChipProps<V>) {
                 onClick={() => pick(o)}
                 className={cn(
                   "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-xs transition-colors",
-                  selected ? "text-foreground" : "text-foreground/85",
+                  selected ? "text-primary" : "text-foreground/85",
                   isDisabled ? "cursor-not-allowed opacity-40" : "hover:bg-hover",
                 )}
               >
@@ -164,7 +164,6 @@ export function BarChip<V extends string = string>(props: BarChipProps<V>) {
                   <span className={cn("block truncate", selected && "font-medium")}>{o.label}</span>
                   {o.description && <span className="block text-2xs text-muted-foreground">{o.description}</span>}
                 </span>
-                {!props.multiple && selected && <Check className="h-3.5 w-3.5 shrink-0 text-primary" />}
               </button>
             );
           })}

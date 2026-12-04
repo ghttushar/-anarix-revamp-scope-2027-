@@ -2,6 +2,7 @@ import { CrosshairSimpleIcon, LightningIcon, StackIcon, XIcon, type Icon } from 
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from '@legacy/shell/legacy-portal';
+import { Button } from '@/components/ui/button';
 import useModalLock from '@legacy/app/components/notifications/use-modal-lock';
 import { CAMPAIGN_MODES, type CampaignMode } from '../campaign-creator.types';
 
@@ -61,7 +62,7 @@ function Dialog({ value, onClose, onConfirm }: { value: CampaignMode; onClose: (
         </div>
 
         <footer className="ccd-cm-foot">
-          <button type="button" className="ccd-tm-btn" onClick={onClose}>Cancel</button>
+          <Button variant="text" onClick={onClose}>Cancel</Button>
           <button type="button" className="ccd-tm-btn ccd-tm-btn--primary" onClick={() => onConfirm(mode)}>Continue</button>
         </footer>
       </motion.div>

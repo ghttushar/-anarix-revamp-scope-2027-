@@ -12,18 +12,15 @@ import { StatusBadge } from "@/components/status/StatusBadge";
 import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
 import { cn } from "@/lib/utils";
-import { CalendarIcon, AlertCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { CampaignTablePagination } from "./CampaignTablePagination";
 import { CampaignTableTotalRow } from "./CampaignTableTotalRow";
 import { useCurrency } from "@/contexts/CurrencyContext";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Calendar } from "@/components/ui/calendar";
-import { Button } from "@/components/ui/button";
+import { DateField } from "@/components/kit/DatePicker";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CampaignTagBar } from "@/components/advertising/CampaignTagBar";
 import { CampaignTypeMark } from "@/components/advertising/CampaignTypeMark";
-import { format, parse } from "date-fns";
 
 interface CampaignTableProps {
   /** Edit mode: campaigns with unsaved changes (marked in coral). */
@@ -57,54 +54,6 @@ function formatPercent(value: number): string {
 }
 
 const BIDDING_OPTIONS: BiddingStrategy[] = ["Dynamic Down", "Dynamic Up/Down", "Fixed"];
-
-function parseDateString(dateStr: string): Date | undefined {
-  if (!dateStr) return undefined;
-  try {
-    return parse(dateStr, "yyyy-MM-dd", new Date());
-  } catch {
-    return undefined;
-  }
-}
-
-function DatePickerCell({
-  value,
-  onChange,
-  placeholder = "Pick a date",
-}: {
-  value?: string;
-  onChange: (date: string | undefined) => void;
-  placeholder?: string;
-}) {
-  const selected = value ? parseDateString(value) : undefined;
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          className={cn(
-            "h-8 w-[130px] justify-start text-left text-xs font-normal cursor-pointer",
-            !selected && "text-muted-foreground"
-          )}
-        >
-          <CalendarIcon className="mr-1.5 h-3 w-3" />
-          {selected ? format(selected, "MMM dd, yyyy") : placeholder}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
-        <Calendar
-          mode="single"
-          selected={selected}
-          onSelect={(date) => {
-            onChange(date ? format(date, "yyyy-MM-dd") : undefined);
-          }}
-          initialFocus
-          className={cn("p-3 pointer-events-auto")}
-        />
-      </PopoverContent>
-    </Popover>
-  );
-}
 
 export function CampaignTable({
   campaigns,
@@ -241,9 +190,11 @@ export function CampaignTable({
                     {show("startDate") && <TableCell {...pin("startDate")}>
                       {isEdit ? (
                         <span onClick={(e) => e.stopPropagation()}>
-                          <DatePickerCell
-                            value={campaign.startDate}
-                            onChange={(date) => onCampaignUpdate?.(campaign.id, { startDate: date || "" })}
+                          <DateField
+                            value={campaign.startDate ?? ""}
+                            onChange={(date) => onCampaignUpdate?.(campaign.id, { startDate: date })}
+                            className="h-7 w-[130px]"
+                            aria-label="Start date"
                           />
                         </span>
                       ) : <span className="text-foreground whitespace-nowrap">{campaign.startDate}</span>}
@@ -251,10 +202,13 @@ export function CampaignTable({
                     {show("endDate") && <TableCell {...pin("endDate")}>
                       {isEdit ? (
                         <span onClick={(e) => e.stopPropagation()}>
-                          <DatePickerCell
-                            value={campaign.endDate}
+                          <DateField
+                            value={campaign.endDate ?? ""}
                             onChange={(date) => onCampaignUpdate?.(campaign.id, { endDate: date || undefined })}
                             placeholder="No end date"
+                            clearable
+                            className="h-7 w-[130px]"
+                            aria-label="End date"
                           />
                         </span>
                       ) : <span className="text-foreground whitespace-nowrap">{campaign.endDate || "—"}</span>}

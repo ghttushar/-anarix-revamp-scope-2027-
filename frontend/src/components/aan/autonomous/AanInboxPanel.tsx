@@ -8,7 +8,8 @@ import { useAanEvents, AanEvent } from "./AanEventsContext";
 import { AanInboxCard } from "./AanInboxCard";
 import { MorningBriefingCard } from "./MorningBriefingCard";
 import { MeetingActionsCard } from "./MeetingActionsCard";
-import { ExecutionArtifact } from "./ExecutionArtifact";
+import { ExecutionArtifact, aanReplyFor } from "./ExecutionArtifact";
+import { useAanResponder } from "../AanContext";
 import { cn } from "@/lib/utils";
 import { AanMascot } from "@/components/aan/AanMascot";
 
@@ -29,6 +30,9 @@ export function AanInboxPanel({ standalone = false, focusScenarioId, onlyMorning
   const { dataPanel, closeDataPanel } = useActivePanel();
   const { events, pendingCount, liveMode, setLiveMode, clearFulfilled } = useAanEvents();
   const [detailFor, setDetailFor] = useState<AanEvent | null>(null);
+  // The item the Aan side panel is answering about, once Ask Aan was pressed on its sheet.
+  const [aanEvent, setAanEvent] = useState<AanEvent | null>(null);
+  useAanResponder(aanEvent ? (q) => aanReplyFor(q, aanEvent) : null);
   const [open, setOpen] = useState<Record<SectionKey, boolean>>({
     morning: true,
     approval: true,
@@ -198,7 +202,7 @@ export function AanInboxPanel({ standalone = false, focusScenarioId, onlyMorning
         </ScrollArea>
       </div>
       {(detailFor || focusedEvent) && (
-        <ExecutionArtifact event={(detailFor ?? focusedEvent)!} onClose={() => setDetailFor(null)} />
+        <ExecutionArtifact event={(detailFor ?? focusedEvent)!} onClose={() => setDetailFor(null)} onAskAan={setAanEvent} />
       )}
     </>
   );

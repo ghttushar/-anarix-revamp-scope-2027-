@@ -3,7 +3,8 @@ import { useState } from 'react';
 import type { TaskPriority } from '@legacy/constants/signals/prototype-data';
 import { DEFAULT_ASSIGNEES, Avatar } from '../alerts/assign-menu';
 import { CloseIcon, ChevronDownIcon } from '../alerts/icons';
-import { DueDatePopover } from '../common/due-date-popover';
+import { DueDateField } from '../common/due-date-popover';
+import { Button } from '@/components/ui/button';
 import { PRIORITY_COLOR } from './work-station-icons';
 import { StatusTag } from '../common/status-tag';
 import scrollStyles from '../alerts/alerts-scroll.module.scss';
@@ -37,7 +38,6 @@ export function WorkStationNewTaskPanel({
 }: Props) {
   const [assignMenuOpen, setAssignMenuOpen] = useState(initialMenu === 'assignee');
   const [priorityMenuOpen, setPriorityMenuOpen] = useState(initialMenu === 'priority');
-  const [dueMenuOpen, setDueMenuOpen] = useState(initialMenu === 'due');
 
   const assigneeName = assigneeId === 'unassigned' ? 'Unassigned' : assigneeId === 'self' ? 'Me' : DEFAULT_ASSIGNEES.find((a) => a.id === assigneeId)?.name ?? 'Me';
   const canCreate = title.trim().length > 0;
@@ -115,11 +115,7 @@ export function WorkStationNewTaskPanel({
 
           <div>
             <div style={LABEL}>Due</div>
-            <span onClick={() => setDueMenuOpen((v) => !v)} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, font: '600 12.5px/1 Inter,sans-serif', color: due ? 'hsl(var(--text-body))' : 'hsl(var(--text-faint))', cursor: 'pointer', padding: '5px 9px', border: '1px solid hsl(var(--border))', borderRadius: 7, background: 'hsl(var(--card))', position: 'relative' }}>
-              {due || 'No due date'}
-              <ChevronDownIcon size={8} color="hsl(var(--text-faint))" />
-              {dueMenuOpen && <DueDatePopover value={due || 'No due date'} onSelect={(d) => { onDue(d); setDueMenuOpen(false); }} />}
-            </span>
+            <DueDateField value={due} onChange={onDue} placeholder="No due date" clearable />
           </div>
         </div>
 
@@ -139,7 +135,7 @@ export function WorkStationNewTaskPanel({
       </div>
 
       <div style={{ flex: 'none', display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '14px 20px', borderTop: '1px solid hsl(var(--muted))', background: 'hsl(var(--card))' }}>
-        <span onClick={onCancel} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ padding: '9px 18px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>Cancel</span>
+        <Button variant="text" size="sm" onClick={onCancel}>Cancel</Button>
         <span
           onClick={canCreate ? onCreate : undefined} role="button" aria-disabled={!canCreate}
           className={canCreate ? `${motion.pressable} ${motion.btnPrimary}` : motion.pressable}

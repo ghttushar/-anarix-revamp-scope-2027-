@@ -249,7 +249,7 @@ export function UploadMorph({ phase, percent, files, current = 1, secondsLeft, d
               {phase === "done" ? (
                 <Button variant="outline" size="xs" onClick={onMore}>Upload more</Button>
               ) : (
-                <Button variant="outline" size="xs" onClick={onCancel}>Cancel</Button>
+                <Button variant="text" size="xs" onClick={onCancel}>Cancel</Button>
               )}
             </div>
           </motion.div>

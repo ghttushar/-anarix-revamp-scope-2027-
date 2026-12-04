@@ -78,3 +78,10 @@ export function formatKeyCombo(e: KeyboardEvent): string[] {
   }
   return parts;
 }
+
+/** The keys that open the Aan side panel: the user's custom binding for "Open Aan AI panel", else ⌘J (Ctrl+J). */
+export function aanShortcutKeys(): string[] {
+  const def = defaultShortcuts.flatMap((c) => c.shortcuts).find((x) => x.id === "aan-open");
+  const custom = def ? loadCustomShortcuts()[def.description] : undefined;
+  return custom ?? def?.keys ?? ["⌘", "J"];
+}

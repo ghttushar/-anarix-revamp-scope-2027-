@@ -88,7 +88,7 @@ export function CheckoutDialog({ plan, onClose, onPaid }: CheckoutDialogProps) {
         </div>
 
         <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="outline" onClick={() => { reset(); onClose(); }} disabled={paying}>Cancel</Button>
+          <Button variant="text" onClick={() => { reset(); onClose(); }} disabled={paying}>Cancel</Button>
           <Button onClick={handlePay} disabled={paying} aria-busy={paying || undefined}>
             {paying ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Lock className="h-3.5 w-3.5 mr-1.5" />}
             {paying ? "Processing payment…" : `Pay ${price}`}

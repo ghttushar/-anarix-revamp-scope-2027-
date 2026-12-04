@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback, createContext, useContext } from "react";
+import { useState, useEffect, useCallback, useRef, createContext, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command";
 import { LayoutDashboard, TrendingUp, FileText, MapPin, Megaphone, Target, Package, Brain, Search, Clock, Settings, Sparkles, Plus, RefreshCw, Download, BellRing, Wand2, ScanEye } from "lucide-react";
 import { useAan } from "@/components/aan";
+import { aanShortcutKeys, formatKeyCombo } from "@/features/shortcuts/shortcutRegistry";
 
 interface CommandPaletteContextType {
   open: () => void;
@@ -49,7 +50,9 @@ const quickActions = [
 export function CommandPalette({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
-  const { openPanel } = useAan();
+  const { openPanel, openAan } = useAan();
+  const openAanRef = useRef(openAan);
+  openAanRef.current = openAan;
 
   const open = useCallback(() => setIsOpen(true), []);
   const close = useCallback(() => setIsOpen(false), []);
@@ -65,6 +68,20 @@ export function CommandPalette({ children }: { children: React.ReactNode }) {
 
     document.addEventListener("keydown", down);
     return () => document.removeEventListener("keydown", down);
+  }, []);
+
+  // ⌘J (Ctrl+J on Windows), or the user's own binding: open the Aan side panel from anywhere.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey)) return;
+      const want = aanShortcutKeys().join("+").toLowerCase();
+      if (formatKeyCombo(e).join("+").toLowerCase() !== want) return;
+      e.preventDefault();
+      setIsOpen(false);
+      openAanRef.current();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, []);
 
   const handleSelect = (value: string) => {

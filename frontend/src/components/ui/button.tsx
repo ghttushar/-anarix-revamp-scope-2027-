@@ -16,6 +16,8 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-hover hover:text-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        /** Text button: Cancel / Back everywhere. No fill, no edge; quiet ink that darkens on hover. */
+        text: "bg-transparent text-muted-foreground hover:text-foreground active:scale-100",
         /** Primary-outline ghost: a transparent button with a primary edge and text (the page bar's store switcher). */
         "primary-ghost": "border border-primary/55 bg-transparent text-primary hover:bg-primary/[0.07] hover:border-primary data-[state=open]:bg-primary/10 data-[state=open]:border-primary",
       },

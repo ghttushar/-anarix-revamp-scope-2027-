@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Check, ArrowLeft } from "lucide-react";
+import { Check } from "lucide-react";
+import { BackButton } from "@/components/kit/BackButton";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CheckoutDialog, type CheckoutPlan } from "@/components/billing/CheckoutDialog";
 import { Button } from "@/components/ui/button";
@@ -42,12 +43,7 @@ export default function ChangePlan({ mode }: { mode: "change" | "downgrade" }) {
     <AppLayout showWhenLapsed>
       <div className="max-w-4xl mx-auto px-6 py-10">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-          <button
-            onClick={() => navigate(downgrading ? "/settings/billing/cancel" : "/settings/billing/manage-plans")}
-            className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1 mb-6"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back
-          </button>
+          <BackButton className="-ml-2 mb-6" onClick={() => navigate(downgrading ? "/settings/billing/cancel" : "/settings/billing/manage-plans")} />
           <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-3">{downgrading ? "Pick a smaller plan" : "Choose your plan"}</h1>
           <p className="text-muted-foreground mb-10">
             {downgrading

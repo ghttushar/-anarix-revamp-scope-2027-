@@ -14,7 +14,7 @@ import {
 import { ProfitabilityProduct } from "@/types/profitability";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { ScrubInput } from "@/components/motion/ScrubInput";
-import { MorphButton } from "@/components/motion/MorphButton";
+import { HoldButton } from "@/components/motion/HoldButton";
 
 interface COGSEditModalProps {
   product: ProfitabilityProduct | null;
@@ -84,8 +84,10 @@ export function COGSEditModal({ product, isOpen, onClose, onSave }: COGSEditModa
         </div>
         <DialogFooter className="items-center sm:space-x-0 gap-2">
           <DisabledReason id="cogs-why" className="mr-auto" reason={!cogsValue ? "Enter the new cost to save" : parseFloat(cogsValue) < 0 ? "Cost can't be below zero" : null} />
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <MorphButton label="Save COGS" workingLabel="Saving" doneLabel="COGS saved" doneMs={700} onAction={() => mockRequest()} onDone={handleSave} disabled={!cogsValue || parseFloat(cogsValue) < 0} aria-describedby="cogs-why" />
+          <Button variant="text" onClick={onClose}>Cancel</Button>
+          <HoldButton tone="primary" size="default" doneLabel="COGS saved" onConfirm={async () => { await mockRequest(); handleSave(); }} disabled={!cogsValue || parseFloat(cogsValue) < 0} aria-describedby="cogs-why">
+            Save COGS
+          </HoldButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

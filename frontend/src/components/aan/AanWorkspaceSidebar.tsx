@@ -81,7 +81,7 @@ export function AanWorkspaceSidebar() {
         {/* New chat icon */}
         <div className="flex justify-center py-1">
           <button
-            onClick={startNewConversation}
+            onClick={() => startNewConversation()}
             className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-hover transition-colors cursor-pointer"
             title="New Chat"
           >
@@ -133,7 +133,7 @@ export function AanWorkspaceSidebar() {
 
       {/* New Chat Button */}
       <div className="p-3">
-        <Button onClick={startNewConversation} variant="outline" className="w-full justify-start gap-2">
+        <Button onClick={() => startNewConversation()} variant="outline" className="w-full justify-start gap-2">
           <Plus className="h-4 w-4" />
           New Chat
         </Button>

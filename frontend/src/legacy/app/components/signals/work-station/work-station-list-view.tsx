@@ -7,6 +7,7 @@ import { HoverTip } from '../alerts/hover-tip';
 import { OriginGlyph, ContextSourceStack } from './work-station-icons';
 import { StatusTag } from '../common/status-tag';
 import motion from '../alerts/motion.module.scss';
+import { BackButton } from '@/components/kit/BackButton';
 
 /** A task the current user delegated to a named person — the only tasks the "Remind" ping applies to. */
 export function isDelegated(task: WorkstationTask): boolean {
@@ -88,7 +89,7 @@ function TaskRow({ task, selected, unread, onSelect, onCycleStatus, onRemind, in
                     <div style={{ padding: '6px 10px 8px', font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))' }}>Share via</div>
                     <MenuItem icon={<EnvelopeSmallIcon size={12} />} label="Email" onClick={() => setMenuOpen(false)} />
                     <MenuItem icon={<WorkspaceSmallIcon size={12} />} label="Workspace" onClick={() => setMenuOpen(false)} />
-                    <div onClick={() => setMenuMode('main')} style={{ padding: '8px 10px 4px', font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--primary))', cursor: 'pointer' }}>← Back</div>
+                    <BackButton size="xs" onClick={() => setMenuMode('main')} className="mx-1 mt-1" />
                   </>
                 )}
               </div>

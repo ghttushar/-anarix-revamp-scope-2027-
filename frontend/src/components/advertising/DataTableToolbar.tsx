@@ -19,7 +19,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialog, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { UploadDialog } from "@/components/advertising/UploadDialog";
@@ -29,7 +29,7 @@ import { GlideTooltipGroup } from "@/components/motion/GlideTooltip";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { EASE } from "@/lib/motion";
 import { MagnifyDock } from "@/components/motion/MagnifyDock";
-import { MorphButton } from "@/components/motion/MorphButton";
+import { HoldButton } from "@/components/motion/HoldButton";
 import { RollingNumber } from "@/components/motion/RollingNumber";
 
 interface FilterRule {
@@ -119,8 +119,8 @@ export interface TablePrimaryAction {
   hint?: string;
   /** A write action: hidden on mobile, like the other write actions. */
   write?: boolean;
-  /** Morph through working → done (e.g. Save changes → Saving → Saved ✓); onDone runs after "done" has shown. */
-  morph?: { working: string; done: string; onDone?: () => void };
+  /** Hold to save (a primary HoldButton): onClick runs once the hold completes (may return a promise → working → done); onDone runs after "done" has shown. */
+  hold?: { working?: string; done?: string; onDone?: () => void };
 }
 
 const OPERATORS = [
@@ -288,21 +288,24 @@ export function DataTableToolbar({
     }
   };
 
-  const primaryButton = primaryAction && primaryAction.morph ? (
-    <MorphButton
-      size="xs"
-      className="gap-1.5"
-      label={primaryAction.label}
-      workingLabel={primaryAction.morph.working}
-      doneLabel={primaryAction.morph.done}
-      icon={primaryAction.icon ? <primaryAction.icon /> : <Plus />}
-      onAction={() => primaryAction.onClick?.()}
-      onDone={primaryAction.morph.onDone}
-      disabled={primaryAction.disabled}
-      aria-describedby={primaryAction.disabled && primaryAction.hint ? "tb-primary-why" : undefined}
-      data-write-action={primaryAction.write || undefined}
-      data-tb-primary
-    />
+  const primaryButton = primaryAction && primaryAction.hold ? (
+    <span className="inline-flex" data-write-action={primaryAction.write || undefined} data-tb-primary>
+      <HoldButton
+        tone="primary"
+        size="xs"
+        workingLabel={primaryAction.hold.working}
+        doneLabel={primaryAction.hold.done}
+        onConfirm={async () => {
+          await (primaryAction.onClick?.() as unknown);
+          const done = primaryAction.hold?.onDone;
+          if (done) window.setTimeout(done, 700);
+        }}
+        disabled={primaryAction.disabled}
+        aria-describedby={primaryAction.disabled && primaryAction.hint ? "tb-primary-why" : undefined}
+      >
+        {primaryAction.label}
+      </HoldButton>
+    </span>
   ) : primaryAction && (
     <Button
       size="xs"
@@ -575,7 +578,7 @@ export function DataTableToolbar({
                     <Plus className="h-3 w-3" />Add Filter
                   </button>
                   <div className="flex items-center gap-1.5">
-                    <Button variant="ghost" size="sm" onClick={cancelFilters} className="h-7 text-xs px-3">Cancel</Button>
+                    <Button variant="text" size="sm" onClick={cancelFilters} className="h-7 text-xs px-3">Cancel</Button>
                     <Button size="sm" onClick={applyFilters} className="h-7 text-xs px-3">Apply</Button>
                   </div>
                 </div>
@@ -703,7 +706,7 @@ export function DataTableToolbar({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={handleEditDiscard}>Discard</AlertDialogCancel>
-            <AlertDialogAction onClick={handleEditSave}>Save</AlertDialogAction>
+            <HoldButton tone="primary" size="default" onConfirm={handleEditSave}>Save</HoldButton>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

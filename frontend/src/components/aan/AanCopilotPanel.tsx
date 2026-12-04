@@ -1,4 +1,5 @@
 import { X, Calendar, Maximize2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useAan } from "./AanContext";
@@ -13,7 +14,14 @@ import { AanPresencePortal } from "./AanPresencePortal";
 export function AanCopilotPanel() {
   const { mode, closeAan, openWorkspace, context } = useAan();
 
+  const navigate = useNavigate();
   const isOpen = mode === "copilot";
+
+  // Expand: the full /aan page takes over the same conversation; the side panel steps aside.
+  const expand = () => {
+    openWorkspace();
+    navigate("/aan");
+  };
 
   return (
     <AanPresenceProvider>
@@ -31,10 +39,10 @@ export function AanCopilotPanel() {
             <div className="flex items-center justify-between gap-2 px-3 py-3">
               <AanLogo />
               <div className="flex shrink-0 items-center">
-                <Button variant="ghost" size="icon" onClick={openWorkspace} className="h-8 w-8" title="Open full workspace">
+                <Button variant="ghost" size="icon" onClick={expand} className="h-8 w-8" title="Open full Aan page" aria-label="Open full Aan page">
                   <Maximize2 className="h-4 w-4" />
                 </Button>
-                <Button variant="ghost" size="icon" onClick={closeAan} className="h-8 w-8">
+                <Button variant="ghost" size="icon" onClick={closeAan} className="h-8 w-8" aria-label="Close Aan">
                   <X className="h-4 w-4" />
                 </Button>
               </div>
@@ -42,9 +50,15 @@ export function AanCopilotPanel() {
 
             {/* Context Bar */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/50 bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-              <div className="flex items-center gap-1.5">
-                <span className="font-medium">Context:</span>
-                <span>{context.page}</span>
+              <div className="flex min-w-0 max-w-full items-center gap-1.5" title={context.detail ? `${context.page} · ${context.detail}` : context.page}>
+                <span className="shrink-0 font-medium">Context:</span>
+                <span className="shrink-0">{context.page}</span>
+                {context.detail && (
+                  <>
+                    <span className="shrink-0 text-muted-foreground/60">·</span>
+                    <span className="min-w-0 truncate text-foreground/80">{context.detail}</span>
+                  </>
+                )}
               </div>
               {context.dateRange && (
                 <div className="flex items-center gap-1.5">

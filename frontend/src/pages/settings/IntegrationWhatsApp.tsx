@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { DisabledReason } from "@/components/kit/DisabledReason";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { BackButton } from "@/components/kit/BackButton";
+import { HoldButton } from "@/components/motion/HoldButton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -288,19 +290,24 @@ export function IntegrationWhatsAppFlow({ open, onOpenChange, editId }: Props) {
         </ScrollArea>
 
         <div className="border-t border-border p-4 flex items-center justify-between gap-3">
-          <Button
-            variant="outline"
-            onClick={step === "phone" ? () => onOpenChange(false) : goBack}
-          >
-            {step === "phone" ? "Cancel" : "Back"}
-          </Button>
+          {step === "phone" ? (
+            <Button variant="text" onClick={() => onOpenChange(false)}>Cancel</Button>
+          ) : (
+            <BackButton size="default" onClick={goBack} />
+          )}
           <DisabledReason id="wa-why" className="ml-auto" reason={canContinue ? null : why} />
-          <Button onClick={goNext} disabled={!canContinue} aria-describedby={canContinue ? undefined : "wa-why"}>
-            {step === "phone" && "Send code"}
-            {step === "otp" && "Verify"}
-            {step === "services" && "Continue"}
-            {step === "accounts" && (editing ? "Save changes" : "Finish")}
-          </Button>
+          {step === "accounts" && editing ? (
+            <HoldButton tone="primary" size="default" onConfirm={goNext} disabled={!canContinue} aria-describedby={canContinue ? undefined : "wa-why"}>
+              Save changes
+            </HoldButton>
+          ) : (
+            <Button onClick={goNext} disabled={!canContinue} aria-describedby={canContinue ? undefined : "wa-why"}>
+              {step === "phone" && "Send code"}
+              {step === "otp" && "Verify"}
+              {step === "services" && "Continue"}
+              {step === "accounts" && "Finish"}
+            </Button>
+          )}
         </div>
       </SheetContent>
     </Sheet>

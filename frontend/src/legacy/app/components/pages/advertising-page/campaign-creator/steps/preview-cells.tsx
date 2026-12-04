@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from '@legacy/shell/legacy-portal';
+import { HoldButton } from '@/components/motion/HoldButton';
+import { Button } from '@/components/ui/button';
 import { DEFAULT_NAMING, type CcCampaign, type CcProduct, type NamingSettings, type PlacementAdjust, type TargetSource, type TargetingStrategyId, type BiddingStrategy } from '../campaign-creator.types';
 import { adGroupNameFor, campaignNameFor } from './naming';
 import { BORDER, BRAND, FONT, TEXT_FAINT, TEXT_MUTED, TEXT_PRIMARY } from '../campaign-creator-ui';
@@ -150,8 +152,8 @@ export function PlacementCell({ value, onChange, campaignName }: { value: Placem
             ))}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 14, marginTop: 12 }}>
               <button type="button" onClick={() => { onChange({ top: null, product: null, rest: null }); close(); }} style={{ padding: 0, border: 'none', background: 'none', color: TEXT_MUTED, font: `600 12.5px/1 ${FONT}`, cursor: 'pointer' }}>Clear</button>
-              <button type="button" onClick={close} style={{ padding: 0, border: 'none', background: 'none', color: TEXT_MUTED, font: `600 12.5px/1 ${FONT}`, cursor: 'pointer' }}>Cancel</button>
-              <button type="button" onClick={() => { onChange(draft); close(); }} style={{ padding: '7px 14px', border: 'none', borderRadius: 7, background: BRAND, color: '#ffffff', font: `600 12.5px/1 ${FONT}`, cursor: 'pointer' }}>Save</button>
+              <Button variant="text" size="xs" onClick={close}>Cancel</Button>
+              <HoldButton tone="primary" size="xs" onConfirm={() => { onChange(draft); close(); }}>Save</HoldButton>
             </div>
           </div>
         </>,

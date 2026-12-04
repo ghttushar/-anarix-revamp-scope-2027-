@@ -18,12 +18,14 @@ interface ImpactTableProps {
   onSelectionChange?: (ids: Set<string>) => void;
   onRowClick?: (id: string) => void;
   hideSelection?: boolean;
+  /** Show each metric's change (Δ%) next to its previous → impact values. */
+  showDeltas?: boolean;
 }
 
 const PINNABLE = ["impactPercentage", "impressions", "clicks", "ctr", "adSpend", "adSales", "roas", "acos"];
 const FIXED_OFFSET = 250;
 
-export function ImpactTable({ data, searchQuery = "", selectedIds, onSelectionChange, onRowClick, hideSelection = false }: ImpactTableProps) {
+export function ImpactTable({ data, searchQuery = "", selectedIds, onSelectionChange, onRowClick, hideSelection = false, showDeltas = true }: ImpactTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [sortField, setSortField] = useState<string | null>(null);
@@ -54,24 +56,30 @@ export function ImpactTable({ data, searchQuery = "", selectedIds, onSelectionCh
   };
 
   const fmtVal = (value: number, format: string) =>
-    format === "currency" ? formatCurrency(value) : format === "percent" ? formatPercent(value) : formatNumber(value);
+    format === "currency" ? formatCurrency(value) : format === "percent" ? formatPercent(value) : format === "decimal" ? value.toFixed(2) : formatNumber(value);
+
+  // Every metric cell (and its "Previous → Impact" sub-head) uses the same fixed sub-columns, so the numbers line up
+  // down each column: previous | → | impact | Δ%.
+  const grid = cn("grid items-center gap-x-1.5 tabular-nums", showDeltas ? "grid-cols-[minmax(0,1fr)_10px_minmax(0,1fr)_52px]" : "grid-cols-[minmax(0,1fr)_10px_minmax(0,1fr)]");
 
   const DeltaCell = ({ baseline, impact, format = "number" }: { baseline: number; impact: number; format?: string }) => {
     const delta = calculateDelta(baseline, impact);
     const isPositive = delta > 0;
     const isNeutral = delta === 0;
     return (
-      <div className="flex items-center justify-end gap-1.5">
-        <span className="text-muted-foreground">{fmtVal(baseline, format)}</span>
-        <span className="text-2xs text-muted-foreground/40">→</span>
-        <span className="font-medium text-foreground">{fmtVal(impact, format)}</span>
-        <span className={cn(
-          "inline-flex items-center gap-0.5 text-xs font-medium",
-          isNeutral ? "text-muted-foreground" : isPositive ? "text-success" : "text-destructive"
-        )}>
-          {!isNeutral && (isPositive ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
-          {Math.abs(delta).toFixed(1)}%
-        </span>
+      <div className={grid}>
+        <span className="truncate text-right text-muted-foreground">{fmtVal(baseline, format)}</span>
+        <span className="text-center text-2xs text-muted-foreground/40">→</span>
+        <span className="truncate text-right font-medium text-foreground">{fmtVal(impact, format)}</span>
+        {showDeltas && (
+          <span className={cn(
+            "inline-flex items-center justify-end gap-0.5 text-xs font-medium",
+            isNeutral ? "text-muted-foreground" : isPositive ? "text-success" : "text-destructive"
+          )}>
+            {!isNeutral && (isPositive ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
+            {Math.abs(delta).toFixed(1)}%
+          </span>
+        )}
       </div>
     );
   };
@@ -100,7 +108,6 @@ export function ImpactTable({ data, searchQuery = "", selectedIds, onSelectionCh
 
   return (
     <div data-table-frame className="rounded-lg border border-border bg-card">
-      <div className="overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow className="bg-card hover:bg-card">
@@ -115,23 +122,26 @@ export function ImpactTable({ data, searchQuery = "", selectedIds, onSelectionCh
               )}
               <SortableTableHead field="name" {...sp} isFixed className={cn("min-w-[250px] sticky z-10 bg-card", hideSelection ? "left-0" : "left-10")}>Name</SortableTableHead>
               <SortableTableHead field="impactPercentage" {...sp} className={cn("w-28 text-center", pc("impactPercentage", true))} style={ps("impactPercentage")} align="center">Impact</SortableTableHead>
-              <SortableTableHead field="impressions" {...sp} className={cn("min-w-[180px] text-right", pc("impressions", true))} style={ps("impressions")} align="right">Impressions</SortableTableHead>
-              <SortableTableHead field="clicks" {...sp} className={cn("min-w-[150px] text-right", pc("clicks", true))} style={ps("clicks")} align="right">Clicks</SortableTableHead>
-              <SortableTableHead field="ctr" {...sp} className={cn("min-w-[140px] text-right", pc("ctr", true))} style={ps("ctr")} align="right">CTR</SortableTableHead>
-              <SortableTableHead field="adSpend" {...sp} className={cn("min-w-[180px] text-right", pc("adSpend", true))} style={ps("adSpend")} align="right">Ad Spend</SortableTableHead>
-              <SortableTableHead field="adSales" {...sp} className={cn("min-w-[180px] text-right", pc("adSales", true))} style={ps("adSales")} align="right">Ad Sales</SortableTableHead>
-              <SortableTableHead field="roas" {...sp} className={cn("min-w-[140px] text-right", pc("roas", true))} style={ps("roas")} align="right">ROAS</SortableTableHead>
-              <SortableTableHead field="acos" {...sp} className={cn("min-w-[140px] text-right", pc("acos", true))} style={ps("acos")} align="right">ACOS</SortableTableHead>
+              <SortableTableHead field="impressions" {...sp} className={cn("min-w-[230px] text-right", pc("impressions", true))} style={ps("impressions")} align="right">Impressions</SortableTableHead>
+              <SortableTableHead field="clicks" {...sp} className={cn("min-w-[190px] text-right", pc("clicks", true))} style={ps("clicks")} align="right">Clicks</SortableTableHead>
+              <SortableTableHead field="ctr" {...sp} className={cn("min-w-[190px] text-right", pc("ctr", true))} style={ps("ctr")} align="right">CTR</SortableTableHead>
+              <SortableTableHead field="adSpend" {...sp} className={cn("min-w-[240px] text-right", pc("adSpend", true))} style={ps("adSpend")} align="right">Ad Spend</SortableTableHead>
+              <SortableTableHead field="adSales" {...sp} className={cn("min-w-[240px] text-right", pc("adSales", true))} style={ps("adSales")} align="right">Ad Sales</SortableTableHead>
+              <SortableTableHead field="roas" {...sp} className={cn("min-w-[180px] text-right", pc("roas", true))} style={ps("roas")} align="right">ROAS</SortableTableHead>
+              <SortableTableHead field="acos" {...sp} className={cn("min-w-[190px] text-right", pc("acos", true))} style={ps("acos")} align="right">ACOS</SortableTableHead>
             </TableRow>
             <TableRow className="bg-card hover:bg-card border-b border-border">
               {!hideSelection && <TableHead className="sticky left-0 z-10 bg-card h-6 w-10" />}
               <TableHead className={cn("sticky z-10 bg-card h-6", hideSelection ? "left-0" : "left-10")} />
               <TableHead className="h-6" />
               {["impressions", "clicks", "ctr", "adSpend", "adSales", "roas", "acos"].map((field) => (
-                <TableHead key={field} className={cn("h-6 text-center", pc(field, true))} style={ps(field)}>
-                  <span className="text-2xs text-muted-foreground">previous</span>
-                  <span className="text-2xs text-muted-foreground/40 mx-1">→</span>
-                  <span className="text-2xs text-foreground">Impact</span>
+                <TableHead key={field} className={cn("h-6", pc(field, true))} style={ps(field)}>
+                  <div className={cn(grid, "text-2xs font-normal normal-case tracking-normal")}>
+                    <span className="text-right text-muted-foreground">Previous</span>
+                    <span className="text-center text-muted-foreground/40">→</span>
+                    <span className="text-right text-foreground">Impact</span>
+                    {showDeltas && <span className="text-right text-muted-foreground">Δ</span>}
+                  </div>
                 </TableHead>
               ))}
             </TableRow>
@@ -184,7 +194,6 @@ export function ImpactTable({ data, searchQuery = "", selectedIds, onSelectionCh
             })}
           </TableBody>
         </Table>
-      </div>
       <TablePagination page={currentPage} pageSize={pageSize} totalItems={filteredData.length} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />
     </div>
   );

@@ -1,6 +1,8 @@
-import { CalendarBlankIcon, CaretDownIcon, CheckIcon, type Icon } from '@phosphor-icons/react';
+import { CaretDownIcon, CheckIcon, type Icon } from '@phosphor-icons/react';
 import { SearchField } from '@/components/bars';
 import { useMemo, useRef, useState } from 'react';
+import { differenceInCalendarDays, subDays } from 'date-fns';
+import { DateRangePicker, type DatePreset, type Range } from '@/components/kit/DatePicker';
 import { Floating, Segmented } from '../../controls';
 import type { Option } from '../../dashboard.types';
 import { METRIC, RANGE_DAYS, type MetricId, type RangeId } from './data';
@@ -47,7 +49,6 @@ function PickerPanel({ items, groups, value, onPick }: {
                 <small>{q && groups.length > 1 ? `${groups.find((g) => g.value === i.group)?.label} · ` : ''}{i.detail}</small>
               </span>
               {i.tag && <em className={styles.rcPickTag}>{i.tag}</em>}
-              {i.id === value && <CheckIcon size={13} weight="bold" className={styles.rcPickTick} />}
             </button>
           </li>
         ))}
@@ -144,35 +145,32 @@ export function MetricSelect({ options, value, onChange, preview }: {
   );
 }
 
-/** The date range, as a dropdown: "7 days" on the strip, "Last 7 days" in the list. */
+/** The nugget's range ending today, for a "last N days" id. */
+const rangeOf = (r: RangeId): Range => { const to = new Date(); return { from: subDays(to, RANGE_DAYS[r] - 1), to }; };
+const RANGE_IDS = Object.keys(RANGE_DAYS) as RangeId[];
+const RANGE_PRESETS: DatePreset[] = RANGE_IDS.map((r) => ({ label: `Last ${RANGE_DAYS[r]} days`, get: () => rangeOf(r) }));
+
+/**
+ * The date range: the app's range picker (kit DateRangePicker chip). The nugget's data comes in 7 / 14 / 30 / 60-day
+ * windows ending today, so a custom pick snaps to the shortest window that covers it.
+ */
 export function RangeSelect({ value, onChange, preview }: { value: RangeId; onChange: (v: RangeId) => void; preview?: boolean }) {
-  const a = useAnchor();
-  const ranges = Object.keys(RANGE_DAYS) as RangeId[];
+  const max = RANGE_DAYS[RANGE_IDS[RANGE_IDS.length - 1]];
   return (
-    <>
-      <button
-        ref={a.ref} type="button" className={styles.rcDrop} aria-haspopup="listbox" aria-expanded={a.open}
-        aria-label={`Date range: last ${RANGE_DAYS[value]} days`} disabled={preview} tabIndex={preview ? -1 : undefined} onClick={a.toggle}
-      >
-        <CalendarBlankIcon size={14} />
-        <span>{RANGE_DAYS[value]} days</span>
-        <CaretDownIcon size={10} weight="bold" className={`${styles.rcCaret} ${a.open ? styles.caretOpen : ''}`} />
-      </button>
-      {a.open && a.ref.current && (
-        <Floating anchor={a.ref.current} onClose={a.close} label="Date range" align="end" width={180}>
-          <ul role="listbox" aria-label="Date range" className={styles.menuList}>
-            {ranges.map((r) => (
-              <li key={r}>
-                <button type="button" role="option" aria-selected={r === value} className={styles.rcOption} onClick={() => { onChange(r); a.close(); a.ref.current?.focus(); }}>
-                  <span>Last {RANGE_DAYS[r]} days</span>
-                  {r === value && <CheckIcon size={13} weight="bold" className={styles.rcPickTick} />}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Floating>
-      )}
-    </>
+    <DateRangePicker
+      variant="chip"
+      value={rangeOf(value)}
+      onChange={(r) => {
+        const span = differenceInCalendarDays(r.to, r.from) + 1;
+        onChange(RANGE_IDS.find((id) => RANGE_DAYS[id] >= span) ?? RANGE_IDS[RANGE_IDS.length - 1]);
+      }}
+      align="end"
+      presets={RANGE_PRESETS}
+      disabled={{ after: new Date() }}
+      maxDays={max}
+      hint="Widgets show the last 7, 14, 30 or 60 days; a custom range rounds up to the nearest."
+      readOnly={preview}
+    />
   );
 }
 
@@ -215,7 +213,6 @@ export function StripSelect<V extends string>({ value, options, onChange, label,
                 <li key={o.value}>
                   <button type="button" role="option" aria-selected={o.value === value} className={styles.rcOption} onClick={() => { onChange(o.value); a.close(); a.ref.current?.focus(); }}>
                     {OptionIcon && <OptionIcon size={15} className={styles.rcOptionIcon} />}<span>{o.label}</span>
-                    {o.value === value && <CheckIcon size={13} weight="bold" className={styles.rcPickTick} />}
                   </button>
                 </li>
               );
@@ -249,7 +246,6 @@ export function VizSelect({ value, onChange, preview }: { value: VizId; onChange
               <li key={id}>
                 <button type="button" role="option" aria-selected={id === value} className={styles.rcOption} onClick={() => { onChange(id); a.close(); a.ref.current?.focus(); }}>
                   <IconOf size={15} className={styles.rcOptionIcon} /><span>{label}</span>
-                  {id === value && <CheckIcon size={13} weight="bold" className={styles.rcPickTick} />}
                 </button>
               </li>
             ))}

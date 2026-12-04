@@ -51,6 +51,8 @@ export interface ChartDataPoint {
   ctr?: number;
   cpc?: number;
   acos?: number;
+  orders?: number;
+  units?: number;
 }
 
 export type MetricKey = 
@@ -61,7 +63,9 @@ export type MetricKey =
   | "clicks" 
   | "ctr" 
   | "cpc" 
-  | "acos";
+  | "acos"
+  | "orders"
+  | "units";
 
 export interface MetricConfig {
   key: MetricKey;

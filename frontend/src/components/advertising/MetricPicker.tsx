@@ -1,5 +1,4 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { Check } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
@@ -121,8 +120,7 @@ export function MetricPicker({
                       isCurrent && "bg-selected",
                     )}
                   >
-                    <span className="flex w-3 shrink-0 justify-center text-primary">{isCurrent && <Check className="h-3 w-3" />}</span>
-                    <span className={cn("min-w-0 flex-1 truncate", isCurrent ? "font-medium text-foreground" : "text-foreground/90")}>{m.label}</span>
+                    <span className={cn("min-w-0 flex-1 truncate", isCurrent ? "font-medium text-primary" : "text-foreground/90")}>{m.label}</span>
                     {card && !isCurrent && (
                       <span className="shrink-0 text-2xs text-faint" title={`On card ${card} — picking it swaps the two cards`}>
                         #{card}

@@ -1,4 +1,5 @@
 import { DateField } from "@/components/kit/DatePicker";
+import { HoldButton } from "@/components/motion/HoldButton";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -186,8 +187,8 @@ export function CampaignSettingsPanel({ campaign, onSave }: CampaignSettingsPane
 
       {/* Footer */}
       <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-border shrink-0">
-        <Button variant="ghost" size="sm" onClick={closeDataPanel}>Cancel</Button>
-        <Button size="sm" onClick={handleSave}>Save</Button>
+        <Button variant="text" size="sm" onClick={closeDataPanel}>Cancel</Button>
+        <HoldButton tone="primary" size="sm" onConfirm={handleSave}>Save</HoldButton>
       </div>
     </div>
   );

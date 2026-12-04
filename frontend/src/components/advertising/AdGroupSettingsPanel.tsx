@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { HoldButton } from "@/components/motion/HoldButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -105,8 +106,8 @@ export function AdGroupSettingsPanel({ adGroup, onSave }: AdGroupSettingsPanelPr
       </ScrollArea>
 
       <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-border shrink-0">
-        <Button variant="ghost" size="sm" onClick={closeDataPanel}>Cancel</Button>
-        <Button size="sm" onClick={handleSave}>Save</Button>
+        <Button variant="text" size="sm" onClick={closeDataPanel}>Cancel</Button>
+        <HoldButton tone="primary" size="sm" onConfirm={handleSave}>Save</HoldButton>
       </div>
     </div>
   );

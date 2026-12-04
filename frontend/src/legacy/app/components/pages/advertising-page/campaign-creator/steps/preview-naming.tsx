@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from '@legacy/shell/legacy-portal';
+import { Button } from '@/components/ui/button';
 import { DEFAULT_NAMING, type CcCampaign, type CcProduct, type NamingSettings } from '../campaign-creator.types';
 import { AD_GROUP_TOKENS, CAMPAIGN_TOKENS, TAG_PREFIX, TAG_SUFFIX, TAG_TOKEN, adGroupPreview, campaignPreview, withTag } from './naming';
 
@@ -126,7 +127,7 @@ export default function NamingPopup({ settings, campaigns, products, onApply, on
           </div>
           <div className="ccd-tm-actions">
             {dirty && <span className="ccd-tm-dirty">Unsaved changes</span>}
-            <button type="button" className="ccd-tm-btn" onClick={onClose}>Cancel</button>
+            <Button variant="text" onClick={onClose}>Cancel</Button>
             <button type="button" className="ccd-tm-btn ccd-tm-btn--primary" disabled={!dirty} onClick={() => onApply(work)}>Apply to {campaigns.length} {campaigns.length === 1 ? 'campaign' : 'campaigns'}</button>
           </div>
         </header>

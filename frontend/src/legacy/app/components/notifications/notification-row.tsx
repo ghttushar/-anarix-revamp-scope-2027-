@@ -11,6 +11,7 @@ import {
 } from '@phosphor-icons/react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
+import { HoldButton } from '@/components/motion/HoldButton';
 import styles from './notifications.module.scss';
 
 // Only icons from the left navigation: Advertising, Rules, Reports and Settings.
@@ -101,9 +102,9 @@ export default function NotificationRow({ item, now, isNew, onRead, onDismiss, o
         </div>
 
         <div className={styles.rowActions}>
-          <button type="button" className={styles.rowAction} onClick={() => onDismiss(item.id)} aria-label={`Remove notification: ${item.title}`} title="Remove">
+          <HoldButton variant="icon" className="h-6 w-6" hint="Hold to remove" onConfirm={() => onDismiss(item.id)} aria-label={`Hold to remove notification: ${item.title}`}>
             <XIcon size={14} weight="bold" />
-          </button>
+          </HoldButton>
         </div>
       </div>
 

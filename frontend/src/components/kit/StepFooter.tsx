@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { BackButton } from "./BackButton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { MorphButton } from "@/components/motion/MorphButton";
@@ -44,10 +45,7 @@ export function StepFooter({ onBack, backLabel = "Back", onNext, nextLabel, next
     >
       <div>
         {onBack && (
-          <Button variant="ghost" size="sm" onClick={onBack} className="gap-1.5 text-muted-foreground">
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {backLabel}
-          </Button>
+          <BackButton onClick={onBack}>{backLabel}</BackButton>
         )}
       </div>
       <div />

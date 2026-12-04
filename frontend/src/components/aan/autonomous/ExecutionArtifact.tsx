@@ -1,8 +1,8 @@
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   X, Check, Loader2, ArrowRight, Slack, Mail, Video, FileText,
-  Pencil, Send, Users, Sparkles, ChevronDown, Share2, Link as LinkIcon, ShieldCheck,
+  Pencil, Users, Sparkles, ChevronDown, Share2, Link as LinkIcon, ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,17 +13,20 @@ import { cn } from "@/lib/utils";
 import { AanEvent, useAanEvents } from "./AanEventsContext";
 import { AanMascot } from "@/components/aan/AanMascot";
 import { toast } from "@/lib/toast";
+import { useAan, useAanResponder } from "@/components/aan/AanContext";
+import { AskAanButton } from "@/components/aan/AskAanButton";
 
 interface Props {
   event: AanEvent;
   onClose: () => void;
+  /** Called after Ask Aan opens the side panel about this item, so the host can keep answering once this closes. */
+  onAskAan?: (event: AanEvent) => void;
 }
-
-interface ChatMsg { id: string; role: "user" | "aan"; text: string; }
 
 const contextIcons = { slack: Slack, email: Mail, meeting: Video, doc: FileText };
 
-function aanReplyFor(question: string, event: AanEvent): string {
+/** Aan's first-person answers about one action item (used by the Aan side panel while it's about this item). */
+export function aanReplyFor(question: string, event: AanEvent): string {
   const s = event.scenario;
   const q = question.toLowerCase();
   if (q.includes("why") || q.includes("how")) {
@@ -141,16 +144,15 @@ function CollapseSection({ label, defaultOpen = false, badge, children }: { labe
   );
 }
 
-export function ExecutionArtifact({ event, onClose }: Props) {
+export function ExecutionArtifact({ event, onClose, onAskAan }: Props) {
   const { approve, reject } = useAanEvents();
   const navigate = useNavigate();
   const s = event.scenario;
   const [editValue, setEditValue] = useState<string>(s.editable?.current ?? "");
-  const [chatDraft, setChatDraft] = useState("");
-  const [chatMsgs, setChatMsgs] = useState<ChatMsg[]>([]);
+  const { openAan } = useAan();
+  const [asked, setAsked] = useState(false);
   const [showAllEvidence, setShowAllEvidence] = useState(false);
   const [showAllReasoning, setShowAllReasoning] = useState(false);
-  const chatEndRef = useRef<HTMLDivElement>(null);
   const progress = event.executionProgress ?? 0;
   const totalSteps = s.steps.length;
   const stepPct = totalSteps > 0 ? Math.round((progress / totalSteps) * 100) : 0;
@@ -159,20 +161,16 @@ export function ExecutionArtifact({ event, onClose }: Props) {
   const pill = statusPill(event.lifecycle);
   const isTerminal = event.lifecycle === "fulfilled" || event.lifecycle === "rejected";
 
-  useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [chatMsgs.length]);
 
   const handleEditAlert = () => navigate("/settings/appearance#edit-alerts");
 
+  // Talking about this item happens in the Aan side panel; this sheet steps aside so the panel is in view.
+  useAanResponder(asked ? (q) => aanReplyFor(q, event) : null);
   const handleAskAan = () => {
-    const q = chatDraft.trim();
-    if (!q) return;
-    setChatMsgs((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", text: q }]);
-    setChatDraft("");
-    setTimeout(() => {
-      setChatMsgs((prev) => [...prev, { id: `a-${Date.now()}`, role: "aan", text: aanReplyFor(q, event) }]);
-    }, 500);
+    setAsked(true);
+    openAan({ context: { page: "Action item", detail: s.title }, welcome: `I'm on "${s.title}". Ask me why, what if, or for alternatives.` });
+    onAskAan?.(event);
+    onClose();
   };
 
   const shareTo = (channel: string) => toast.success(`Shared to ${channel}.`);
@@ -514,47 +512,10 @@ export function ExecutionArtifact({ event, onClose }: Props) {
           </div>
         )}
 
-        {/* Chat zone — visually distinct */}
-        <div className="border-t-2 border-border shrink-0 bg-card flex flex-col max-h-[42%]">
-          <div className="px-5 pt-3 pb-1.5 flex items-center gap-2 shrink-0 border-b border-border/50">
-            <AanMascot size={18} state="idle" interactive={false} />
-            <div className="text-2xs uppercase tracking-wider font-semibold text-foreground/80">
-              Talk to me about this
-            </div>
-            <span className="ml-auto text-2xs text-muted-foreground">First-person, in context</span>
-          </div>
-          {chatMsgs.length > 0 && (
-            <ScrollArea className="flex-1 min-h-0 px-5">
-              <div className="space-y-2.5 py-3">
-                {chatMsgs.map((m) => (
-                  <div
-                    key={m.id}
-                    className={cn(
-                      "text-caption leading-relaxed rounded-lg px-3 py-2 max-w-[85%]",
-                      m.role === "user"
-                        ? "ml-auto bg-primary text-primary-foreground"
-                        : "mr-auto bg-surface border border-border text-foreground"
-                    )}
-                  >
-                    {m.text}
-                  </div>
-                ))}
-                <div ref={chatEndRef} />
-              </div>
-            </ScrollArea>
-          )}
-          <div className="p-4 pt-3 flex items-center gap-2 shrink-0">
-            <Input
-              value={chatDraft}
-              onChange={(e) => setChatDraft(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") handleAskAan(); }}
-              placeholder="Ask me anything — why, what if, alternatives…"
-              className="h-10 text-xs flex-1 rounded-lg bg-surface shadow-sm border-border focus-visible:ring-1 focus-visible:ring-primary/40"
-            />
-            <Button size="sm" onClick={handleAskAan} disabled={!chatDraft.trim()} className="h-10 w-10 p-0 rounded-lg">
-              <Send className="h-4 w-4" />
-            </Button>
-          </div>
+        {/* Talk to Aan about this item: opens the Aan side panel with this item as its context */}
+        <div className="border-t border-border shrink-0 bg-card flex items-center gap-3 px-5 py-3">
+          <AskAanButton onClick={handleAskAan} />
+          <span className="text-2xs text-muted-foreground">Why, what if, alternatives — in the Aan panel</span>
         </div>
 
       </div>

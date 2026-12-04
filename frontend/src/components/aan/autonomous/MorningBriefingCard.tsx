@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { ChevronDown, ChevronUp, Coffee } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useAan } from "../AanContext";
+import { AskAanButton } from "../AskAanButton";
 
 const BRIEFING = {
   greeting: "Good morning, Bharath",
@@ -28,6 +30,7 @@ const dotClass: Record<string, string> = {
 
 export function MorningBriefingCard() {
   const [expanded, setExpanded] = useState(true);
+  const { openAan } = useAan();
   const navigate = useNavigate();
 
   return (
@@ -63,9 +66,7 @@ export function MorningBriefingCard() {
             <Button size="sm" variant="outline" className="h-7 text-2xs" onClick={() => navigate("/aan/feed")}>
               Open Aan Feed
             </Button>
-            <Button size="sm" variant="ghost" className="h-7 text-2xs text-muted-foreground" onClick={() => navigate("/aan")}>
-              Ask Aan a question
-            </Button>
+            <AskAanButton onClick={() => openAan({ context: { page: "Morning briefing" } })}>Ask Aan a question</AskAanButton>
           </div>
         </div>
       )}

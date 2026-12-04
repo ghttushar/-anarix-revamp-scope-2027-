@@ -8,6 +8,7 @@ import { EmptyAlertGraphic } from '../alerts/empty-alert-graphic';
 import { DetailFooterBar } from '../alerts/detail-footer-bar';
 import scrollStyles from '../alerts/alerts-scroll.module.scss';
 import motion from '../alerts/motion.module.scss';
+import { Button } from '@/components/ui/button';
 
 interface Props {
   meetingId: string | null;
@@ -287,7 +288,7 @@ export function MeetingMOM({ meetingId, onGoWorkstation, onBack, initialShareOpe
             <textarea placeholder="What was off about these minutes?" className={motion.focusRing} style={{ width: '100%', marginTop: 11, padding: '9px 11px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '400 12px/1.5 Inter,sans-serif', color: 'hsl(var(--text-body))', resize: 'vertical' as const, minHeight: 64, outline: 'none' }} />
             <div style={{ display: 'flex', gap: 8, marginTop: 11 }}>
               <span onClick={() => setFeedbackOpen(false)} className={motion.btnPrimary} style={{ padding: '9px 15px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Inter,sans-serif', cursor: 'pointer' }}>Send</span>
-              <span onClick={() => setFeedbackOpen(false)} className={motion.btnSecondary} style={{ padding: '9px 15px', borderRadius: 7, border: '1px solid hsl(var(--border))', font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>Cancel</span>
+              <Button variant="text" size="sm" onClick={() => setFeedbackOpen(false)}>Cancel</Button>
             </div>
           </div>
         )}

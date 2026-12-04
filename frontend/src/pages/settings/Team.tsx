@@ -204,7 +204,7 @@ export default function Team() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowAddUser(false)}>Cancel</Button>
+            <Button variant="text" onClick={() => setShowAddUser(false)}>Cancel</Button>
             <Button onClick={handleAddUser} loading={adding}>Send invite</Button>
           </DialogFooter>
         </DialogContent>

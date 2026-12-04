@@ -12,6 +12,8 @@ export const CHART_COLORS: Record<MetricKey, string> = {
   ctr: METRIC_COLORS.ctr,
   cpc: METRIC_COLORS.cpc,
   acos: METRIC_COLORS.acos,
+  orders: METRIC_COLORS.orders,
+  units: METRIC_COLORS.units,
 };
 
 export const METRIC_CONFIGS: MetricConfig[] = [
@@ -23,6 +25,8 @@ export const METRIC_CONFIGS: MetricConfig[] = [
   { key: "ctr", label: "CTR", color: CHART_COLORS.ctr, format: "percentage", yAxisId: "right" },
   { key: "cpc", label: "CPC", color: CHART_COLORS.cpc, format: "currency", yAxisId: "right" },
   { key: "acos", label: "ACOS", color: CHART_COLORS.acos, format: "percentage", yAxisId: "right" },
+  { key: "orders", label: "Ad Orders", color: CHART_COLORS.orders, format: "number", yAxisId: "right" },
+  { key: "units", label: "Ad Units", color: CHART_COLORS.units, format: "number", yAxisId: "right" },
 ];
 
 export const MAX_VISIBLE_METRICS = 4;

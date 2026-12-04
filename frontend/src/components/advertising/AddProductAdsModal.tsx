@@ -152,7 +152,7 @@ export function AddProductAdsModal({ open, onOpenChange }: AddProductAdsModalPro
         </div>
 
         <DialogFooter className="px-6 py-4 border-t border-border">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button variant="text" onClick={() => onOpenChange(false)}>Cancel</Button>
           <Button onClick={handleAdd} disabled={stagedProducts.length === 0}>
             Add ({stagedProducts.length})
           </Button>

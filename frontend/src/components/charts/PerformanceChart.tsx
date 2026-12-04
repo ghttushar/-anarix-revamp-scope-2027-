@@ -20,6 +20,7 @@ interface PerformanceChartProps {
   onShowImpactChange?: (value: boolean) => void;
   selectedMetrics?: MetricKey[];
   onSelectedMetricsChange?: (next: MetricKey[]) => void;
+  className?: string;
 }
 
 const IMPACT_MULTIPLIERS: Record<string, number> = {
@@ -49,7 +50,7 @@ function formatTooltipValue(value: number, format: string): string {
   }
 }
 
-export function PerformanceChart({ data, title = "Performance Overview", showImpact = false, onShowImpactChange, selectedMetrics: selectedMetricsProp, onSelectedMetricsChange }: PerformanceChartProps) {
+export function PerformanceChart({ data, title = "Performance Overview", showImpact = false, onShowImpactChange, selectedMetrics: selectedMetricsProp, onSelectedMetricsChange, className }: PerformanceChartProps) {
   const navigate = useNavigate();
   const [internalSelected, setInternalSelected] = useState<MetricKey[]>(DEFAULT_SELECTED_METRICS);
   const selectedMetrics = selectedMetricsProp ?? internalSelected;
@@ -172,7 +173,7 @@ export function PerformanceChart({ data, title = "Performance Overview", showImp
 
   // Show Impact is an on/off setting, so it's a toggle in the chart bar's variable slot (not a two-option dropdown).
   const impactControl = onShowImpactChange ? (
-    <label className="flex h-[var(--k-control-h)] cursor-pointer select-none items-center gap-2 rounded-md px-2 text-xs text-muted-foreground hover:bg-hover hover:text-foreground">
+    <label className="flex h-[var(--k-control-h)] cursor-pointer select-none items-center gap-2 px-2 text-xs text-muted-foreground">
       Impact
       <Switch checked={showImpact} onCheckedChange={onShowImpactChange} aria-label="Show impact" className="scale-[0.8]" />
     </label>
@@ -242,10 +243,12 @@ export function PerformanceChart({ data, title = "Performance Overview", showImp
       title={title}
       metrics={metrics}
       onMetricToggle={handleMetricToggle}
+      hideMetricPicker
       chartType={chartType}
       onChartTypeChange={setChartType}
       extraControls={impactControl}
       expandedChildren={renderChart(500)}
+      className={className}
     >
       {renderChart(300)}
     </ChartContainer>

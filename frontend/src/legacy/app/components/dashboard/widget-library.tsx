@@ -1,5 +1,6 @@
-import { CheckIcon, ConfettiIcon, FloppyDiskIcon, InfoIcon, LayoutIcon, PencilSimpleIcon, PlusIcon, SquaresFourIcon, TrashIcon, XIcon, type Icon } from '@phosphor-icons/react';
+import { CheckIcon, ConfettiIcon, InfoIcon, LayoutIcon, PencilSimpleIcon, PlusIcon, SquaresFourIcon, TrashIcon, XIcon, type Icon } from '@phosphor-icons/react';
 import { SearchField } from '@/components/bars';
+import { HoldButton } from '@/components/motion/HoldButton';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from '@legacy/shell/legacy-portal';
@@ -271,7 +272,6 @@ function TemplatesView({ templates, currentName, editingId, justSavedId, onEditi
   onApply: (t: DashboardTemplate) => void; onDelete: (id: string) => void; onBlank: () => void;
 }) {
   const reduce = useReducedMotion();
-  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const taken = (name: string, id: string) => templates.some((t) => t.id !== id && t.name.toLowerCase() === name.toLowerCase());
 
   return (
@@ -315,19 +315,10 @@ function TemplatesView({ templates, currentName, editingId, justSavedId, onEditi
                   </span>
                 </div>
                 <div className={styles.tplActions}>
-                  {confirmDelete === t.id ? (
-                    <>
-                      <button type="button" className={styles.btnSmallDanger} onClick={() => { onDelete(t.id); setConfirmDelete(null); }}>Delete</button>
-                      <button type="button" className={styles.btnSmallGhost} onClick={() => setConfirmDelete(null)}>Keep</button>
-                    </>
-                  ) : (
-                    <>
-                      {currentName === t.name ? <span className={styles.cardOn}>Current</span> : (
-                        <button type="button" className={styles.btnSmall} onClick={() => onApply(t)}>Apply</button>
-                      )}
-                      <button type="button" className={styles.iconBtn} aria-label={`Delete ${t.name}`} title="Delete" onClick={() => setConfirmDelete(t.id)}><TrashIcon size={15} /></button>
-                    </>
+                  {currentName === t.name ? <span className={styles.cardOn}>Current</span> : (
+                    <button type="button" className={styles.btnSmall} onClick={() => onApply(t)}>Apply</button>
                   )}
+                  <HoldButton variant="icon" hint="Hold to delete" aria-label={`Hold to delete ${t.name}`} onConfirm={() => onDelete(t.id)}><TrashIcon size={15} /></HoldButton>
                 </div>
               </motion.li>
             ))}
@@ -435,10 +426,10 @@ function LibraryBody({ initialView, widgets, templates, currentName, onAdd, onCl
             </div>
             <div className={styles.libHeadActions}>
               {view === 'templates' && !q && (
-                <button
-                  type="button" className={styles.btnSmall} onClick={saveCurrent} disabled={widgets.length === 0}
-                  title={widgets.length === 0 ? 'Add a nugget to the dashboard first' : 'Save the current dashboard as a template'}
-                ><FloppyDiskIcon size={14} />Save as template</button>
+                <HoldButton
+                  tone="primary" size="xs" onConfirm={saveCurrent} disabled={widgets.length === 0}
+                  hint={widgets.length === 0 ? 'Add a nugget to the dashboard first' : 'Hold to save the current dashboard as a template'}
+                >Save as template</HoldButton>
               )}
               <button type="button" className={styles.iconBtn} onClick={onClose} aria-label="Close"><XIcon size={17} /></button>
             </div>

@@ -2590,9 +2590,10 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   font-style: normal;
 }
 
-.rcPickTick {
-  flex: none;
+// The chosen option in a compare-controls menu is primary (no tick).
+.rcOption[aria-selected='true'] {
   color: hsl(var(--primary));
+  font-weight: 600;
 }
 
 // Shared pieces

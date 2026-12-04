@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from '@legacy/shell/legacy-portal';
+import { Button } from '@/components/ui/button';
 import {
   ASIN_PATTERN, KEYWORD_LIMIT, MIN_KEYWORD_BID, NEGATIVE_KEYWORD_LIMIT, NEGATIVE_PRODUCT_LIMIT, PRODUCT_TARGET_LIMIT,
   type CcCampaign, type KeywordMatch, type Marketplace, type NegativeMatch, type ProductTargetMatch,
@@ -221,7 +222,7 @@ export default function KeywordPopup({ campaigns, marketplace, onAdd, onClose }:
           </div>
           <div className="ccd-tm-actions">
             {dirty && <span className="ccd-tm-dirty">Not added yet</span>}
-            <button type="button" className="ccd-tm-btn" onClick={onClose}>Cancel</button>
+            <Button variant="text" onClick={onClose}>Cancel</Button>
             <button type="button" className="ccd-tm-btn ccd-tm-btn--primary" disabled={queued === 0} onClick={() => onAdd(lists)}>Add to {campaigns.length} {campaignWord}</button>
           </div>
         </header>

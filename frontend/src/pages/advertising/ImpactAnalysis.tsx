@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { Download, Maximize2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { ImpactDateRangePair } from "@/components/advertising/ImpactDateRangePair";
-import { ImpactMetricMultiSelect } from "@/components/advertising/ImpactMetricMultiSelect";
 import { ImpactLegend, ImpactLineChart } from "@/components/charts/ImpactLineChart";
 import { ChartCard } from "@/components/charts/ChartCard";
 import { DateRange, ImpactMetricKey, addDays } from "@/lib/utils/impactSeries";
@@ -70,8 +69,10 @@ export default function ImpactAnalysis() {
   const [pickedByTab, setPickedByTab] = usePersistentState<Record<string, string[]>>(`${viewKey}:picked`, {});
   const picked = pickedByTab[activeTab] ?? [];
   const setPicked = (ids: string[]) => setPickedByTab((prev) => ({ ...prev, [activeTab]: ids }));
-  const [selectedMetrics, setSelectedMetrics] = useState<ImpactMetricKey[]>(["adSpend", "adSales"]);
+  const selectedMetrics: ImpactMetricKey[] = ["adSpend", "adSales"];
   const [{ previous, impact }, setRanges] = useState(defaultRanges());
+  // Δ% beside each metric — on unless turned off in the toolbar.
+  const [showDeltas, setShowDeltas] = usePersistentState(`${viewKey}:showDeltas`, true);
   const [sortField, setSortField] = usePersistentState<string | null>(`${viewKey}:sortField`, null);
   const [sortDirection, setSortDirection] = usePersistentState<"asc" | "desc">(`${viewKey}:sortDirection`, "asc");
   const [activeFilters, setActiveFilters] = usePersistentState<{ id: string; field: string; operator: string; value: string }[]>(`${viewKey}:activeFilters`, []);
@@ -128,7 +129,6 @@ export default function ImpactAnalysis() {
         <ChartCard
           title="Performance Comparison"
           context={<>Showing all {data.length} items</>}
-          controls={<ImpactMetricMultiSelect selected={selectedMetrics} onChange={setSelectedMetrics} />}
           height={280}
           footer={<ImpactLegend metrics={selectedMetrics} />}
         >
@@ -140,6 +140,8 @@ export default function ImpactAnalysis() {
           onSearchChange={() => {}}
           hideSearch
           onDownload={handleDownload}
+          showDeltas={showDeltas}
+          onShowDeltasChange={setShowDeltas}
           activeFilters={activeFilters}
           onFiltersChange={setActiveFilters}
           filterFields={FILTER_FIELDS}
@@ -152,6 +154,7 @@ export default function ImpactAnalysis() {
         <ImpactTable
           data={data}
           searchQuery=""
+          showDeltas={showDeltas}
           hideSelection
           onRowClick={activeTab === "campaigns" ? (id) => navigate(`/advertising/impact/campaigns/${id}`) : undefined}
         />

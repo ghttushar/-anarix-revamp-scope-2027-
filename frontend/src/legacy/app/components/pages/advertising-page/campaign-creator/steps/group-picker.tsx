@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from '@legacy/shell/legacy-portal';
+import { BackButton } from '@/components/kit/BackButton';
 import type { ProductGroup } from '../campaign-creator.types';
 import { searchGroups } from '../product-groups';
 import VirtualList from '../virtual-list';
@@ -123,7 +124,7 @@ export default function GroupPicker({ target, groups, recentIds, onPick, onCreat
       {naming ? (
         <div className="ccd-gp-name-view">
           <div className="ccd-gp-name-head">
-            <button type="button" className="ccd-gp-back" onClick={() => setNaming(false)} aria-label="Back to the groups">←</button>
+            <BackButton size="xs" className="-ml-2" onClick={() => setNaming(false)} aria-label="Back to the groups" />
             <strong>Name the new group</strong>
           </div>
           <span className={`ccd-gp-field${error ? ' has-error' : ''}`}>

@@ -182,7 +182,7 @@ export function CreateSchedulePanel() {
 
       {/* Footer actions */}
       <div className="border-t border-border p-3 shrink-0 flex items-center justify-end gap-2">
-        <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={closeDataPanel}>Cancel</Button>
+        <Button variant="text" size="sm" className="h-7 text-xs" onClick={closeDataPanel}>Cancel</Button>
         <Button size="sm" className="h-7 text-xs" onClick={handleApply}>Apply Rule</Button>
       </div>
     </div>

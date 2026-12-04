@@ -331,10 +331,14 @@
     --control-alpha: 0;
     --control-border-alpha: 0;
   }
-  /* Inside the page level metric bar (a white bar), chips are inset wells, so never white on white. */
+  /* Inside the page level metric bar, every control (search and option chips alike) is white with a grey outline. */
   [data-kit="pro"] [data-app-taskbar] {
+    --control: var(--grey-0);
+    --control-border-alpha: 1;
+  }
+  .dark[data-kit="pro"] [data-app-taskbar],
+  .dark [data-kit="pro"] [data-app-taskbar] {
     --control: var(--field);
-    --control-border-alpha: 0;
   }
   .dark[data-kit="pro"],
   .dark [data-kit="pro"] {
@@ -1585,3 +1589,28 @@ body:has([data-dragging]), body:has([data-dragging]) * { cursor: var(--cur-grabb
 .pulse-scroll[data-table-scroll] > table > tfoot[data-totals-foot] > tr > td { position: sticky; bottom: 0; z-index: 12; }
 .pulse-scroll[data-table-scroll] > table > tfoot[data-totals-foot] > tr > td:is(.sticky, [style*="sticky"]) { z-index: 13; }
 .pulse-scroll[data-table-scroll] > table > thead > tr:first-child > th { box-shadow: inset 0 -1px 0 hsl(var(--border)); }
+
+/* The page you're on, in the left nav, has no hover action: no hover tint (AppSidebar) and no pointer cursor. */
+:is([data-sidebar] a, a[data-sidebar])[aria-current="page"] { cursor: var(--cur-default) !important; }
+
+/* A table that fills the rest of the page (Targeting Actions): its frame is flex-1, so the scroll box takes the
+   frame's height instead of the usual 560px cap. */
+[data-table-fill] > [data-table-scroll] { max-height: none; flex: 1 1 0; min-height: 0; }
+
+/* Page bar: the options (date range, ad type, frequency, page filters) as one segmented control. The group carries the
+   outline; segments are flush, split by hairlines; the first (the date) is tinted. */
+[data-bar-seg] {
+  display: inline-flex; align-items: stretch; max-width: 100%; overflow: hidden;
+  border: 1px solid hsl(var(--control-border)); border-radius: var(--radius-md, 10px); background: hsl(var(--control));
+}
+[data-bar-seg]:empty { display: none; }
+[data-bar-seg] > * {
+  height: calc(var(--k-control-h) - 2px) !important; border-width: 0 !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important;
+}
+[data-bar-seg] > * + * { box-shadow: inset 1px 0 0 hsl(var(--border)) !important; }
+[data-bar-seg] > button:hover, [data-bar-seg] > button[data-state="open"] { background: hsl(var(--hover)) !important; }
+.dark [data-bar-seg] { border-color: hsl(var(--border)); }
+/* Campaign Manager: KPIs + chart share one card; the inner pieces drop their own card chrome. */
+[data-kit="pro"] [data-kpi-chart] { box-shadow: var(--k-shadow-card); }
+[data-kit="pro"] [data-kpi-chart] :is([data-inline-kpi-strip], [data-chart-card]) { box-shadow: none; border-radius: 0; }

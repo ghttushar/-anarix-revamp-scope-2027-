@@ -8,6 +8,13 @@ import { format } from "date-fns";
 import { ArtifactCard } from "./ArtifactCard";
 import { FloatingDots } from "./FloatingDots";
 
+/** Renders **bold** spans in a message; everything else stays plain text. */
+function withBold(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong> : part,
+  );
+}
+
 /** compact: the narrow side panel (nav width). Smaller gutters, no user avatar, wider bubbles. */
 export function AanConversation({ compact = false }: { compact?: boolean }) {
   const { messages, openSplit, isGenerating, generationType, generationProgress, replyPhase } = useAan();
@@ -89,7 +96,7 @@ export function AanConversation({ compact = false }: { compact?: boolean }) {
                   : "k-msg-user bg-primary text-primary-foreground"
               )}
             >
-              {message.content}
+              {withBold(message.content)}
             </div>
 
             {/* Artifact Card (if present) */}

@@ -7,7 +7,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 interface MetricSelectorProps {
   selectedMetrics: MetricKey[];
@@ -41,7 +41,7 @@ export function MetricSelector({ selectedMetrics, onToggle, maxMetrics }: Metric
                 className={cn(
                   "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors",
                   isSelected
-                    ? "bg-primary/10 text-foreground"
+                    ? "bg-primary/10 font-medium text-primary"
                     : "text-muted-foreground hover:bg-hover hover:text-foreground",
                   isDisabled && "cursor-not-allowed opacity-50"
                 )}
@@ -51,7 +51,6 @@ export function MetricSelector({ selectedMetrics, onToggle, maxMetrics }: Metric
                   style={{ backgroundColor: config.color }}
                 />
                 <span className="flex-1 text-left">{config.label}</span>
-                {isSelected && <Check className="h-4 w-4 text-primary" />}
               </button>
             );
           })}

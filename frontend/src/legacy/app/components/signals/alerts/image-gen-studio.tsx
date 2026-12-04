@@ -3,6 +3,7 @@ import type { PrototypeAlert } from '@legacy/constants/signals/prototype-data';
 import { SparkleIcon, CheckIcon, ChevronDownIcon, BackArrowIcon, AiDraftBadge } from './icons';
 import motion from './motion.module.scss';
 import scrollStyles from './alerts-scroll.module.scss';
+import { Button } from '@/components/ui/button';
 
 interface Props {
   alert: PrototypeAlert;
@@ -192,7 +193,7 @@ export function ImageGenStudio({ alert, onBack, onPublish }: Props) {
           {selectedImage && <CheckIcon size={12} />}
           {selectedImage ? `Use ${selectedImage.label} & publish` : 'Select an image to continue'}
         </span>
-        <span onClick={onBack} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ padding: '9px 14px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>Cancel</span>
+        <Button variant="text" size="sm" onClick={onBack}>Cancel</Button>
       </div>
     </div>
   );

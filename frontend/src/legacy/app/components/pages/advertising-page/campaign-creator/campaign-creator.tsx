@@ -7,7 +7,10 @@ import {
   EMPTY_DRAFT, STEP_ORDER, accountCampaignLimits, objectiveDefaults, objectivesBlocked, applyCampaignMode, flattenProducts, productsFor, splitProductsIssue, targetingBlocked, validateCampaignLimit,
   type CcDraft, type CcStepId,
 } from './campaign-creator.types';
-import { ArrowRightIcon, CcGlobalStyles, GhostButton, HAIR, PrimaryButton } from './campaign-creator-ui';
+import { ArrowRightIcon, CcGlobalStyles, HAIR, PrimaryButton } from './campaign-creator-ui';
+import { BackButton } from '@/components/kit/BackButton';
+import { useAan } from '@/components/aan/AanContext';
+import { STRUCTURE_WELCOME, useAanStructureResponder } from './aan-structure';
 import { CampaignSummaryProvider, Panel } from './ccd-design';
 import { JourneyBar } from './campaign-inline-summary';
 import StepEntry from './steps/step-entry';
@@ -16,7 +19,6 @@ import StepKeywords from './steps/step-keywords';
 import StepObjectives from './steps/step-objectives';
 import StepTargeting from './steps/step-targeting';
 import StepStructure from './steps/step-structure';
-import JivaStructurePanel from './steps/jiva-structure-panel';
 import StepPreview from './steps/step-preview';
 import { walmartComboIssue } from './steps/plan-campaigns';
 import { DEFAULT_SCOPE_ID, applyPageToGroups, applyScopedPatch, buildScopes, pickSettings, placeUngrouped, pruneGroups, totalCampaignsFor } from './product-groups';
@@ -66,7 +68,6 @@ export default function CampaignCreator() {
   const onEntry = step === 'entry';
   const [furthestIndex, setFurthestIndex] = useState(0);
   const [draft, setDraft] = useState<CcDraft>(EMPTY_DRAFT);
-  const [jivaOpen, setJivaOpen] = useState(false);
   // Asked after the ad format: Auto, Manual, or both.
   const [modeOpen, setModeOpen] = useState(false);
   const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
@@ -155,6 +156,11 @@ export default function CampaignCreator() {
   const activeScopeId = activeScope?.id ?? null;
   const rawViewUpdate = (patch: Partial<CcDraft>) => setDraft((prev) => ({ ...prev, ...(activeScopeId ? applyScopedPatch(prev, activeScopeId, patch) : patch) }));
   const viewUpdate = (patch: Partial<CcDraft>) => guard(() => rawViewUpdate(patch), patch, viewDraft);
+
+  // Ask Aan on the Structure step opens the Aan side panel, which builds the custom structure onto this page.
+  const { openAan } = useAan();
+  useAanStructureResponder(step === 'structure', viewDraft, viewProducts, viewUpdate);
+  const askAanForStructure = () => openAan({ context: { page: 'Campaign Creator', detail: 'Campaign structure' }, welcome: STRUCTURE_WELCOME });
   const gateScopes = scopes.length ? scopes : [{ id: 'all', name: '', products: selectedProducts, settings: pickSettings(draft) }];
 
   // A product that is no longer selected leaves its group, and an empty group goes away.
@@ -219,14 +225,12 @@ export default function CampaignCreator() {
   const heading = (id: CcStepId) => setDir(STEP_ORDER.indexOf(id) >= STEP_ORDER.indexOf(step) ? 'fwd' : 'back');
   function goTo(id: CcStepId) {
     heading(id);
-    setJivaOpen(false);
     setStep(id);
   }
   function advance(id: CcStepId) {
     const idx = NUMBERED_STEPS.findIndex((s) => s.id === id);
     if (idx >= 0) setFurthestIndex((prev) => Math.max(prev, idx));
     heading(id);
-    setJivaOpen(false);
     setStep(id);
   }
 
@@ -253,7 +257,6 @@ export default function CampaignCreator() {
       setFurthestIndex(NUMBERED_STEPS.length - 1);
       setIssue({ ...run.issue, runId: run.id });
       setDir('fwd');
-      setJivaOpen(false);
       setStep(run.issue.step);
     }
   }
@@ -352,7 +355,7 @@ export default function CampaignCreator() {
                 {step === 'objectives' && <StepObjectives key={`${activeScopeId}-${resetNonce}`} draft={viewDraft} selectedProducts={viewProducts} onChange={viewUpdate} issue={issueOpen ? issue : null} />}
                 {step === 'targeting' && <StepTargeting key={`${activeScopeId}-${resetNonce}`} draft={viewDraft} selectedProducts={viewProducts} onChange={viewUpdate} />}
                 {step === 'structure' && (
-                  <StepStructure key={`${activeScopeId}-${resetNonce}`} draft={viewDraft} selectedProducts={viewProducts} campaignLimit={campaignLimit} jivaOpen={jivaOpen} onChange={viewUpdate} onJivaChange={setJivaOpen} />
+                  <StepStructure key={`${activeScopeId}-${resetNonce}`} draft={viewDraft} selectedProducts={viewProducts} campaignLimit={campaignLimit} onChange={viewUpdate} onAskAan={askAanForStructure} />
                 )}
                 {step === 'preview' && <StepPreview draft={draft} selectedProducts={selectedProducts} scopes={scopes} onChange={update} rulesFocus={rulesFocus} />}
                 {step === 'creating' && <Panel pad={40} className="ccd-hero"><StepCreating draft={draft} selectedProducts={selectedProducts} onDone={() => { setDir('fwd'); setStep('result'); toast.success(`${previewCount} campaign${previewCount === 1 ? '' : 's'} created`, { description: 'They go live on the marketplace within a few minutes.', link: { label: 'Open Campaign Manager', to: '/advertising/campaigns' } }); }} /></Panel>}
@@ -366,7 +369,7 @@ export default function CampaignCreator() {
       {footer && step !== 'creating' && (
         <footer className="ccd-footer">
           <div>
-            {footer.back && <GhostButton onClick={footer.back}>{footer.backLabel ?? 'Back'}</GhostButton>}
+            {footer.back && <BackButton onClick={footer.back}>{footer.backLabel ?? 'Back'}</BackButton>}
           </div>
           <div>{numberedIndex >= 0 && <StepIndicator current={numberedIndex + 1} total={NUMBERED_STEPS.length} label={NUMBERED_STEPS[numberedIndex].label} />}</div>
           <div className="ccd-footer__end">
@@ -398,18 +401,6 @@ export default function CampaignCreator() {
           open={Boolean(pendingChange)} stepName={currentIdx < 0 ? 'Ad format' : NUMBERED_STEPS[currentIdx]?.label ?? ''} laterSteps={laterSteps}
           onKeep={keepProgress} onChange={redoLaterSteps}
         />
-        <AnimatePresence>
-          {step === 'structure' && jivaOpen && (
-            <motion.div
-              key="jiva"
-              initial={{ x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 60, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-              style={{ display: 'flex', flex: 'none', padding: '9px 9px 9px 0' }}
-            >
-              <JivaStructurePanel draft={viewDraft} selectedProducts={viewProducts} onChange={viewUpdate} onClose={() => setJivaOpen(false)} />
-            </motion.div>
-          )}
-        </AnimatePresence>
     </div>
     </CampaignSummaryProvider>
     </MotionConfig>

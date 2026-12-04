@@ -14,7 +14,7 @@ import { sortRows } from "@/components/tables/sortRows";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Plus, Archive, DollarSign, MoreHorizontal } from "lucide-react";
+import { Plus, Archive, ArchiveRestore, DollarSign } from "lucide-react";
 import { BarIconButton } from "@/components/bars";
 import { mockTargetingActions, mockTargetCampaigns, mockTargetAdGroups } from "@/data/mockTargetingActions";
 import { MatchTypePicker } from "@/components/advertising/MatchTypePicker";
@@ -24,12 +24,6 @@ import { getDelta } from "@/lib/utils/deltaGenerator";
 import { toast } from "@/lib/toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useMarketplace } from "@/contexts/MarketplaceContext";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { HoldButton } from "@/components/motion/HoldButton";
 import { AnimatePresence } from "framer-motion";
 import { MotionTableRow, rowMotion, rowToggle } from "@/components/kit/AnimatedList";
@@ -215,7 +209,7 @@ export default function TargetingActions() {
 
   return (
     <AppLayout>
-      <div className="space-y-6">
+      <div className="flex h-full min-h-0 flex-col space-y-6">
         <PageHeader
           title="Targeting Actions"
           subtitle="Turn the search terms that sell into keywords that keep selling"
@@ -320,8 +314,7 @@ export default function TargetingActions() {
           }}
         />
 
-        <div data-table-frame className="rounded-lg border border-border bg-card">
-          <div className="overflow-x-auto">
+        <div data-table-frame data-table-fill className="flex min-h-[360px] flex-1 flex-col rounded-lg border border-border bg-card">
             <Table>
               <TableHeader>
                 <TableRow className="bg-card hover:bg-card">
@@ -338,7 +331,7 @@ export default function TargetingActions() {
                   <SortableTableHead field="sourceAdGroupName" {...sp} {...pin("sourceAdGroupName", "min-w-[130px]", true)}>Source AdGroup</SortableTableHead>
                   <SortableTableHead field="targetCampaign" {...sp} {...pin("targetCampaign", "min-w-[150px]", true)}>Target Campaign</SortableTableHead>
                   <SortableTableHead field="targetAdGroup" {...sp} {...pin("targetAdGroup", "min-w-[150px]", true)}>Target Ad Group</SortableTableHead>
-                  <SortableTableHead field="matchTypes" {...sp} onSort={undefined} {...pin("matchTypes", "min-w-[200px]", true)}>Match Type to Add</SortableTableHead>
+                  <SortableTableHead field="matchTypes" {...sp} onSort={undefined} {...pin("matchTypes", "min-w-[380px]", true)}>Match Type to Add</SortableTableHead>
                   <SortableTableHead field="impressions" {...sp} align="right" {...pin("impressions", "text-right", true)}>Impressions</SortableTableHead>
                   <SortableTableHead field="clicks" {...sp} align="right" {...pin("clicks", "text-right", true)}>Clicks</SortableTableHead>
                   <SortableTableHead field="ctr" {...sp} align="right" {...pin("ctr", "text-right", true)}>CTR</SortableTableHead>
@@ -364,10 +357,10 @@ export default function TargetingActions() {
                         <Checkbox checked={isSelected} onCheckedChange={() => toggleRow(action.id)} aria-label={`Select ${action.searchTerm}`} />
                       </TableCell>
                       <TableCell className="sticky left-10 z-10 bg-card group-hover:bg-hover group-data-[state=selected]:bg-selected transition-colors">
-                        <div className="space-y-1">
-                          <span className="font-medium text-sm text-foreground">{action.searchTerm}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="whitespace-nowrap text-sm font-medium text-foreground">{action.searchTerm}</span>
                           <Select defaultValue={action.termType}>
-                            <SelectTrigger className="h-6 w-24 text-2xs border-dashed"><SelectValue /></SelectTrigger>
+                            <SelectTrigger className="h-6 w-24 shrink-0 border-dashed text-2xs"><SelectValue /></SelectTrigger>
                             <SelectContent>
                               <SelectItem value="generic">Generic</SelectItem>
                               <SelectItem value="branded">Branded</SelectItem>
@@ -391,7 +384,7 @@ export default function TargetingActions() {
                           <SelectContent>{mockTargetAdGroups.map((ag) => (<SelectItem key={ag.id} value={ag.id}>{ag.name}</SelectItem>))}</SelectContent>
                         </Select>
                       </TableCell>
-                      <TableCell {...pin("matchTypes", "px-2 align-top py-2")}>
+                      <TableCell {...pin("matchTypes", "px-2")}>
                         <MatchTypePicker
                           value={matchTypeState[action.id]}
                           onChange={(next) => setMatchTypeState((s) => ({ ...s, [action.id]: next }))}
@@ -408,24 +401,17 @@ export default function TargetingActions() {
                       <TableCell {...pin("roas", "text-right tabular-nums")}><NumCell formatted={action.roas.toFixed(2)} id={action.id} metric="roas" show={showDeltas} className="font-medium" /></TableCell>
                       <TableCell {...pin("acos", "text-right tabular-nums")}><NumCell formatted={formatPercent(acos)} id={action.id} metric="acos" show={showDeltas} /></TableCell>
                       <TableCell className="text-center">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Row actions">
-                              <MoreHorizontal className="h-3.5 w-3.5 text-muted-foreground" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            {isArchived ? (
-                              <DropdownMenuItem className="text-xs cursor-pointer" onClick={() => unarchiveOne(action.id)}>
-                                <Archive className="mr-2 h-3.5 w-3.5" /> Restore
-                              </DropdownMenuItem>
-                            ) : (
-                              <DropdownMenuItem className="text-xs cursor-pointer" onClick={() => archiveOne(action.id)}>
-                                <Archive className="mr-2 h-3.5 w-3.5" /> Archive
-                              </DropdownMenuItem>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        {isArchived ? (
+                          <Button variant="ghost" size="sm" className="h-7 gap-1.5 px-2 text-xs text-muted-foreground" onClick={() => unarchiveOne(action.id)}>
+                            <ArchiveRestore className="h-3.5 w-3.5" /> Restore
+                          </Button>
+                        ) : (
+                          <span className="inline-flex">
+                            <HoldButton variant="icon" hint="Hold to archive" aria-label="Hold to archive this row" onConfirm={() => archiveOne(action.id)}>
+                              <Archive className="h-3.5 w-3.5" />
+                            </HoldButton>
+                          </span>
+                        )}
                       </TableCell>
                     </MotionTableRow>
                   );
@@ -444,7 +430,6 @@ export default function TargetingActions() {
                 )}
               </TableBody>
             </Table>
-          </div>
         </div>
       </div>
 

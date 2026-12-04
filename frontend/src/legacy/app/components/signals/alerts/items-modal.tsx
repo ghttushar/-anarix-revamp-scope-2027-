@@ -8,6 +8,7 @@ import { CloseIcon, DownloadIcon } from './icons';
 import motion from './motion.module.scss';
 import tableCompact from './items-table-compact.module.scss';
 import { SearchField } from '@/components/bars';
+import { Button } from '@/components/ui/button';
 
 interface Props {
   items: AlertItem[];
@@ -186,7 +187,7 @@ export function ItemsModal({ items, itemCount, breakdown, onClose, mode = 'view'
             {picked.length < itemCount && picked.length > 0 && (
               <span style={{ font: '400 11.5px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>The other {itemCount - picked.length} stay open for a different action.</span>
             )}
-            <span onClick={onClose} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ marginLeft: 'auto', padding: '10px 16px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', background: 'hsl(var(--card))' }}>Cancel</span>
+            <Button variant="text" size="sm" onClick={onClose} className="ml-auto">Cancel</Button>
             <span
               role="button" aria-disabled={picked.length === 0}
               onClick={() => { if (picked.length > 0) onConfirm?.(picked); }}

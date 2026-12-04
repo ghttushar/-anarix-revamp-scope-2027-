@@ -290,18 +290,11 @@ export function RuleCampaignSelector({ onBack, onSaveDraft: _onSaveDraft, onAppl
                     <p className="text-xs font-medium text-foreground truncate">{campaign.name}</p>
                     <p className="text-2xs text-muted-foreground">Campaign ID: {campaign.id}</p>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-6 w-6 shrink-0 text-muted-foreground hover:text-destructive"
-                    aria-label={`Remove ${campaign.name}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      removeIds([campaign.id]);
-                    }}
-                  >
-                    <X className="h-3 w-3" />
-                  </Button>
+                  <span className="contents" onClick={(e) => e.stopPropagation()}>
+                    <HoldButton variant="icon" className="h-6 w-6 shrink-0" aria-label={`Hold to remove ${campaign.name}`} onConfirm={() => removeIds([campaign.id])}>
+                      <X className="h-3 w-3" />
+                    </HoldButton>
+                  </span>
                 </motion.div>
               ))}
               </AnimatePresence>

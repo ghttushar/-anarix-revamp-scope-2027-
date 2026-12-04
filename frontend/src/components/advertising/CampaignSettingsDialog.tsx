@@ -1,4 +1,5 @@
 import { DateField } from "@/components/kit/DatePicker";
+import { HoldButton } from "@/components/motion/HoldButton";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -164,8 +165,8 @@ export function CampaignSettingsDialog({ campaign, open, onOpenChange, onSave }:
         </div>
 
         <DialogFooter>
-          <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button size="sm" onClick={handleSave}>Save</Button>
+          <Button variant="text" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <HoldButton tone="primary" size="sm" onConfirm={handleSave}>Save</HoldButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

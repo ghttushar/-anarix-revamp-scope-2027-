@@ -1,4 +1,4 @@
-import { CaretDownIcon, CheckIcon } from '@phosphor-icons/react';
+import { CaretDownIcon } from '@phosphor-icons/react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from '@legacy/shell/legacy-portal';
 import type { Option } from './dashboard.types';
@@ -99,7 +99,6 @@ export function MiniSelect<V extends string>({ value, options, onChange, label, 
                   onClick={() => { onChange(o.value); setAnchor(null); anchor.focus(); }}
                 >
                   <span>{o.label}</span>
-                  {o.value === value && <CheckIcon size={13} weight="bold" />}
                 </button>
               </li>
             ))}

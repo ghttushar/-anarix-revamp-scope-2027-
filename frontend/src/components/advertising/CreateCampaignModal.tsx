@@ -116,7 +116,7 @@ export function CreateCampaignModal({ isOpen, onClose, onSubmit }: CreateCampaig
           </div>
         </div>
         <DialogFooter>
-          <Button variant="ghost" size="sm" onClick={() => { resetForm(); onClose(); }}>Cancel</Button>
+          <Button variant="text" size="sm" onClick={() => { resetForm(); onClose(); }}>Cancel</Button>
           <Button size="sm" onClick={handleSubmit}>Create Campaign</Button>
         </DialogFooter>
       </DialogContent>

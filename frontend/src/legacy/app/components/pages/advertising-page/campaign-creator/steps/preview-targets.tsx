@@ -1,5 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from '@legacy/shell/legacy-portal';
+import { HoldButton } from '@/components/motion/HoldButton';
+import { Button } from '@/components/ui/button';
 import {
   type CcAdGroup, type CcCampaign, type CcNegative, type CcTarget, type NegativeMatch, type TargetSource,
 } from '../campaign-creator.types';
@@ -244,8 +246,8 @@ export function TargetingPopup({ campaign, onSave, onClose }: { campaign: CcCamp
           </div>
           <div className="ccd-tm-actions">
             {dirty && <span className="ccd-tm-dirty">Unsaved changes</span>}
-            <button type="button" className="ccd-tm-btn" onClick={onClose}>Cancel</button>
-            <button type="button" className="ccd-tm-btn ccd-tm-btn--primary" disabled={!dirty} onClick={() => onSave(work)}>Save targeting</button>
+            <Button variant="text" onClick={onClose}>Cancel</Button>
+            <HoldButton tone="primary" size="default" disabled={!dirty} onConfirm={() => onSave(work)}>Save targeting</HoldButton>
           </div>
         </header>
 

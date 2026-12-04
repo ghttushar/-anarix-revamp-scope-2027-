@@ -1,4 +1,5 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { HoldButton } from "@/components/motion/HoldButton";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -73,8 +74,8 @@ export function AddCardModal({ open, onClose, onSave }: AddCardModalProps) {
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
-          <Button onClick={handleSave} loading={saving}>Save card</Button>
+          <Button variant="text" onClick={onClose} disabled={saving}>Cancel</Button>
+          <HoldButton tone="primary" size="default" onConfirm={handleSave}>Save card</HoldButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

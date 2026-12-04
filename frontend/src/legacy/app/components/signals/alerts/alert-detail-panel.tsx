@@ -18,6 +18,8 @@ import { AssignIcon, ShareIcon, ThumbUpIcon, ThumbDownIcon, EnvelopeSmallIcon, W
 import { ConnectedEmptyHero } from '../common/connected-empty-hero';
 import scrollStyles from './alerts-scroll.module.scss';
 import motion from './motion.module.scss';
+import { Button } from '@/components/ui/button';
+import { BackButton } from '@/components/kit/BackButton';
 
 interface Props {
   alert: PrototypeAlert | null;
@@ -46,7 +48,7 @@ interface Props {
   onUndoExecute?: () => void;
   /** Unused — every alert now renders the same detail layout. Kept optional so existing call sites don't need to change. */
   isFirstAlert?: boolean;
-  onOpenAskJiva?: () => void;
+  onAskAan?: () => void;
   /** Applies a category as the alert list's active filter — used by the empty state's category cards. */
   onFilterCategory?: (category: string) => void;
   /** Deselects the current alert, returning to the empty state — the panel's "Back" button. */
@@ -81,7 +83,7 @@ const CATEGORY_METRICS: { category: string; count: number; topAlertId: string }[
     .sort((a, b) => b.count - a.count);
 })();
 
-export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteItems, batches = [], inlineRun = null, onUndoBatch, onViewReport, onBackToAlerts, onGenReview, onOpenItems, itemsModalOpen, onCloseItems, onLogAction, onDismiss, isResolved, onUndoExecute, onOpenAskJiva, onFilterCategory, onBack }: Props) {
+export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteItems, batches = [], inlineRun = null, onUndoBatch, onViewReport, onBackToAlerts, onGenReview, onOpenItems, itemsModalOpen, onCloseItems, onLogAction, onDismiss, isResolved, onUndoExecute, onAskAan, onFilterCategory, onBack }: Props) {
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [detailMenu, setDetailMenu] = useState<'assign' | 'share' | null>(null);
   const [thumb, setThumb] = useState<'up' | 'down' | null>(null);
@@ -148,7 +150,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
 
   // Ask Aan and the approval gate don't act on items, so they skip the item picker.
   const handleExecute = () => {
-    if (pickedOption?.isOther) { onOpenAskJiva?.(); return; }
+    if (pickedOption?.isOther) { onAskAan?.(); return; }
     if (pickedOption?.isMeetingAsk) { setActionPickerOpen(true); return; }
     if (!pickedOption || pending.length === 0) return;
     setPicker(pickedOption);
@@ -308,7 +310,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 90px 90px', padding: '11px 0', font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>
             <div>Net profit · 7d</div><div style={{ textAlign: 'right' }}>$12,180</div><div style={{ textAlign: 'right' }}>$19,420</div><div style={{ textAlign: 'right', color: 'hsl(var(--success))', fontWeight: 600 }}>+$7,240</div>
           </div>
-          <span onClick={onBackToAlerts} className={motion.btnSecondary} style={{ display: 'inline-block', marginTop: 18, padding: '10px 16px', borderRadius: 7, border: '1px solid hsl(var(--border))', font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>Back to alerts</span>
+          <BackButton onClick={onBackToAlerts} className="mt-[18px]">Back to alerts</BackButton>
         </div>
       </div>
     );
@@ -338,7 +340,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
           <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginTop: 16 }}>
             <span onClick={runScoped} className={motion.btnPrimary} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Inter,sans-serif', cursor: 'pointer' }}>Approve and publish</span>
             <span style={{ font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>Applies to {(scope ?? pendingKeys).length} of {sel.itemsCount} items</span>
-            <span onClick={onBackToAlerts} className={motion.btnSecondary} style={{ padding: '10px 16px', borderRadius: 7, border: '1px solid hsl(var(--border))', font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>Cancel</span>
+            <Button variant="text" size="sm" onClick={onBackToAlerts}>Cancel</Button>
           </div>
         </div>
       </div>
@@ -539,7 +541,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
               <textarea placeholder="What was off about this recommendation?" className={motion.focusRing} style={{ width: '100%', marginTop: 11, padding: '9px 11px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '400 12px/1.5 Inter,sans-serif', color: 'hsl(var(--text-body))', resize: 'vertical' as const, minHeight: 64, outline: 'none' }} />
               <div style={{ display: 'flex', gap: 8, marginTop: 11 }}>
                 <span onClick={() => setFeedbackOpen(false)} className={motion.btnPrimary} style={{ padding: '9px 15px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Inter,sans-serif', cursor: 'pointer' }}>Send</span>
-                <span onClick={() => setFeedbackOpen(false)} className={motion.btnSecondary} style={{ padding: '9px 15px', borderRadius: 7, border: '1px solid hsl(var(--border))', font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>Cancel</span>
+                <Button variant="text" size="sm" onClick={() => setFeedbackOpen(false)}>Cancel</Button>
               </div>
             </div>
           )}

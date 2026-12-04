@@ -8,6 +8,8 @@ import {
 import { StructureMap, groupCampaigns } from './structure-map';
 import PerformanceEnhancer from './structure-splits';
 import { Panel } from '../ccd-design';
+import { AskAanButton } from '@/components/aan/AskAanButton';
+import { Button } from '@/components/ui/button';
 import {
   BAD, BORDER, BRAND, BRAND_TINT, CheckIcon, FONT, HAIR, InfoIcon, Radio, SparkleGlyph, StepHeading,
   SURFACE_MUTED, TextButton, TEXT_FAINT, TEXT_MUTED, TEXT_PRIMARY, WARN, WarningIcon,
@@ -258,10 +260,10 @@ function StructureCard({ view, onView, title, empty, legend, graphic, written, c
   );
 }
 
-export default function StepStructure({ draft, selectedProducts, campaignLimit, jivaOpen, onChange, onJivaChange }: {
+export default function StepStructure({ draft, selectedProducts, campaignLimit, onChange, onAskAan }: {
   draft: CcDraft; selectedProducts: CcProduct[]; campaignLimit: number; onChange: (patch: Partial<CcDraft>) => void;
-  jivaOpen: boolean;
-  onJivaChange: (open: boolean) => void;
+  /** Opens the Aan side panel, which proposes a custom structure onto this step. */
+  onAskAan: () => void;
 }) {
   const [viewId, setViewId] = useState<StructureId | null>(null);
   const [whyFor, setWhyFor] = useState<StructureId | null>(null);
@@ -362,7 +364,7 @@ export default function StepStructure({ draft, selectedProducts, campaignLimit, 
                 {catalog.map((s) => {
                   const locked = s.id === 'custom' && customLocked(draft.marketplace);
                   const on = draft.structureId === s.id;
-                  const pick = () => { if (locked) return; setViewId(s.id); setView('graphic'); onJivaChange(false); selectStructure(s.id); };
+                  const pick = () => { if (locked) return; setViewId(s.id); setView('graphic'); selectStructure(s.id); };
                   return (
                     <div
                       key={s.id} role="radio" aria-checked={on} aria-disabled={locked} tabIndex={locked ? -1 : 0} title={STRUCTURE_TIPS[s.id]}
@@ -408,8 +410,8 @@ export default function StepStructure({ draft, selectedProducts, campaignLimit, 
                   if (locked) return;
                   setViewId(s.id);
                   setView('graphic');
-                  if (isCustom) { onJivaChange(true); return; }
-                  onJivaChange(false);
+                  if (isCustom) { onAskAan(); return; }
+                 
                   // Unavailable structures stay viewable (with an explanation) but are never committed.
                   if (!disabled) selectStructure(s.id);
                 }}
@@ -432,7 +434,7 @@ export default function StepStructure({ draft, selectedProducts, campaignLimit, 
             <div className="ccd-structure-compare-row">
               <button
                 type="button" className={`ccd-structure-compare-link${view === 'compare' ? ' is-active' : ''}`} aria-pressed={view === 'compare'}
-                onClick={() => { setView('compare'); onJivaChange(false); }}
+                onClick={() => { setView('compare'); }}
               >Compare structures</button>
             </div>
           )}
@@ -472,8 +474,8 @@ export default function StepStructure({ draft, selectedProducts, campaignLimit, 
               total={activeCounts.totalCampaigns}
               available={campaignLimit}
               alternatives={alternatives}
-              onPick={(id) => { setViewId(id); setWhyFor(null); onJivaChange(false); selectStructure(id); }}
-              onJiva={() => { setViewId('custom'); setWhyFor(null); onJivaChange(true); }}
+              onPick={(id) => { setViewId(id); setWhyFor(null); selectStructure(id); }}
+              onJiva={() => { setViewId('custom'); setWhyFor(null); onAskAan(); }}
             />
           )}
           </>
@@ -491,12 +493,14 @@ export default function StepStructure({ draft, selectedProducts, campaignLimit, 
                 compare={<CompareTable activeId={activeId} estimateFor={(id) => countsFor(id).totalCampaigns} limit={campaignLimit} catalog={catalog} mode={mode} />}
               />
               <div style={{ marginTop: 18 }}>
-                <button
-                  type="button" className="ccd-btn ccd-primary" onClick={() => onJivaChange(true)} disabled={jivaOpen}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 18px', borderRadius: 8, border: 'none', background: jivaOpen ? 'hsl(var(--primary) / 0.14)' : BRAND, color: jivaOpen ? 'hsl(var(--primary) / 0.32)' : 'hsl(var(--card))', font: `600 13px/1 ${FONT}`, cursor: jivaOpen ? 'not-allowed' : 'pointer' }}
-                >
-                  <SparkleGlyph size={12} color={jivaOpen ? 'hsl(var(--primary) / 0.32)' : 'hsl(var(--card))'} /> Ask Aan
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                  <AskAanButton onClick={onAskAan} />
+                  {draft.customCampaigns && (draft.structureId === 'custom' ? (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, font: `600 12px/1 ${FONT}`, color: 'hsl(var(--success))' }}><CheckIcon size={12} color="hsl(var(--success))" /> Applied</span>
+                  ) : (
+                    <Button size="sm" onClick={() => onChange({ structureId: 'custom' })}>Accept structure</Button>
+                  ))}
+                </div>
               </div>
             </>
           ) : (

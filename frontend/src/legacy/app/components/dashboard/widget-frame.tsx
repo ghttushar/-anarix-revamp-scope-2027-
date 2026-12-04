@@ -1,5 +1,6 @@
 import { CopySimpleIcon, DotsSixVerticalIcon, DotsThreeIcon, TrashIcon } from '@phosphor-icons/react';
 import { useRef, useState } from 'react';
+import { HoldButton } from '@/components/motion/HoldButton';
 import { Floating, MiniSelect } from './controls';
 import type { WidgetConfig, WidgetInstance } from './dashboard.types';
 import { WIDGETS } from './widget-registry';
@@ -60,7 +61,7 @@ export default function WidgetFrame({ widget, onConfig, onRemove, onDuplicate, f
         <Floating anchor={moreRef.current} onClose={() => setMenu(false)} label={`${def.title} options`} align="end" width={180}>
           <ul role="menu" className={styles.menuList}>
             <li><button type="button" role="menuitem" className={styles.menuItem} onClick={() => { setMenu(false); onDuplicate?.(); }}><CopySimpleIcon size={15} /><span>Duplicate</span></button></li>
-            <li><button type="button" role="menuitem" className={`${styles.menuItem} ${styles.menuDanger}`} onClick={() => { setMenu(false); onRemove?.(); }}><TrashIcon size={15} /><span>Remove</span></button></li>
+            <li role="none" className="px-1 pb-1"><HoldButton size="xs" className="w-full" hint="Hold to remove this nugget" aria-label={`Hold to remove ${def.title}`} onConfirm={() => { setMenu(false); onRemove?.(); }}><TrashIcon size={14} />Remove</HoldButton></li>
           </ul>
         </Floating>
       )}

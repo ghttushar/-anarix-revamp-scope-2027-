@@ -2,11 +2,11 @@ import { mockRequest } from "@/lib/mockApi";
 import { useState, useEffect, useRef, ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  AnxCalendar as CalendarIcon, AnxChevronRight as ChevronRight, AnxRun as Play, AnxBell as Bell, AnxInsights as Lightbulb,
+  AnxChevronRight as ChevronRight, AnxRun as Play, AnxBell as Bell, AnxInsights as Lightbulb,
   AnxRefresh as RefreshCw,
 } from "@/components/icons";
 import { AanGlyph } from "@/components/aan/AanGlyph";
-import { format, subDays, startOfWeek, endOfWeek, subWeeks, startOfMonth, endOfMonth, subMonths, startOfQuarter, endOfQuarter, subQuarters } from "date-fns";
+import { format } from "date-fns";
 
 import { cn } from "@/lib/utils";
 import { MorphButton } from "@/components/motion/MorphButton";
@@ -16,26 +16,17 @@ import { useMarketplace } from "@/contexts/MarketplaceContext";
 import { useAccounts } from "@/contexts/AccountContext";
 import { MarketplaceMark } from "@/components/layout/MarketplaceMark";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useAan } from "@/components/aan";
 import { useInsights } from "@/components/insights";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
 import amazonLogo from "@/assets/amazon-logo.png";
 import walmartLogo from "@/assets/walmart-logo.png";
 import { useAanEvents } from "@/components/aan/autonomous/AanEventsContext";
-import { BarChip, BarChipTrigger, BarDivider, BarIconButton, type BarChipProps, BarSearch } from "@/components/bars";
-import { DateRangePanel, formatRange } from "@/components/kit/DatePicker";
-
-interface DatePreset {
-  label: string;
-  getRange: () => { from: Date; to: Date };
-}
-
-const today = () => new Date();
+import { BarChip, BarDivider, BarIconButton, type BarChipProps, BarSearch } from "@/components/bars";
+import { DateRangePicker } from "@/components/kit/DatePicker";
 
 // Date presets live in kit/DatePicker (DATE_PRESETS).
 
@@ -142,18 +133,6 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
   const navigate = useNavigate();
   const islandOff = !effects.floatingIsland;
 
-  const [draftRange, setDraftRange] = useState<{ from: Date; to: Date }>(dateRange);
-  const [datePopoverOpen, setDatePopoverOpen] = useState(false);
-
-  useEffect(() => {
-    if (datePopoverOpen) setDraftRange(dateRange);
-  }, [datePopoverOpen]);
-
-  const handleApplyDateRange = () => {
-    setDateRange(draftRange);
-    setDatePopoverOpen(false);
-  };
-
   const marketplaceLogo = MARKETPLACE_LOGOS[marketplace];
   const marketplaceColor = MARKETPLACE_COLORS[marketplace];
   const accountName = currentAccount?.merchantName || "No Account";
@@ -208,6 +187,8 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
       className={cn(
         "sticky top-0 z-30 flex min-h-12 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border bg-card px-2 py-2",
         "transition-[box-shadow,border-color,background-color,top] duration-press ease-ui",
+        // level pages: lift the bar so the rule under the breadcrumb lines up with the rule under the sidebar logo
+        breadcrumbs && breadcrumbs.length > 1 && "pt-1",
         // pinned over scrolling content it lifts off the page: inset, a clear edge and a real shadow, so it never
         // reads as part of the card sliding under it
         stuck
@@ -218,7 +199,7 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
       {/* Level pages: where you are, as a small caption line above the controls (basis-full = its own line). */}
       {breadcrumbs && breadcrumbs.length > 1 && (
         <>
-          <nav aria-label="Breadcrumb" className="flex min-w-0 basis-full items-center gap-0.5 px-1 text-2xs leading-none">
+          <nav aria-label="Breadcrumb" className="flex min-w-0 basis-full items-center gap-0.5 px-1 text-2xs leading-normal">
             {breadcrumbs.map((c, i) => {
               const last = i === breadcrumbs.length - 1;
               return (
@@ -233,6 +214,10 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
               );
             })}
           </nav>
+          {/* A full-width rule in the page background colour, edge to edge across the bar, between where you are and the options. */}
+          <div aria-hidden className="-mx-2 -mt-[2px] basis-[calc(100%+1rem)]" data-bar-crumb-rule>
+            <div className="h-[3px] w-full bg-background" />
+          </div>
         </>
       )}
 
@@ -241,38 +226,23 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
         {search && !searchSlot && <BarSearch value={search.value} onChange={search.onChange} placeholder={search.placeholder} />}
         {searchSlot}
+        {/* The page's options, joined into one segmented control (date first, tinted). */}
+        <div data-bar-seg>
         {showDateRange && (
-          <Popover open={datePopoverOpen} onOpenChange={setDatePopoverOpen}>
-            <PopoverTrigger asChild>
-              <BarChipTrigger
-                icon={<CalendarIcon />}
-                value={formatRange(dateRange)}
-                aria-label="Date range"
-              />
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start" side="bottom">
-              {/* the compact range picker (kit/DatePicker): presets, one month, Apply */}
-              <DateRangePanel
-                value={dateRange}
-                onCancel={() => setDatePopoverOpen(false)}
-                onApply={(r) => {
-                  setDraftRange(r);
-                  setDateRange(r);
-                  setDatePopoverOpen(false);
-                }}
-              />
-            </PopoverContent>
-          </Popover>
+          <DateRangePicker value={dateRange} onChange={setDateRange} />
         )}
-        {showAdType && <BarChip label="Ad type" value={adType} options={AD_TYPE_OPTIONS} onChange={(v) => setAdType(v as typeof adType)} />}
         {showFrequency && <BarChip label="Frequency" value={frequency} options={FREQUENCY_OPTIONS} onChange={(v) => setFrequency(v as typeof frequency)} />}
-        {filters?.map(({ key, ...f }) => <BarChip key={key} {...(f as BarChipProps<string>)} />)}
+        {filters?.filter((f) => f.key !== "adType").map(({ key, ...f }) => <BarChip key={key} {...(f as BarChipProps<string>)} />)}
+        </div>
         {children}
         {/* (showRunButton / onRun are accepted but no longer draw a button: the user removed Run everywhere.) */}
       </div>
 
       {/* Fixed zone: account and sync, then (island off) the utilities. */}
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1.5">
+        {/* Ad type sits on its own, just left of the store switcher. */}
+        {showAdType && <BarChip label="Ad type" value={adType} options={AD_TYPE_OPTIONS} onChange={(v) => setAdType(v as typeof adType)} />}
+        {filters?.filter((f) => f.key === "adType").map(({ key, ...f }) => <BarChip key={key} {...(f as BarChipProps<string>)} />)}
         {/* The store switcher: stores (sub-accounts) of the account picked in the left nav's marketplace menu. */}
         <DropdownMenu>
           <Tooltip>
@@ -298,12 +268,11 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
             {stores.map((st) => (
               <DropdownMenuItem key={st.id} onSelect={() => setCurrentStore(st.id)} className="gap-2 text-xs">
                 <MarketplaceMark marketplace={marketplace} size={13} />
-                <span className="min-w-0 flex-1 truncate">{st.name}</span>
+                <span className={cn("min-w-0 flex-1 truncate", currentStore?.id === st.id && "font-medium text-primary")}>{st.name}</span>
                 {st.status !== "connected" && (
                   <span className="text-2xs text-muted-foreground">{st.status === "syncing" ? "Syncing…" : "Needs attention"}</span>
                 )}
                 <span className="text-2xs text-muted-foreground">{st.region}</span>
-                <span className="flex w-3.5 justify-center text-primary">{currentStore?.id === st.id && <Check className="h-3.5 w-3.5" />}</span>
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />

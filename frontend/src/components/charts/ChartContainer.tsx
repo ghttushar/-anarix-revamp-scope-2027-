@@ -16,6 +16,8 @@ interface ChartContainerProps {
   subtitle?: string;
   metrics?: ChartMetric[];
   onMetricToggle?: (key: string) => void;
+  /** Hide the "Metrics n/m" picker in the chart bar (the metrics still draw and stay in the legend). */
+  hideMetricPicker?: boolean;
   chartType: ChartType;
   onChartTypeChange: (type: ChartType) => void;
   availableChartTypes?: ChartType[];
@@ -39,6 +41,7 @@ export function ChartContainer({
   subtitle,
   metrics,
   onMetricToggle,
+  hideMetricPicker = false,
   chartType,
   onChartTypeChange,
   availableChartTypes = ["line", "bar", "area"],
@@ -54,7 +57,7 @@ export function ChartContainer({
   const controls = (
     <>
       {extraControls}
-      {metrics && metrics.length > 0 && onMetricToggle && (
+      {!hideMetricPicker && metrics && metrics.length > 0 && onMetricToggle && (
         <BarChip
           multiple
           label="Metrics"

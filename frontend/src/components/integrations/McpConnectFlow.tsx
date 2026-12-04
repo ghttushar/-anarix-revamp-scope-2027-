@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { BackButton } from "@/components/kit/BackButton";
 import { BarChart3, Check, CheckCircle2, ChevronDown, Copy, KeyRound, Lightbulb, Loader2, Lock, Sparkles, TrendingUp } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -314,9 +315,11 @@ export function McpConnectFlow({ open, onOpenChange }: Props) {
         </ScrollArea>
 
         <div className="border-t border-border p-4 flex items-center justify-between gap-3">
-          <Button variant="outline" onClick={step === 0 ? () => close(false) : () => setStep((s) => s - 1)} disabled={verifying}>
-            {step === 0 ? "Cancel" : "Back"}
-          </Button>
+          {step === 0 ? (
+            <Button variant="text" onClick={() => close(false)} disabled={verifying}>Cancel</Button>
+          ) : (
+            <BackButton size="default" onClick={() => setStep((s) => s - 1)} disabled={verifying} />
+          )}
           <Button onClick={last ? finish : () => setStep((s) => s + 1)} disabled={verifying || success}>
             {verifying && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
             {verifying ? "Verifying…" : last ? "Done" : "Next"}

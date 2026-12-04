@@ -1,4 +1,5 @@
 import { Plus, X } from "lucide-react";
+import { HoldButton } from "@/components/motion/HoldButton";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -138,9 +139,9 @@ function IfEditor({ draft, onChange }: EditorProps) {
             {c.operator === "between" && (
               <ScrubInput value={c.maxValue} onChange={(v) => update(i, { maxValue: v })} step={stepFor(c.metric)} min={0} placeholder="to" aria-label="Upper threshold" className="w-[84px]" />
             )}
-            <button type="button" aria-label="Remove condition" onClick={() => onChange({ ...draft, conditions: draft.conditions.filter((x) => x.id !== c.id) })} className="rounded p-1 text-muted-foreground hover:bg-hover hover:text-foreground">
+            <HoldButton variant="icon" aria-label="Hold to remove this condition" onConfirm={() => onChange({ ...draft, conditions: draft.conditions.filter((x) => x.id !== c.id) })}>
               <X className="h-3.5 w-3.5" />
-            </button>
+            </HoldButton>
           </div>
         ))}
         <Button
@@ -201,9 +202,9 @@ function ThenEditor({ draft, onChange }: EditorProps) {
                 )}
               </>
             )}
-            <button type="button" aria-label="Remove action" onClick={() => onChange({ ...draft, actions: draft.actions.filter((x) => x.id !== a.id) })} className="rounded p-1 text-muted-foreground hover:bg-hover hover:text-foreground">
+            <HoldButton variant="icon" aria-label="Hold to remove this action" onConfirm={() => onChange({ ...draft, actions: draft.actions.filter((x) => x.id !== a.id) })}>
               <X className="h-3.5 w-3.5" />
-            </button>
+            </HoldButton>
           </div>
         );
       })}

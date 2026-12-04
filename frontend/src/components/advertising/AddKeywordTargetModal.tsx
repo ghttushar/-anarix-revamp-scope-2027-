@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { HoldButton } from "@/components/motion/HoldButton";
 import {
   Dialog,
   DialogContent,
@@ -185,10 +186,10 @@ export function AddKeywordTargetModal({ isOpen, onClose, onAdd }: AddKeywordTarg
         </div>
 
         <DialogFooter>
-          <Button variant="outline" size="sm" onClick={onClose}>Cancel</Button>
-          <Button size="sm" onClick={handleAdd} disabled={!hasValid}>
+          <Button variant="text" size="sm" onClick={onClose}>Cancel</Button>
+          <HoldButton tone="primary" size="sm" onConfirm={handleAdd} disabled={!hasValid}>
             Save
-          </Button>
+          </HoldButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

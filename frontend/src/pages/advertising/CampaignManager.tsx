@@ -25,7 +25,7 @@ import { CreateCampaignPanel } from "@/components/panels/CreateCampaignPanel";
 import { mockCampaigns, mockChartData, mockKPIData } from "@/data/mockCampaigns";
 import { useMarketplace } from "@/contexts/MarketplaceContext";
 import { useFilter } from "@/contexts/FilterContext";
-import { Campaign } from "@/types/campaign";
+import { Campaign, type MetricKey } from "@/types/campaign";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Check, Plus } from "lucide-react";
@@ -177,6 +177,18 @@ const METRIC_FIGURES: Record<string, { value: number; previousValue: number }> =
   CTR: { value: 1.48, previousValue: 1.54 },
   CPC: { value: 0.46, previousValue: 0.43 },
 };
+/** KPI label → chart series. Every metric a KPI card can show has a line in the chart. */
+const KPI_CHART_KEY: Record<string, MetricKey> = {
+  "Ad Spend": "adSpend", "Ad Sales": "adSales", "Ad Units": "units", "Ad Orders": "orders",
+  ROAS: "roas", Impressions: "impressions", Clicks: "clicks", CTR: "ctr", CPC: "cpc", ACOS: "acos",
+};
+/** The daily series, with orders and units filled in (mock: derived from clicks) so those KPIs chart too. */
+const KPI_CHART_DATA = mockChartData.map((p) => ({
+  ...p,
+  orders: p.orders ?? Math.round((p.clicks ?? 0) * 0.11),
+  units: p.units ?? Math.round((p.clicks ?? 0) * 0.125),
+}));
+
 const PICKER_METRICS = AVAILABLE_METRICS.map((m) => ({
   ...m,
   value: METRIC_FIGURES[m.label]?.value,
@@ -353,31 +365,17 @@ function CampaignManagerInner() {
           {/* The table views sit right under the page bar, above the KPIs and chart they drive. */}
           <UnderlineTabs tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as TabValue)} />
 
-          <InlineKPIStrip items={kpiItems} availableMetrics={PICKER_METRICS} onMetricChange={handleKPISwap} />
-          <PerformanceChart
-            data={mockChartData}
-            showImpact={showImpact}
-            onShowImpactChange={setShowImpact}
-            selectedMetrics={(() => {
-              const labelToKey: Record<string, string> = {
-                "Ad Spend": "adSpend", "Ad Sales": "adSales", "Ad Units": "clicks", "Ad Orders": "clicks",
-                "ROAS": "roas", "Impressions": "impressions", "Clicks": "clicks",
-                "CTR": "ctr", "CPC": "cpc", "ACOS": "acos",
-              };
-              return selectedKPIs.slice(0, 4).map((l) => labelToKey[l] || "adSpend") as any;
-            })()}
-            onSelectedMetricsChange={(next) => {
-              const keyToLabel: Record<string, string> = {
-                adSpend: "Ad Spend", adSales: "Ad Sales", roas: "ROAS",
-                impressions: "Impressions", clicks: "Clicks", ctr: "CTR", cpc: "CPC", acos: "ACOS",
-              };
-              // The chart's lines lead the cards, but the strip keeps its five cards: the rest fill in from before.
-              setSelectedKPIs((prev) => {
-                const lead = Array.from(new Set(next.map((k) => keyToLabel[k] || k)));
-                return [...lead, ...prev.filter((l) => !lead.includes(l))].slice(0, Math.max(5, lead.length));
-              });
-            }}
-          />
+          {/* KPIs and chart are one card: whatever metric a KPI shows is drawn in the chart below it. */}
+          <div data-kpi-chart className="overflow-hidden rounded-lg border border-border bg-card">
+            <InlineKPIStrip items={kpiItems} availableMetrics={PICKER_METRICS} onMetricChange={handleKPISwap} />
+            <PerformanceChart
+              data={KPI_CHART_DATA}
+              showImpact={showImpact}
+              onShowImpactChange={setShowImpact}
+              selectedMetrics={selectedKPIs.map((l) => KPI_CHART_KEY[l]).filter((k): k is MetricKey => !!k)}
+              className="rounded-none border-0 border-t"
+            />
+          </div>
 
           <DataTableToolbar
             searchValue={searchQuery}
@@ -413,7 +411,7 @@ function CampaignManagerInner() {
               <CampaignBulkActions selectedIds={Array.from(selectedIds)} onBulkUpdate={handleBulkUpdate} />
             ) : undefined}
             primaryAction={viewMode === "edit"
-              ? { label: "Save changes", icon: Check, write: true, onClick: saveEdits, morph: { working: "Saving", done: "Saved", onDone: () => setViewMode("view") } }
+              ? { label: "Save changes", icon: Check, write: true, onClick: saveEdits, hold: { onDone: () => setViewMode("view") } }
               : { label: "Create campaign", write: true, onClick: () => navigate("/advertising/campaign-creator") }}
           />
 

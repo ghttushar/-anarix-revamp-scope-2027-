@@ -1,4 +1,5 @@
 import { useState, useMemo, ReactNode } from "react";
+import { HoldButton } from "@/components/motion/HoldButton";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { SearchField } from "@/components/bars";
@@ -162,16 +163,11 @@ export function TagPopover({
                     >
                       <Pencil className="h-3 w-3 text-muted-foreground" />
                     </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        deleteTag(tag);
-                      }}
-                      className="p-0.5 rounded opacity-0 group-hover:opacity-100 hover:bg-destructive/10 cursor-pointer transition-opacity"
-                      title="Delete tag"
-                    >
-                      <Trash2 className="h-3 w-3 text-destructive" />
-                    </button>
+                    <span className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
+                      <HoldButton variant="icon" className="h-5 w-5" hint="Hold to delete tag" aria-label={`Hold to delete tag ${tag}`} onConfirm={() => deleteTag(tag)}>
+                        <Trash2 className="h-3 w-3" />
+                      </HoldButton>
+                    </span>
                   </>
                 )}
               </div>

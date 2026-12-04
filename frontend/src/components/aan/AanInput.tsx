@@ -104,7 +104,7 @@ function formatFileSize(bytes: number): string {
 
 /** compact: the narrow side panel (nav width). */
 export function AanInput({ compact = false }: { compact?: boolean } = {}) {
-  const { addMessage, setGenerationState, messages, selectedModel, setSelectedModel, pendingPrompt, setPendingPrompt, isGenerating, generationType, setInputFocused, setReplyPhase } = useAan();
+  const { addMessage, setGenerationState, messages, selectedModel, setSelectedModel, pendingPrompt, setPendingPrompt, pendingAutoSend, getResponder, isGenerating, generationType, setInputFocused, setReplyPhase } = useAan();
   const { fireScenario } = useAanEvents();
   const { setDataPanel } = useActivePanel();
   const { registerAnchor } = useAanPresence();
@@ -154,13 +154,17 @@ export function AanInput({ compact = false }: { compact?: boolean } = {}) {
     };
   }, [messages, isLoading]);
 
-  // Consume pending prompt from Insights or Ask Aan tooltip
+  // Consume pending prompt from openAan / Insights / Ask Aan tooltip: seed the input, or send it with autoSend.
   useEffect(() => {
     if (pendingPrompt) {
-      setInput(pendingPrompt);
+      const prompt = pendingPrompt;
+      const send = pendingAutoSend;
       setPendingPrompt(null);
+      if (send) void handleSend(prompt);
+      else setInput(prompt);
     }
-  }, [pendingPrompt, setPendingPrompt]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingPrompt]);
   /** Every mock reply is staged: Aan thinks (searching orb) for 2s, works (solving orb) for 2s, then answers.
    *  Resolves false when Stop interrupted it, so the caller drops the reply. */
   const prepareReply = async () => {
@@ -188,10 +192,11 @@ export function AanInput({ compact = false }: { compact?: boolean } = {}) {
     addMessage("Generation stopped.", "assistant");
   };
 
-  const handleSend = async () => {
-    if (!input.trim() || isLoading) return;
-    const userMessage = input.trim();
-    setInput("");
+  const handleSend = async (override?: string) => {
+    const raw = typeof override === "string" ? override : input;
+    if (!raw.trim() || isLoading) return;
+    const userMessage = raw.trim();
+    if (typeof override !== "string") setInput("");
     setShowSuggestion(false);
     setSuggestionVisible(false);
     setAttachedFiles([]);
@@ -199,6 +204,19 @@ export function AanInput({ compact = false }: { compact?: boolean } = {}) {
 
     // Aan thinks, then works, before any reply (Stop cancels it).
     if (!(await prepareReply())) return;
+
+    // A mounted page (alert, meeting, task, rule canvas, campaign creator…) answers in its own voice.
+    const responder = getResponder();
+    if (responder) {
+      try {
+        const out = await responder(userMessage);
+        const text = typeof out === "string" ? out : out.text;
+        if (text) addMessage(text, "assistant");
+      } catch {
+        addMessage("Something went wrong preparing that. Try again?", "assistant");
+      }
+      return;
+    }
 
     // Trigger console keywords: "trigger <scenario-id>" fires an autonomous scenario
     const triggerMatch = userMessage.match(/^\s*trigger\s+([\w-]+)\s*$/i);
@@ -411,7 +429,7 @@ export function AanInput({ compact = false }: { compact?: boolean } = {}) {
                   <Square className="h-3.5 w-3.5" />
                 </Button>
               ) : (
-                <Button size="icon" onClick={handleSend} disabled={!input.trim()} className="h-8 w-8 rounded-lg bg-gradient-to-r from-primary to-accent hover:opacity-90 disabled:opacity-30">
+                <Button size="icon" onClick={() => handleSend()} disabled={!input.trim()} className="h-8 w-8 rounded-lg bg-gradient-to-r from-primary to-accent hover:opacity-90 disabled:opacity-30">
                   <Send className="h-3.5 w-3.5" />
                 </Button>
               )}

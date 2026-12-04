@@ -11,7 +11,8 @@ import { formatAlertValue, explainAlertValue } from '../alerts/format-money';
 import { getDisplayItems } from '../alerts/items-util';
 import { ValueInfoIcon } from '../alerts/value-info-icon';
 import { ItemsModal } from '../alerts/items-modal';
-import { DueDatePopover } from '../common/due-date-popover';
+import { DueDateField } from '../common/due-date-popover';
+import { AskAanButton } from '@/components/aan/AskAanButton';
 import DiamondMascot from '@legacy/app/components/common/diamond-mascot/diamond-mascot';
 import { StatusCircleIcon, STATUS_LABEL, PRIORITY_COLOR, OriginGlyph } from './work-station-icons';
 import { StatusTag } from '../common/status-tag';
@@ -57,8 +58,8 @@ interface Props {
   onSetDescription: (description: string) => void;
   onOpenAlert?: (id: string) => void;
   onOpenMeeting?: (id: string) => void;
-  onOpenJiva: () => void;
-  jivaOpen: boolean;
+  /** Opens the Aan side panel about this task ("Complete with Aan", or the linked alert's Ask Aan option). */
+  onAskAan: () => void;
   /** Pings the assignee on a delegated task — the footer's "Remind" button. Only rendered when the task is delegated. */
   onRemind?: () => void;
   /** Forces the Context section expanded on mount — for the design-handoff preview, not used by the real app. */
@@ -90,9 +91,9 @@ interface Props {
 }
 
 export function WorkStationDetailPanel({
-  task, onClose, onReassign, onSetStatus, onSetPriority, onSetDue, onSetText, onSetDescription, onOpenAlert, onOpenMeeting, onOpenJiva, jivaOpen, onRemind,
+  task, onClose, onReassign, onSetStatus, onSetPriority, onSetDue, onSetText, onSetDescription, onOpenAlert, onOpenMeeting, onAskAan, onRemind,
   initialContextOpen = false, initialActivityOpen = false, initialAssignMenuOpen = false, initialStatusMenuOpen = false,
-  initialPriorityMenuOpen = false, initialDueMenuOpen = false, initialCommentComposerOpen = false,
+  initialPriorityMenuOpen = false, initialCommentComposerOpen = false,
   initialShareOpen = false, initialEditing, initialAlertState, initialAlertToast, initialItemsModalOpen = false, initialCommentDraft,
 }: Props) {
   const [assignMenuOpen, setAssignMenuOpen] = useState(initialAssignMenuOpen);
@@ -100,7 +101,6 @@ export function WorkStationDetailPanel({
   const [priorityMenuOpen, setPriorityMenuOpen] = useState(initialPriorityMenuOpen);
   const [contextOpen, setContextOpen] = useState(initialContextOpen);
   const [activityOpen, setActivityOpen] = useState(initialActivityOpen);
-  const [dueMenuOpen, setDueMenuOpen] = useState(initialDueMenuOpen);
   const [editingTitle, setEditingTitle] = useState(initialEditing === 'title');
   const [titleDraft, setTitleDraft] = useState(task.text);
   const [editingDescription, setEditingDescription] = useState(initialEditing === 'description');
@@ -145,6 +145,7 @@ export function WorkStationDetailPanel({
   }
 
   function handleExecuteAlert() {
+    if (linkedAlert?.options.find((o) => o.id === optId)?.isOther) { onAskAan(); return; }
     if (alertExecuted) return;
     setAlertExecuted(true);
     flashAlertToast(`Logged: ${linkedAlert?.options.find((o) => o.id === optId)?.label ?? 'action'}`);
@@ -251,13 +252,7 @@ export function WorkStationDetailPanel({
 
           <div>
             <div style={{ font: '600 9.5px/1 Inter,sans-serif', letterSpacing: '0.07em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', marginBottom: 8 }}>Due</div>
-            <span onClick={() => setDueMenuOpen((v) => !v)} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, font: '600 12.5px/1 Inter,sans-serif', color: task.overdue ? 'hsl(var(--destructive))' : (task.dueColor || 'hsl(var(--text-body))'), cursor: 'pointer', padding: '5px 9px', border: '1px solid hsl(var(--border))', borderRadius: 7, background: 'hsl(var(--card))', position: 'relative' }}>
-              {task.due}
-              <ChevronDownIcon size={8} color="hsl(var(--text-faint))" />
-              {dueMenuOpen && (
-                <DueDatePopover value={task.due} onSelect={(d) => { onSetDue(d); setDueMenuOpen(false); }} />
-              )}
-            </span>
+            <DueDateField value={task.due} onChange={onSetDue} />
           </div>
         </div>
 
@@ -550,9 +545,7 @@ export function WorkStationDetailPanel({
             <BellIcon size={13} color="#ffffff" /> Remind {task.assignee}
           </span>
         ) : (
-          <span onClick={onOpenJiva} className={`${motion.pressable} ${motion.btnPrimary}`} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '10px 14px', borderRadius: 7, font: '600 12px/1 Inter,sans-serif', color: '#ffffff', background: jivaOpen ? 'hsl(var(--primary))' : 'hsl(var(--primary))', cursor: 'pointer', flex: 'none' }}>
-            <DiamondMascot size={13} /> Complete with Aan
-          </span>
+          <AskAanButton onClick={onAskAan}>Complete with Aan</AskAanButton>
         )}
         <div style={{ display: 'flex', gap: 8, marginLeft: 'auto' }}>
           <span style={{ position: 'relative' }}>

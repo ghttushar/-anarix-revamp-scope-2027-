@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { format, startOfMonth, endOfMonth, subDays, subMonths, isSameMonth } from "date-fns";
 import { Calendar as CalendarIcon, ChevronRight, ChevronsDown, ChevronsRight, Sparkles, X } from "lucide-react";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { DatePicker } from "@/components/kit/DatePicker";
+import { BackButton } from "@/components/kit/BackButton";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { cn } from "@/lib/utils";
 import { ProfitabilitySummary, TrendDataPoint } from "@/types/profitability";
@@ -89,31 +89,6 @@ function Pair({ a, b, className }: { a: React.ReactNode; b?: React.ReactNode; cl
   );
 }
 
-function DatePick({ pick, children, hoverTone }: { pick: NonNullable<Row["pick"]>; children: React.ReactNode; hoverTone: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button type="button" onClick={(e) => e.stopPropagation()} className={cn("flex items-center gap-1.5 rounded px-1.5 py-0.5 transition-colors", hoverTone)}>
-          {children}
-        </button>
-      </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="center" onClick={(e) => e.stopPropagation()}>
-        <Calendar
-          mode="single"
-          selected={pick.date}
-          onSelect={(d) => {
-            if (d) pick.onChange(d);
-            setOpen(false);
-          }}
-          disabled={(d) => d > new Date()}
-          initialFocus
-        />
-      </PopoverContent>
-    </Popover>
-  );
-}
-
 function PeriodRow({
   row, index, selected, expanded, onSelect, onViewMore, formatCurrency,
 }: {
@@ -165,10 +140,17 @@ function PeriodRow({
           <span className={cn(selected && "pf-text")}>{row.label}</span>
         </span>
         {row.pick ? (
-          <DatePick pick={row.pick} hoverTone={hoverTone}>
-            <CalendarIcon className="h-3 w-3 opacity-80" />
-            <span className={cn("font-medium", !selected && "text-muted-foreground")}>{row.range}</span>
-          </DatePick>
+          <span className="flex justify-center" onClick={(e) => e.stopPropagation()}>
+            <DatePicker
+              value={row.pick.date}
+              onChange={(d) => d && row.pick?.onChange(d)}
+              formatValue={() => row.range}
+              disabledDays={{ after: new Date() }}
+              align="center"
+              className="h-6 w-auto font-medium"
+              aria-label={`${row.label} date`}
+            />
+          </span>
         ) : (
           <span className={cn("flex items-center gap-1.5 font-medium", !selected && "text-muted-foreground")}>
             {row.forecast ? <Sparkles className="h-3 w-3 opacity-80" /> : <CalendarIcon className="h-3 w-3 opacity-80" />}
@@ -270,9 +252,7 @@ function PeriodBreakdown({ row, onClose, formatCurrency }: { row: Row; onClose: 
   return (
     <div className="pf-rise rounded-lg border border-border bg-card overflow-hidden flex flex-col h-full min-h-[320px]">
       <div className={cn(ROW_TONE[row.key], "pf-bar flex items-center gap-2 border-b border-border px-3 h-11 shrink-0 text-foreground")}>
-        <button type="button" onClick={onClose} className="rounded p-1 hover:bg-primary/10 transition-colors" aria-label="Back to chart" title="Back to chart">
-          <ChevronsRight className="h-4 w-4" />
-        </button>
+        <BackButton size="xs" onClick={onClose}>Back to chart</BackButton>
         <img src={getCountryFlagIcon("US")} alt="" className="h-4 w-6 rounded-[2px] object-cover" />
         <span className="flex-1 min-w-0">
           <span className="block truncate text-sm font-semibold">Where every dollar went</span>

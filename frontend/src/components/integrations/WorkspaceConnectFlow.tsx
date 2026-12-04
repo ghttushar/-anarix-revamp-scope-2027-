@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { ChevronDown, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { HoldButton } from "@/components/motion/HoldButton";
 import { useIntegrations } from "@/contexts/IntegrationsContext";
 import { toast } from "@/lib/toast";
 import { WORKSPACE_APPS, WorkspaceStack, type WorkspaceApp } from "./BrandLogos";
@@ -44,19 +44,9 @@ function WorkspaceRow({ app, connected, onConnect, onDisconnect }: {
         )}
       </div>
       {connected ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" className="gap-1">
-              Manage
-              <ChevronDown className="h-3.5 w-3.5" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={onDisconnect}>
-              Disconnect
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <HoldButton size="sm" onConfirm={onDisconnect} aria-label={`Hold to disconnect ${app.name}`}>
+          Disconnect
+        </HoldButton>
       ) : (
         <Button variant="outline" size="sm" onClick={connect} disabled={busy} aria-label={`Connect ${app.name}`} className="min-w-[84px]">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Connect"}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   WORKSTATION_TASKS,
   type WorkstationTask, type TaskStatus, type TaskPriority, type AssigneeOption,
@@ -7,7 +7,6 @@ import { DEFAULT_ASSIGNEES } from '../alerts/assign-menu';
 import { PlusIcon } from '../alerts/icons';
 import { WorkStationListView, type GroupKey } from './work-station-list-view';
 import { WorkStationDetailPanel } from './work-station-detail-panel';
-import { WorkStationAskJivaPanel } from './work-station-ask-jiva-panel';
 import { WorkStationNewTaskPanel } from './work-station-new-task-panel';
 import { CollapsedPeek, PEEK_SLIVER_WIDTH } from '../common/collapsed-peek';
 import { PRIORITY_COLOR, STATUS_COLOR } from './work-station-icons';
@@ -16,6 +15,8 @@ import { ResizeHandle, useResizableColumn } from '../common/resizable-column';
 import scrollStyles from '../alerts/alerts-scroll.module.scss';
 import motion from '../alerts/motion.module.scss';
 import { SearchField } from '@/components/bars';
+import { useAan, useAanResponder } from '@/components/aan/AanContext';
+import { taskReply } from '../aan-replies';
 
 function assigneeNameFor(id: string): string {
   const a = DEFAULT_ASSIGNEES.find((d) => d.id === id);
@@ -55,20 +56,13 @@ export interface WorkStationPreview {
   alertToast?: string;
   itemsModalOpen?: boolean;
   commentDraft?: string;
-  jivaDraft?: string;
-  jivaConversation?: boolean;
-  jivaTyping?: boolean;
 }
 
 interface Props {
   onOpenAlert?: (id: string) => void;
   onOpenMeeting?: (id: string) => void;
-  /** Set by the global "Ask Aan" header button — opens (or closes) this tab's list/detail/Aan 3-column view regardless of local state, picking a task to anchor to if none is selected yet. */
-  forceJivaOpen?: boolean;
   /** Forces a task selected (docking the detail panel) on mount — for the design-handoff preview, not used by the real app. */
   initialSelectedId?: string | null;
-  /** Forces the Ask Aan panel open on mount — for the design-handoff preview, not used by the real app. */
-  initialJivaOpen?: boolean;
   /** Forces the Priority filter popover open on mount — for the design-handoff preview, not used by the real app. */
   initialPriorityFilterOpen?: boolean;
   /** Forces the New task popover open on mount — for the design-handoff preview, not used by the real app. */
@@ -88,36 +82,32 @@ interface Props {
 }
 
 export function WorkStation({
-  onOpenAlert, onOpenMeeting, forceJivaOpen = false, initialSelectedId = null, initialJivaOpen = false, initialPriorityFilterOpen = false,
+  onOpenAlert, onOpenMeeting, initialSelectedId = null, initialPriorityFilterOpen = false,
   initialCreateOpen = false, initialDetailContextOpen = false, initialDetailActivityOpen = false,
   initialDetailCommentComposerOpen = false, initialDetailFieldOpen, initialActiveGroup = 'to-me', preview,
 }: Props) {
   const [tasks, setTasks] = useState<WorkstationTask[]>(() => [...(preview?.extraTasks ?? []), ...WORKSTATION_TASKS]);
   const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);
-  const [jivaOpen, setJivaOpen] = useState(initialJivaOpen);
+  // The task the Aan side panel is answering about (set when "Complete with Aan" opens it).
+  const [aanTaskId, setAanTaskId] = useState<string | null>(null);
+  const { openAan } = useAan();
   const [readTaskIds, setReadTaskIds] = useState<Set<string>>(new Set([...(initialSelectedId ? [initialSelectedId] : []), ...(preview?.readTaskIds ?? [])]));
   const markTaskRead = (id: string | null) => {
     if (!id) return;
     setReadTaskIds((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
   };
 
-  useEffect(() => {
-    setJivaOpen(forceJivaOpen);
-    if (forceJivaOpen) {
-      setCreateOpen(false);
-      setSelectedId((cur) => {
-        const next = cur ?? tasks.find((t) => t.assignee === 'You')?.id ?? tasks[0]?.id ?? null;
-        markTaskRead(next);
-        return next;
-      });
-    }
-    // Reacts only to the global button's own toggles, not to every local task/selection change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [forceJivaOpen]);
+  useAanResponder(aanTaskId ? (text) => {
+    const t = tasks.find((x) => x.id === aanTaskId);
+    return t ? taskReply(t, text) : '';
+  } : null);
+  const askAanAboutTask = (task: WorkstationTask) => {
+    setAanTaskId(task.id);
+    openAan({ context: { page: 'Task', detail: task.text } });
+  };
   const listCol = useResizableColumn({ defaultWidth: 320, minWidth: 260, maxWidth: 480, collapseBelow: 160, collapsedWidth: PEEK_SLIVER_WIDTH, initialCollapsed: preview?.listCollapsed });
   // Narrow list: New task drops to its + icon so the search field keeps room to type in.
   const compactHeader = listCol.width < 300;
-  const jivaCol = useResizableColumn({ defaultWidth: 340, minWidth: 260, maxWidth: 480, edge: 'left' });
   const [search, setSearch] = useState(preview?.search ?? '');
   const [personFilter, setPersonFilter] = useState(preview?.personFilter ?? '');
   const [priorityFilterOpen, setPriorityFilterOpen] = useState(initialPriorityFilterOpen);
@@ -129,7 +119,7 @@ export function WorkStation({
   const [newAssigneeId, setNewAssigneeId] = useState(preview?.newTask?.assigneeId ?? 'self');
   const [newPriority, setNewPriority] = useState<'High' | 'Medium' | 'Low'>(preview?.newTask?.priority ?? 'Medium');
   const [newDue, setNewDue] = useState(preview?.newTask?.due ?? '');
-  const selectTask = (id: string) => { setSelectedId(id); setJivaOpen(false); setCreateOpen(false); markTaskRead(id); };
+  const selectTask = (id: string) => { setSelectedId(id); setCreateOpen(false); markTaskRead(id); };
 
   const setStatus = (id: string, status: TaskStatus) => setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status } : t)));
   const cycleStatus = (id: string) => setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status: NEXT_STATUS[t.status] } : t)));
@@ -283,7 +273,7 @@ export function WorkStation({
 
                 <span style={{ position: 'relative', flex: 'none' }}>
                   <span
-                    onClick={() => { setCreateOpen(true); setJivaOpen(false); setPriorityFilterOpen(false); }}
+                    onClick={() => { setCreateOpen(true); setPriorityFilterOpen(false); }}
                     className={`${motion.pressable} ${motion.btnPrimary}`}
                     title={compactHeader ? 'New task' : undefined}
                     aria-label="New task"
@@ -326,7 +316,7 @@ export function WorkStation({
             <WorkStationDetailPanel
               key={selectedTask.id}
               task={selectedTask}
-              onClose={() => { setSelectedId(null); setJivaOpen(false); }}
+              onClose={() => setSelectedId(null)}
               onReassign={(a) => reassign(selectedTask.id, a)}
               onSetStatus={(s) => setStatus(selectedTask.id, s)}
               onSetPriority={(p) => setPriority(selectedTask.id, p)}
@@ -335,8 +325,7 @@ export function WorkStation({
               onSetDescription={(d) => setDescription(selectedTask.id, d)}
               onOpenAlert={onOpenAlert}
               onOpenMeeting={onOpenMeeting}
-              onOpenJiva={() => setJivaOpen((v) => !v)}
-              jivaOpen={jivaOpen}
+              onAskAan={() => askAanAboutTask(selectedTask)}
               onRemind={() => remindAssignee(selectedTask.id)}
               initialContextOpen={initialDetailContextOpen}
               initialActivityOpen={initialDetailActivityOpen}
@@ -370,12 +359,6 @@ export function WorkStation({
           <ResizeHandle dragHandleProps={listCol.dragHandleProps} active={listCol.dragging} side="left" />
           </div>
 
-          {jivaOpen && selectedTask && !createOpen && (
-            <div style={{ position: 'relative' as const, display: 'flex', flex: `0 0 ${jivaCol.width}px`, height: '100%' }}>
-              <ResizeHandle dragHandleProps={jivaCol.dragHandleProps} active={jivaCol.dragging} side="left" />
-              <WorkStationAskJivaPanel task={selectedTask} onClose={() => setJivaOpen(false)} width={jivaCol.width} initialDraft={preview?.jivaDraft} initialConversation={preview?.jivaConversation} initialTyping={preview?.jivaTyping} />
-            </div>
-          )}
 
       {remindedName && (
         <div className={motion.toastIn} style={{ position: 'absolute', right: 20, bottom: 20, padding: '12px 16px', borderRadius: 9, background: '#23232d', color: '#ffffff', font: '500 12px/1.4 Inter,sans-serif', boxShadow: '0 12px 28px rgba(20, 22, 33, .28)', zIndex: 250, display: 'flex', alignItems: 'center', gap: 9 }}>

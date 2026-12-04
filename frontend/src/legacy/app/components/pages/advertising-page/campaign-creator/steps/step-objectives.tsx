@@ -6,6 +6,10 @@ import {
 } from '../campaign-creator.types';
 import { BORDER, Checkbox, FONT, InfoIcon, Radio, StepHeading, TEXT_PRIMARY } from '../campaign-creator-ui';
 import { Panel } from '../ccd-design';
+import { DateField } from '@/components/kit/DatePicker';
+
+/** A "yyyy-MM-dd" string as a local day, for the date fields' min dates. */
+const dayOf = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
 
 const glyph = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 const icons: Record<string, React.ReactNode> = {
@@ -155,7 +159,7 @@ function StartDateCard({ draft, onChange }: { draft: CcDraft; onChange: Patch })
   const error = draft.startDate && draft.startDate < todayIso() ? "The start date can't be in the past." : null;
   return (
     <GoalCard icon="date" title="Start Date" htmlFor="ccd-obj-start" hint="The day the new campaigns begin running." error={error}>
-      <input id="ccd-obj-start" type="date" className="ccd-input ccd-date" value={draft.startDate} min={todayIso()} onChange={(e) => onChange({ startDate: e.target.value })} aria-invalid={Boolean(error)} />
+      <DateField id="ccd-obj-start" value={draft.startDate} disabledDays={{ before: dayOf(todayIso()) }} onChange={(v) => onChange({ startDate: v })} placeholder="Pick a start date" className="h-9 w-[200px]" aria-label="Start date" />
     </GoalCard>
   );
 }
@@ -170,7 +174,11 @@ function EndDateCard({ draft, onChange, indefiniteBox }: { draft: CcDraft; onCha
       icon="date" title="End Date" htmlFor="ccd-obj-end" optional error={error}
       hint={indefiniteBox ? 'Pick the day the campaigns stop, or let them run until you stop them.' : 'Leave it empty to keep running until you stop the campaigns.'}
     >
-      <input id="ccd-obj-end" type="date" className="ccd-input ccd-date" value={draft.endDate} min={draft.startDate || todayIso()} disabled={indefinite} onChange={(e) => onChange({ endDate: e.target.value })} aria-invalid={Boolean(error)} />
+      <DateField
+        id="ccd-obj-end" value={draft.endDate} disabledDays={{ before: dayOf(draft.startDate || todayIso()) }} disabled={indefinite}
+        onChange={(v) => onChange({ endDate: v })} placeholder={indefinite ? 'Runs indefinitely' : 'No end date'} clearable
+        className="h-9 w-[200px]" aria-label="End date"
+      />
       {indefiniteBox && (
         <OptionRow
           kind="check" checked={indefinite} label="Run indefinitely"

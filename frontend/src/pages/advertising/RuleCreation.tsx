@@ -20,7 +20,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Separator } from "@/components/ui/separator";
-import { Plus, Copy, Trash2, ChevronDown, ChevronRight, Info, Home, X, Save } from "lucide-react";
+import { Plus, Copy, Trash2, ChevronDown, ChevronRight, Info, Home, X } from "lucide-react";
 import { ruleTemplates, metricOptions, operatorOptions, actionOptions, lookbackOptions, frequencyOptions, dateRangeOptions, type RuleCriteria, type RuleCondition } from "@/data/mockRules";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -187,10 +187,9 @@ export default function RuleCreation() {
             step === "builder" && !isEdit ? (
               <div className="flex items-center gap-4">
                 <StepIndicator current={1} total={2} label="Build the rule" className="w-52" />
-                <Button variant="outline" size="sm" onClick={handleSaveDraft} loading={savingDraft}>
-                  <Save className="mr-1.5 h-3.5 w-3.5" />
+                <HoldButton tone="primary" size="sm" doneLabel="Draft saved" onConfirm={handleSaveDraft}>
                   Save draft
-                </Button>
+                </HoldButton>
               </div>
             ) : undefined
           }
@@ -435,9 +434,9 @@ function CriteriaBlock({
               </>
             )}
             {criteria.conditions.length > 1 && (
-              <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => onRemoveCondition(cond.id)} aria-label="Remove condition">
+              <HoldButton variant="icon" onConfirm={() => onRemoveCondition(cond.id)} aria-label="Hold to remove this condition">
                 <X className="h-3.5 w-3.5" />
-              </Button>
+              </HoldButton>
             )}
           </div>
         ))}

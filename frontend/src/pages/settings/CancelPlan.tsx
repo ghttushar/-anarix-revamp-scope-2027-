@@ -78,7 +78,7 @@ export default function CancelPlan() {
             You'll keep access until the end of your billing period. After that, syncing and advanced analytics will pause until you re-subscribe.
           </p>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmOpen(false)}>Keep my plan</Button>
+            <Button variant="text" onClick={() => setConfirmOpen(false)}>Keep my plan</Button>
             <Button variant="destructive" onClick={handleConfirmCancel}>Cancel plan</Button>
           </DialogFooter>
         </DialogContent>

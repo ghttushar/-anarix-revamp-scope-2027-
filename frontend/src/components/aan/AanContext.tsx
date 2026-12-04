@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useMemo, ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useMemo, ReactNode } from "react";
 import { useActivePanel } from "@/contexts/ActivePanelContext";
 
 export type AanMode = "closed" | "copilot" | "split" | "workspace";
@@ -38,13 +38,35 @@ export interface Conversation {
   artifacts: AanDraft[];
 }
 
-interface AanContextInfo {
+export interface AanContextInfo {
   page: string;
+  /** The specific thing the page is about (an alert title, a task, a rule name). Shown as "Context: page · detail". */
+  detail?: string;
   dateRange?: string;
   selectedItems?: string[];
 }
 
+/** A page-supplied answerer for messages sent in the side panel (see useAanResponder). */
+export type AanResponder = (text: string) => string | { text: string } | Promise<string | { text: string }>;
+
+export interface OpenAanOptions {
+  /** Shown in the panel's context bar; giving one starts a fresh thread for that thing. */
+  context?: { page: string; detail?: string; dateRange?: string };
+  /** Seeded into the input (or sent straight away with autoSend). */
+  prompt?: string;
+  autoSend?: boolean;
+  /** Aan's opening line in the fresh thread (defaults to a short "I'm looking at … with you"). */
+  welcome?: string;
+}
+
 interface AanContextType {
+  /** The one way to open Aan from anywhere: the minimized side panel, with the page's context. */
+  openAan: (opts?: OpenAanOptions) => void;
+  /** Set by AanInput's consumer when a seeded prompt should be sent rather than just placed in the input. */
+  pendingAutoSend: boolean;
+  /** The responder the mounted page registered (null → Aan's default replies). */
+  getResponder: () => AanResponder | null;
+  registerResponder: (handler: AanResponder) => () => void;
   mode: AanMode;
   setMode: (mode: AanMode) => void;
   openCopilot: () => void;
@@ -73,7 +95,7 @@ interface AanContextType {
   currentConversation: Conversation | null;
   activeFilter: FilterType;
   setActiveFilter: (filter: FilterType) => void;
-  startNewConversation: () => void;
+  startNewConversation: (title?: string, welcome?: string) => void;
   selectConversation: (id: string) => void;
   context: AanContextInfo;
   setContext: (context: AanContextInfo) => void;
@@ -148,6 +170,22 @@ export function AanProvider({ children }: { children: ReactNode }) {
   const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
   const [inputFocused, setInputFocused] = useState(false);
   const [replyPhase, setReplyPhase] = useState<AanReplyPhase>(null);
+  const [pendingAutoSend, setPendingAutoSend] = useState(false);
+  // Messages can land after an await, so addMessage reads the live conversation id, not a stale closure.
+  const currentConversationIdRef = useRef(currentConversationId);
+  currentConversationIdRef.current = currentConversationId;
+  // Stack of page responders: the most recently mounted page answers.
+  const respondersRef = useRef<{ id: number; handler: AanResponder }[]>([]);
+  const responderSeq = useRef(0);
+  const registerResponder = useCallback((handler: AanResponder) => {
+    const id = ++responderSeq.current;
+    respondersRef.current = [...respondersRef.current, { id, handler }];
+    return () => { respondersRef.current = respondersRef.current.filter((r) => r.id !== id); };
+  }, []);
+  const getResponder = useCallback(() => {
+    const list = respondersRef.current;
+    return list.length ? list[list.length - 1].handler : null;
+  }, []);
 
   const currentConversation = useMemo(() => {
     return conversations.find((c) => c.id === currentConversationId) || null;
@@ -189,6 +227,7 @@ export function AanProvider({ children }: { children: ReactNode }) {
   const viewArtifact = (artifact: AanDraft) => setViewingArtifact(artifact);
   const closeArtifactView = () => setViewingArtifact(null);
 
+  /** Hands the current conversation to the full /aan page (the caller navigates there). */
   const openWorkspace = () => {
     setCurrentArtifact(null);
     setViewingArtifact(null);
@@ -205,7 +244,7 @@ export function AanProvider({ children }: { children: ReactNode }) {
 
   const isOpen = mode !== "closed";
   const setIsOpen = (open: boolean) => { if (open) openCopilot(); else closeAan(); };
-  const openPanel = () => openCopilot();
+  const openPanel = () => openAan();
   const closePanel = () => closeAan();
 
   const setGenerationState = (generating: boolean, type: "report" | "audit" | null, progress: number) => {
@@ -215,6 +254,7 @@ export function AanProvider({ children }: { children: ReactNode }) {
   };
 
   const addMessage = (content: string, role: "user" | "assistant", draft?: AanDraft) => {
+    const currentConversationId = currentConversationIdRef.current;
     if (!currentConversationId) return;
     const newMessage: Message = { id: Date.now().toString(), role, content, timestamp: new Date(), draft };
     setConversations((prev) =>
@@ -243,20 +283,43 @@ export function AanProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const startNewConversation = () => {
+  const startNewConversation = (title = "New Conversation", welcome = "Hello! How can I help you today?") => {
     const newConv: Conversation = {
-      id: `conv-${Date.now()}`, title: "New Conversation", type: "general", createdAt: new Date(), updatedAt: new Date(),
-      messages: [{ id: "welcome", role: "assistant", content: "Hello! How can I help you today?", timestamp: new Date() }],
+      id: `conv-${Date.now()}`, title, type: "general", createdAt: new Date(), updatedAt: new Date(),
+      messages: [{ id: "welcome", role: "assistant", content: welcome, timestamp: new Date() }],
       artifacts: [],
     };
     setConversations((prev) => [newConv, ...prev]);
     setCurrentConversationId(newConv.id);
+    currentConversationIdRef.current = newConv.id;
+  };
+
+  const openAan = (opts: OpenAanOptions = {}) => {
+    const { context: ctx, prompt, autoSend, welcome } = opts;
+    if (ctx) {
+      setContext({ page: ctx.page, detail: ctx.detail, dateRange: ctx.dateRange });
+      const label = ctx.detail ? `${ctx.page} · ${ctx.detail}` : ctx.page;
+      startNewConversation(label, welcome ?? (ctx.detail ? `I'm looking at **${ctx.detail}** with you. What would you like to know?` : "Hello! How can I help you today?"));
+    }
+    if (prompt) {
+      setPendingPrompt(prompt);
+      setPendingAutoSend(!!autoSend);
+    }
+    setCurrentArtifact(null);
+    setInternalMode(null);
+    setAiPanel("copilot");
+  };
+
+  const setPendingPromptPublic = (p: string | null) => {
+    setPendingPrompt(p);
+    if (p === null) setPendingAutoSend(false);
   };
 
   const selectConversation = (id: string) => setCurrentConversationId(id);
 
   return (
     <AanContext.Provider value={{
+      openAan, pendingAutoSend, getResponder, registerResponder,
       mode, setMode, openCopilot, openSplit, openWorkspace, closeAan,
       isOpen, setIsOpen, openPanel, closePanel,
       messages, addMessage, currentDraft, currentArtifact, setCurrentDraft, approveDraft, rejectDraft,
@@ -264,7 +327,7 @@ export function AanProvider({ children }: { children: ReactNode }) {
       isGenerating, generationType, generationProgress, setGenerationState,
       conversations, currentConversation, activeFilter, setActiveFilter, startNewConversation, selectConversation,
       context, setContext, selectedModel, setSelectedModel,
-      pendingPrompt, setPendingPrompt,
+      pendingPrompt, setPendingPrompt: setPendingPromptPublic,
       inputFocused, setInputFocused,
       replyPhase, setReplyPhase,
     }}>
@@ -279,4 +342,23 @@ export function useAan() {
     throw new Error("useAan must be used within an AanProvider");
   }
   return context;
+}
+
+/**
+ * While the calling page is mounted, messages sent in the Aan side panel are answered by `handler` instead of Aan's
+ * default mock replies (the panel keeps its thinking → working presentation). Pass null to opt out.
+ */
+export function useAanResponder(handler: AanResponder | null, deps: ReadonlyArray<unknown> = []) {
+  const { registerResponder } = useAan();
+  const handlerRef = useRef(handler);
+  handlerRef.current = handler;
+  const active = handler !== null;
+  useEffect(() => {
+    if (!active) return;
+    return registerResponder((text) => {
+      const h = handlerRef.current;
+      return h ? h(text) : "";
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, registerResponder, ...deps]);
 }

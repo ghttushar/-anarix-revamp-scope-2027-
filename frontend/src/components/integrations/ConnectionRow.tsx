@@ -1,13 +1,7 @@
-import { MoreVertical, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { HoldButton } from "@/components/motion/HoldButton";
 import { WhatsAppIntegration, SERVICE_META } from "@/contexts/IntegrationsContext";
 import { WhatsAppLogo } from "./WhatsAppLogo";
 
@@ -51,22 +45,12 @@ export function ConnectionRow({ integration, onToggle, onEdit, onDelete }: Props
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <Switch checked={integration.enabled} onCheckedChange={onToggle} />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button className="h-8 w-8 rounded-md flex items-center justify-center text-muted-foreground hover:bg-hover hover:text-foreground transition-colors" title="More">
-              <MoreVertical className="h-4 w-4" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-40">
-            <DropdownMenuItem onClick={onEdit} className="cursor-pointer">
-              <Pencil className="h-4 w-4 mr-2" /> Edit
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onDelete} className="cursor-pointer text-destructive focus:text-destructive">
-              <Trash2 className="h-4 w-4 mr-2" /> Remove
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <button type="button" onClick={onEdit} className="h-8 w-8 rounded-md flex items-center justify-center text-muted-foreground hover:bg-hover hover:text-foreground transition-colors" title="Edit" aria-label="Edit integration">
+          <Pencil className="h-4 w-4" />
+        </button>
+        <HoldButton variant="icon" className="h-8 w-8" onConfirm={onDelete} hint="Hold to remove" aria-label="Hold to remove this integration">
+          <Trash2 className="h-4 w-4" />
+        </HoldButton>
       </div>
     </div>
   );

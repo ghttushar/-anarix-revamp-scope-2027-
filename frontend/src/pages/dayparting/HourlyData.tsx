@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { HoldButton } from "@/components/motion/HoldButton";
 import { Calendar, Plus, Pause, Play, Trash2 } from "lucide-react";
 import { hourlyData, calculateHourlySummary, dayPartingCampaigns, schedules as initialSchedules, executionHistory } from "@/data/mockDayParting";
 import { MetricType, DayPartingSchedule } from "@/types/dayparting";
@@ -94,8 +94,6 @@ export default function HourlyData() {
 
   // Schedules state
   const [schedules, setSchedules] = useState<DayPartingSchedule[]>(initialSchedules);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [scheduleToDelete, setScheduleToDelete] = useState<string | null>(null);
 
   // History state
   const [historySearch, setHistorySearch] = useState("");
@@ -180,14 +178,6 @@ export default function HourlyData() {
     });
   };
 
-  const handleConfirmDelete = () => {
-    if (scheduleToDelete) {
-      setSchedules((prev) => prev.filter((s) => s.id !== scheduleToDelete));
-      toast.success("Schedule deleted successfully");
-      setScheduleToDelete(null);
-    }
-    setDeleteDialogOpen(false);
-  };
 
   // History filtering
   const filteredHistory = executionHistory.filter((h) => {
@@ -353,9 +343,9 @@ export default function HourlyData() {
                                 </Button>
                               )}
                               {row.scheduleId && (
-                                <Button variant="ghost" size="icon" className="ml-2 h-7 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10" onClick={() => handleDeleteClick(row.scheduleId!)} aria-label="Delete schedule">
+                                <HoldButton variant="icon" className="ml-2" onConfirm={() => handleDeleteClick(row.scheduleId!)} aria-label="Hold to delete this schedule">
                                   <Trash2 className="h-3.5 w-3.5" />
-                                </Button>
+                                </HoldButton>
                               )}
                               {!row.scheduleId && (
                                 <Button variant="ghost" size="sm" className="h-7 text-xs gap-1" onClick={() => setDataPanel("createSchedule")}>
@@ -408,18 +398,6 @@ export default function HourlyData() {
         <CreateSchedulePanel />
       </div>
 
-      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Schedule</AlertDialogTitle>
-            <AlertDialogDescription>Are you sure you want to delete this schedule? This action cannot be undone.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </AppLayout>
   );
 }

@@ -6,7 +6,6 @@ import { DATE_FORMAT_3 } from '@legacy/constants/datetime.constants';
 import { ProductActionsMatchTypeMap } from '@legacy/constants/keyword-action.constants';
 import { checkIsEqual } from '@legacy/utils/advertising.utils';
 import {
-  getAfterNDays,
   getFormattedDateWithFormat,
   getTodayByTimeZone,
 } from '@legacy/utils/datetime.utils';
@@ -36,7 +35,9 @@ import {
   isDisabledFilter,
   rowFilters,
 } from '@legacy/utils/row-filter.utils';
-import { SingleCalendarWrapper } from '../../shared/custom-daterange-picker/custom-single-calendar';
+import { format, isValid, parseISO } from 'date-fns';
+import { DateField, DateRangePicker, type Range } from '@/components/kit/DatePicker';
+import { Checkbox } from '@/components/ui/checkbox';
 import { IDropdownItem } from '../dropdown/dropdown';
 import RowFilterComponent from './row-filter-component';
 
@@ -72,8 +73,6 @@ const RowFilter: React.FC<IRowFilterProps> = ({
       dispatch(setFilters(newFilters));
     }
   };
-  const [isCalendarOpen, setIsCalendarOpen] = useState<boolean>(false);
-  const [isToOpen, setIsToOpen] = useState<boolean>(false);
   const [inputValue, setInputValue] = useState<IFilterValue>(
     filter.filterValue
   );
@@ -265,8 +264,6 @@ const RowFilter: React.FC<IRowFilterProps> = ({
     setIsIndefinite(!isIndefinite);
     if (value) {
       handleInputValueChange(WALMART_INDEFINITE_END_DATE);
-      setIsToOpen(false);
-      setIsCalendarOpen(false);
     } else handleInputValueChange(getTodayByTimeZone().toString());
   };
   useEffect(() => {
@@ -334,7 +331,6 @@ const RowFilter: React.FC<IRowFilterProps> = ({
   ]);
 
   const setFromDate = (date: string) => {
-    setIsCalendarOpen(false);
     const formattedDate = getFormattedDateWithFormat(date, DATE_FORMAT_3);
 
     if (selectedFilterOption.value === FilterOptions.IN_BETWEEN) {
@@ -355,16 +351,13 @@ const RowFilter: React.FC<IRowFilterProps> = ({
     }
   };
 
-  const setToDate = (date: string) => {
-    setIsToOpen(false);
-    const formattedDate = getFormattedDateWithFormat(date, DATE_FORMAT_3);
-
-    handleInputValueChange(formattedDate, 'to');
-    setDate((prev) => ({
-      ...prev,
-      to: formattedDate,
-      from: prev ? prev.from : '',
-    }));
+  /** "In between" dates: both ends at once, from the range picker. */
+  const setDateRange = (r: Range) => {
+    const value = { from: format(r.from, 'yyyy-MM-dd'), to: format(r.to, 'yyyy-MM-dd') };
+    setInputValue(value);
+    updateFiltersWithValue(value);
+    setIsInputDisabled(false);
+    setDate(value);
   };
 
   const handleSelectedFilter = (value: IDropdownItem<Filters>) => {
@@ -683,70 +676,70 @@ const RowFilter: React.FC<IRowFilterProps> = ({
     }
   };
 
+  /** A stored filter date ("YYYY-MM-DD", or the indefinite sentinel) as the kit's string value; "" when unset. */
+  const isoOf = (v: unknown) => {
+    if (!v || !checkMomentDateValidity(String(v))) return '';
+    const iso = getFormattedDateWithFormat(String(v), DATE_FORMAT_3);
+    return iso === WALMART_INDEFINITE_END_DATE ? '' : iso;
+  };
+  const toDate = (iso: string) => {
+    const d = iso ? parseISO(iso) : undefined;
+    return d && isValid(d) ? d : undefined;
+  };
+
+  /** End-date filters can be open-ended (Walmart's indefinite end). */
+  const indefiniteToggle = (
+    <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-xs text-muted-foreground">
+      <Checkbox checked={isIndefinite} onCheckedChange={(v) => handleIndefiniteClick(v === true)} />
+      Indefinite
+    </label>
+  );
+
   const renderDateSelection = () => {
     if (selectedFilterOption.value === FilterOptions.IN_BETWEEN) {
+      const canBeIndefinite =
+        filterNameData?.filterKey === Filters.END_DATE &&
+        filterOptionData === FilterOptions.IN_BETWEEN;
+      const from = isoOf(date?.from);
+      // Open-ended: only the start is picked.
+      if (canBeIndefinite && isIndefinite) {
+        return (
+          <div className="flex items-center gap-3">
+            <DateField value={from} onChange={(v) => v && setFromDate(v)} placeholder="Start date" className="w-[150px]" aria-label="Start date" />
+            {indefiniteToggle}
+          </div>
+        );
+      }
+      const fromD = toDate(from);
+      const toD = toDate(isoOf(date?.to)) ?? fromD;
+      const today = getTodayByTimeZone();
       return (
-        <div className="flex gap-4 ">
-          <SingleCalendarWrapper
-            value={
-              date && date.from && checkMomentDateValidity(date.from as string)
-                ? getFormattedDateWithFormat(
-                    date.from.toString(),
-                    DATE_FORMAT_3
-                  )
-                : null
-            }
-            isOpen={isCalendarOpen}
-            onOpenChange={setIsCalendarOpen}
-            onDateSelect={setFromDate}
+        <div className="flex items-center gap-3">
+          <DateRangePicker
+            variant="chip"
+            value={{ from: fromD ?? today, to: toD && fromD && toD >= fromD ? toD : fromD ?? today }}
+            onChange={setDateRange}
+            align="end"
           />
-          <SingleCalendarWrapper
-            value={
-              date && date.to && checkMomentDateValidity(date.to as string)
-                ? getFormattedDateWithFormat(date.to.toString(), DATE_FORMAT_3)
-                : null
-            }
-            isOpen={isToOpen}
-            onOpenChange={setIsToOpen}
-            onDateSelect={setToDate}
-            minDate={
-              date && date.from
-                ? new Date(getAfterNDays(date.from as string, 2))
-                : getTodayByTimeZone()
-            }
-            disabled={isInputDisabled}
-            setIsChecked={
-              filterNameData.filterKey === Filters.END_DATE &&
-              filterOptionData === FilterOptions.IN_BETWEEN
-                ? handleIndefiniteClick
-                : undefined
-            }
-            isChecked={isIndefinite}
-          />
+          {canBeIndefinite && indefiniteToggle}
         </div>
       );
     }
+    const canBeIndefinite =
+      filterNameData?.filterKey === Filters.END_DATE &&
+      filterOptionData === FilterOptions.IS_ON;
     return (
-      <SingleCalendarWrapper
-        value={
-          inputValue
-            ? getFormattedDateWithFormat(inputValue.toString(), DATE_FORMAT_3)
-            : null
-        }
-        isOpen={isCalendarOpen}
-        onOpenChange={setIsCalendarOpen}
-        onDateSelect={setFromDate}
-        customStyles={{
-          width: 'calc(14 * var(--np-rem))',
-        }}
-        isChecked={isIndefinite}
-        setIsChecked={
-          filterNameData?.filterKey === Filters.END_DATE &&
-          filterOptionData === FilterOptions.IS_ON
-            ? handleIndefiniteClick
-            : undefined
-        }
-      />
+      <div className="flex items-center gap-3">
+        <DateField
+          value={isoOf(inputValue)}
+          onChange={(v) => v && setFromDate(v)}
+          placeholder={isIndefinite ? 'Indefinite' : 'Pick a date'}
+          disabled={isIndefinite}
+          className="w-[150px]"
+          aria-label="Date"
+        />
+        {canBeIndefinite && indefiniteToggle}
+      </div>
     );
   };
 

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
+import { DatePicker } from "@/components/kit/DatePicker";
 
 import { BarDivider, BarIconButton } from "@/components/bars";
 import { AnxBudget, AnxBudgetTotal, AnxCalendar, AnxPause, AnxPlay, AnxTag, AnxUpload } from "@/components/icons";
@@ -111,7 +111,7 @@ export function CampaignBulkActions({ selectedIds, onBulkUpdate }: CampaignBulkA
       </div>
       {body}
       <div className="flex justify-end gap-1">
-        <Button variant="ghost" size="xs" onClick={() => setOpen(null)}>Cancel</Button>
+        <Button variant="text" size="xs" onClick={() => setOpen(null)}>Cancel</Button>
         <Button size="xs" onClick={onApply} disabled={applyDisabled}>Apply</Button>
       </div>
     </PopoverContent>
@@ -159,12 +159,14 @@ export function CampaignBulkActions({ selectedIds, onBulkUpdate }: CampaignBulkA
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="end">
           <div className="border-b border-border px-3 py-2">
-            <p className="text-xs font-medium text-foreground">{endDate ? `End on ${format(endDate, "PP")}` : "Pick an end date"}</p>
+            <p className="text-xs font-medium text-foreground">Set an end date</p>
             <p className="text-2xs text-muted-foreground">Applies to {noun}</p>
           </div>
-          <Calendar mode="single" selected={endDate} onSelect={setEndDate} disabled={{ before: new Date() }} initialFocus className="pointer-events-auto p-3" />
+          <div className="w-[240px] p-3">
+            <DatePicker value={endDate} onChange={setEndDate} disabledDays={{ before: new Date() }} placeholder="Pick an end date" aria-label="End date" />
+          </div>
           <div className="flex justify-end gap-1 border-t border-border p-2">
-            <Button variant="ghost" size="xs" onClick={() => setOpen(null)}>Cancel</Button>
+            <Button variant="text" size="xs" onClick={() => setOpen(null)}>Cancel</Button>
             <Button size="xs" onClick={applyEndDate} disabled={!endDate}>Apply</Button>
           </div>
         </PopoverContent>

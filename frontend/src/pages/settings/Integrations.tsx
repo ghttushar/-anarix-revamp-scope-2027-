@@ -2,16 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { useIntegrations } from "@/contexts/IntegrationsContext";
 import { IntegrationCard } from "@/components/integrations/IntegrationCard";
 import { ConnectionRow } from "@/components/integrations/ConnectionRow";
@@ -55,7 +45,6 @@ export default function Integrations() {
   }, [location.key]);
   const [flowOpen, setFlowOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const openCreate = () => {
@@ -68,12 +57,9 @@ export default function Integrations() {
     setFlowOpen(true);
   };
 
-  const confirmDelete = () => {
-    if (pendingDelete) {
-      removeIntegration(pendingDelete);
-      toast.success("Integration removed", { description: "Alerts stop going to it. Add it again any time." });
-      setPendingDelete(null);
-    }
+  const removeOne = (id: string) => {
+    removeIntegration(id);
+    toast.success("Integration removed", { description: "Alerts stop going to it. Add it again any time." });
   };
 
   return (
@@ -150,7 +136,7 @@ export default function Integrations() {
                     toast.success(it.enabled ? "Alerts paused" : "Alerts resumed");
                   }}
                   onEdit={() => openEdit(it.id)}
-                  onDelete={() => setPendingDelete(it.id)}
+                  onDelete={() => removeOne(it.id)}
                 />
               ))}
             </div>
@@ -168,25 +154,6 @@ export default function Integrations() {
         editId={editId}
       />
 
-      <AlertDialog open={!!pendingDelete} onOpenChange={(o) => !o && setPendingDelete(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Remove WhatsApp integration?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This number will stop receiving Anarix alerts. You can reconnect it anytime.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmDelete}
-              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
-            >
-              Remove
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </AppLayout>
   );
 }

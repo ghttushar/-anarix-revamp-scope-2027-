@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { BackButton } from "@/components/kit/BackButton";
 import { useMaintenance } from "@/contexts/MaintenanceContext";
 
 /**
@@ -209,9 +210,11 @@ export default function UnderMaintenance() {
             ? "You turned this on from Preferences. It's off again the moment you say so."
             : "Just previewing? Head straight back."}
         </p>
-        <Button variant="ghost" onClick={handleExit}>
-          {maintenanceMode && !isDemoRoute ? "Turn off maintenance mode" : "Back to Anarix"}
-        </Button>
+        {maintenanceMode && !isDemoRoute ? (
+          <Button variant="ghost" onClick={handleExit}>Turn off maintenance mode</Button>
+        ) : (
+          <BackButton size="default" onClick={handleExit}>Back to Anarix</BackButton>
+        )}
       </div>
     </div>
   );

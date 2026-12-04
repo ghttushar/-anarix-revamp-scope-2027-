@@ -76,7 +76,7 @@ export function UnderlineTabs({ tabs, value, onChange }: UnderlineTabsProps) {
   }, [id]);
 
   return (
-    <div role="tablist" className="flex items-end gap-0.5 overflow-x-auto border-b border-border px-1 [scrollbar-width:none]" data-tabs>
+    <div role="tablist" className="flex items-end gap-0.5 overflow-x-auto border-b border-primary px-1 [scrollbar-width:none]" data-tabs>
       {tabs.map((tab, i) => {
         const active = value === tab.value;
         const key = i < 9 ? i + 1 : null;

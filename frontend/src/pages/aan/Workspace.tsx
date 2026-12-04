@@ -9,10 +9,13 @@ import { AanPresenceProvider } from "@/components/aan/AanPresenceContext";
 import { AanPresencePortal } from "@/components/aan/AanPresencePortal";
 
 export default function AanWorkspacePage() {
-  const { viewingArtifact, closeArtifactView, openWorkspace, mode } = useAan();
+  const { viewingArtifact, closeArtifactView, openWorkspace, setMode } = useAan();
 
+  // The full page owns Aan while it is open (it continues the side panel's conversation); leaving hands it back.
   useEffect(() => {
-    if (mode !== "workspace") openWorkspace();
+    openWorkspace();
+    return () => setMode("closed");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const showArtifactPanel = !!viewingArtifact;

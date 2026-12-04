@@ -25,7 +25,7 @@ import {
   syncStoredLsFilters,
 } from '@legacy/utils/row-filter.utils';
 import PrimaryButton from '../primary-button/primary-button';
-import SecondaryButton from '../secondary-button/secondary-button';
+import { Button } from '@/components/ui/button';
 import RowFilter from './row-filter';
 import styles from './row-filter.module.scss';
 
@@ -276,12 +276,7 @@ const RowFilterWrapper: React.FC<IRowFilterWrapperProps> = ({
             gap: 'calc(1 * var(--np-rem))',
           }}
         >
-          <SecondaryButton
-            buttonText={'Cancel'}
-            buttonFunction={handleCancel}
-            disabled={false}
-            height="calc(3 * var(--np-rem))"
-          />
+          <Button variant="text" size="xs" onClick={handleCancel}>Cancel</Button>
 
           <PrimaryButton
             height="calc(3 * var(--np-rem))"
