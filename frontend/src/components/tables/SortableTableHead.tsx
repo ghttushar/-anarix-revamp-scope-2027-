@@ -43,7 +43,7 @@ export function SortableTableHead({
       onClick={(e) => { e.stopPropagation(); onSort(field); }}
       className={cn(
         "shrink-0 cursor-pointer rounded p-[3px] hover:bg-hover transition-colors",
-        isSorted ? "opacity-100" : "opacity-35 group-hover/sort:opacity-70 hover:!opacity-100"
+        "opacity-100"
       )}
       title={isSorted ? (sortDirection === "asc" ? "Sort descending" : "Clear sort") : "Sort ascending"}
     >
@@ -59,7 +59,7 @@ export function SortableTableHead({
         "shrink-0 cursor-pointer rounded p-[3px] transition-all",
         isPinned
           ? "text-primary opacity-100 hover:bg-primary/10"
-          : "opacity-35 group-hover/sort:opacity-70 hover:!opacity-100 hover:bg-hover text-muted-foreground"
+          : "opacity-100 hover:bg-hover text-muted-foreground/60 hover:text-muted-foreground"
       )}
       title={isPinned ? "Unpin column" : "Pin column"}
     >

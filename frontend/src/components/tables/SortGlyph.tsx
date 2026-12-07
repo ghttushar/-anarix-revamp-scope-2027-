@@ -13,7 +13,7 @@ export function SortGlyph({ active, dir, className }: { active: boolean; dir?: "
       viewBox="0 0 8 8"
       className={cn(
         "h-2.5 w-2.5 shrink-0 transition-transform duration-press ease-ui",
-        on ? "text-primary" : "text-muted-foreground opacity-60",
+        on ? "text-primary" : "text-muted-foreground/60",
         on && dir === "desc" && "rotate-180",
         className,
       )}

@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef , useState } from "react";
 import { X } from "lucide-react";
 import { AnxSearch } from "@/components/icons";
 import { cn } from "@/lib/utils";
@@ -24,15 +24,17 @@ interface BarSearchProps {
 export function BarSearch({ value, onChange, placeholder = "Search…", className, ariaLabel, autoFocus, size = "bar" }: BarSearchProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const compact = useBarDensity() === "compact";
+  // in a bar: collapsed to a small "Search" pill until clicked, then it widens smoothly (fill-size boxes stay open)
+  const [focused, setFocused] = useState(false);
+  const collapsed = size === "bar" && !focused && !value;
   return (
     <div
       className={cn(
         // A solid outline everywhere (not the chip border, which goes ghost inside kit sheets).
-        "group/search relative flex h-[var(--k-control-h)] items-center rounded-md border border-[hsl(var(--control-border))] bg-control transition-colors",
+        "group/search relative flex h-[var(--k-control-h)] items-center rounded-md border-2 border-primary/40 bg-control transition-colors",
         "focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15 hover:bg-hover focus-within:hover:bg-control",
-        size === "bar" ? "w-56 shrink-0" : "w-full min-w-0",
+        size === "bar" ? cn("shrink-0 overflow-hidden transition-[width,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none", collapsed ? "w-[104px] cursor-pointer" : compact ? "w-48" : "w-56") : "w-full min-w-0",
         compact && "h-7",
-        compact && size === "bar" && "w-48",
         className,
       )}
       data-bar-search
@@ -44,7 +46,9 @@ export function BarSearch({ value, onChange, placeholder = "Search…", classNam
         value={value}
         autoFocus={autoFocus}
         aria-label={ariaLabel ?? placeholder.replace(/(\.\.\.|…)$/, "")}
-        placeholder={placeholder}
+        placeholder={collapsed ? "Search" : placeholder}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Escape") {
@@ -52,7 +56,7 @@ export function BarSearch({ value, onChange, placeholder = "Search…", classNam
             (e.target as HTMLInputElement).blur();
           }
         }}
-        className="h-full w-full min-w-0 bg-transparent pl-8 pr-7 text-xs text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+        className={cn("h-full w-full min-w-0 bg-transparent pl-8 text-xs text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden", collapsed ? "pr-2" : "pr-7")}
       />
       {value && (
         <button

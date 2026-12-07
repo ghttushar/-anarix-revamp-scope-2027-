@@ -18,12 +18,12 @@ export function DeltaBadge({ value, className }: DeltaBadgeProps) {
   return (
     <span
       className={cn(
-        "mt-0.5 inline-flex items-center gap-0.5 text-2xs font-medium leading-tight tabular-nums",
+        "mt-0.5 inline-flex items-center gap-0.5 text-xs font-medium leading-tight tabular-nums",
         isPositive ? "text-success" : "text-destructive",
         className
       )}
     >
-      {isPositive ? <ArrowUp className="h-2.5 w-2.5" strokeWidth={2.5} /> : <ArrowDown className="h-2.5 w-2.5" strokeWidth={2.5} />}
+      {isPositive ? <ArrowUp className="h-3 w-3" strokeWidth={2.5} /> : <ArrowDown className="h-3 w-3" strokeWidth={2.5} />}
       {isPositive ? "+" : ""}
       {value.toFixed(1)}%
     </span>

@@ -1,4 +1,4 @@
-import { forwardRef, type ReactNode } from "react";
+import { createContext, forwardRef, useContext, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import type { AnxIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -21,17 +21,25 @@ interface Props extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "chi
   tooltipSide?: "top" | "bottom" | "left" | "right";
   /** A short visible name next to the icon (the table toolbar names its actions); the tooltip keeps label + hint. */
   name?: string;
+  /** What's chosen, shown after the name while active ("Group by · Units"). */
+  value?: string;
 }
+
+/** Inside this, every BarIconButton spells out its name (the label, unless it has a shorter `name`): the table
+ *  toolbar's tool dock. */
+export const BarNamesContext = createContext(false);
 
 /**
  * An icon-only bar action (h-8 square) with its name in a tooltip. Bars never spell actions out in text; the only labelled
  * button in a bar is its primary action (Run, Create…).
  */
 export const BarIconButton = forwardRef<HTMLButtonElement, Props>(function BarIconButton(
-  { icon: Icon, label, hint, active, badge, tone = "default", tooltipSide = "bottom", name, className, ...props },
+  { icon: Icon, label, hint, active, badge, tone = "default", tooltipSide = "bottom", name: nameProp, value, className, ...props },
   ref,
 ) {
   const compact = useBarDensity() === "compact";
+  const named = useContext(BarNamesContext);
+  const name = nameProp ?? (named ? label : undefined);
   const glide = useInGlideGroup();
   const button = (
         <Button
@@ -54,8 +62,14 @@ export const BarIconButton = forwardRef<HTMLButtonElement, Props>(function BarIc
           {...props}
         >
           <Icon />
-          {name && <span>{name}</span>}
-          {badge !== undefined && badge !== false && badge !== 0 && (
+          {name && (
+            <span className="whitespace-nowrap">
+              {/* like the page bar's chips: the tool's name in grey, what's chosen in primary */}
+              <span className={cn(active && value && "text-muted-foreground")}>{name}</span>
+              {active && value && <span className="font-semibold text-primary"> {value}</span>}
+            </span>
+          )}
+          {!(name && value) && badge !== undefined && badge !== false && badge !== 0 && (
             <span
               className={cn(
                 "absolute -right-0.5 -top-0.5 flex items-center justify-center rounded-full bg-primary text-2xs font-bold leading-none text-primary-foreground ring-2 ring-card",

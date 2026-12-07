@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useAan } from "@/components/aan/AanContext";
-import { MiniSidebar } from "@/components/layout/MiniSidebar";
+import { AppSidebar } from "@/components/layout/AppSidebar";
+import { SidebarProvider } from "@/components/ui/sidebar";
 import { AanWorkspaceSidebar } from "@/components/aan/AanWorkspaceSidebar";
 import { AanConversation } from "@/components/aan/AanConversation";
 import { AanInput } from "@/components/aan/AanInput";
@@ -22,10 +23,15 @@ export default function AanWorkspacePage() {
   return (
     <AanPresenceProvider>
       <div className="fixed inset-0 z-[60] flex bg-background">
-        <MiniSidebar />
+        {/* the app's own left nav (expand / collapse, marketplace, groups, profile), starting collapsed to give the chat
+            room; on this page it sits on the page grey like Aan's rail */}
+        <SidebarProvider defaultOpen={false} className="!min-h-0 h-full w-auto shrink-0 [&_[data-sidebar=sidebar]]:!bg-background">
+          <AppSidebar />
+        </SidebarProvider>
         <div className="flex-1 flex min-w-0 overflow-hidden">
           <AanWorkspaceSidebar />
-          <main className="flex-1 flex flex-col overflow-hidden min-w-0">
+          {/* full-page Aan swaps the shell colours: the left rails sit on the page grey, the chat on the white */}
+          <main className="flex-1 flex flex-col overflow-hidden min-w-0 bg-sidebar">
             <AanConversation />
             <AanInput />
           </main>

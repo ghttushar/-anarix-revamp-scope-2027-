@@ -143,10 +143,89 @@ function applyWidth(table: HTMLTableElement, colIndex: number, w: number | null)
         const head = cell.tagName === "TH" && cell.querySelector("[data-head-control]");
         cell.style.overflow = w == null || head ? "" : "hidden";
         cell.style.textOverflow = w == null || head ? "" : "ellipsis";
+        // resized cells clip their content cleanly (index.css: [data-col-clipped] truncates nested text)
+        cell.toggleAttribute("data-col-clipped", w != null && !head);
       }
       c += cell.colSpan;
     }
   }
+}
+
+/**
+ * How narrow / wide a dragged column may go, from what's in it (measured when the drag starts):
+ *  - min: the header's full label + its sort / pin controls, and the body's content up to 220px (so short values —
+ *    numbers, dates, statuses — are never cut; only long text like product names can be squeezed, to 220px).
+ *  - max: the content's natural width plus room to breathe (+240px), capped at 720px.
+ */
+function naturalWidth(table: HTMLTableElement, cells: HTMLTableCellElement[]): number {
+  if (!cells.length || !table.parentElement) return 0;
+  // an off-screen copy of the table holding just these cells, laid out at their natural (max-content) width
+  const probe = table.cloneNode(false) as HTMLTableElement;
+  probe.removeAttribute("style");
+  Object.assign(probe.style, { position: "absolute", visibility: "hidden", left: "0", top: "0", width: "max-content", tableLayout: "auto", pointerEvents: "none" });
+  const body = document.createElement("tbody");
+  for (const cell of cells) {
+    const tr = document.createElement("tr");
+    const copy = cell.cloneNode(true) as HTMLTableCellElement;
+    copy.removeAttribute("data-col-clipped");
+    Object.assign(copy.style, { width: "", minWidth: "", maxWidth: "", overflow: "", textOverflow: "", position: "static", transform: "", left: "" });
+    copy.querySelectorAll("[data-col-resize]").forEach((n) => n.remove());
+    copy.querySelectorAll<HTMLElement>("[data-head-label]").forEach((n) => n.classList.remove("truncate"));
+    tr.appendChild(copy);
+    body.appendChild(tr);
+  }
+  probe.appendChild(body);
+  table.parentElement.appendChild(probe);
+  const w = Math.ceil(probe.getBoundingClientRect().width);
+  probe.remove();
+  return w;
+}
+
+function columnBounds(table: HTMLTableElement, th: HTMLTableCellElement, colIndex: number) {
+  const bodyCells: HTMLTableCellElement[] = [];
+  for (const row of Array.from(table.tBodies[0]?.rows ?? []).slice(0, 40)) {
+    let c = 0;
+    for (const cell of Array.from(row.cells)) {
+      if (c === colIndex && cell.colSpan === 1) bodyCells.push(cell);
+      c += cell.colSpan;
+    }
+  }
+  const head = naturalWidth(table, [th]);
+  const content = naturalWidth(table, bodyCells);
+  // min: the full header + short content (long text may squeeze to 220px and ellipsis);
+  // max: the widest content / header plus a little air — no growing into empty space
+  const min = Math.max(56, head, Math.min(content, 220));
+  const max = Math.max(min, Math.min(Math.max(head, content) + 24, 720));
+  return { min, max };
+}
+
+/** The drag is pushing past the column's min or max width: the column's right border, from below the header to the
+ *  last row, lights up primary (a pulse, then held) for as long as the drag stays past the limit; it fades out when
+ *  the drag comes back or ends. The header itself doesn't light up. */
+function showLimit(th: HTMLTableCellElement): HTMLElement | null {
+  const table = th.closest("table");
+  const host = table?.parentElement;
+  if (!table || !host) return null;
+  if (getComputedStyle(host).position === "static") host.style.position = "relative";
+  const hb = host.getBoundingClientRect();
+  const cb = th.getBoundingClientRect();
+  const tb = table.getBoundingClientRect();
+  const headBottom = table.tHead ? table.tHead.getBoundingClientRect().bottom : tb.top;
+  host.querySelectorAll(":scope > [data-col-limit-glow]").forEach((n) => n.remove());
+  const glow = document.createElement("span");
+  glow.setAttribute("data-col-limit-glow", "");
+  glow.setAttribute("aria-hidden", "true");
+  glow.style.left = `${cb.right - hb.left + host.scrollLeft - 1}px`;
+  glow.style.top = `${headBottom - hb.top + host.scrollTop}px`;
+  glow.style.height = `${Math.max(0, tb.bottom - headBottom)}px`;
+  host.appendChild(glow);
+  return glow;
+}
+
+function hideLimit(glow: HTMLElement | null) {
+  if (!glow) return;
+  glow.setAttribute("data-out", "");
+  window.setTimeout(() => glow.remove(), 420);
 }
 
 /** Put a drag grip on each header cell (once) and re-apply remembered widths (new rows need them too). */
@@ -158,7 +237,14 @@ export function setupResizableColumns(table: HTMLTableElement, onChange: () => v
     const index = c;
     c += th.colSpan;
     if (th.colSpan !== 1 || th.querySelector("[role=checkbox]")) continue;
-    const saved = readWidth(th);
+    let saved = readWidth(th);
+    // a width saved before the content-based limits existed may be too narrow / wide: fit it once per header
+    if (saved && !th.hasAttribute("data-col-fitted")) {
+      th.setAttribute("data-col-fitted", "");
+      const { min, max } = columnBounds(table, th, index);
+      const fitted = Math.min(max, Math.max(min, saved));
+      if (fitted !== saved) { saved = fitted; saveWidth(th, fitted); }
+    }
     if (saved) applyWidth(table, index, saved);
     if (th.querySelector(":scope > [data-col-resize]")) continue;
     if (getComputedStyle(th).position === "static") th.style.position = "relative";
@@ -182,9 +268,15 @@ export function setupResizableColumns(table: HTMLTableElement, onChange: () => v
       const startW = th.getBoundingClientRect().width;
       grip.setPointerCapture(e.pointerId);
       table.setAttribute("data-resizing", "");
+      let glow: HTMLElement | null = null;
+      const { min, max } = columnBounds(table, th, index);
       const move = (ev: PointerEvent) => {
-        const w = Math.max(56, Math.round(startW + ev.clientX - startX));
+        const want = Math.round(startW + ev.clientX - startX);
+        const w = Math.min(max, Math.max(min, want));
         applyWidth(table, index, w);
+        const hit = want < min || want > max;
+        if (hit && !glow) glow = showLimit(th);
+        else if (!hit && glow) { hideLimit(glow); glow = null; }
         onChange();
       };
       const up = () => {
@@ -192,6 +284,8 @@ export function setupResizableColumns(table: HTMLTableElement, onChange: () => v
         grip.removeEventListener("pointerup", up);
         grip.removeEventListener("pointercancel", up);
         table.removeAttribute("data-resizing");
+        hideLimit(glow);
+        glow = null;
         saveWidth(th, th.getBoundingClientRect().width);
       };
       grip.addEventListener("pointermove", move);

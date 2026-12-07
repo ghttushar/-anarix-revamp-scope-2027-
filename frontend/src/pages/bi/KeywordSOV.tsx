@@ -9,6 +9,7 @@ import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { keywordSOVData, sovTrendData } from "@/data/mockBrandSOV";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { cn } from "@/lib/utils";
+import { useSearchPicks } from "@/lib/useSearchPicks";
 import { toast } from "@/lib/toast";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { SortableTableHead } from "@/components/tables/SortableTableHead";
@@ -29,14 +30,13 @@ const breadcrumbItems = [
   { label: "Keyword SOV" },
 ];
 export default function KeywordSOV() {
-  const [searchQuery, setSearchQuery] = useState("");
+  // The search is multi-select: tick keywords to keep them (nothing ticked = all).
+  const picks = useSearchPicks(keywordSOVData, (k) => ({ id: k.id, name: k.keyword, meta: [{ label: "Volume", value: k.searchVolume.toLocaleString() }] }), "keywords");
   const [showDeltas, setShowDeltas] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
 
-  const filteredKeywords = keywordSOVData.filter((k) =>
-    k.keyword.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredKeywords = picks.apply(keywordSOVData);
 
   const t = useTableSortPin(["keyword", "searchVolume", "organicSOV", "sponsoredSOV", "totalSOV", "trendValue"]);
   const paginatedKeywords = t.sort(filteredKeywords).slice((page - 1) * pageSize, page * pageSize);
@@ -62,9 +62,9 @@ export default function KeywordSOV() {
 
         <div className="space-y-2">
           <DataTableToolbar
-            searchValue={searchQuery}
-            onSearchChange={setSearchQuery}
-            searchPlaceholder="Search keyword..."
+            searchValue=""
+            onSearchChange={() => {}}
+            picker={picks.picker}
             onDownload={() => exportVisibleTable(null, "keyword-sov.csv", "rows")}
             showDeltas={showDeltas}
             onShowDeltasChange={setShowDeltas}
@@ -100,8 +100,8 @@ export default function KeywordSOV() {
                 </TableRow>
               ))}
               {filteredKeywords.length === 0 && (
-                (searchQuery ? (
-                  <TableEmpty colSpan={6} kind="no-results" query={searchQuery} action={{ label: "Clear search", onClick: () => setSearchQuery("") }} />
+                (picks.selected.length ? (
+                  <TableEmpty colSpan={6} kind="no-results" action={{ label: "Clear search", onClick: () => picks.setSelected([]) }} />
                 ) : (
                   <TableEmpty colSpan={6} title="No keywords tracked yet" tip="Add keywords in Keyword Tracker to see their share of voice here." />
                 ))

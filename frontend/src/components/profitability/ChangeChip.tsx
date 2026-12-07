@@ -41,7 +41,7 @@ export function ChangeChip({
           <sup
             data-change={c.tone}
             className={cn(
-              "relative -top-[0.6em] ml-0.5 cursor-default whitespace-nowrap align-baseline text-[9.5px] font-semibold leading-[0] tabular-nums",
+              "relative -top-[0.6em] ml-0.5 cursor-default whitespace-nowrap align-baseline text-[11.5px] font-semibold leading-[0] tabular-nums",
               c.tone === "good" && "text-success",
               c.tone === "bad" && "text-destructive",
               c.tone === "neutral" && "text-muted-foreground",
@@ -62,7 +62,7 @@ export function ChangeChip({
           data-change={c.tone}
           className={cn(
             "inline-flex cursor-default items-center gap-0.5 whitespace-nowrap rounded-full font-medium tabular-nums",
-            size === "xs" ? "px-1 text-[10px] leading-[14px]" : "px-1.5 py-px text-2xs",
+            size === "xs" ? "px-1 text-[12px] leading-4" : "px-1.5 py-px text-xs",
             c.tone === "good" && cn("text-success", !plain && "bg-success/10"),
             c.tone === "bad" && cn("text-destructive", !plain && "bg-destructive/10"),
             c.tone === "neutral" && cn("text-muted-foreground", !plain && "bg-muted"),

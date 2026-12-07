@@ -425,13 +425,13 @@ function ScatterCanvas({
 
       {/* right-rail zoom controls */}
       <div className="absolute right-2 top-1/2 flex -translate-y-1/2 flex-col gap-1 rounded-md border border-border bg-card/95 p-1 shadow-sm">
-        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => zoom(1.3)} title="Zoom in">
+        <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground" onClick={() => zoom(1.3)} title="Zoom in">
           <ZoomIn className="h-3.5 w-3.5" />
         </Button>
-        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => zoom(1 / 1.3)} title="Zoom out">
+        <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground" onClick={() => zoom(1 / 1.3)} title="Zoom out">
           <ZoomOut className="h-3.5 w-3.5" />
         </Button>
-        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setView(baseDomain)} title="Reset zoom">
+        <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground" onClick={() => setView(baseDomain)} title="Reset zoom">
           <RotateCcw className="h-3.5 w-3.5" />
         </Button>
       </div>

@@ -1,3 +1,4 @@
+import { ProductThumb } from "@/components/kit/ProductThumb";
 import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
 import { useState } from "react";
@@ -99,7 +100,7 @@ export function RegionalProductTable({ searchValue = "", showDeltas = false, sor
                 <TableRow key={product.id} className="hover:bg-hover group">
                   <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors border-r border-border">
                     <div className="flex items-center gap-3">
-                      <img src={product.image} alt={product.name} className="h-10 w-10 rounded-md border border-border object-cover flex-shrink-0" />
+                      <ProductThumb src={product.image} info={{ name: product.name, sku: product.sku, itemId: product.itemId }} />
                       <div className="flex flex-col min-w-0">
                         <span className="font-medium text-foreground line-clamp-1">{product.name}</span>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">

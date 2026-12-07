@@ -1,16 +1,30 @@
-import { useMemo, useState, useEffect } from "react";
+import { ProductThumb } from "@/components/kit/ProductThumb";
+import { Fragment, useMemo, useState, useEffect } from "react";
 import { removeWithUndo } from "@/lib/undo";
 import { mockRequest } from "@/lib/mockApi";
 import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { BarChipTrigger, SearchField, ProductSearchPicker } from "@/components/bars";
+import { BarChipTrigger, BarFilters, SearchField, ProductSearchPicker } from "@/components/bars";
 import { useMarketplace } from "@/contexts/MarketplaceContext";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { ScatterPlotChart } from "@/components/profitability/ScatterPlotChart";
 import { ProductTrendsModal } from "@/components/profitability/ProductTrendsModal";
 import { ProductDetailPanel, splitScroll } from "@/components/profitability/ProductDetailPanel";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
+import { matchesFilters, type FilterGetters, type FilterRule } from "@/lib/tableFilters";
+
+/** What the Trends table can be filtered by (the toolbar's Filter editor), and how each is read off a product. */
+const TRENDS_FILTERS: FilterGetters<ProfitabilityProduct> = {
+  "Product name": (p) => p.name,
+  "Item ID": (p) => p.itemId,
+  SKU: (p) => p.sku,
+  Price: (p) => p.price,
+  GMV: (p) => p.gmv,
+  Units: (p) => p.units,
+  "Ad spend": (p) => p.adSpend,
+  "Net profit": (p) => p.netProfit,
+};
 import { TablePagination } from "@/components/tables/TablePagination";
 import { scatterData, profitabilityProducts, profitabilityMetrics } from "@/data/mockProfitability";
 import { ProfitabilityProduct } from "@/types/profitability";
@@ -45,7 +59,8 @@ const frequencyColumns: Record<Frequency, string[]> = {
 export default function ProfitabilityTrends() {
   const { formatCurrency } = useCurrency();
   const [selectedMetric, setSelectedMetric] = useState("Total Sales");
-  const [frequency, setFrequency] = useState<Frequency>("Weekly");
+  // Trends reads week by week (no Frequency control on this page).
+  const frequency = "Weekly" as Frequency;
   const [searchValue, setSearchValue] = useState("");
   const [trendsProduct, setTrendsProduct] = useState<ProfitabilityProduct | null>(null);
   const [detailProduct, setDetailProduct] = useState<ProfitabilityProduct | null>(null);
@@ -56,6 +71,9 @@ export default function ProfitabilityTrends() {
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
+  const [activeFilters, setActiveFilters] = useState<FilterRule[]>([]);
+  // Group by (page bar): each group's rows sit together (no header rows); the table's sort orders rows inside a group.
+  const [groupBy, setGroupBy] = useState<"none" | "category" | "profit">("none");
 
 
   const columns = frequencyColumns[frequency];
@@ -74,6 +92,7 @@ export default function ProfitabilityTrends() {
     () =>
       profitabilityProducts.filter((p) => {
         if (selectedIds.length > 0 && !selectedIds.includes(p.id)) return false;
+        if (activeFilters.length > 0 && !matchesFilters(p, activeFilters, TRENDS_FILTERS)) return false;
         if (!searchValue) return true;
         const q = searchValue.toLowerCase();
         return (
@@ -82,7 +101,7 @@ export default function ProfitabilityTrends() {
           p.sku.toLowerCase().includes(q)
         );
       }),
-    [searchValue, selectedIds]
+    [searchValue, selectedIds, activeFilters]
   );
 
   // Header and toolbar share one sort: period columns and Total sort by their values, others by the product field.
@@ -93,14 +112,17 @@ export default function ProfitabilityTrends() {
     return (p as unknown as Record<string, unknown>)[f];
   });
 
-  const paginatedProducts = sortedProducts.slice((page - 1) * pageSize, page * pageSize);
+  const groupKey = (p: ProfitabilityProduct) =>
+    groupBy === "category" ? p.name.split(" ").slice(0, 3).join(" ") : p.netProfit >= 0 ? "Profitable" : "Loss-making";
+  const orderedProducts = groupBy === "none" ? sortedProducts : [...sortedProducts].sort((a, b) => groupKey(a).localeCompare(groupKey(b)));
+  const paginatedProducts = orderedProducts.slice((page - 1) * pageSize, page * pageSize);
 
   const { pinnedColumns, handlePinToggle, ps, pc } = usePinning([...columns, "total"]);
   const sp = { sortField, sortDirection, onSort: getSortHandler(sortField, setSortField, sortDirection, setSortDirection), pinnedColumns, onPinToggle: handlePinToggle };
   /** Pinned column: sticky style + opaque background (header or body/footer). */
   const pin = (field: string, className?: string, isHeader = false) => ({ style: ps(field), className: cn(className, pc(field, isHeader)) });
 
-  useEffect(() => { setPage(1); }, [searchValue, selectedIds, frequency]);
+  useEffect(() => { setPage(1); }, [searchValue, selectedIds, frequency, activeFilters, groupBy]);
 
 
   // The page bar's product search: every product, with its ID, SKU and price.
@@ -140,11 +162,12 @@ export default function ProfitabilityTrends() {
           filters={[
             { key: "metric", label: "Metric", value: selectedMetric, onChange: setSelectedMetric,
               options: profitabilityMetrics.map((m) => ({ value: m, label: m })) },
-            { key: "frequency", label: "Frequency", value: frequency, onChange: (v) => setFrequency(v as Frequency), options: [
-              { value: "Daily", label: "Daily" },
-              { value: "Weekly", label: "Weekly" },
-              { value: "Monthly", label: "Monthly" },
-            ] },
+            { key: "group", label: "Group by", value: groupBy, onChange: (v: string) => setGroupBy(v as typeof groupBy),
+              options: [
+                { value: "none", label: "None" },
+                { value: "category", label: "Category" },
+                { value: "profit", label: "Profit / loss" },
+              ] },
           ]}
           showRunButton
           onRun={() => mockRequest()}
@@ -157,7 +180,7 @@ export default function ProfitabilityTrends() {
             />
           }
         >
-
+          <BarFilters fields={Object.keys(TRENDS_FILTERS)} value={activeFilters} onChange={setActiveFilters} />
         </AppTaskbar>
 
 
@@ -178,17 +201,6 @@ export default function ProfitabilityTrends() {
             onSearchChange={(v) => setSearchValue(v)}
             hideSearch
             onDownload={handleDownload}
-            sortableFields={[
-              { id: "name", label: "Product Name" },
-              { id: "gmv", label: "GMV" },
-              { id: "netProfit", label: "Net Profit" },
-            ]}
-            sortField={sortField}
-            sortDirection={sortDirection}
-            onSortChange={(f, d) => {
-              setSortField(f);
-              setSortDirection(d);
-            }}
           />
 
 
@@ -214,14 +226,11 @@ export default function ProfitabilityTrends() {
                       0
                     );
                     return (
-                      <TableRow key={product.id} className="hover:bg-hover group">
+                      <Fragment key={product.id}>
+                      <TableRow className="hover:bg-hover group">
                         <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors">
                           <div className="flex items-start gap-3">
-                            <img
-                              src={product.image}
-                              alt={product.name}
-                              className="h-10 w-10 rounded-md border border-border object-cover flex-shrink-0"
-                            />
+                            <ProductThumb src={product.image} info={{ name: product.name, sku: product.sku, itemId: product.itemId, price: product.price }} />
                             <div className="flex flex-col min-w-0">
                               <span className="font-medium text-foreground line-clamp-1">{product.name}</span>
                               <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -258,11 +267,11 @@ export default function ProfitabilityTrends() {
                             className="text-xs text-primary hover:underline inline-flex items-center gap-1"
                             title="View full breakdown"
                           >
-                            <Info className="h-3 w-3" />
                             More
                           </button>
                         </TableCell>
                       </TableRow>
+                      </Fragment>
                     );
                   })}
                 </TableBody>

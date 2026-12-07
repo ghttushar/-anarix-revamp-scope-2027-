@@ -115,7 +115,7 @@ export function AppSidebar() {
   const location = useLocation();
   const navigate = useNavigate();
   const currentPath = location.pathname;
-  // (Ask Aan navigates to /aan via react-router)
+  // (the Aan pill navigates to /aan via react-router; "Ask Aan" is only the minimized Aan)
   // theme toggle moved to Floating Action Island
   const [hoveredGroup, setHoveredGroup] = useState<string | null>(null);
   const [triggerRects, setTriggerRects] = useState<Record<string, DOMRect | null>>({});
@@ -179,28 +179,33 @@ export function AppSidebar() {
           header/Aan/marketplace/footer stay pinned and only the nav-groups
           section scrolls (critical for tablet portrait viewports). */}
       <SidebarContent className="flex flex-col h-full overflow-hidden">
-        {/* Header: Logo left, Toggle right */}
+        {/* Header: logo left + toggle right; collapsed, a bigger symbol with the toggle under it (like Aan's rail) */}
         <div className={cn(
-          "flex items-center h-12 border-b border-border/30 shrink-0",
-          collapsed ? "justify-center px-1" : "justify-between px-3"
+          "flex border-b border-border/30 shrink-0",
+          collapsed ? "flex-col items-center gap-1 px-1 pb-1.5 pt-2.5" : "h-12 items-center justify-between px-3"
         )}>
           {collapsed ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  onClick={toggleSidebar}
-                  className="flex items-center justify-center h-10 w-11 rounded-md hover:bg-sidebar-accent transition-colors"
-                >
-                  <AnarixLogo variant="symbol" className="h-auto w-10" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="right">Expand sidebar</TooltipContent>
-            </Tooltip>
+            <>
+              <AnarixLogo variant="symbol" className="h-auto w-11" />
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={toggleSidebar}
+                    aria-label="Expand sidebar"
+                    className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors"
+                  >
+                    <PanelLeft className="h-4 w-4" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="right">Expand sidebar</TooltipContent>
+              </Tooltip>
+            </>
           ) : (
             <>
               <AnarixLogo variant="full" className="h-6 w-auto" />
               <button
                 onClick={toggleSidebar}
+                aria-label="Collapse sidebar"
                 className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors"
               >
                 <PanelLeft className="h-4 w-4" />
@@ -223,7 +228,7 @@ export function AppSidebar() {
             >
               <div className="absolute inset-0 rounded-full aan-gradient opacity-0 group-hover:opacity-[0.06] transition-opacity" />
               <AanGlyph className="h-4 w-4 shrink-0 aan-gradient-text" staticEyes />
-              <span>Ask <AanWord /></span>
+              <span><AanWord /></span>
             </button>
           ) : (
             <Tooltip>
@@ -235,7 +240,7 @@ export function AppSidebar() {
                   <AanGlyph className="h-4 w-4 aan-gradient-text" staticEyes />
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="right">Ask <AanWord /></TooltipContent>
+              <TooltipContent side="right"><AanWord /></TooltipContent>
             </Tooltip>
           )}
         </div>

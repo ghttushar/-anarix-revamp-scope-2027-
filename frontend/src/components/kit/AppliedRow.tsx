@@ -1,5 +1,20 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Filter, Plus, X, type LucideIcon } from "lucide-react";
+import { Filter, Plus, X, type LucideIcon } from "lucide-react";
+
+/** A small solid triangle with rounded corners (the scroll row's ‹ › arrows). */
+function RoundTriangle({ dir }: { dir: "left" | "right" }) {
+  return (
+    <svg viewBox="0 0 10 10" className="h-2.5 w-2.5" aria-hidden>
+      <path
+        d={dir === "left" ? "M7 2 L7 8 L2.8 5 Z" : "M3 2 L3 8 L7.2 5 Z"}
+        fill="currentColor"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +30,7 @@ export function AppliedRow({ label = "Filtered by", icon: Icon = Filter, onAdd, 
   className?: string;
 }) {
   return (
-    <div data-applied-row className={cn("flex items-start gap-2 py-1.5", className)}>
+    <div data-applied-row className={cn("flex w-full min-w-0 items-start gap-2 py-1.5", className)}>
       <span className="flex h-6 shrink-0 items-center gap-1 text-2xs font-medium uppercase tracking-wider text-faint">
         <Icon className="h-3 w-3" />
         {label}
@@ -106,9 +121,9 @@ export function ThinScrollRow({ children }: { children: ReactNode }) {
   const by = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * Math.max(160, ref.current.clientWidth * 0.6), behavior: "smooth" });
   const overflow = bar.width < 99.5;
   const fade = `linear-gradient(to right, ${bar.start ? "black" : "transparent"}, black 16px, black calc(100% - 16px), ${bar.end ? "black" : "transparent"})`;
-  const arrow = "flex h-4 w-4 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-30";
+  const arrow = "flex h-3.5 w-4 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-30";
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
       <div
         ref={ref}
         onScroll={measure}
@@ -123,14 +138,14 @@ export function ThinScrollRow({ children }: { children: ReactNode }) {
       </div>
       {overflow && (
         <div data-scrollbar className="flex items-center gap-1">
-          <button type="button" aria-label="Scroll left" disabled={bar.start} onClick={() => by(-1)} className={arrow}>
-            <ChevronLeft className="h-3 w-3" />
+          <button type="button" data-keep-ink aria-label="Scroll left" disabled={bar.start} onClick={() => by(-1)} className={arrow}>
+            <RoundTriangle dir="left" />
           </button>
           <div aria-hidden className="relative h-0.5 flex-1 rounded-full bg-border/60">
             <div className="absolute inset-y-0 rounded-full bg-muted-foreground/50 transition-[left] duration-75" style={{ left: `${bar.left}%`, width: `${bar.width}%` }} />
           </div>
-          <button type="button" aria-label="Scroll right" disabled={bar.end} onClick={() => by(1)} className={arrow}>
-            <ChevronRight className="h-3 w-3" />
+          <button type="button" data-keep-ink aria-label="Scroll right" disabled={bar.end} onClick={() => by(1)} className={arrow}>
+            <RoundTriangle dir="right" />
           </button>
         </div>
       )}

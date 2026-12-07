@@ -9,6 +9,7 @@ import { AanGlyph } from "@/components/aan/AanGlyph";
 import { format } from "date-fns";
 
 import { cn } from "@/lib/utils";
+import { BarAppliedSlot } from "@/components/bars/appliedSlot";
 import { MorphButton } from "@/components/motion/MorphButton";
 import { useFilter } from "@/contexts/FilterContext";
 import { useVisualEffects } from "@/contexts/VisualEffectsContext";
@@ -133,6 +134,7 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
   const { pendingCount: aanPendingCount } = useAanEvents();
   const navigate = useNavigate();
   const islandOff = !effects.floatingIsland;
+  const [appliedEl, setAppliedEl] = useState<HTMLDivElement | null>(null);
 
   const marketplaceLogo = MARKETPLACE_LOGOS[marketplace];
   const marketplaceColor = MARKETPLACE_COLORS[marketplace];
@@ -179,6 +181,7 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
   }, []);
 
   return (
+    <BarAppliedSlot.Provider value={appliedEl}>
     <div
       ref={barRef}
       data-app-taskbar
@@ -306,7 +309,10 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
           </>
         )}
       </div>
+      {/* Second line: picks from a multi-select search in this bar, shown as the applied row (empty = hidden). */}
+      <div ref={setAppliedEl} data-bar-applied className="-mx-2 -mb-2 min-w-0 max-w-[calc(100%+1rem)] basis-[calc(100%+1rem)] overflow-hidden border-t border-border/70 px-2 empty:hidden" />
     </div>
+    </BarAppliedSlot.Provider>
   );
 }
 

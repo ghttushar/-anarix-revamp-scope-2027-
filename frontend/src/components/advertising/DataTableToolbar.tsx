@@ -7,7 +7,8 @@ import {
   AnxPlus as Plus, AnxDelta as TrendingUp, AnxUpload as Upload, AnxUploadCogs, AnxPin as Pin, AnxPinOff as PinOff, AnxSort as ArrowUpDown,
   AnxSortUp as ArrowUp, AnxSortDown as ArrowDown, type AnxIcon,
 } from "@/components/icons";
-import { BarDivider, BarIconButton, BarSegmented, SearchField, type SegmentItem } from "@/components/bars";
+import { BarNamesContext, BarDivider, BarIconButton, BarSegmented, MultiSearchPicker, SearchField, type PickerItem, type SegmentItem } from "@/components/bars";
+import { BarAppliedSlot } from "@/components/bars/appliedSlot";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,7 +25,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { UploadDialog } from "@/components/advertising/UploadDialog";
 import { cn } from "@/lib/utils";
-import { Check as CheckIcon, Loader2 } from "lucide-react";
+import { Check as CheckIcon, Filter as Funnel, GripVertical, Loader2 } from "lucide-react";
 import { GlideTooltipGroup } from "@/components/motion/GlideTooltip";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { EASE } from "@/lib/motion";
@@ -50,7 +51,18 @@ interface SortableField {
   label: string;
 }
 
+/** The table's multi-select search: find rows by name/id, tick to keep them; nothing kept = all rows. */
+export interface ToolbarPicker {
+  items: PickerItem[];
+  selected: string[];
+  onChange: (ids: string[]) => void;
+  /** Plural noun ("products", "queries"). */
+  noun?: string;
+}
+
 interface DataTableToolbarProps {
+  /** Replaces the text search with the multi-select search; the picks show as chips under the toolbar. */
+  picker?: ToolbarPicker;
   searchValue: string;
   onSearchChange: (value: string) => void;
   searchPlaceholder?: string;
@@ -105,6 +117,9 @@ interface DataTableToolbarProps {
   uploadTitle?: string;
   pinnedColumns?: string[];
   onPinColumn?: (columnId: string) => void;
+  /** Given: each column in the Columns menu gets a drag handle (right edge); dragging reorders, and this receives
+   *  every column id in the new order. */
+  onReorderColumns?: (orderedIds: string[]) => void;
   // Sort props
   sortableFields?: SortableField[];
   sortField?: string | null;
@@ -132,6 +147,7 @@ const OPERATORS = [
 ];
 
 export function DataTableToolbar({
+  picker,
   searchValue,
   onSearchChange,
   searchPlaceholder = "Search...",
@@ -164,13 +180,52 @@ export function DataTableToolbar({
   uploadTitle = "Upload COGS",
   pinnedColumns = [],
   onPinColumn,
+  onReorderColumns,
   sortableFields = [],
   sortField,
   sortDirection = "asc",
   onSortChange,
 }: DataTableToolbarProps) {
   const [draftFilters, setDraftFilters] = useState<FilterRule[]>(activeFilters);
+  const [pickSlot, setPickSlot] = useState<HTMLDivElement | null>(null);
   const [columnSearch, setColumnSearch] = useState("");
+  // Columns menu reorder: a row becomes draggable only while its handle is held, so clicks still toggle / pin.
+  const [dragArmed, setDragArmed] = useState<string | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const dragRow = (id: string) =>
+    onReorderColumns
+      ? {
+          draggable: dragArmed === id,
+          onDragStart: (e: React.DragEvent) => { setDragId(id); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", id); },
+          onDragOver: (e: React.DragEvent) => {
+            if (!dragId) return;
+            e.preventDefault();
+            if (dragId === id) return;
+            const ids = columns.map((c) => c.id);
+            const from = ids.indexOf(dragId);
+            const to = ids.indexOf(id);
+            if (from < 0 || to < 0) return;
+            ids.splice(to, 0, ids.splice(from, 1)[0]);
+            onReorderColumns(ids);
+          },
+          onDrop: (e: React.DragEvent) => e.preventDefault(),
+          onDragEnd: () => { setDragId(null); setDragArmed(null); },
+        }
+      : {};
+  const dragHandle = (id: string, label: string) =>
+    onReorderColumns ? (
+      <span
+        role="button"
+        aria-label={`Drag to reorder ${label}`}
+        title="Drag to reorder"
+        data-keep-ink
+        onPointerDown={() => setDragArmed(id)}
+        onPointerUp={() => !dragId && setDragArmed(null)}
+        className="flex h-5 w-4 shrink-0 cursor-grab items-center justify-center rounded text-muted-foreground/60 hover:bg-hover hover:text-muted-foreground active:cursor-grabbing"
+      >
+        <GripVertical className="h-3.5 w-3.5" />
+      </span>
+    ) : null;
   const [filterOpen, setFilterOpen] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [editConfirmOpen, setEditConfirmOpen] = useState(false);
@@ -313,6 +368,7 @@ export function DataTableToolbar({
   );
 
   return (
+    <BarAppliedSlot.Provider value={pickSlot}>
     <div className={"space-y-1.5"} data-table-toolbar>
       {/* One row with fixed zones (components/bars/README.md):
           [Primary] [view] [search] or [Primary] [n selected · actions]   ·····   ✎ | Δ ⇅ ⏷ ▥ | ⤒ ⤓
@@ -322,7 +378,18 @@ export function DataTableToolbar({
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           {/* Search always sits at the toolbar's far left, before everything else. */}
           {!hideSearch && !(selection && selection.count > 0 && !editing) && (
-            <ToolbarSearch value={searchValue} onChange={onSearchChange} hint={searchPlaceholder} />
+            picker ? (
+              <MultiSearchPicker
+                items={picker.items}
+                selected={picker.selected}
+                onChange={picker.onChange}
+                noun={picker.noun ?? "rows"}
+                placeholder={`Search ${picker.noun ?? "rows"}…`}
+                className="w-64"
+              />
+            ) : (
+              <ToolbarSearch value={searchValue} onChange={onSearchChange} hint={searchPlaceholder} />
+            )
           )}
           {leading}
           {primaryWithReason}
@@ -414,6 +481,7 @@ export function DataTableToolbar({
                     data-write-action
                     icon={Pencil}
                     label={viewMode === "edit" ? "Save & exit edit mode" : "Edit table"}
+                    name={viewMode === "edit" ? "Save" : "Edit"}
                     active={viewMode === "edit"}
                     tone="danger"
                     onClick={handleEditToggle}
@@ -426,6 +494,7 @@ export function DataTableToolbar({
                     key="delta"
                     icon={TrendingUp}
                     label={showDeltas ? "Hide deltas" : "Show deltas"}
+                    name="Deltas"
                     hint="Change vs the previous period"
                     active={!!showDeltas}
                     onClick={() => onShowDeltasChange(!showDeltas)}
@@ -437,6 +506,7 @@ export function DataTableToolbar({
                       <BarIconButton
                         icon={!sortField ? ArrowUpDown : sortDirection === "asc" ? ArrowUp : ArrowDown}
                         label="Group by"
+                        value={sortField ? sortableFields.find((s) => s.id === sortField)?.label ?? sortField : undefined}
                         hint={sortField ? `By ${sortableFields.find((s) => s.id === sortField)?.label ?? sortField}` : undefined}
                         active={!!sortField}
                       />
@@ -470,8 +540,9 @@ export function DataTableToolbar({
                   <Popover key="filter" open={filterOpen} onOpenChange={setFilterOpen}>
                     <PopoverTrigger asChild>
                       <BarIconButton
-                        icon={Filter}
+                        icon={Funnel}
                         label="Filter"
+                        value={activeFilters.length > 0 ? `${activeFilters.length} applied` : undefined}
                         hint={activeFilters.length > 0 ? `${activeFilters.length} applied` : undefined}
                         active={activeFilters.length > 0}
                         badge={activeFilters.length}
@@ -530,11 +601,6 @@ export function DataTableToolbar({
                       />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-56 p-0">
-                <div className="p-2 border-b border-border">
-                  <div onKeyDown={(e) => e.stopPropagation()}>
-                    <SearchField size="fill" ariaLabel="Search columns" value={columnSearch} onChange={setColumnSearch} placeholder="Search columns..." />
-                  </div>
-                </div>
                 <div className="flex items-center justify-between px-3 py-1 border-b border-border">
                   <button onClick={onSelectAllColumns} className="text-xs text-primary hover:underline cursor-pointer">Select All</button>
                   <button onClick={onClearAllColumns} className="text-xs text-muted-foreground hover:text-foreground cursor-pointer">Clear All</button>
@@ -544,7 +610,7 @@ export function DataTableToolbar({
                     <>
                       <div className="px-2 py-1 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Pinned</div>
                       {filteredColumns.filter(c => pinnedColumns.includes(c.id)).map((column) => (
-                        <div key={`pinned-${column.id}`} className="flex w-full items-center gap-2 rounded-sm px-2 py-1 text-xs hover:bg-hover transition-colors">
+                        <div key={`pinned-${column.id}`} {...dragRow(column.id)} className={cn("flex w-full items-center gap-2 rounded-sm px-2 py-1 text-xs hover:bg-hover transition-colors", dragId === column.id && "bg-primary/[0.08] opacity-70")}>
                           <button onClick={() => onColumnToggle(column.id)} className="flex items-center gap-2 flex-1 cursor-pointer">
                             <Checkbox checked={column.visible} className="pointer-events-none h-3.5 w-3.5" />
                             <span className="text-foreground">{column.label}</span>
@@ -552,6 +618,7 @@ export function DataTableToolbar({
                           <button onClick={() => onPinColumn(column.id)} className="p-0.5 rounded hover:bg-primary/10 cursor-pointer" title="Unpin column">
                             <PinOff className="h-3 w-3 text-primary" />
                           </button>
+                          {dragHandle(column.id, column.label)}
                         </div>
                       ))}
                       <div className="h-px bg-border mx-1 my-1" />
@@ -559,7 +626,7 @@ export function DataTableToolbar({
                     </>
                   )}
                   {filteredColumns.filter(c => !pinnedColumns.includes(c.id)).map((column) => (
-                    <div key={column.id} className="flex w-full items-center gap-2 rounded-sm px-2 py-1 text-xs hover:bg-hover transition-colors group">
+                    <div key={column.id} {...dragRow(column.id)} className={cn("flex w-full items-center gap-2 rounded-sm px-2 py-1 text-xs hover:bg-hover transition-colors group", dragId === column.id && "bg-primary/[0.08] opacity-70")}>
                       <button onClick={() => onColumnToggle(column.id)} className="flex items-center gap-2 flex-1 cursor-pointer">
                         <Checkbox checked={column.visible} className="pointer-events-none h-3.5 w-3.5" />
                         <span className="text-foreground">{column.label}</span>
@@ -569,6 +636,7 @@ export function DataTableToolbar({
                           <Pin className="h-3 w-3 text-muted-foreground" />
                         </button>
                       )}
+                      {dragHandle(column.id, column.label)}
                     </div>
                   ))}
                 </div>
@@ -592,6 +660,7 @@ export function DataTableToolbar({
                     data-write-action
                     icon={exportPhase === "working" ? Loader2 : exportPhase === "done" ? CheckIcon : Download}
                     label="Export CSV"
+                    name="Export"
                     className={cn(exportPhase === "working" && "[&_svg]:animate-spin", exportPhase === "done" && "text-success hover:text-success")}
                     disabled={exportPhase !== "idle"}
                     onClick={runExport}
@@ -602,7 +671,8 @@ export function DataTableToolbar({
             // One grouped strip: related actions read as a set, divided by hairlines between groups.
             return groups.length > 0 ? (
               <GlideTooltipGroup className="k-group" side="top">
-                {/* icons only; the one under the pointer swells like a dock and the glide tooltip names it */}
+                {/* each tool spelled out (and what's chosen while on); the icon under the pointer swells like a dock */}
+                <BarNamesContext.Provider value>
                 <MagnifyDock className="gap-0.5">
                   {groups.map((g, i) => (
                     <div key={i} className="flex items-center gap-0.5">
@@ -611,6 +681,7 @@ export function DataTableToolbar({
                     </div>
                   ))}
                 </MagnifyDock>
+                </BarNamesContext.Provider>
               </GlideTooltipGroup>
             ) : null;
           })()}
@@ -662,6 +733,9 @@ export function DataTableToolbar({
         )}
       </AnimatePresence>
 
+      {/* The multi-select search's picks, as the same applied row (empty = hidden). */}
+      <div ref={setPickSlot} data-tb-picks className="border-t border-border/70 empty:hidden" />
+
       {/* Upload Dialog */}
       <UploadDialog
         isOpen={uploadOpen}
@@ -687,60 +761,60 @@ export function DataTableToolbar({
         </AlertDialogContent>
       </AlertDialog>
     </div>
+    </BarAppliedSlot.Provider>
   );
 }
 
 
 /**
- * Search as a magnifier: a quiet icon until you need it, then it opens into a field (width animates) with focus.
- * Esc or leaving it empty closes it again; with a query it stays open so the filter stays visible. The page's
- * longer description ("Search by Product Name / Item ID / SKU…") becomes the tooltip, not the placeholder.
+ * Search, collapsed: a small "Search" pill until you need it. Click it and the same box widens smoothly into the full
+ * field ("Search by Item ID / Product name / SKU") with focus. Esc or leaving it empty folds it back; with a query it
+ * stays open so the filter stays visible.
  */
 function ToolbarSearch({ value, onChange, hint }: { value: string; onChange: (v: string) => void; hint?: string }) {
-  const [open, setOpen] = useState(!!value);
+  const [focused, setFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (value) setOpen(true);
-  }, [value]);
-  useEffect(() => {
-    if (open) inputRef.current?.focus();
-  }, [open]);
-  const label = hint && hint !== "Search..." ? hint.replace(/(\.\.\.|…)$/, "") : "Search";
-  // Search always shows a solid outline, closed or open.
-  if (!open) return <BarIconButton icon={Search} name="Search" label={label} hint="Click to search" onClick={() => setOpen(true)} className="border border-[hsl(var(--control-border))]" />;
+  const expanded = focused || !!value;
+  const label = hint && hint !== "Search..." ? hint.replace(/(...|…)$/, "") : "Search";
   return (
-    <div className="relative h-[var(--k-control-h)] w-60 shrink-0 overflow-hidden rounded-md border border-[hsl(var(--control-border))] bg-field animate-in fade-in-0 slide-in-from-left-1 duration-200 focus-within:border-primary/50">
-      <Search
-        aria-hidden
-        className={cn("pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground transition-opacity", open ? "opacity-100" : "opacity-0")}
-      />
-      <Input
+    <div
+      className={cn(
+        "relative flex h-[var(--k-control-h)] shrink-0 items-center overflow-hidden rounded-md border-2 border-primary/40 bg-field",
+        "transition-[width,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-within:border-primary/50 motion-reduce:transition-none",
+        expanded ? "w-72" : "w-[104px] cursor-pointer hover:bg-hover",
+      )}
+      onClick={() => inputRef.current?.focus()}
+      data-toolbar-search
+    >
+      <Search aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+      <input
         ref={inputRef}
+        type="search"
         value={value}
-        tabIndex={open ? 0 : -1}
         aria-label={label}
         title={label}
         onChange={(e) => onChange(e.target.value)}
-        onBlur={() => { if (!value) setOpen(false); }}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         onKeyDown={(e) => {
           if (e.key === "Escape") {
             onChange("");
-            setOpen(false);
             (e.target as HTMLInputElement).blur();
           }
         }}
-        placeholder="Search…"
+        placeholder={expanded ? label : "Search"}
         className={cn(
-          "h-full w-60 border-transparent bg-transparent pl-8 pr-7 text-xs shadow-none transition-opacity focus-visible:ring-1 focus-visible:ring-offset-0",
-          open ? "opacity-100" : "pointer-events-none opacity-0"
+          "h-full w-full min-w-0 bg-transparent pl-8 text-xs text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden",
+          // collapsed: no room kept for the clear button, so the word "Search" always shows in full
+          expanded ? "pr-7" : "cursor-pointer pr-2",
         )}
       />
-      {open && value && (
+      {value && (
         <button
           type="button"
           aria-label="Clear search"
           onMouseDown={(e) => e.preventDefault()}
-          onClick={() => { onChange(""); inputRef.current?.focus(); }}
+          onClick={(e) => { e.stopPropagation(); onChange(""); inputRef.current?.focus(); }}
           className="absolute right-1.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-foreground"
         >
           <X className="h-3 w-3" />

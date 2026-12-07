@@ -4,6 +4,7 @@ import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
+import { useSearchPicks } from "@/lib/useSearchPicks";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { SortableTableHead } from "@/components/tables/SortableTableHead";
@@ -27,10 +28,8 @@ export default function AMCInstances() {
   const [searchQuery, setSearchQuery] = useState("");
 
   const t = useTableSortPin(["instanceId", "advertiserName", "region", "createdAt", "status"]);
-  const matches = mockInstances.filter((i) =>
-    i.advertiserName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    i.instanceId.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const picks = useSearchPicks(mockInstances, (i) => ({ id: i.id, name: i.advertiserName, meta: [{ label: "ID", value: i.instanceId }, { value: i.region }] }), "instances");
+  const matches = picks.apply(mockInstances);
   const filtered = t.sort(matches);
 
   return (
@@ -41,6 +40,7 @@ export default function AMCInstances() {
 
         <div className="space-y-2">
           <DataTableToolbar
+            picker={picks.picker}
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder="Search instances..."

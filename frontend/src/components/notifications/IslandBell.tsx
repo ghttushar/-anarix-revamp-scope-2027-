@@ -62,8 +62,8 @@ export function IslandBell({ unread, open, onToggle, onOpen, showLabel }: Props)
         aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
         aria-expanded={open}
         className={cn(
-          "relative inline-flex h-8 items-center justify-center gap-1.5 rounded-full text-foreground transition-colors hover:bg-hover",
-          showLabel ? "px-3" : "px-2"
+          "relative inline-flex h-7 items-center justify-center gap-1.5 rounded-full text-foreground transition-colors hover:bg-hover",
+          showLabel ? "px-2.5" : "px-1.5"
         )}
         data-island-bell
         data-glide-tip="Notifications"
@@ -83,7 +83,7 @@ export function IslandBell({ unread, open, onToggle, onOpen, showLabel }: Props)
             <motion.span
               key={`ripple-${ring}-${delay}`}
               aria-hidden
-              className="pointer-events-none absolute left-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/50"
+              className="pointer-events-none absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/50"
               initial={{ opacity: 0.55, scale: 1 }}
               animate={{ opacity: 0, scale: 2.6 }}
               transition={{ duration: 1.1, delay, ease: "easeOut" }}

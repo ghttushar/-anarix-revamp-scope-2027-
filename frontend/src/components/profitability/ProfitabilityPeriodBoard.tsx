@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { endOfMonth, format, isSameDay } from "date-fns";
 import { AnimatePresence, motion } from "framer-motion";
-import { Calendar as CalendarIcon, ChevronRight, ChevronsDown, ChevronsRight, Sparkles, X } from "lucide-react";
+import { Calendar as CalendarIcon, ChevronRight, ChevronsDown, ChevronsDownUp, ChevronsRight, ChevronsUpDown, Sparkles, X } from "lucide-react";
 import { DatePicker, DateRangePicker, type Range } from "@/components/kit/DatePicker";
-import { BackButton } from "@/components/kit/BackButton";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { cn } from "@/lib/utils";
 import { ProfitabilitySummary, TrendDataPoint } from "@/types/profitability";
@@ -103,9 +102,9 @@ function PeriodRow({
     ) : null;
   /** Compare on: "vs $18,149.97" under the value, the compared figure in darker ink. Its slot is kept with compare
    *  off (empty), so the card never grows. */
-  const was = (v: Fig) =>
+  const was = (v: Fig, size = "text-base leading-5") =>
     row.previous ? (
-      <motion.span key={row.previous.range} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={ui(0.2)} className="block truncate whitespace-nowrap text-2xs leading-[14px]">
+      <motion.span key={row.previous.range} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={ui(0.2)} className={cn("block truncate whitespace-nowrap", size)}>
         <span className="text-muted-foreground">vs </span>
         <span className="font-medium tabular-nums text-foreground/75">{prevText(v)}</span>
       </motion.span>
@@ -136,24 +135,26 @@ function PeriodRow({
         row.tone,
         "pf-rise pf-lift relative rounded-lg border bg-card overflow-hidden cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring",
         selected
-          ? "border-primary shadow-[0_6px_18px_-10px_hsl(var(--primary))] before:absolute before:inset-y-0 before:left-0 before:z-[1] before:w-[3px] before:bg-primary"
+          ? "border-primary border-l-[3px] shadow-[0_6px_18px_-10px_hsl(var(--primary))]"
           : "border-border shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
         row.forecast && !selected && "border-dashed border-primary/40",
       )}
     >
-      <div className="grid h-[26px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-border bg-card px-4 text-xs font-semibold text-foreground">
-        <span className="flex min-w-0 items-center gap-2 truncate">
+      {/* Header on the same column grid as the figures: the period over GMV · Auth Sales, the date starting where Ad Cost
+          does (so every card's date lines up), View More over Net Profit. */}
+      <div className="grid h-7 grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.35fr)] items-center border-b border-border bg-card text-xs font-semibold text-foreground">
+        <span className="col-span-2 flex min-w-0 items-center gap-2 truncate px-3">
           {row.forecast && <Sparkles className={cn("h-3 w-3", selected ? "text-primary" : "text-muted-foreground")} />}
           <span className={cn("truncate", selected && "text-primary")}>{period.label}</span>
         </span>
-        <span className="flex items-center justify-center gap-2" onClick={(e) => e.stopPropagation()}>
+        <span className="col-span-2 flex min-w-0 items-center justify-start gap-2 px-3 [&>button]:-ml-1.5" onClick={(e) => e.stopPropagation()}>
           {period.custom ? (
             <DateRangePicker
               value={{ from: period.from, to: period.to }}
               onChange={onCustom}
               disabled={{ after: new Date() }}
               align="center"
-              className="h-5 text-xs"
+              className="h-5 text-xs font-medium border-0 bg-transparent px-1.5 text-primary shadow-none hover:bg-primary/10 hover:text-primary [&_svg]:text-primary"
               label="Range"
             />
           ) : period.pick ? (
@@ -163,15 +164,15 @@ function PeriodRow({
               formatValue={() => row.range}
               disabledDays={{ after: new Date() }}
               align="center"
-              className="h-5 w-auto font-medium"
+              className="h-5 w-auto text-xs font-medium border-0 bg-transparent px-1.5 text-primary shadow-none hover:bg-primary/10 hover:text-primary [&_svg]:text-primary"
               aria-label={`${period.label} ${period.pick === "month" ? "month" : "date"}`}
             />
           ) : (
-            <span className={cn("flex items-center gap-1.5 font-medium", !selected && "text-muted-foreground")}>
-              {row.forecast ? <Sparkles className="h-3 w-3 opacity-80" /> : <CalendarIcon className="h-3 w-3 opacity-80" />}
-              {row.range}
+            <span className={cn("flex min-w-0 items-center gap-1.5 truncate whitespace-nowrap font-medium", !selected && "text-muted-foreground")}>
+              {row.forecast ? <Sparkles className="h-3 w-3 shrink-0 opacity-80" /> : <CalendarIcon className="h-3 w-3 shrink-0 opacity-80" />}
+              <span className="truncate">{row.range}</span>
               {row.forecast && (
-                <span className="font-normal text-muted-foreground" title={`${FORECAST_MULTIPLIER}x the run rate so far`}>· {FORECAST_CONFIDENCE}% confidence</span>
+                <span className="shrink truncate font-normal text-muted-foreground" title={`${FORECAST_MULTIPLIER}x the run rate so far`}>· {FORECAST_CONFIDENCE}% confidence</span>
               )}
             </span>
           )}
@@ -183,7 +184,7 @@ function PeriodRow({
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0 }}
                 transition={ui(0.2)}
-                className="whitespace-nowrap text-2xs font-medium text-muted-foreground"
+                className="whitespace-nowrap text-xs font-medium text-muted-foreground"
                 data-vs
               >
                 vs {row.previous.range}
@@ -191,7 +192,7 @@ function PeriodRow({
             )}
           </AnimatePresence>
         </span>
-        <span className="flex justify-end">
+        <span className="flex justify-end px-3">
           <button
             type="button"
             onClick={(e) => {
@@ -208,42 +209,49 @@ function PeriodRow({
       {/* Money figures on top, counts on one compact line under them, and Net profit as the larger tile on the
           right. Compare on fills a line under each value with its change and the compared value. That line is kept
           (empty) with compare off, so the card never grows. */}
-      <div className="grid grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.1fr)]">
+      <div className="grid grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.35fr)]">
         {/* Net profit: the same three lines as the other figures (label · change, value, vs), just larger. */}
         <div className="col-start-5 row-span-2 row-start-1 flex min-w-0 flex-col justify-center border-l border-border px-3 py-1">
-          <span className="flex h-[14px] min-w-0 items-center gap-1">
-            <span className="truncate text-2xs text-muted-foreground">{net.label}</span>
+          <span className="flex h-4 min-w-0 items-center gap-1.5">
+            <span className="truncate text-xs text-muted-foreground">{net.label}</span>
             {pill(net.fig)}
           </span>
-          <span className={cn("truncate whitespace-nowrap text-base font-semibold leading-6 tabular-nums", net.fig.v < 0 ? "text-destructive" : "text-success")}>
+          <span className={cn("truncate whitespace-nowrap text-xl font-semibold leading-7 tabular-nums", net.fig.v < 0 ? "text-destructive" : "text-success")}>
             {fig(net.fig)}
           </span>
-          <span className="h-[14px] min-w-0">{was(net.fig)}</span>
+          {row.previous && <span className="h-7 min-w-0">{was(net.fig, "text-xl leading-7")}</span>}
         </div>
         {/* Money figures: label over value. */}
         {tiles.slice(0, 4).map((t, i) => (
-          <div key={t.fig.key} className={cn("min-w-0 border-b border-border px-2.5 py-0.5", i < 3 && "border-r")}>
-            <div className="flex h-[14px] min-w-0 items-center gap-1">
-              <span className="truncate text-2xs text-muted-foreground">{t.label}</span>
+          <div key={t.fig.key} className={cn("min-w-0 border-b border-border px-3 py-1", i < 3 && "border-r")}>
+            <div className="flex h-4 min-w-0 items-center gap-1.5">
+              <span className="truncate text-xs text-muted-foreground">{t.label}</span>
               {pill(t.fig)}
             </div>
-            <div className="truncate text-caption font-semibold leading-[18px] tabular-nums text-foreground">{fig(t.fig)}</div>
-            <div className="h-[14px] min-w-0">{was(t.fig)}</div>
+            <div className="truncate text-base font-semibold leading-5 tabular-nums text-foreground">{fig(t.fig)}</div>
+            {row.previous && <div className="h-5 min-w-0">{was(t.fig)}</div>}
           </div>
         ))}
-        {/* Counts: the same label · change line on top, then the (short) value with "vs 114" beside it. */}
-        {tiles.slice(4).map((t, i) => (
-          <div key={t.fig.key} className={cn("min-w-0 border-border px-2.5 py-0.5", i < 3 && "border-r")}>
-            <div className="flex h-[14px] min-w-0 items-center gap-1">
-              <span className="truncate text-2xs text-muted-foreground">{t.label}</span>
-              {pill(t.fig)}
+        {/* Counts: one compact line (label, value). With compare on: label · change over value · "vs 114". */}
+        {tiles.slice(4).map((t, i) =>
+          row.previous ? (
+            <div key={t.fig.key} className={cn("min-w-0 border-border px-3 py-1", i < 3 && "border-r")}>
+              <div className="flex h-4 min-w-0 items-center gap-1.5">
+                <span className="truncate text-xs text-muted-foreground">{t.label}</span>
+                {pill(t.fig)}
+              </div>
+              <div className="flex h-5 min-w-0 items-baseline gap-1.5">
+                <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-foreground">{fig(t.fig)}</span>
+                <span className="min-w-0">{was(t.fig, "text-sm leading-5")}</span>
+              </div>
             </div>
-            <div className="flex h-[18px] min-w-0 items-baseline gap-1.5">
-              <span className="whitespace-nowrap text-xs font-semibold tabular-nums text-foreground">{fig(t.fig)}</span>
-              <span className="min-w-0">{was(t.fig)}</span>
+          ) : (
+            <div key={t.fig.key} className={cn("flex h-7 min-w-0 items-center gap-2 border-border px-3", i < 3 && "border-r")}>
+              <span className="min-w-0 truncate text-xs text-muted-foreground">{t.label}</span>
+              <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-foreground">{fig(t.fig)}</span>
             </div>
-          </div>
-        ))}
+          ),
+        )}
       </div>
     </div>
   );
@@ -296,13 +304,16 @@ function PeriodBreakdown({ row, onClose, formatCurrency }: { row: Row; onClose: 
     { key: "tacos", metric: "tacos", label: "TACOS", get: (x) => x.breakdown.tacos, f: pct },
     { key: "roas", metric: "roas", label: "ROAS", get: (x) => x.breakdown.roas, f: times },
   ];
+  // one master toggle: opens every group that has lines under it, or closes them all once they're all open
+  const expandable = groups.filter((g) => g.children).map((g) => g.key);
+  const allOpen = expandable.every((k) => open[k]);
+  const toggleAll = () => setOpen(Object.fromEntries(expandable.map((k) => [k, !allOpen])));
   const change = (l: Line) =>
     p ? <ChangeChip metric={l.metric} current={l.get(s)} previous={l.get(p)} format={l.f} vs={row.previous!.range} size="xs" /> : null;
 
   return (
     <div className="pf-rise flex h-full min-h-[320px] flex-col overflow-hidden rounded-lg border border-border bg-card">
       <div className={cn(row.tone, "pf-bar flex h-11 shrink-0 items-center gap-2 border-b border-border px-3 text-foreground")}>
-        <BackButton size="xs" onClick={onClose}>Back to chart</BackButton>
         <img src={getCountryFlagIcon("US")} alt="" className="h-4 w-6 rounded-[2px] object-cover" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">Where every dollar went</span>
@@ -310,6 +321,14 @@ function PeriodBreakdown({ row, onClose, formatCurrency }: { row: Row; onClose: 
             {row.period.label} · {row.range}{row.previous ? ` · vs ${row.previous.range}` : ""}
           </span>
         </span>
+        <button
+          type="button"
+          onClick={toggleAll}
+          className="flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+        >
+          {allOpen ? <ChevronsDownUp className="h-3.5 w-3.5" /> : <ChevronsUpDown className="h-3.5 w-3.5" />}
+          {allOpen ? "Collapse all" : "Expand all"}
+        </button>
         <button type="button" onClick={onClose} className="rounded p-1 transition-colors hover:bg-primary/10" aria-label="Close breakdown">
           <X className="h-4 w-4" />
         </button>
@@ -345,7 +364,7 @@ function PeriodBreakdown({ row, onClose, formatCurrency }: { row: Row; onClose: 
         ))}
       </div>
 
-      <div className="pf-tone-teal shrink-0 border-t border-border px-3 py-2">
+      <div className="shrink-0 border-t border-border bg-selected px-3 py-2">
         <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">What's left</p>
         {calculated.map((c, i) => (
           <div key={c.key} className="flex items-center gap-2 border-t border-border/60 py-1 text-xs first:border-t-0">
@@ -426,7 +445,7 @@ export function ProfitabilityPeriodBoard({ periodSet, compare, customRange, onCu
 
   return (
     <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-      <div className="min-w-0 space-y-1.5">
+      <div className="min-w-0 space-y-2">
         {rows.map((r, i) => (
           <PeriodRow
             key={r.period.key}

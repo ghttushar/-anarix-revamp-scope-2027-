@@ -5,8 +5,9 @@ import { mockRequest } from "@/lib/mockApi";
 import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { BarChipTrigger, SearchField } from "@/components/bars";
+import { ProductSearchPicker, BarApplied, BarChipTrigger, SearchField } from "@/components/bars";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
+import { useMarketplace } from "@/contexts/MarketplaceContext";
 import { PnLParameterTable } from "@/components/profitability/PnLParameterTable";
 import { ProductsPnLTable } from "@/components/profitability/ProductsPnLTable";
 import { ProductDetailPanel, splitScroll } from "@/components/profitability/ProductDetailPanel";
@@ -124,6 +125,13 @@ export default function ProfitLoss() {
     [searchValue, selectedProductIds]
   );
 
+  // The page bar's product search (the same multi-select as Trends): every product with its ID, SKU and price.
+  const { isAmazon } = useMarketplace();
+  const pnlPickerItems = useMemo(
+    () => profitabilityProducts.map((p) => ({ id: p.id, name: p.name, image: p.image, code: p.itemId, sku: p.sku, price: p.price })),
+    []
+  );
+
   const pickerProducts = useMemo(
     () =>
       profitabilityProducts.filter((p) =>
@@ -168,59 +176,22 @@ export default function ProfitLoss() {
             ]}
             showRunButton
             onRun={() => mockRequest()}
-          >
-<Popover open={productPickerOpen} onOpenChange={setProductPickerOpen}>
-              <PopoverTrigger asChild>
-              <BarChipTrigger label="Products" value={selectedProductIds.length > 0 ? `${selectedProductIds.length} selected` : "All"} />
-            </PopoverTrigger>
-              <PopoverContent align="start" className="w-[320px] p-0">
-                <div className="p-2 border-b border-border">
-                  <SearchField size="fill" ariaLabel="Search products" value={productSearch} onChange={setProductSearch} placeholder="Search products..." />
-                </div>
-                <div className="max-h-[280px] overflow-y-auto p-1">
-                  {pickerProducts.map((p) => (
-                    <label
-                      key={p.id}
-                      className="flex items-center gap-2 px-2 py-1.5 text-xs rounded hover:bg-hover cursor-pointer"
-                    >
-                      <Checkbox
-                        checked={selectedProductIds.includes(p.id)}
-                        onCheckedChange={() => toggleProduct(p.id)}
-                      />
-                      <span className="line-clamp-1 flex-1">{p.name}</span>
-                    </label>
-                  ))}
-                  {pickerProducts.length === 0 && (
-                    <div className="p-3 text-xs text-muted-foreground text-center">No products match.</div>
-                  )}
-                </div>
-                <div className="flex items-center justify-between p-2 border-t border-border">
-                  <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => { const before = selectedProductIds; removeWithUndo({ label: `${before.length} product${before.length === 1 ? "" : "s"} cleared`, remove: () => setSelectedProductIds([]), restore: () => setSelectedProductIds(before), restoredLabel: "Products restored" }); }}>
-                    Clear
-                  </Button>
-                  <Button size="sm" className="h-7 text-xs" onClick={() => setProductPickerOpen(false)}>
-                    Done
-                  </Button>
-                </div>
-              </PopoverContent>
-            </Popover>
-          </AppTaskbar>
+            searchSlot={
+              <ProductSearchPicker
+                products={pnlPickerItems}
+                selected={selectedProductIds}
+                onChange={(ids) => {
+                  // clearing several picked products at once can be undone
+                  if (ids.length === 0 && selectedProductIds.length > 1) {
+                    const before = selectedProductIds;
+                    removeWithUndo({ label: `${before.length} products cleared`, remove: () => setSelectedProductIds([]), restore: () => setSelectedProductIds(before), restoredLabel: "Products restored" });
+                  } else setSelectedProductIds(ids);
+                }}
+                codeLabel={isAmazon ? "ASIN" : "Item ID"}
+              />
+            }
+          />
 
-          {selectedProductIds.length > 0 && (
-            <AppliedRow
-              label="Products"
-              icon={Package}
-              onAdd={() => setProductPickerOpen(true)}
-              addLabel="Add products"
-              onClearAll={() => { const before = selectedProductIds; removeWithUndo({ label: `${before.length} product${before.length === 1 ? "" : "s"} cleared`, remove: () => setSelectedProductIds([]), restore: () => setSelectedProductIds(before), restoredLabel: "Products restored" }); }}
-            >
-              {selectedProductIds.map((id) => {
-                const p = profitabilityProducts.find((x) => x.id === id);
-                if (!p) return null;
-                return <AppliedChip key={id} value={p.name} onRemove={() => toggleProduct(id)} />;
-              })}
-            </AppliedRow>
-          )}
 
           <PnLParameterTable data={projectedPnlData} weeks={periods} showDeltas={showDeltas} />
 
@@ -239,6 +210,7 @@ export default function ProfitLoss() {
               onSearchChange={setSearchValue}
               searchPlaceholder={tableTab === "products" ? "Search by Product Name / Item ID / SKU..." : "Search by Order ID / Country / Product..."}
               columns={columns}
+              onReorderColumns={(ids) => setColumns((prev) => ids.map((id) => prev.find((c) => c.id === id)!).filter(Boolean))}
               onColumnToggle={(id) =>
                 setColumns((prev) => prev.map((c) => (c.id === id ? { ...c, visible: !c.visible } : c)))
               }

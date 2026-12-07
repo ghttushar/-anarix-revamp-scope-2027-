@@ -4,6 +4,7 @@ import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
+import { useSearchPicks } from "@/lib/useSearchPicks";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -28,10 +29,8 @@ export default function AMCSchedules() {
   const [searchQuery, setSearchQuery] = useState("");
 
   const t = useTableSortPin(["name", "queryName", "frequency", "nextRun", "status"]);
-  const matches = mockSchedules.filter((s) =>
-    s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    s.queryName.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const picks = useSearchPicks(mockSchedules, (s) => ({ id: s.id, name: s.name, meta: [{ label: "Query", value: s.queryName }, { value: s.frequency }] }), "schedules");
+  const matches = picks.apply(mockSchedules);
   const filtered = t.sort(matches);
 
   return (
@@ -45,6 +44,7 @@ export default function AMCSchedules() {
 
         <div className="space-y-2">
           <DataTableToolbar
+            picker={picks.picker}
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder="Search schedules..."

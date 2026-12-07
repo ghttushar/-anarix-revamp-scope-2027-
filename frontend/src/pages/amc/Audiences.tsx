@@ -4,6 +4,7 @@ import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
+import { useSearchPicks } from "@/lib/useSearchPicks";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { SortableTableHead } from "@/components/tables/SortableTableHead";
@@ -27,10 +28,8 @@ export default function AMCAudiences() {
   const [searchQuery, setSearchQuery] = useState("");
 
   const t = useTableSortPin(["name", "size", "source", "createdAt", "status"]);
-  const matches = mockAudiences.filter((a) =>
-    a.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    a.source.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const picks = useSearchPicks(mockAudiences, (a) => ({ id: a.id, name: a.name, meta: [{ label: "Source", value: a.source }, { value: a.status }] }), "audiences");
+  const matches = picks.apply(mockAudiences);
   const filtered = t.sort(matches);
 
   return (
@@ -41,6 +40,7 @@ export default function AMCAudiences() {
 
         <div className="space-y-2">
           <DataTableToolbar
+            picker={picks.picker}
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder="Search audiences..."

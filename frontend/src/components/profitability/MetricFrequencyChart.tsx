@@ -78,6 +78,12 @@ export function MetricFrequencyChart({
   frequency, onFrequencyChange, formatCurrency, contextLabel,
 }: Props) {
   const [chartView, setChartView] = useState<"area" | "bar" | "line">("area");
+  // Compare on: show the current period, the compared one, or both (one always stays on)
+  const [periods, setPeriods] = useState({ current: true, previous: true });
+  const togglePeriod = (k: "current" | "previous") =>
+    setPeriods((p) => (p[k] && !p[k === "current" ? "previous" : "current"] ? p : { ...p, [k]: !p[k] }));
+  const showCurrent = !previous || periods.current;
+  const showPrevious = !!previous && periods.previous;
 
   // Re-bucket the trend points based on frequency.
   // Source data has weekly-ish points. We approximate buckets by group size.
@@ -151,20 +157,21 @@ export function MetricFrequencyChart({
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart data={chartData} margin={margin} barGap={2}>
           {common}
-          {selectedMetrics.map((m, i) =>
+          {showCurrent && selectedMetrics.map((m, i) =>
             chartView === "bar" ? <Bar key={m} dataKey={m} {...barSeries(colorOf(m))} {...drawIn(i)} />
             : chartView === "line" ? <Line key={m} dataKey={m} {...lineSeries(colorOf(m))} {...drawIn(i)} />
             : <Area key={m} dataKey={m} {...areaSeries(colorOf(m), gradientId("mfc", m))} fill={colorOf(m)} fillOpacity={0.12} {...drawIn(i)} />,
           )}
-          {previous && selectedMetrics.map((m, i) => (
+          {showPrevious && selectedMetrics.map((m, i) => (
             <Line
               key={`prev_${m}`}
               dataKey={`prev_${m}`}
               {...lineSeries(colorOf(m))}
-              strokeWidth={1.5}
-              strokeDasharray="4 4"
-              strokeOpacity={0.55}
-              activeDot={{ r: 3, strokeWidth: 0, fill: colorOf(m), fillOpacity: 0.6 }}
+              strokeWidth={2.25}
+              strokeDasharray="6 4"
+              strokeLinecap="round"
+              strokeOpacity={0.9}
+              activeDot={{ r: 3.5, strokeWidth: 0, fill: colorOf(m), fillOpacity: 0.85 }}
               {...drawIn(i + selectedMetrics.length)}
             />
           ))}
@@ -176,6 +183,7 @@ export function MetricFrequencyChart({
   return (
     <ChartCard
       title="How the money moved"
+      hideTitle
       context={contextLabel}
       height="fill"
       className="pf-rise h-full"
@@ -200,9 +208,28 @@ export function MetricFrequencyChart({
         <div className="flex flex-wrap items-center justify-center gap-x-4">
           <ChartLegend items={selectedMetrics.map((m) => ({ key: m, label: METRIC_DEFS.find((d) => d.key === m)!.label, color: colorOf(m) }))} />
           {previous && (
-            <span className="inline-flex items-center gap-1.5 pt-3 text-2xs text-muted-foreground" data-legend-previous>
-              <svg width="16" height="2" aria-hidden><line x1="0" y1="1" x2="16" y2="1" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 3" /></svg>
-              {previous.range}
+            <span className="inline-flex items-center gap-1 pt-3" data-legend-previous>
+              {/* which periods to draw: the current (solid) and the compared one (dashed) */}
+              {([
+                { k: "current" as const, label: "Current", dash: undefined },
+                { k: "previous" as const, label: "Previous", dash: "4 3" },
+              ]).map(({ k, label, dash }) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="switch"
+                  aria-checked={periods[k]}
+                  onClick={() => togglePeriod(k)}
+                  title={periods[k] ? `Hide ${label}` : `Show ${label}`}
+                  className={cn("inline-flex items-center gap-1.5 rounded px-1 py-0.5 text-2xs transition-colors hover:bg-hover hover:text-foreground", periods[k] ? "text-foreground/80" : "text-muted-foreground/70")}
+                >
+                  <span aria-hidden className={cn("flex h-3 w-3 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors", periods[k] ? "border-foreground/70" : "border-muted-foreground/45")}>
+                    <span className={cn("h-1.5 w-1.5 rounded-full bg-foreground/70 transition-transform duration-150", periods[k] ? "scale-100" : "scale-0")} />
+                  </span>
+                  <svg width="16" height="3" aria-hidden><line x1="1" y1="1.5" x2="15" y2="1.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray={dash} /></svg>
+                  {label}
+                </button>
+              ))}
             </span>
           )}
         </div>

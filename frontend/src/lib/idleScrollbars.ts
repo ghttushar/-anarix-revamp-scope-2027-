@@ -1,9 +1,9 @@
 /**
- * Stale screens hide their scrollbars. After 5 seconds with no mouse, wheel, touch or key input, <html> gets
- * data-idle and every scrollbar turns transparent (index.css). Any input brings them back at once. The bars keep
+ * Stale screens hide their scrollbars. After 2 seconds with no mouse, wheel, touch or key input, <html> gets
+ * data-idle and every scrollbar turns transparent (index.css). Any input fades them back in. The bars keep
  * their space, so nothing shifts when they hide or show.
  */
-const IDLE_MS = 5000;
+const IDLE_MS = 2000;
 
 export function installIdleScrollbars() {
   if (typeof window === "undefined") return;

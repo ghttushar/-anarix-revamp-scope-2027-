@@ -171,16 +171,16 @@ export function FloatingActionIsland() {
           data-dragging={isDragging || undefined}
           data-tour-id="island"
           className={cn(
-            "k-island bg-card/95 backdrop-blur-md border border-primary/60 rounded-full shadow-lg transition-all duration-300 ease-out",
-            isExpanded ? "px-2 py-2" : "px-3 py-2",
+            "k-island bg-card/95 backdrop-blur-md border-2 border-primary/40 rounded-full shadow-lg transition-all duration-300 ease-out",
+            isExpanded ? "px-1.5 py-1" : "px-1.5 py-1",
             isDragging && "cursor-grabbing"
           )}
         >
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <button
               onPointerDown={handleDragStart}
               style={{ touchAction: "none" }}
-              className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-hover transition-colors cursor-grab active:cursor-grabbing shrink-0"
+              className="h-6 w-5 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-hover transition-colors cursor-grab active:cursor-grabbing shrink-0"
               title="Drag to reposition"
             >
               <GripVertical className="h-3.5 w-3.5" />
@@ -189,7 +189,7 @@ export function FloatingActionIsland() {
               <button
                 type="button"
                 onClick={toggleTabletExpand}
-                className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-hover transition-colors shrink-0"
+                className="h-6 w-6 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-hover transition-colors shrink-0"
                 title={isExpanded ? "Collapse" : "Expand"}
                 aria-label={isExpanded ? "Collapse action island" : "Expand action island"}
               >
@@ -198,17 +198,17 @@ export function FloatingActionIsland() {
                 </span>
               </button>
             )}
-            <div className="h-5 w-px bg-border" />
+            <div className="h-4 w-px bg-border" />
             {/* On Rule Agents, Aan lives in the page's own composer instead (the mascot flies there via layoutId). */}
             {mode !== "copilot" && !location.pathname.startsWith("/advertising/rules/agents") && (
               <button
                 type="button"
                 onClick={openCopilot}
-                className="k-inset group flex items-center gap-1.5 h-9 pl-1 pr-3 rounded-full bg-card border border-border shadow-sm hover:shadow-md hover:border-primary/40 transition-all"
+                className="k-inset group flex items-center gap-1 h-7 pl-0.5 pr-2.5 rounded-full bg-card border border-border shadow-sm hover:shadow-md hover:border-primary/40 transition-all"
                 title="Ask Aan"
               >
-                <AanMascot size={32} state="idle" interactive floating layoutId="aan-island-mascot" />
-                <span className="text-sm font-medium text-foreground whitespace-nowrap">Ask <AanWord /></span>
+                <AanMascot size={24} state="idle" interactive floating layoutId="aan-island-mascot" />
+                <span className="text-xs font-medium text-foreground whitespace-nowrap">Ask <AanWord /></span>
               </button>
             )}
             <GlideTooltipGroup side="top" className="flex items-center gap-0.5">
@@ -228,8 +228,8 @@ export function FloatingActionIsland() {
                   onClick={(e) => { action.onClick(e); scheduleTabletCollapse(); }}
                   data-glide-tip={action.label}
                   className={cn(
-                    "rounded-full transition-all duration-200 relative h-8",
-                    (isExpanded || action.alwaysShowLabel) ? "px-3 gap-1.5" : "px-2",
+                    "rounded-full transition-all duration-200 relative h-7",
+                    (isExpanded || action.alwaysShowLabel) ? "px-2.5 gap-1.5" : "px-1.5",
                     action.highlight && "text-destructive"
                   )}
                 >

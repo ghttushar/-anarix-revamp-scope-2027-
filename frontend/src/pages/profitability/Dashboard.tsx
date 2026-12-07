@@ -89,9 +89,6 @@ export default function ProfitabilityDashboard() {
   const [columns, setColumns] = useState(COLUMN_DEFS);
   const [activeFilters, setActiveFilters] = useState<any[]>([]);
   const [products, setProducts] = useState(profitabilityProducts);
-  const [showDeltas, setShowDeltas] = useState(false);
-  // Comparing periods also shows the table's changes; the table's own toggle still works on its own.
-  useEffect(() => setShowDeltas(compare !== "off"), [compare]);
   const [catalogue, setCatalogue] = useState("all");
   
   const [sortField, setSortField] = useState<string | null>(null);
@@ -158,19 +155,16 @@ export default function ProfitabilityDashboard() {
             subtitle="Where your money came from — and where it went"
           />
           <IntegrationsBanner />
-          <AppTaskbar showDateRange showRunButton onRun={() => mockRequest()} />
-
-          {/* The KPI section's own bar: which periods the cards show and what each one is compared with. */}
-          <div className="space-y-3">
-          <SectionBar title="Performance by period">
-            <BarChip label="Periods" value={periodSet} onChange={(v) => setPeriodSet(v as PeriodSetId)} options={PERIOD_SETS} heading="Cards to show" align="end" />
+          {/* The cards bring their own dates (Periods), so the page bar has no date range: just which periods and the compare. */}
+          <AppTaskbar showRunButton onRun={() => mockRequest()}>
+            <BarChip label="Periods" value={periodSet} onChange={(v) => setPeriodSet(v as PeriodSetId)} options={PERIOD_SETS} heading="Cards to show" align="start" />
             <BarChip
               label="Compare"
               icon={<GitCompareArrows />}
               value={compare}
               onChange={(v) => setCompare(v as CompareMode)}
               heading="Compare each card with"
-              align="end"
+              align="start"
               options={COMPARE_MODES.map((m) => ({
                 value: m.value,
                 label: m.value === "off" ? "No compare" : m.label,
@@ -178,7 +172,10 @@ export default function ProfitabilityDashboard() {
                 description: m.description,
               }))}
             />
-          </SectionBar>
+          </AppTaskbar>
+
+          <div className="space-y-3">
+          <SectionBar title="Performance by period" />
           <ProfitabilityPeriodBoard
             periodSet={periodSet}
             compare={compare}
@@ -204,13 +201,12 @@ export default function ProfitabilityDashboard() {
               searchPlaceholder={tableTab === "products" ? "Search by Product Name / Item ID / SKU..." : "Search by Order ID / Country / Product..."}
               columns={columns}
               onColumnToggle={handleColumnToggle}
+              onReorderColumns={(ids) => setColumns((prev) => ids.map((id) => prev.find((c) => c.id === id)!).filter(Boolean))}
               onSelectAllColumns={() => setColumns((prev) => prev.map((c) => ({ ...c, visible: true })))}
               onClearAllColumns={() => setColumns((prev) => prev.map((c) => ({ ...c, visible: false })))}
               activeFilters={activeFilters}
               onFiltersChange={setActiveFilters}
               filterFields={FILTER_FIELDS}
-              showDeltas={showDeltas}
-              onShowDeltasChange={setShowDeltas}
               showUpload
               onUploadClick={() => setBulkCogsOpen(true)}
               uploadTitle="Upload COGS"
@@ -225,7 +221,7 @@ export default function ProfitabilityDashboard() {
               orders={filteredOrders}
               mode={tableTab}
               visibleColumns={columns.filter((c) => c.visible).map((c) => c.id)}
-              showDeltas={showDeltas}
+              compare={compare}
               onCogsClick={(product) => setCogsProduct(product)}
               onTrendsClick={(product) => setTrendsProduct(product)}
               onMoreClick={handleOpenDetail}

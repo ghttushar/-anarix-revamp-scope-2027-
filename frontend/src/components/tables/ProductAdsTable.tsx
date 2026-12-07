@@ -1,3 +1,4 @@
+import { ProductThumb } from "@/components/kit/ProductThumb";
 import { useState } from "react";
 import { isPicked } from "@/lib/adPickerItems";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -131,7 +132,7 @@ export function ProductAdsTable({ searchQuery = "", pickedIds, rowFilter, showAd
                   <TableCell className="sticky left-[40px] z-10 bg-card group-hover:bg-hover transition-colors"><StatusBadge status={ad.status} /></TableCell>
                   <TableCell className="sticky left-[136px] z-10 bg-card group-hover:bg-hover transition-colors">
                     <div className="flex items-center gap-3">
-                      <img src={ad.productImage} alt={ad.productName} className="h-10 w-10 rounded-md object-cover" />
+                      <ProductThumb src={ad.productImage} info={{ name: ad.productName, sku: ad.sku, itemId: ad.itemId }} />
                       <div className="flex flex-col">
                         <span className="font-medium text-foreground">{ad.productName}</span>
                         <span className="text-xs text-muted-foreground">{ad.itemId} · {ad.sku}</span>

@@ -1,3 +1,4 @@
+import { ProductThumb } from "@/components/kit/ProductThumb";
 import { useState } from "react";
 import { Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -110,7 +111,7 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
               <TableRow key={product.id} className="hover:bg-hover group">
                 <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover min-w-[350px] transition-colors">
                   <div className="flex items-center gap-3">
-                    <img src={product.image} alt={product.name} className="h-10 w-10 rounded-md border border-border object-cover" />
+                    <ProductThumb src={product.image} info={{ name: product.name, sku: product.sku, itemId: product.itemId, price: product.price, inventory: product.inventoryCount, status: product.status, rating: product.rating, reviewCount: product.reviewCount }} />
                     <div className="flex flex-col">
                       <span className="font-medium text-foreground line-clamp-1">{product.name}</span>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">

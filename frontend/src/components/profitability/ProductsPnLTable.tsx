@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { ProductThumb } from "@/components/kit/ProductThumb";
+import { Fragment, useState } from "react";
 import { ExternalLink, TrendingUp, ChevronRight } from "lucide-react";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableTotalsRow, TableFooter } from "@/components/ui/table";
@@ -17,6 +18,9 @@ interface ProductsPnLTableProps {
   mode?: "products" | "orders";
   visibleColumns?: string[];
   showDeltas?: boolean;
+  /** The page's Compare (Dashboard page bar): when on, every figure shows its change and "vs <compared value>".
+   *  Left out (P&L), totals always show their change and rows follow `showDeltas`. */
+  compare?: string;
   onCogsClick?: (product: ProfitabilityProduct) => void;
   onTrendsClick?: (product: ProfitabilityProduct) => void;
   onMoreClick?: (product: ProfitabilityProduct) => void;
@@ -44,7 +48,7 @@ const headTone = (id: string) => (COL_TONE[id] ? cn(COL_TONE[id], "pf-head") : u
 /** Net profit reads as gain or loss; every other figure stays neutral. */
 const figTone = (id: string, v: number) => (id === "netProfit" ? (v < 0 ? "text-destructive font-semibold" : "text-success font-semibold") : "text-foreground");
 
-export function ProductsPnLTable({ products, orders = [], mode = "products", visibleColumns, showDeltas = false, onCogsClick, onTrendsClick, onMoreClick }: ProductsPnLTableProps) {
+export function ProductsPnLTable({ products, orders = [], mode = "products", visibleColumns, showDeltas = false, compare, onCogsClick, onTrendsClick, onMoreClick }: ProductsPnLTableProps) {
   const { formatCurrency } = useCurrency();
   const [expandedOrders, setExpandedOrders] = useState<Set<string>>(new Set());
   const [currentPage, setCurrentPage] = useState(1);
@@ -77,7 +81,8 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
     { id: "additionalFee", label: "Additional Fee", getValue: (p: ProfitabilityProduct) => formatCurrency(p.additionalFee), isUnit: false },
   ];
 
-  const cols = visibleColumns ? ALL_COLUMNS.filter((c) => visibleColumns.includes(c.id)) : ALL_COLUMNS;
+  // in the order the Columns menu set (drag to reorder)
+  const cols = visibleColumns ? visibleColumns.map((id) => ALL_COLUMNS.find((c) => c.id === id)).filter((c): c is (typeof ALL_COLUMNS)[number] => !!c) : ALL_COLUMNS;
 
   const PINNABLE_FIELDS = cols.map(c => c.id);
   const FIXED_OFFSET = 280;
@@ -94,10 +99,30 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
     });
   };
 
-  const TotalCell = ({ value, metric }: { value: string; metric: string }) => (
+  const comparing = !!compare && compare !== "off";
+  const deltasOn = showDeltas || comparing;
+  /** Under a figure: its change, and with Compare on the compared value ("vs $1,204.10"). Mock deltas are seeded by
+   *  the compare mode too, so switching the compare changes the numbers. */
+  const Cmp = ({ id, metric, value, isUnit, force }: { id: string; metric: string; value: number; isUnit?: boolean; force?: boolean }) => {
+    if (!deltasOn && !force) return null;
+    const d = getDelta(comparing ? `${compare}:${id}` : id, metric);
+    const prev = value / (1 + d / 100);
+    return (
+      <>
+        {comparing && (
+          <span className="whitespace-nowrap text-xs leading-tight tabular-nums text-muted-foreground">
+            vs {isUnit ? formatNumber(Math.round(prev)) : formatCurrency(prev)}
+          </span>
+        )}
+        <DeltaBadge value={d} />
+      </>
+    );
+  };
+
+  const TotalCell = ({ value, metric, raw, isUnit }: { value: string; metric: string; raw: number; isUnit?: boolean }) => (
     <div className="flex flex-col items-end">
       <span className="text-foreground">{value}</span>
-      <DeltaBadge value={getDelta("total", metric)} />
+      <Cmp id="total" metric={metric} value={raw} isUnit={isUnit} force={compare === undefined} />
     </div>
   );
 
@@ -171,7 +196,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                 const isExpanded = expandedCategories.has(cat.key);
                 const childCount = cat.items.length;
                 return (
-                  <>
+                  <Fragment key={cat.key}>
                     {/* Parent / category row */}
                     <TableRow
                       key={`cat-${cat.key}`}
@@ -214,7 +239,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                               <span className={cn("font-medium", figTone(col.id, val))}>
                                 {col.isUnit ? formatNumber(val) : formatCurrency(val)}
                               </span>
-                              {showDeltas && <DeltaBadge value={getDelta(`cat-${cat.key}`, col.id)} />}
+                              <Cmp id={`cat-${cat.key}`} metric={col.id} value={val} isUnit={col.isUnit} />
                             </div>
                           </TableCell>
                         );
@@ -231,7 +256,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                           {/* Indented to the parent's name, with a tree line down from the centre of the parent's picture. */}
                           <div className="relative flex items-center gap-3 pl-20">
                             <TreeLine last={ci === cat.items.length - 1} />
-                            <img src={product.image} alt={product.name} className="h-7 w-7 rounded border border-border object-cover flex-shrink-0" />
+                            <ProductThumb src={product.image} className="h-7 w-7 rounded" info={{ name: product.name, sku: product.sku, itemId: product.itemId, price: product.price }} />
                             <div className="flex flex-col min-w-0">
                               <span className="text-xs font-medium text-foreground line-clamp-1">{product.name}</span>
                               <div className="flex items-center gap-1.5 text-2xs text-muted-foreground">
@@ -262,7 +287,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                           <TableCell key={col.id} className={cn("text-right", pc(col.id))} style={ps(col.id)}>
                             <div className="flex flex-col items-end">
                               <span className={figTone(col.id, (product as any)[col.id] ?? 0)}>{col.getValue(product)}</span>
-                              {showDeltas && <DeltaBadge value={getDelta(product.id, col.id)} />}
+                              <Cmp id={product.id} metric={col.id} value={(product as any)[col.id] ?? 0} isUnit={col.isUnit} />
                             </div>
                           </TableCell>
                         ))}
@@ -275,7 +300,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                         </TableCell>
                       </TableRow>
                     ))}
-                  </>
+                  </Fragment>
                 );
               })}
 
@@ -287,7 +312,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                     const val = totals[col.id] || 0;
                     return (
                       <TableCell key={col.id} className={cn("text-right", pc(col.id))} style={ps(col.id)}>
-                        <TotalCell value={col.isUnit ? formatNumber(val) : formatCurrency(val)} metric={col.id} />
+                        <TotalCell value={col.isUnit ? formatNumber(val) : formatCurrency(val)} metric={col.id} raw={val} isUnit={col.isUnit} />
                       </TableCell>
                     );
                   })}
@@ -347,7 +372,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
             {paginatedOrders.map((order) => {
               const isExpanded = expandedOrders.has(order.id);
               return (
-                <>
+                <Fragment key={order.id}>
                   <TableRow
                     key={order.id}
                     className="hover:bg-hover group cursor-pointer"
@@ -393,7 +418,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                       <TableCell key={col.id} className={cn("text-right", pc(col.id))} style={ps(col.id)}>
                         <div className="flex flex-col items-end">
                           <span className={figTone(col.id, (order as any)[col.id] ?? 0)}>{getOrderColumnValue(order, col.id)}</span>
-                          {showDeltas && <DeltaBadge value={getDelta(order.id, col.id)} />}
+                          <Cmp id={order.id} metric={col.id} value={(order as any)[col.id] ?? 0} isUnit={ALL_COLUMNS.find((c) => c.id === col.id)?.isUnit} />
                         </div>
                       </TableCell>
                     ))}
@@ -408,7 +433,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                         <div className="relative flex items-center gap-3 pl-12">
                           {/* Orders have no picture: the line drops from the chevron and the items sit past the order id. */}
                           <TreeLine last={idx === order.products.length - 1} order />
-                          <img src={product.image} alt={product.name} className="h-7 w-7 rounded border border-border object-cover flex-shrink-0" />
+                          <ProductThumb src={product.image} className="h-7 w-7 rounded" info={{ name: product.name, sku: product.sku, itemId: product.itemId, price: product.price }} />
                           <div className="flex flex-col min-w-0">
                             <span className="text-xs font-medium text-foreground line-clamp-1">{product.name}</span>
                             <div className="flex items-center gap-1.5 text-2xs text-muted-foreground">
@@ -430,7 +455,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                       <TableCell data-info-col />
                     </TableRow>
                   ))}
-                </>
+                </Fragment>
               );
             })}
 
@@ -443,7 +468,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                   const colDef = ALL_COLUMNS.find((c) => c.id === col.id);
                   return (
                     <TableCell key={col.id} className={cn("text-right", pc(col.id))} style={ps(col.id)}>
-                      <TotalCell value={colDef?.isUnit ? formatNumber(val) : formatCurrency(val)} metric={col.id} />
+                      <TotalCell value={colDef?.isUnit ? formatNumber(val) : formatCurrency(val)} metric={col.id} raw={val} isUnit={colDef?.isUnit} />
                     </TableCell>
                   );
                 })}

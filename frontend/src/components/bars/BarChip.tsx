@@ -36,12 +36,14 @@ export const BarChipTrigger = forwardRef<HTMLButtonElement, TriggerProps>(functi
   ref,
 ) {
   const compact = useBarDensity() === "compact";
+  // nothing chosen (None / Off): just the chip's name, no value and nothing in primary ("All" is a choice and shows)
+  const empty = value === undefined || value === null || (typeof value === "string" && /^(none|off)$/i.test(value.trim()));
   return (
     <button ref={ref} type="button" className={cn(BAR_CHIP_CLASS, compact && "h-7 gap-1 px-2 text-2xs", className)} {...props}>
       {icon && <span className={cn("flex shrink-0 text-muted-foreground", compact ? "[&_svg]:h-3 [&_svg]:w-3" : "[&_svg]:h-3.5 [&_svg]:w-3.5")}>{icon}</span>}
-      {label && <span className="bar-chip-label shrink-0 text-muted-foreground">{label}</span>}
+      {label && <span className={cn("bar-chip-label shrink-0", empty ? "text-foreground" : "text-muted-foreground")}>{label}</span>}
       {/* A long value (a campaign name) truncates so the bar stays one row; the full text is in the menu. */}
-      {value !== undefined && <span className="min-w-0 max-w-[12rem] truncate font-medium text-foreground">{value}</span>}
+      {!empty && <span className="min-w-0 max-w-[12rem] truncate font-medium text-primary">{value}</span>}
       {children}
       {!noCaret && <ChevronDown className={cn("shrink-0 text-muted-foreground", compact ? "h-3 w-3" : "h-3.5 w-3.5")} />}
     </button>

@@ -370,10 +370,11 @@ export default function TargetingActions() {
                         <Checkbox checked={isSelected} onCheckedChange={() => toggleRow(action.id)} aria-label={`Select ${action.searchTerm}`} />
                       </TableCell>
                       <TableCell className="sticky left-10 z-10 bg-card group-hover:bg-hover group-data-[state=selected]:bg-selected transition-colors">
-                        <div className="flex items-center gap-2">
-                          <span className="whitespace-nowrap text-sm font-medium text-foreground">{action.searchTerm}</span>
+                        {/* term on the left (a long one wraps to a second line); its type menu always at the same spot, right */}
+                        <div className="flex w-[320px] items-center justify-between gap-3">
+                          <span className="min-w-0 flex-1 whitespace-normal break-words text-sm font-medium leading-snug text-foreground">{action.searchTerm}</span>
                           <Select defaultValue={action.termType}>
-                            <SelectTrigger className="h-6 w-24 shrink-0 border-dashed text-2xs"><SelectValue /></SelectTrigger>
+                            <SelectTrigger className="h-6 w-[104px] shrink-0 border-dashed text-2xs" onClick={(e) => e.stopPropagation()}><SelectValue /></SelectTrigger>
                             <SelectContent>
                               <SelectItem value="generic">Generic</SelectItem>
                               <SelectItem value="branded">Branded</SelectItem>

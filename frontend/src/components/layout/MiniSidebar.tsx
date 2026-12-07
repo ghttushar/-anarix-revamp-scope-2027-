@@ -44,7 +44,7 @@ export function MiniSidebar() {
   };
 
   return (
-    <div className="w-14 h-full flex flex-col border-r border-border/30 bg-sidebar shrink-0">
+    <div className="w-14 h-full flex flex-col border-r border-border/30 bg-background shrink-0">
       {/* Logo */}
       <div className="flex items-center justify-center h-12 border-b border-border/30 shrink-0">
         <AnarixLogo variant="symbol" className="h-6 w-6" />

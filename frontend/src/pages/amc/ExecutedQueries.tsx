@@ -4,6 +4,7 @@ import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
+import { useSearchPicks } from "@/lib/useSearchPicks";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { SortableTableHead } from "@/components/tables/SortableTableHead";
@@ -28,9 +29,8 @@ export default function AMCExecutedQueries() {
   const [searchQuery, setSearchQuery] = useState("");
 
   const t = useTableSortPin(["queryName", "status", "executionTime", "resultsCount", "executedAt"]);
-  const matches = mockExecutedQueries.filter((eq) =>
-    eq.queryName.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const picks = useSearchPicks(mockExecutedQueries, (eq) => ({ id: eq.id, name: eq.queryName, meta: [{ label: "Run", value: eq.executedAt }, { value: eq.status }] }), "runs");
+  const matches = picks.apply(mockExecutedQueries);
   const filtered = t.sort(matches, (r, f) => {
     if (f !== "executionTime") return (r as unknown as Record<string, unknown>)[f];
     const m = /(?:(\d+)m)?\s*(?:(\d+)s)?/.exec(r.executionTime);
@@ -45,6 +45,7 @@ export default function AMCExecutedQueries() {
 
         <div className="space-y-2">
           <DataTableToolbar
+            picker={picks.picker}
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder="Search executed queries..."

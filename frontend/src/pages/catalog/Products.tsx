@@ -9,6 +9,7 @@ import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { CatalogProductsTable } from "@/components/catalog/CatalogProductsTable";
 import { catalogProducts } from "@/data/mockCatalog";
+import { useSearchPicks } from "@/lib/useSearchPicks";
 import { toast } from "@/lib/toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
 const COLUMN_DEFS = [
@@ -55,6 +56,8 @@ export default function CatalogProducts() {
   const [sortField, setSortField] = usePersistentState<string | null>(`${viewKey}:sortField`, null);
   const [sortDirection, setSortDirection] = usePersistentState<"asc" | "desc">(`${viewKey}:sortDirection`, "asc");
   const { formatCurrency } = useCurrency();
+  // The search is multi-select: tick products to keep them (nothing ticked = all).
+  const picks = useSearchPicks(catalogProducts, (p) => ({ id: p.id, name: p.name, image: p.image, meta: [{ label: "ID", value: p.itemId }, { label: "SKU", value: p.sku }] }), "products");
   const filteredProducts = catalogProducts.filter((p) =>
     p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     p.itemId.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -72,6 +75,7 @@ export default function CatalogProducts() {
         <AppTaskbar showDateRange showRunButton onRun={() => mockRequest()} />
 
         <DataTableToolbar
+          picker={picks.picker}
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
           searchPlaceholder="Search by Product Name / ID / SKU..."
@@ -95,8 +99,8 @@ export default function CatalogProducts() {
         />
 
         <CatalogProductsTable
-          products={catalogProducts}
-          searchQuery={searchQuery}
+          products={picks.apply(catalogProducts)}
+          searchQuery=""
           showDeltas={showDeltas}
           sortField={sortField}
           sortDirection={sortDirection}

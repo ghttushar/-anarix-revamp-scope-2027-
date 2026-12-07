@@ -1,4 +1,7 @@
-import { useMemo, useRef, useState } from "react";
+import { useContext, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { AppliedChip, AppliedRow } from "@/components/kit/AppliedRow";
+import { BarAppliedSlot } from "./appliedSlot";
 import { X } from "lucide-react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Popover, PopoverContent } from "@/components/ui/popover";
@@ -32,6 +35,7 @@ export function MultiSearchPicker({
   noun = "items",
   ariaLabel,
   className,
+  appliedLabel,
 }: {
   items: PickerItem[];
   selected: string[];
@@ -41,12 +45,19 @@ export function MultiSearchPicker({
   noun?: string;
   ariaLabel?: string;
   className?: string;
+  /** Label of the picks row under the page bar (defaults to the noun). */
+  appliedLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
+  // collapsed to a small "Search" pill until clicked; then the box widens smoothly into the full field
+  const [focused, setFocused] = useState(false);
+  const expanded = focused || open || q !== "";
   const input = useRef<HTMLInputElement>(null);
   const sel = useMemo(() => new Set(selected), [selected]);
   const hasImages = items.some((i) => i.image);
+  const appliedSlot = useContext(BarAppliedSlot);
+  const picked = useMemo(() => selected.map((id) => items.find((i) => i.id === id)).filter((i): i is PickerItem => !!i), [selected, items]);
 
   const matches = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -65,11 +76,28 @@ export function MultiSearchPicker({
   };
 
   return (
+    <>
+    {appliedSlot && picked.length > 0 &&
+      createPortal(
+        <AppliedRow
+          label={appliedLabel ?? noun}
+          onAdd={() => { setOpen(true); input.current?.focus(); }}
+          addLabel={`Add ${noun}`}
+          onClearAll={() => onChange([])}
+        >
+          {picked.map((i) => (
+            <AppliedChip key={i.id} value={i.name} onEdit={() => { setQ(i.name); setOpen(true); input.current?.focus(); }} onRemove={() => toggle(i.id)} />
+          ))}
+        </AppliedRow>,
+        appliedSlot,
+      )}
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverPrimitive.Anchor asChild>
         <div
           className={cn(
-            "relative flex h-[var(--k-control-h)] w-80 shrink-0 items-center gap-1.5 rounded-md border border-[hsl(var(--control-border))] bg-control pl-2.5 pr-1.5 transition-colors",
+            "relative flex h-[var(--k-control-h)] shrink-0 items-center gap-1.5 overflow-hidden rounded-md border-2 border-primary/40 bg-control pl-2.5 pr-1.5",
+            "transition-[width,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+            expanded ? "w-80" : "w-[104px] cursor-pointer hover:bg-hover",
             "focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15",
             className,
           )}
@@ -78,7 +106,7 @@ export function MultiSearchPicker({
           onClick={() => input.current?.focus()}
         >
           <AnxSearch aria-hidden className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-          {selected.length > 0 && (
+          {expanded && selected.length > 0 && (
             <span className="flex shrink-0 items-center gap-0.5 rounded bg-tint py-0.5 pl-1.5 pr-0.5 text-2xs font-medium text-primary">
               {selected.length} kept
               <button
@@ -102,7 +130,8 @@ export function MultiSearchPicker({
               setQ(e.target.value);
               setOpen(true);
             }}
-            onFocus={() => setOpen(true)}
+            onFocus={() => { setFocused(true); setOpen(true); }}
+            onBlur={() => setFocused(false)}
             onKeyDown={(e) => {
               if (e.key === "Escape") {
                 setQ("");
@@ -110,7 +139,7 @@ export function MultiSearchPicker({
               }
               if (e.key === "Enter" && matches[0]) toggle(matches[0].id);
             }}
-            placeholder={placeholder}
+            placeholder={expanded ? placeholder : "Search"}
             aria-label={ariaLabel ?? `Search ${noun}`}
             className="h-full min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
           />
@@ -171,5 +200,6 @@ export function MultiSearchPicker({
         </div>
       </PopoverContent>
     </Popover>
+    </>
   );
 }

@@ -9,6 +9,7 @@ import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
+import { useSearchPicks } from "@/lib/useSearchPicks";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -48,10 +49,8 @@ export default function AMCQueries() {
 
   const [queries, setQueries] = useState(mockQueries);
   const t = useTableSortPin(["name", "status", "lastRun", "createdBy", "sqlPreview"]);
-  const matchingQueries = queries.filter((q) =>
-    q.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    q.createdBy.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const picks = useSearchPicks(queries, (q) => ({ id: q.id, name: q.name, meta: [{ label: "By", value: q.createdBy }, { value: q.status }] }), "queries");
+  const matchingQueries = picks.apply(queries);
   const filteredQueries = t.sort(matchingQueries);
 
   // Errors sit beside the field and say the fix; checked once the field is left or on submit (§11).
@@ -149,6 +148,7 @@ export default function AMCQueries() {
         {activeTab === "default" ? (
           <div className="space-y-2">
             <DataTableToolbar
+              picker={picks.picker}
               searchValue={searchQuery}
               onSearchChange={setSearchQuery}
               searchPlaceholder="Search queries..."

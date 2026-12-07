@@ -38,6 +38,8 @@ export const chartTooltipStyle: React.CSSProperties = {
 
 interface ChartBarProps {
   title: string;
+  /** Keep the title for screen readers only (the chart sits under a section that already names it). */
+  hideTitle?: boolean;
   context?: ReactNode;
   info?: string;
   controls?: ReactNode;
@@ -49,14 +51,14 @@ interface ChartBarProps {
 }
 
 /** The header row of a chart. ChartCard draws it for you; use it on its own only for a chart outside a card. */
-export function ChartBar({ title, context, info, controls, chartType, onChartTypeChange, chartTypes, onExpand, className }: ChartBarProps) {
+export function ChartBar({ title, hideTitle, context, info, controls, chartType, onChartTypeChange, chartTypes, onExpand, className }: ChartBarProps) {
   const kinds = (chartTypes ?? []).slice().sort((a, b) => CHART_TYPE_ORDER.indexOf(a) - CHART_TYPE_ORDER.indexOf(b));
   const Current = chartType ? CHART_KINDS[chartType].Icon : null;
   return (
     <div className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-2", className)} data-chart-bar>
       <div className="flex min-w-0 items-baseline gap-1.5">
-        <h3 className="truncate font-heading text-sm font-semibold text-foreground">{title}</h3>
-        {context && <span className="truncate text-xs text-muted-foreground">· {context}</span>}
+        <h3 className={cn("truncate font-heading text-sm font-semibold text-foreground", hideTitle && "sr-only")}>{title}</h3>
+        {context && <span className="truncate text-xs text-muted-foreground">{hideTitle ? context : `· ${context}`}</span>}
         {info && (
           <Tooltip>
             <TooltipTrigger asChild>

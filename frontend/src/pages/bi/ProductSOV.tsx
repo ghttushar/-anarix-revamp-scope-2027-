@@ -1,3 +1,4 @@
+import { ProductThumb } from "@/components/kit/ProductThumb";
 import { useState } from "react";
 import { TableEmpty } from "@/components/kit/EmptyState";
 import { exportVisibleTable } from "@/lib/exportCsv";
@@ -77,7 +78,7 @@ export default function ProductSOV() {
                 <TableRow key={product.id} className="group">
                   <TableCell {...t.pin("name")}>
                     <div className="flex items-center gap-3">
-                      <img src={product.image} alt={product.name} className="h-10 w-10 rounded-md border border-border object-cover" />
+                      <ProductThumb src={product.image} info={{ name: product.name, sku: product.sku }} />
                       <div className="flex flex-col">
                         <span className="font-medium text-foreground line-clamp-1">{product.name}</span>
                         <span className="text-xs text-muted-foreground">{product.sku}</span>

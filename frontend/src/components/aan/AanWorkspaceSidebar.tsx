@@ -32,6 +32,8 @@ export function AanWorkspaceSidebar() {
   } = useAan();
   const [searchQuery, setSearchQuery] = useState("");
   const [isHistoryExpanded, setIsHistoryExpanded] = useState(true);
+  // the history search lives behind an icon on the "Chat History" row; open, it takes the row's place
+  const [searchOpen, setSearchOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const filteredConversations = useMemo(() => {
@@ -65,7 +67,7 @@ export function AanWorkspaceSidebar() {
 
   if (isCollapsed) {
     return (
-      <aside className="w-14 border-r border-sidebar-border bg-sidebar flex flex-col h-full shrink-0">
+      <aside className="w-14 border-r border-sidebar-border bg-background flex flex-col h-full shrink-0">
         {/* Collapsed header - centered symbol logo */}
         <div className="flex items-center justify-center h-12 shrink-0">
           <AanGlyph className="h-6 w-6 aan-gradient-text" staticEyes />
@@ -118,11 +120,11 @@ export function AanWorkspaceSidebar() {
     );
   }
 
-  // Same rows as the app's left nav: 14px text, 6px rows, the nav's hover wash and selected tint.
+  // Same rows as the app's left nav: 14px text, 6px rows, the nav's hover wash, and its selected look (tint + primary bar).
   const row = "flex w-full items-center gap-2.5 rounded-md px-3 py-1.5 text-sm transition-colors cursor-pointer";
 
   return (
-    <aside className="w-60 border-r border-sidebar-border bg-sidebar flex flex-col h-full shrink-0">
+    <aside className="w-60 border-r border-sidebar-border bg-background flex flex-col h-full shrink-0">
       {/* Header - Logo left, collapse right (matches AppSidebar) */}
       <div className="flex items-center justify-between h-12 px-3 shrink-0">
         <div className="flex items-center gap-2">
@@ -164,7 +166,7 @@ export function AanWorkspaceSidebar() {
               onClick={() => setActiveFilter(isActive ? "all" : section.id)}
               className={cn(
                 row,
-                isActive ? "bg-selected text-primary" : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                isActive ? "bg-selected text-primary border-l-2 border-primary pl-[10px] hover:!bg-selected" : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
               )}
             >
               <Icon className="h-4 w-4 shrink-0" />
@@ -178,19 +180,40 @@ export function AanWorkspaceSidebar() {
 
       {/* Chat History Section */}
       <div className="flex-1 flex flex-col min-h-0">
-        <button
-          onClick={() => setIsHistoryExpanded(!isHistoryExpanded)}
-          className="mx-1 flex items-center justify-between rounded-md px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-        >
-          <span>Chat History</span>
-          {isHistoryExpanded ? <ChevronDown className="h-3 w-3 opacity-50" /> : <ChevronRight className="h-3 w-3 opacity-50" />}
-        </button>
+        {searchOpen ? (
+          <div
+            className="flex h-9 items-center px-3"
+            // clicking away from an empty search folds it back into the icon
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null) && !searchQuery) setSearchOpen(false);
+            }}
+            onKeyDown={(e) => { if (e.key === "Escape") setSearchOpen(false); }}
+          >
+            <SearchField size="fill" autoFocus ariaLabel="Search history" placeholder="Search history..." value={searchQuery} onChange={setSearchQuery} />
+          </div>
+        ) : (
+          <div className="mx-1 flex h-9 items-center gap-0.5 pr-2">
+            <button
+              onClick={() => setIsHistoryExpanded(!isHistoryExpanded)}
+              className="flex min-w-0 flex-1 items-center justify-between rounded-md px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            >
+              <span>Chat History</span>
+              {isHistoryExpanded ? <ChevronDown className="h-3 w-3 opacity-50" /> : <ChevronRight className="h-3 w-3 opacity-50" />}
+            </button>
+            <button
+              type="button"
+              aria-label="Search history"
+              title="Search history"
+              onClick={() => { setIsHistoryExpanded(true); setSearchOpen(true); }}
+              className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground cursor-pointer"
+            >
+              <Search className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
 
         {isHistoryExpanded && (
           <>
-            <div className="px-3 pb-2">
-              <SearchField size="fill" ariaLabel="Search history" placeholder="Search history..." value={searchQuery} onChange={setSearchQuery} />
-            </div>
 
             <ScrollArea className="flex-1 px-2">
               <div className="space-y-3 pb-4">
@@ -209,7 +232,7 @@ export function AanWorkspaceSidebar() {
                             className={cn(
                               "flex flex-col w-full text-left rounded-md px-3 py-1.5 transition-colors cursor-pointer",
                               currentConversation?.id === conv.id
-                                ? "bg-selected text-primary"
+                                ? "text-primary cursor-default [&>span:first-child]:font-medium"
                                 : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                             )}
                           >
