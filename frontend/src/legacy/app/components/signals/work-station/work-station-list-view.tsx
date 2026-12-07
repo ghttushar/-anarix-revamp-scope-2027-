@@ -25,7 +25,7 @@ function hasNotificationBadge(id: string): boolean {
 
 function MenuItem({ icon, label, onClick }: { icon?: React.ReactNode; label: string; onClick: () => void }) {
   return (
-    <div onClick={onClick} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '9px 10px', borderRadius: 6, cursor: 'pointer', font: '500 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>
+    <div onClick={onClick} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '9px 10px', borderRadius: 6, cursor: 'pointer', font: '500 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>
       {icon}{label}
     </div>
   );
@@ -63,7 +63,7 @@ function TaskRow({ task, selected, unread, onSelect, onCycleStatus, onRemind, in
           <span style={{ display: 'flex', alignItems: 'center', flex: 'none' }}>
             {task.contextSources?.length ? <ContextSourceStack sources={task.contextSources} size={17} /> : <OriginGlyph origin={task.origin} size={17} />}
           </span>
-          <span style={{ marginLeft: 'auto', font: '600 11px/1 Inter,sans-serif', color: task.overdue ? 'hsl(var(--destructive))' : (task.dueColor || 'hsl(var(--text-faint))'), flex: 'none' }}>{task.due}</span>
+          <span style={{ marginLeft: 'auto', font: '600 11px/1 Noto Sans,sans-serif', color: task.overdue ? 'hsl(var(--destructive))' : (task.dueColor || 'hsl(var(--text-faint))'), flex: 'none' }}>{task.due}</span>
           <span style={{ position: 'relative', flex: 'none' }}>
             <span
               onClick={(e) => { e.stopPropagation(); setMenuMode('main'); setMenuOpen((v) => !v); }}
@@ -86,7 +86,7 @@ function TaskRow({ task, selected, unread, onSelect, onCycleStatus, onRemind, in
                 )}
                 {menuMode === 'share' && (
                   <>
-                    <div style={{ padding: '6px 10px 8px', font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))' }}>Share via</div>
+                    <div style={{ padding: '6px 10px 8px', font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))' }}>Share via</div>
                     <MenuItem icon={<EnvelopeSmallIcon size={12} />} label="Email" onClick={() => setMenuOpen(false)} />
                     <MenuItem icon={<WorkspaceSmallIcon size={12} />} label="Workspace" onClick={() => setMenuOpen(false)} />
                     <BackButton size="xs" onClick={() => setMenuMode('main')} className="mx-1 mt-1" />
@@ -98,7 +98,7 @@ function TaskRow({ task, selected, unread, onSelect, onCycleStatus, onRemind, in
         </div>
 
         {/* Full title, own line — never truncated. Alert-origin tasks lead with the alert's $ value, folded into the title itself rather than a separate badge. */}
-        <div style={{ font: `${unread ? 700 : 500} 14px/1.35 Inter,sans-serif`, color: 'hsl(var(--foreground))', marginTop: 9 }}>
+        <div style={{ font: `${unread ? 700 : 500} 14px/1.35 Noto Sans,sans-serif`, color: 'hsl(var(--foreground))', marginTop: 9 }}>
           {linkedAlert && !linkedAlert.hideValue && (
             <span style={{ color: linkedAlert.valueNum < 0 ? 'hsl(var(--destructive))' : '#0c9a2d' }}>{formatAlertValue(linkedAlert.valueNum)}{' '}</span>
           )}
@@ -122,8 +122,8 @@ function GroupHeader({ label, count, active, onClick }: { label: string; count: 
       <span style={{ display: 'flex', transform: active ? 'none' : 'rotate(-90deg)', transition: 'transform 160ms ease-out' }}>
         <ChevronDownIcon size={9} color="hsl(var(--muted-foreground))" />
       </span>
-      <span style={{ font: '700 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-body))' }}>{label}</span>
-      <span style={{ font: '400 10px/1 Inter,sans-serif', color: 'hsl(var(--text-faint))' }}>{count}</span>
+      <span style={{ font: '700 10px/1 Noto Sans,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-body))' }}>{label}</span>
+      <span style={{ font: '400 10px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))' }}>{count}</span>
     </div>
   );
 }
@@ -165,7 +165,7 @@ export function WorkStationListView({ assignedToMe, unassigned, assignedByMe, se
         <div key={g.key} className={`${motion.accordionRow} ${activeGroup === g.key ? motion.accordionRowOpen : ''}`}>
           <div>
             {g.tasks.length === 0 && (
-              <div style={{ margin: '10px 14px 4px', padding: '10px 14px', border: '1px dashed hsl(var(--border))', borderRadius: 9, font: '400 12px/1.6 Inter,sans-serif', color: 'hsl(var(--text-faint))' }}>{g.emptyText}</div>
+              <div style={{ margin: '10px 14px 4px', padding: '10px 14px', border: '1px dashed hsl(var(--border))', borderRadius: 9, font: '400 12px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))' }}>{g.emptyText}</div>
             )}
             {g.tasks.map((t) => (
               <TaskRow key={t.id} task={t} selected={selectedId === t.id} unread={!readTaskIds.has(t.id)} onSelect={() => onSelect(t.id)} onCycleStatus={() => onCycleStatus(t.id)} onRemind={() => onRemind(t.id)} initialMenu={initialRowMenu?.id === t.id ? initialRowMenu.mode : undefined} />

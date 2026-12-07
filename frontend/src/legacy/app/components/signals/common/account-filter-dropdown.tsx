@@ -27,7 +27,7 @@ function CheckMark({ color = '#ffffff', size = 9 }: { color?: string; size?: num
 
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.07em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', margin: '12px 4px 6px' }}>
+    <div style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.07em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', margin: '12px 4px 6px' }}>
       {children}
     </div>
   );
@@ -52,7 +52,7 @@ function Row({ label, checked, onClick, leading }: { label: string; checked: boo
         {checked && <CheckMark />}
       </span>
       {leading}
-      <span style={{ font: '500 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{label}</span>
+      <span style={{ font: '500 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{label}</span>
     </div>
   );
 }
@@ -70,7 +70,7 @@ export function AccountFilterDropdown({ marketplaces, countries, brands, onToggl
         onMouseEnter={(e) => { if (!allSelected) e.currentTarget.style.background = 'hsl(var(--tint))'; }}
         onMouseLeave={(e) => { if (!allSelected) e.currentTarget.style.background = 'transparent'; }}
       >
-        <span style={{ font: '700 12px/1 Inter,sans-serif', color: allSelected ? 'hsl(var(--primary))' : 'hsl(var(--text-body))' }}>All accounts</span>
+        <span style={{ font: '700 12px/1 Noto Sans,sans-serif', color: allSelected ? 'hsl(var(--primary))' : 'hsl(var(--text-body))' }}>All accounts</span>
         {allSelected && <CheckMark color="hsl(var(--primary))" size={10} />}
       </div>
 

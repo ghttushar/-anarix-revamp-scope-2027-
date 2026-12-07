@@ -1,47 +1,25 @@
-import { createContext, useContext, useState, useCallback, ReactNode } from "react";
+import { createContext, useContext, ReactNode } from "react";
 
-const STORAGE_KEY = "anarix-billing-flow";
-
+/**
+ * The billing flow (trial overlay, upgrade banner, Billing settings, rewired Pricing CTAs) is always on now.
+ * The context stays so existing `billingFlowEnabled` checks keep working; the setters are no-ops.
+ */
 interface BillingFlowContextType {
   billingFlowEnabled: boolean;
   toggleBillingFlow: () => void;
   setBillingFlow: (v: boolean) => void;
 }
 
-const BillingFlowContext = createContext<BillingFlowContextType>({
-  billingFlowEnabled: false,
+const ALWAYS_ON: BillingFlowContextType = {
+  billingFlowEnabled: true,
   toggleBillingFlow: () => {},
   setBillingFlow: () => {},
-});
+};
+
+const BillingFlowContext = createContext<BillingFlowContextType>(ALWAYS_ON);
 
 export function BillingFlowProvider({ children }: { children: ReactNode }) {
-  const [billingFlowEnabled, setState] = useState<boolean>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      return stored !== null ? JSON.parse(stored) : false;
-    } catch {
-      return false;
-    }
-  });
-
-  const setBillingFlow = useCallback((v: boolean) => {
-    setState(v);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(v)); } catch {}
-  }, []);
-
-  const toggleBillingFlow = useCallback(() => {
-    setState((prev) => {
-      const next = !prev;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch {}
-      return next;
-    });
-  }, []);
-
-  return (
-    <BillingFlowContext.Provider value={{ billingFlowEnabled, toggleBillingFlow, setBillingFlow }}>
-      {children}
-    </BillingFlowContext.Provider>
-  );
+  return <BillingFlowContext.Provider value={ALWAYS_ON}>{children}</BillingFlowContext.Provider>;
 }
 
 export function useBillingFlow() {

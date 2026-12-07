@@ -98,7 +98,7 @@ export function ProductThumb({ src, info, className }: { src: string; info: Prod
           aria-label={`View ${p.name}`}
           title="View product"
           className={cn(
-            "shrink-0 overflow-hidden rounded-md border border-border transition-[box-shadow,transform] hover:ring-2 hover:ring-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95",
+            "shrink-0 cursor-pointer overflow-hidden rounded-md border border-peri-150 ring-1 ring-peri-150 transition-[border-color,box-shadow,transform] duration-150 hover:border-primary hover:ring-0 data-[state=open]:border-primary data-[state=open]:ring-2 data-[state=open]:ring-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95",
             "h-10 w-10",
             className,
           )}

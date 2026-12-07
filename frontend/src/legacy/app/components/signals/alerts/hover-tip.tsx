@@ -81,7 +81,7 @@ export function HoverTip({ label, children, placement = 'top', wrap = false, inl
             color: '#ffffff',
             padding: '7px 10px',
             borderRadius: 7,
-            font: '500 11px/1.5 Inter,sans-serif',
+            font: '500 11px/1.5 Noto Sans,sans-serif',
             whiteSpace: wrap ? 'normal' : 'nowrap',
             maxWidth,
             zIndex: 800,

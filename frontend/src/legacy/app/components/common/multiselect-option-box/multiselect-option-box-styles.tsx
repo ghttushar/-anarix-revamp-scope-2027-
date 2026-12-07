@@ -33,7 +33,7 @@ export const textFieldStyles = {
     height: 'auto',
     borderRadius: 'calc(0.4 * var(--np-rem))',
     fontSize: 'calc(1.2 * var(--np-rem))',
-    fontFamily: 'Inter, sans-serif !important',
+    fontFamily: 'Noto Sans, sans-serif !important',
     fontWeight: 400,
     lineHeight: '17.26px',
     letterSpacing: '-2%',

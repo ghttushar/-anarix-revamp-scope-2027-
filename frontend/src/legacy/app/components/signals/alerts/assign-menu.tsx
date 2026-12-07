@@ -33,7 +33,7 @@ export function Avatar({ name, size = 24, vivid = false }: { name: string; size?
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         background: bg,
         color: fg,
-        font: `700 ${Math.round(size * 0.42)}px/1 Inter,sans-serif`,
+        font: `700 ${Math.round(size * 0.42)}px/1 Noto Sans,sans-serif`,
         boxShadow: vivid ? '0 0 0 1.5px hsl(var(--card))' : undefined,
       }}
     >
@@ -66,12 +66,12 @@ export function AssignDropdownList({ assignees, onSelect }: { assignees: Assigne
             onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
           >
             <Avatar name={a.name} size={20} />
-            <span style={{ font: '500 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{a.name}</span>
-            <span style={{ marginLeft: 'auto', font: '400 10px/1 Inter,sans-serif', color: 'hsl(var(--text-faint))' }}>{a.role}</span>
+            <span style={{ font: '500 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{a.name}</span>
+            <span style={{ marginLeft: 'auto', font: '400 10px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))' }}>{a.role}</span>
           </div>
         ))}
         {filtered.length === 0 && (
-          <div style={{ padding: '10px', textAlign: 'center', font: '400 11px/1.5 Inter,sans-serif', color: 'hsl(var(--text-faint))' }}>No matches</div>
+          <div style={{ padding: '10px', textAlign: 'center', font: '400 11px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))' }}>No matches</div>
         )}
       </div>
     </>
@@ -102,8 +102,8 @@ export function AssignPopupModal({ assignees, variant = 'overlay', onSelect, onC
       <div style={{ padding: '16px 20px', borderBottom: '1px solid hsl(var(--border))', flex: 'none' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {variant === 'inline' && <span onClick={onClose} className={motion.pressable} style={{ display: 'flex', cursor: 'pointer' }}><BackArrowIcon size={14} /></span>}
-          <span style={{ font: '700 15px/1 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>Assign to</span>
-          <span style={{ font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{assignees.length} people</span>
+          <span style={{ font: '700 15px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Assign to</span>
+          <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{assignees.length} people</span>
           {variant === 'overlay' && <span onClick={onClose} className={motion.pressable} style={{ display: 'flex', marginLeft: 'auto', cursor: 'pointer', padding: '0 4px' }}><CloseIcon size={13} /></span>}
         </div>
         <SearchField size="fill" className="mt-3" autoFocus value={q} onChange={setQ} placeholder="Search people or role…" />
@@ -119,13 +119,13 @@ export function AssignPopupModal({ assignees, variant = 'overlay', onSelect, onC
           >
             <Avatar name={a.name} size={30} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ font: '600 12.5px/1.3 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>{a.name}</div>
-              <div style={{ font: '400 11px/1.4 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{a.role}</div>
+              <div style={{ font: '600 12.5px/1.3 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>{a.name}</div>
+              <div style={{ font: '400 11px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{a.role}</div>
             </div>
           </div>
         ))}
         {filtered.length === 0 && (
-          <div style={{ padding: '30px 20px', textAlign: 'center', font: '400 12px/1.6 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>No one matches “{q}”.</div>
+          <div style={{ padding: '30px 20px', textAlign: 'center', font: '400 12px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>No one matches “{q}”.</div>
         )}
       </div>
     </div>

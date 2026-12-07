@@ -15,7 +15,7 @@ export function SparkleIcon({ size = 12, color = 'hsl(var(--primary))' }: IconPr
 /** One consistent "Aan made this" pill — reused everywhere content is AI-generated instead of each surface inventing its own badge. */
 export function AiDraftBadge({ label = 'AI DRAFT', icon = true }: { label?: string; icon?: boolean }) {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 7px', borderRadius: 4, background: 'hsl(var(--tint))', font: '600 9px/1.5 Inter,sans-serif', color: 'hsl(var(--primary))', whiteSpace: 'nowrap' as const }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 7px', borderRadius: 4, background: 'hsl(var(--tint))', font: '600 9px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--primary))', whiteSpace: 'nowrap' as const }}>
       {icon && <SparkleIcon size={9} />} {label}
     </span>
   );

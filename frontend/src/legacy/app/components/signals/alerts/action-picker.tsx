@@ -62,10 +62,10 @@ export function ActionPicker({ alert, initialSearch, variant = 'overlay', onClos
       <div style={{ padding: '16px 20px', borderBottom: '1px solid hsl(var(--border))', flex: 'none' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {variant === 'inline' && <span onClick={onClose} className={motion.pressable} style={{ display: 'flex', cursor: 'pointer' }}><BackArrowIcon size={14} /></span>}
-          <span style={{ font: '700 15px/1 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>{picked ? 'Log this action' : 'Choose an action type'}</span>
+          <span style={{ font: '700 15px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>{picked ? 'Log this action' : 'Choose an action type'}</span>
           {variant === 'overlay' && <span onClick={onClose} className={motion.pressable} style={{ display: 'flex', marginLeft: 'auto', cursor: 'pointer', padding: '0 4px' }}><CloseIcon size={13} /></span>}
         </div>
-        <div style={{ font: '400 12px/1.5 Inter,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 5 }}>{alert.title}</div>
+        <div style={{ font: '400 12px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 5 }}>{alert.title}</div>
       </div>
 
       {!picked ? (
@@ -75,11 +75,11 @@ export function ActionPicker({ alert, initialSearch, variant = 'overlay', onClos
           </div>
           <div className={scrollStyles.sleekScroll} style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '4px 0' }}>
             {grouped.length === 0 && (
-              <div style={{ padding: '30px 20px', textAlign: 'center', font: '400 12px/1.6 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>No action types match “{search}”.</div>
+              <div style={{ padding: '30px 20px', textAlign: 'center', font: '400 12px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>No action types match “{search}”.</div>
             )}
             {grouped.map((g) => (
               <div key={g.cat}>
-                <div style={{ padding: '10px 20px 6px', font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', background: 'hsl(var(--muted) / 0.5)' }}>{g.cat}</div>
+                <div style={{ padding: '10px 20px 6px', font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', background: 'hsl(var(--muted) / 0.5)' }}>{g.cat}</div>
                 {g.items.map((a) => (
                   <div
                     key={a.id}
@@ -88,12 +88,12 @@ export function ActionPicker({ alert, initialSearch, variant = 'overlay', onClos
                     onMouseEnter={(e) => (e.currentTarget.style.background = 'hsl(var(--tint))')}
                     onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                   >
-                    <span style={{ flex: 1, minWidth: 0, font: '500 12px/1.5 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{a.label}</span>
+                    <span style={{ flex: 1, minWidth: 0, font: '500 12px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{a.label}</span>
                     {a.isEmailAction && (
-                      <span style={{ flex: 'none', padding: '2px 7px', borderRadius: 4, background: 'hsl(var(--tint))', font: '600 9px/1.5 Inter,sans-serif', color: 'hsl(var(--primary))' }}>EMAIL</span>
+                      <span style={{ flex: 'none', padding: '2px 7px', borderRadius: 4, background: 'hsl(var(--tint))', font: '600 9px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--primary))' }}>EMAIL</span>
                     )}
                     {a.isImageAction && (
-                      <span style={{ flex: 'none', padding: '2px 7px', borderRadius: 4, background: 'hsl(var(--success) / 0.12)', font: '600 9px/1.5 Inter,sans-serif', color: 'hsl(var(--success))' }}>IMAGE GEN</span>
+                      <span style={{ flex: 'none', padding: '2px 7px', borderRadius: 4, background: 'hsl(var(--success) / 0.12)', font: '600 9px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--success))' }}>IMAGE GEN</span>
                     )}
                   </div>
                 ))}
@@ -103,28 +103,28 @@ export function ActionPicker({ alert, initialSearch, variant = 'overlay', onClos
         </>
       ) : (
         <div className={scrollStyles.sleekScroll} style={{ padding: '18px 20px', overflowY: 'auto', flex: 1, minHeight: 0 }}>
-          <div style={{ padding: '10px 12px', border: '1px solid hsl(var(--border))', borderRadius: 7, background: 'hsl(var(--muted) / 0.5)', font: '600 12px/1.4 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>{picked.label}</div>
+          <div style={{ padding: '10px 12px', border: '1px solid hsl(var(--border))', borderRadius: 7, background: 'hsl(var(--muted) / 0.5)', font: '600 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>{picked.label}</div>
 
           <div style={{ marginTop: 14 }}>
-            <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', marginBottom: 7 }}>Note</div>
+            <div style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', marginBottom: 7 }}>Note</div>
             <textarea
               autoFocus
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="What are you doing, and why…"
               className={motion.focusRing}
-              style={{ width: '100%', padding: '9px 11px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '400 12px/1.5 Inter,sans-serif', color: 'hsl(var(--text-body))', resize: 'vertical' as const, minHeight: 68, outline: 'none' }}
+              style={{ width: '100%', padding: '9px 11px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '400 12px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', resize: 'vertical' as const, minHeight: 68, outline: 'none' }}
             />
           </div>
 
           <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
             <div style={{ flex: 1 }}>
-              <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', marginBottom: 7 }}>Due date</div>
+              <div style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', marginBottom: 7 }}>Due date</div>
               <DateField value={dueDate} onChange={setDueDate} clearable placeholder="No due date" aria-label="Due date" className="w-full" />
             </div>
             <div style={{ flex: 1 }}>
-              <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', marginBottom: 7 }}>Assignee</div>
-              <select value={assignee} onChange={(e) => setAssignee(e.target.value)} className={motion.focusRing} style={{ width: '100%', padding: '8px 10px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', outline: 'none', background: 'hsl(var(--card))' }}>
+              <div style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', marginBottom: 7 }}>Assignee</div>
+              <select value={assignee} onChange={(e) => setAssignee(e.target.value)} className={motion.focusRing} style={{ width: '100%', padding: '8px 10px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', outline: 'none', background: 'hsl(var(--card))' }}>
                 {ASSIGNEES.map((a) => <option key={a} value={a}>{a}</option>)}
               </select>
             </div>
@@ -133,7 +133,7 @@ export function ActionPicker({ alert, initialSearch, variant = 'overlay', onClos
           <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginTop: 18 }}>
             <HoldButton tone="primary" onConfirm={() => onSave(picked, note, dueDate, assignee)}>Save action</HoldButton>
             <BackButton onClick={() => setPicked(null)} />
-            <span onClick={() => onRequestEmail(picked)} className={motion.pressable} style={{ marginLeft: 'auto', font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--primary))', cursor: 'pointer' }}>Send as email instead →</span>
+            <span onClick={() => onRequestEmail(picked)} className={motion.pressable} style={{ marginLeft: 'auto', font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))', cursor: 'pointer' }}>Send as email instead →</span>
           </div>
         </div>
       )}

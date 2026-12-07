@@ -39,7 +39,7 @@ export function BarFilters({ fields, value, onChange }: { fields: string[]; valu
     <>
       <Popover open={open} onOpenChange={openEditor}>
         <PopoverTrigger asChild>
-          <BarChipTrigger icon={<Filter />} label="Filters" value={value.length ? `${value.length} applied` : "None"} />
+          <BarChipTrigger icon={<Filter />} label="Filters" value={value.length ? String(value.length) : "None"} />
         </PopoverTrigger>
         <PopoverContent align="start" className="w-auto max-w-[92vw] p-0">
           <div className="space-y-1 p-1.5">

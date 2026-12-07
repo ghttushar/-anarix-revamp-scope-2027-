@@ -132,9 +132,9 @@ function WelcomeToasts() {
   return null;
 }
 
+/** Maintenance mode no longer takes over the whole window: AppLayout shows it in the content area, so the sidebar,
+ *  the profile menu and Preferences (where it is turned off) always stay reachable. */
 function MaintenanceGate() {
-  const { maintenanceMode } = useMaintenance();
-  if (maintenanceMode) return <UnderMaintenance />;
   return <AppRoutes />;
 }
 

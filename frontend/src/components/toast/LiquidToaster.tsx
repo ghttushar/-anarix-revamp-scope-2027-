@@ -107,9 +107,9 @@ export function LiquidToaster() {
             <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur" />
             <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" result="goo" />
             <feComposite in="SourceGraphic" in2="goo" operator="atop" result="body" />
-            {/* dark mode only (--toast-rim is 0 in light): a 1px coral rim round the liquid, like the card's */}
+            {/* dark mode only (--toast-rim is 0 in light): a 1px primary rim (the action island's) round the liquid, like the card's */}
             <feMorphology in="goo" operator="dilate" radius="1" result="fat" />
-            <feFlood style={{ floodColor: "hsl(var(--highlight))", floodOpacity: "var(--toast-rim)" as unknown as number }} result="ink" />
+            <feFlood style={{ floodColor: "hsl(var(--primary))", floodOpacity: "var(--toast-rim)" as unknown as number }} result="ink" />
             <feComposite in="ink" in2="fat" operator="in" result="rim" />
             <feMerge>
               <feMergeNode in="rim" />
@@ -348,8 +348,14 @@ function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: nu
   const moving = phase === "emerge" || phase === "exit";
   const hideWords = !reduce && (phase === "measure" || phase === "emerge");
   const clickable = !!t.onClick && !t.details && !t.link;
-  // System toasts carry their kind as a thin colour edge: blue information, green success, red failure.
-  const edge = t.kind === "error" ? "bg-destructive" : t.kind === "success" ? "bg-success" : t.kind === "info" ? "bg-info-500" : t.kind === "warning" ? "bg-warning" : null;
+  // Toasts carry their kind as a light tint over the whole card: red failure, green success, amber warning,
+  // primary for notifications and information.
+  const tint =
+    t.kind === "error" ? "bg-destructive/[0.09]"
+    : t.kind === "success" ? "bg-success/[0.10]"
+    : t.kind === "warning" ? "bg-warning/[0.11]"
+    : t.kind === "notification" || t.kind === "info" || t.kind === "default" ? "bg-primary/[0.08]"
+    : null;
   const go = (to: string) => {
     window.history.pushState({}, "", to);
     window.dispatchEvent(new PopStateEvent("popstate"));
@@ -407,7 +413,7 @@ function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: nu
           onKeyDown={(e) => e.key === "Escape" && dismiss(t.id)}
           data-toast={t.kind}
         >
-          {edge && <span aria-hidden data-tc className={cn("absolute inset-y-0 left-0 w-[3px]", edge, hideWords && "opacity-0")} />}
+          {tint && <span aria-hidden className={cn("pointer-events-none absolute inset-0 transition-opacity duration-200", tint, hideWords && "opacity-0")} />}
           <Tag
             {...(clickable ? { type: "button" as const, onClick: () => { t.onClick?.(); dismiss(t.id); } } : {})}
             className={cn("flex w-full items-start gap-2.5 px-3.5 py-3 text-left", clickable && "cursor-pointer hover:bg-hover/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring")}

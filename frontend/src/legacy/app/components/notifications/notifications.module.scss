@@ -1,25 +1,81 @@
 @import '../../../assets/styles/variables/variables.scss';
 
+// Colours as custom properties so the bell, drawer and notification center follow light / dark.
+:global(:root) {
+  --nt-ink: #1f1f27;
+  --nt-body: #464646;
+  --nt-muted: #646a76;
+  --nt-faint: #7b808a;
+  --nt-line: #dadceb;
+  --nt-hairline: #edeff2;
+  --nt-tile: #f2f3f5;
+  --nt-hover: #f7f8f9;
+  --nt-surface: #f8f8f9;
+  --nt-brand-tint: #f0f2fe;
+  --nt-brand-line: #d8ddfa;
+  --nt-good: #0b9e30;
+  --nt-good-tint: #e4fbe9;
+  --nt-warn: #b17806;
+  --nt-warn-tint: #fdf3dc;
+  --nt-unread-tint: #f9faff;
+  --nt-unread-hover: #f1f3fe;
+  --nt-read-hover: #f8f8f9;
+  --nt-card: #ffffff;
+  --nt-brand-soft: #e9ebfd;
+  --nt-brand-soft-2: #e6e8fd;
+  --nt-scroll: #d2d5db;
+  --nt-faint-2: #b6bbc4;
+  --nt-faint-3: #abb0ba;
+  --nt-surface-2: #f5f6f8;
+}
+:global(.dark) {
+  --nt-ink: hsl(var(--foreground));
+  --nt-body: hsl(var(--foreground) / 0.85);
+  --nt-muted: hsl(var(--muted-foreground));
+  --nt-faint: hsl(var(--muted-foreground) / 0.8);
+  --nt-line: hsl(var(--border));
+  --nt-hairline: hsl(var(--border) / 0.7);
+  --nt-tile: hsl(var(--muted));
+  --nt-hover: hsl(var(--hover));
+  --nt-surface: hsl(var(--background));
+  --nt-brand-tint: hsl(var(--primary) / 0.14);
+  --nt-brand-line: hsl(var(--primary) / 0.35);
+  --nt-good: hsl(var(--success));
+  --nt-good-tint: hsl(var(--success) / 0.16);
+  --nt-warn: hsl(var(--warning));
+  --nt-warn-tint: hsl(var(--warning) / 0.16);
+  --nt-unread-tint: hsl(var(--primary) / 0.08);
+  --nt-unread-hover: hsl(var(--primary) / 0.13);
+  --nt-read-hover: hsl(var(--hover));
+  --nt-card: hsl(var(--card));
+  --nt-brand-soft: hsl(var(--primary) / 0.18);
+  --nt-brand-soft-2: hsl(var(--primary) / 0.16);
+  --nt-scroll: hsl(var(--border));
+  --nt-faint-2: hsl(var(--muted-foreground) / 0.6);
+  --nt-faint-3: hsl(var(--muted-foreground) / 0.6);
+  --nt-surface-2: hsl(var(--muted));
+}
+
 // Notifications: header bell, right drawer and the Settings notification center.
 // Same language as Campaign Creator: soft tinted surface, each notification its own white card, the brand purple for
 // anything unread or actionable, and a quiet tint per type (info purple, success green, warning amber).
 // Sizes are in px on purpose: the app's root font-size makes calc(1 * var(--np-rem)) about 10px.
 
-$ink: #1f1f27;
-$body: #464646;
-$muted: #646a76;
-$faint: #7b808a;
-$line: #dadceb;
-$hairline: #edeff2;
-$tile: #f2f3f5;
-$hover: #f7f8f9;
-$surface: #f8f8f9;
-$brand-tint: #f0f2fe;
-$brand-line: #d8ddfa;
-$good: #0b9e30;
-$good-tint: #e4fbe9;
-$warn: #b17806;
-$warn-tint: #fdf3dc;
+$ink: var(--nt-ink);
+$body: var(--nt-body);
+$muted: var(--nt-muted);
+$faint: var(--nt-faint);
+$line: var(--nt-line);
+$hairline: var(--nt-hairline);
+$tile: var(--nt-tile);
+$hover: var(--nt-hover);
+$surface: var(--nt-surface);
+$brand-tint: var(--nt-brand-tint);
+$brand-line: var(--nt-brand-line);
+$good: var(--nt-good);
+$good-tint: var(--nt-good-tint);
+$warn: var(--nt-warn);
+$warn-tint: var(--nt-warn-tint);
 
 // ── Bell ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -37,9 +93,9 @@ $warn-tint: #fdf3dc;
   width: 40px;
   height: 40px;
   padding: 0;
-  border: 1px solid #ffffff;
+  border: 1px solid var(--nt-card);
   border-radius: 15px;
-  background: #ffffff;
+  background: var(--nt-card);
   box-shadow: 0 1px 2px rgba(31, 31, 39, 0.06);
   color: $body;
   cursor: pointer;
@@ -67,7 +123,7 @@ $warn-tint: #fdf3dc;
   position: absolute;
   inset: -2px;
   border-radius: 18px;
-  background: #e9ebfd;
+  background: var(--nt-brand-soft);
   pointer-events: none;
 }
 
@@ -96,7 +152,7 @@ $warn-tint: #fdf3dc;
   padding: 0 4px;
   border-radius: 15px;
   background: $primary-color;
-  box-shadow: 0 0 0 2px #f5f6f8;
+  box-shadow: 0 0 0 2px var(--nt-surface-2);
   color: #ffffff;
   font-size: 10px;
   font-weight: 600;
@@ -143,7 +199,7 @@ $warn-tint: #fdf3dc;
   flex-direction: column;
   width: 420px;
   max-width: 100vw;
-  background: #ffffff;
+  background: var(--nt-card);
   border-left: 1px solid $line;
   box-shadow: -24px 0 48px -24px rgba(17, 24, 43, 0.28);
   border-radius: 22px 0 0 22px;
@@ -265,7 +321,7 @@ $warn-tint: #fdf3dc;
   }
 
   &:disabled {
-    color: #abb0ba;
+    color: var(--nt-faint-3);
     cursor: default;
   }
 
@@ -283,18 +339,18 @@ $warn-tint: #fdf3dc;
   padding: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: #ffffff;
+  background: var(--nt-card);
   scrollbar-width: thin;
-  scrollbar-color: #d2d5db transparent;
+  scrollbar-color: var(--nt-scroll) transparent;
 
   &::-webkit-scrollbar {
     width: 8px;
   }
 
   &::-webkit-scrollbar-thumb {
-    border: 2px solid #ffffff;
+    border: 2px solid var(--nt-card);
     border-radius: 15px;
-    background: #d2d5db;
+    background: var(--nt-scroll);
   }
 }
 
@@ -321,14 +377,14 @@ $warn-tint: #fdf3dc;
 // Full-width rows split by hairlines. Unread rows carry a faint brand tint, a filled tile and a heavier title; the
 // time sits on the right and gives way to Remove on hover.
 
-$unread-tint: #f9faff;
-$unread-hover: #f1f3fe;
-$read-hover: #f8f8f9;
+$unread-tint: var(--nt-unread-tint);
+$unread-hover: var(--nt-unread-hover);
+$read-hover: var(--nt-read-hover);
 
 .row {
   position: relative;
   border-bottom: 1px solid $hairline;
-  background: #ffffff;
+  background: var(--nt-card);
   transition: background-color 160ms ease-out;
 
   &:hover {
@@ -346,7 +402,7 @@ $read-hover: #f8f8f9;
 
 @keyframes arrive {
   from {
-    background: #e6e8fd;
+    background: var(--nt-brand-soft-2);
   }
   to {
     background: $unread-tint;
@@ -397,7 +453,7 @@ $read-hover: #f8f8f9;
   height: 32px;
   border-radius: 15px;
   background: $tile;
-  color: #7b808a;
+  color: var(--nt-faint);
   transition: background-color 160ms ease-out, color 160ms ease-out;
 }
 
@@ -553,7 +609,7 @@ button.meta {
 .fact {
   padding: 8px 11px;
   border-radius: 15px;
-  background: #f5f6f8;
+  background: var(--nt-surface-2);
 
   dt {
     color: $faint;
@@ -618,7 +674,7 @@ button.meta {
   display: grid;
   place-items: center;
   margin-bottom: 14px;
-  color: #b6bbc4;
+  color: var(--nt-faint-2);
 }
 
 .emptyTitle {
@@ -674,7 +730,7 @@ button.meta {
     padding: 0 10px 0 32px;
     border: 1px solid $line;
     border-radius: 15px;
-    background: #ffffff;
+    background: var(--nt-card);
     color: $ink;
     font-size: 13px;
     outline: none;
@@ -696,7 +752,7 @@ button.meta {
   padding: 0 28px 0 12px;
   border: 1px solid $line;
   border-radius: 15px;
-  background: #ffffff;
+  background: var(--nt-card);
   color: $ink;
   font-size: 13px;
   outline: none;
@@ -715,7 +771,7 @@ button.meta {
 .pageCard {
   border: 1px solid $line;
   border-radius: 22px;
-  background: #ffffff;
+  background: var(--nt-card);
   box-shadow: 0 12px 30px -28px rgba(31, 31, 39, 0.6);
 }
 
@@ -853,7 +909,7 @@ button.meta {
 .pageBody {
   padding: 0 0 8px;
   border-radius: 0 0 22px 22px;
-  background: #ffffff;
+  background: var(--nt-card);
 }
 
 .pageList {
@@ -868,7 +924,7 @@ button.meta {
   padding: 8px 16px;
   border: 1px solid $line;
   border-radius: 15px;
-  background: #ffffff;
+  background: var(--nt-card);
   color: $ink;
   font-size: 13px;
   font-weight: 600;
@@ -910,7 +966,7 @@ button.meta {
   padding: 12px 14px;
   border: 1px solid $line;
   border-radius: 22px;
-  background: #ffffff;
+  background: var(--nt-card);
   box-shadow: 0 16px 32px -16px rgba(17, 24, 43, 0.32);
   color: inherit;
   font: inherit;
@@ -1005,7 +1061,7 @@ button.meta {
   position: absolute;
   inset: 0;
   border-radius: 13px;
-  background: #ffffff;
+  background: var(--nt-card);
 }
 
 .previewLabel {

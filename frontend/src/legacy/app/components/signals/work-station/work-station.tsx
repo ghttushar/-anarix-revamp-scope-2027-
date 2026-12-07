@@ -218,7 +218,7 @@ export function WorkStation({
             <span
               onClick={() => { setPriorityFilterOpen((v) => !v); setCreateOpen(false); }}
               className={motion.pressable}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 34, boxSizing: 'border-box' as const, padding: '0 16px', border: `1px solid ${priorityFilterOpen ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`, borderRadius: 7, font: '500 11px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', background: priorityFilterOpen ? 'hsl(var(--tint))' : 'hsl(var(--card))', whiteSpace: 'nowrap' as const, transition: 'background 140ms ease-out, border-color 140ms ease-out' }}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 34, boxSizing: 'border-box' as const, padding: '0 16px', border: `1px solid ${priorityFilterOpen ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`, borderRadius: 7, font: '500 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', background: priorityFilterOpen ? 'hsl(var(--tint))' : 'hsl(var(--card))', whiteSpace: 'nowrap' as const, transition: 'background 140ms ease-out, border-color 140ms ease-out' }}
               onMouseEnter={(e) => { if (!priorityFilterOpen) e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)'; }}
               onMouseLeave={(e) => { if (!priorityFilterOpen) e.currentTarget.style.background = 'hsl(var(--card))'; }}
             >
@@ -227,42 +227,42 @@ export function WorkStation({
             </span>
             {priorityFilterOpen && (
               <div className={motion.popInTop} style={{ position: 'absolute', left: 0, top: 40, width: 200, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, boxShadow: '0 12px 28px rgba(20, 22, 33, .16)', padding: 10, zIndex: 60 }} onClick={(e) => e.stopPropagation()}>
-                <div style={{ font: '600 9px/1 Inter,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', padding: '0 8px 4px' }}>Priority</div>
+                <div style={{ font: '600 9px/1 Noto Sans,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', padding: '0 8px 4px' }}>Priority</div>
                 {(['High', 'Medium', 'Low'] as const).map((k) => (
                   <div key={k} onClick={() => togglePriorityFilter(k)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '6px 8px', borderRadius: 6 }}>
                     <span style={{ width: 13, height: 13, borderRadius: 3, border: `1.5px solid ${priorityFilters[k] ? PRIORITY_FILTER_COLOR[k] : 'hsl(var(--input))'}`, background: priorityFilters[k] ? PRIORITY_FILTER_COLOR[k] : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
-                    <span style={{ font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{k}</span>
+                    <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{k}</span>
                   </div>
                 ))}
                 <div style={{ height: 1, background: 'hsl(var(--muted))', margin: '6px 0' }} />
-                <div style={{ font: '600 9px/1 Inter,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', padding: '0 8px 4px' }}>Origin</div>
+                <div style={{ font: '600 9px/1 Noto Sans,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', padding: '0 8px 4px' }}>Origin</div>
                 {(['Generative', 'Overdue'] as const).map((k) => (
                   <div key={k} onClick={() => togglePriorityFilter(k)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '6px 8px', borderRadius: 6 }}>
                     <span style={{ width: 13, height: 13, borderRadius: 3, border: `1.5px solid ${priorityFilters[k] ? PRIORITY_FILTER_COLOR[k] : 'hsl(var(--input))'}`, background: priorityFilters[k] ? PRIORITY_FILTER_COLOR[k] : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
-                    <span style={{ font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{k}</span>
+                    <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{k}</span>
                   </div>
                 ))}
                 <div style={{ height: 1, background: 'hsl(var(--muted))', margin: '6px 0' }} />
-                <div style={{ font: '600 9px/1 Inter,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', padding: '0 8px 4px' }}>Assigned to</div>
+                <div style={{ font: '600 9px/1 Noto Sans,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', padding: '0 8px 4px' }}>Assigned to</div>
                 <div onClick={() => setPersonFilter('')} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '6px 8px', borderRadius: 6 }}>
                   <span style={{ width: 13, height: 13, borderRadius: 3, border: `1.5px solid ${personFilter === '' ? 'hsl(var(--primary))' : 'hsl(var(--input))'}`, background: personFilter === '' ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
-                  <span style={{ font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>Everyone</span>
+                  <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>Everyone</span>
                 </div>
                 {DEFAULT_ASSIGNEES.map((a) => (
                   <div key={a.id} onClick={() => setPersonFilter(a.id)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '6px 8px', borderRadius: 6 }}>
                     <span style={{ width: 13, height: 13, borderRadius: 3, border: `1.5px solid ${personFilter === a.id ? 'hsl(var(--primary))' : 'hsl(var(--input))'}`, background: personFilter === a.id ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
-                    <span style={{ font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{a.id === 'self' ? 'Me' : a.name}</span>
+                    <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{a.id === 'self' ? 'Me' : a.name}</span>
                   </div>
                 ))}
                 <div onClick={() => setPersonFilter('unassigned')} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '6px 8px', borderRadius: 6 }}>
                   <span style={{ width: 13, height: 13, borderRadius: 3, border: `1.5px solid ${personFilter === 'unassigned' ? 'hsl(var(--primary))' : 'hsl(var(--input))'}`, background: personFilter === 'unassigned' ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
-                  <span style={{ font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>Unassigned</span>
+                  <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>Unassigned</span>
                 </div>
                 {(activePriorityFilters.length > 0 || personFilter) && (
                   <span
                     onClick={() => { setPriorityFilters({}); setPersonFilter(''); setCategoryQuickFilter(null); }}
                     className={motion.pressable}
-                    style={{ display: 'block', textAlign: 'center' as const, marginTop: 6, padding: 7, borderRadius: 6, border: '1px solid hsl(var(--border))', font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}
+                    style={{ display: 'block', textAlign: 'center' as const, marginTop: 6, padding: 7, borderRadius: 6, border: '1px solid hsl(var(--border))', font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}
                   >
                     Clear
                   </span>
@@ -277,7 +277,7 @@ export function WorkStation({
                     className={`${motion.pressable} ${motion.btnPrimary}`}
                     title={compactHeader ? 'New task' : undefined}
                     aria-label="New task"
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 34, boxSizing: 'border-box' as const, padding: compactHeader ? '0 11px' : '0 14px', border: '1px solid transparent', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Inter,sans-serif', cursor: 'pointer', whiteSpace: 'nowrap' as const }}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 34, boxSizing: 'border-box' as const, padding: compactHeader ? '0 11px' : '0 14px', border: '1px solid transparent', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer', whiteSpace: 'nowrap' as const }}
                   >
                     <PlusIcon size={11} />{!compactHeader && ' New task'}
                   </span>
@@ -285,7 +285,7 @@ export function WorkStation({
               </div>
               {categoryQuickFilter && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 6px 4px 10px', borderRadius: 999, background: 'hsl(var(--tint))', border: '1px solid hsl(var(--primary) / 0.14)', font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--primary))' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 6px 4px 10px', borderRadius: 999, background: 'hsl(var(--tint))', border: '1px solid hsl(var(--primary) / 0.14)', font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))' }}>
                     {QUICK_FILTER_LABEL[categoryQuickFilter]}
                     <span onClick={() => setCategoryQuickFilter(null)} className={motion.pressable} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 16, height: 16, borderRadius: '50%', cursor: 'pointer', color: 'hsl(var(--primary))' }}>
                       <svg width="9" height="9" viewBox="0 0 16 16" fill="none"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
@@ -361,7 +361,7 @@ export function WorkStation({
 
 
       {remindedName && (
-        <div className={motion.toastIn} style={{ position: 'absolute', right: 20, bottom: 20, padding: '12px 16px', borderRadius: 9, background: '#23232d', color: '#ffffff', font: '500 12px/1.4 Inter,sans-serif', boxShadow: '0 12px 28px rgba(20, 22, 33, .28)', zIndex: 250, display: 'flex', alignItems: 'center', gap: 9 }}>
+        <div className={motion.toastIn} style={{ position: 'absolute', right: 20, bottom: 20, padding: '12px 16px', borderRadius: 9, background: '#23232d', color: '#ffffff', font: '500 12px/1.4 Noto Sans,sans-serif', boxShadow: '0 12px 28px rgba(20, 22, 33, .28)', zIndex: 250, display: 'flex', alignItems: 'center', gap: 9 }}>
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 4.5" stroke="hsl(var(--success) / 0.4)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
           Reminder sent to {remindedName}
         </div>

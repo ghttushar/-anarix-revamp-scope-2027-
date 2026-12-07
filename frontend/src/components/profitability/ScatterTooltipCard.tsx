@@ -1,9 +1,10 @@
-import { Sparkles, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { ScatterDataPoint } from "@/types/profitability";
 import { Tier, tierColor } from "./scatterCluster";
 import { cn } from "@/lib/utils";
 
 import { AanWord } from "@/components/aan/AanWord";
+import { AanOutlineIcon } from "@/components/aan/AanOutlineIcon";
 const TIER_TONE: Record<Tier, string> = { loss: "pf-tone-plum", mid: "pf-tone-peach", winner: "pf-tone-teal" };
 
 interface Props {
@@ -88,9 +89,9 @@ export function ScatterTooltipCard({ points, tier, x, y, onAskAan, onViewDetails
             <button
               type="button"
               onClick={() => onAskAan(head)}
-              className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-primary/[0.08] px-2 py-1 text-2xs font-medium text-primary hover:bg-primary/10"
+              className="inline-flex items-center gap-1 rounded-md border border-primary bg-transparent px-2 py-1 text-2xs font-medium text-primary hover:bg-primary/[0.06]"
             >
-              <Sparkles className="h-3 w-3" />
+              <AanOutlineIcon className="h-3.5 w-3.5" />
               Ask <AanWord />
             </button>
           </div>

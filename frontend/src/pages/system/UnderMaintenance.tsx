@@ -27,7 +27,7 @@ function useMountedAt() {
   return startedAt;
 }
 
-export default function UnderMaintenance() {
+export default function UnderMaintenance({ embedded = false }: { embedded?: boolean } = {}) {
   const navigate = useNavigate();
   const location = useLocation();
   const { maintenanceMode, setMaintenanceMode } = useMaintenance();
@@ -55,7 +55,7 @@ export default function UnderMaintenance() {
   const startedTime = startedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
   return (
-    <div className="min-h-screen w-full bg-background text-foreground flex flex-col items-center justify-center px-6 py-10 relative overflow-hidden">
+    <div className={embedded ? "min-h-full w-full bg-background text-foreground flex flex-col items-center justify-center px-6 py-10 relative overflow-hidden" : "min-h-screen w-full bg-background text-foreground flex flex-col items-center justify-center px-6 py-10 relative overflow-hidden"}>
       {/* Subtle dot field */}
       <div
         aria-hidden

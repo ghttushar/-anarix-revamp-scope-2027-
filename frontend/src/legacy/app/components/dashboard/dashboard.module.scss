@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&display=swap');
 @import '../../../assets/styles/variables/variables.scss';
 
 // Dashboard. A cool grey canvas, white widgets with one shared anatomy, and the brand purple (hsl(var(--primary)))
@@ -24,7 +23,7 @@ $risk-bar: hsl(var(--destructive));
 $gain: hsl(var(--success));
 $gain-soft: hsl(var(--success) / 0.12);
 $gain-bar: hsl(var(--success));
-$display: 'Inter Tight', Inter, sans-serif;
+$display: Satoshi, Noto Sans, sans-serif;
 $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
 // ── Page ─────────────────────────────────────────────────────────────────────────────────────
@@ -34,7 +33,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   min-height: calc(100dvh - 64px);
   padding: 20px 28px 72px;
   background: $canvas;
-  font-family: Inter, sans-serif;
+  font-family: Noto Sans, sans-serif;
   color: $ink;
 }
 
@@ -75,7 +74,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   padding: 4px 0 3px;
   background: hsl(var(--primary));
   color: #ffffff;
-  font: 600 10.5px/1.2 Inter, sans-serif;
+  font: 600 10.5px/1.2 Noto Sans, sans-serif;
   letter-spacing: 0.08em;
   text-align: center;
   text-transform: uppercase;
@@ -92,7 +91,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 .calWeek {
   padding: 3px 0 7px;
   color: $muted;
-  font: 500 11.5px/1.2 Inter, sans-serif;
+  font: 500 11.5px/1.2 Noto Sans, sans-serif;
 }
 
 .helloText {
@@ -139,7 +138,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   display: inline-flex;
   align-items: center;
   color: $ink;
-  font: 600 13px/1 Inter, sans-serif;
+  font: 600 13px/1 Noto Sans, sans-serif;
   font-variant-numeric: tabular-nums;
 
   // The colon ticks with the seconds.
@@ -188,7 +187,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 36px;
   padding: 0 14px;
   border-radius: 15px;
-  font: 600 13px/1 Inter, sans-serif;
+  font: 600 13px/1 Noto Sans, sans-serif;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out, transform 120ms ease-out;
@@ -296,7 +295,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   padding: 0;
   border: 0;
   background: none;
-  font: 600 12.5px/1.4 Inter, sans-serif;
+  font: 600 12.5px/1.4 Noto Sans, sans-serif;
   cursor: pointer;
 
   &:hover:not(:disabled) {
@@ -527,7 +526,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   overflow: hidden;
   margin: 0;
   color: $ink;
-  font: 600 14px/1.4 Inter, sans-serif;
+  font: 600 14px/1.4 Noto Sans, sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -566,7 +565,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   align-items: center;
   gap: 6px;
   max-width: 100%;
-  font: 500 12.5px/1 Inter, sans-serif;
+  font: 500 12.5px/1 Noto Sans, sans-serif;
   cursor: pointer;
   transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
 
@@ -647,7 +646,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 22px;
   background: hsl(var(--card));
   box-shadow: 0 16px 36px -16px rgba(24, 24, 31, 0.3);
-  font-family: Inter, sans-serif;
+  font-family: Noto Sans, sans-serif;
   animation: floatIn 140ms ease-out both;
 }
 
@@ -691,7 +690,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 15px;
   background: none;
   color: $ink;
-  font: 500 13px/1.3 Inter, sans-serif;
+  font: 500 13px/1.3 Noto Sans, sans-serif;
   text-align: left;
   cursor: pointer;
 
@@ -748,7 +747,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 11px;
   background: none;
   color: $muted;
-  font: 500 12.5px/1 Inter, sans-serif;
+  font: 500 12.5px/1 Noto Sans, sans-serif;
   cursor: pointer;
 
   &[aria-checked='true'] {
@@ -814,7 +813,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 13px;
   background: hsl(var(--card));
   color: $body;
-  font: 500 12.5px/1.2 Inter, sans-serif;
+  font: 500 12.5px/1.2 Noto Sans, sans-serif;
   cursor: pointer;
   transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
 
@@ -846,7 +845,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   margin-bottom: 16px;
 
   strong {
-    font: 600 14px/1.3 Inter, sans-serif;
+    font: 600 14px/1.3 Noto Sans, sans-serif;
   }
 
   span {
@@ -875,7 +874,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   display: block;
   margin-bottom: 8px;
   color: $body;
-  font: 500 12.5px/1.35 Inter, sans-serif;
+  font: 500 12.5px/1.35 Noto Sans, sans-serif;
 }
 
 .customizeFoot {
@@ -916,7 +915,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 22px;
   padding: 0 7px;
   border-radius: 11px;
-  font: 600 12px/1 Inter, sans-serif;
+  font: 600 12px/1 Noto Sans, sans-serif;
   font-variant-numeric: tabular-nums;
 
   span {
@@ -971,7 +970,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 .splitValue {
   grid-area: value;
   color: $ink;
-  font: 600 12.5px/1.3 Inter, sans-serif;
+  font: 600 12.5px/1.3 Noto Sans, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1057,7 +1056,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border: 0;
   border-radius: 18px;
   background: none;
-  font-family: Inter, sans-serif;
+  font-family: Noto Sans, sans-serif;
   text-align: left;
   cursor: pointer;
 
@@ -1222,7 +1221,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 15px;
   background: none;
   color: hsl(var(--primary));
-  font: 600 12.5px/1 Inter, sans-serif;
+  font: 600 12.5px/1 Noto Sans, sans-serif;
   cursor: pointer;
 
   &:hover {
@@ -1249,7 +1248,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   padding: 6px 8px 4px;
   background: hsl(var(--card));
   color: $ink;
-  font: 600 12px/1.3 Inter, sans-serif;
+  font: 600 12px/1.3 Noto Sans, sans-serif;
 
   span {
     color: $faint;
@@ -1286,7 +1285,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border: 0;
   border-radius: 18px;
   background: none;
-  font-family: Inter, sans-serif;
+  font-family: Noto Sans, sans-serif;
   text-align: left;
   cursor: pointer;
 
@@ -1358,7 +1357,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
 .awayValue {
   padding-top: 1px;
-  font: 600 12.5px/1.3 Inter, sans-serif;
+  font: 600 12.5px/1.3 Noto Sans, sans-serif;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -1426,7 +1425,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 29px;
   background: hsl(var(--card));
   box-shadow: 0 40px 80px -40px rgba(20, 20, 26, 0.5);
-  font-family: Inter, sans-serif;
+  font-family: Noto Sans, sans-serif;
   color: $ink;
   outline: none;
 
@@ -1452,7 +1451,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
 .railTitle {
   margin: 0 6px 14px;
-  font: 600 15px/1.3 Inter, sans-serif;
+  font: 600 15px/1.3 Noto Sans, sans-serif;
 }
 
 .search {
@@ -1478,7 +1477,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     outline: 0;
     background: none;
     color: $ink;
-    font: 400 13px/1 Inter, sans-serif;
+    font: 400 13px/1 Noto Sans, sans-serif;
   }
 }
 
@@ -1518,7 +1517,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 17px;
   background: none;
   color: $body;
-  font: 500 13.5px/1 Inter, sans-serif;
+  font: 500 13.5px/1 Noto Sans, sans-serif;
   text-align: left;
   cursor: pointer;
   transition: background-color 140ms ease-out, color 140ms ease-out;
@@ -1539,7 +1538,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     border-radius: 999px;
     background: hsl(var(--line-2));
     color: $muted;
-    font: 600 11.5px/1 Inter, sans-serif;
+    font: 600 11.5px/1 Noto Sans, sans-serif;
     font-style: normal;
     text-align: center;
     font-variant-numeric: tabular-nums;
@@ -1592,7 +1591,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
   h3 {
     margin: 0;
-    font: 600 18px/1.25 Inter, sans-serif;
+    font: 600 18px/1.25 Noto Sans, sans-serif;
     letter-spacing: -0.01em;
   }
 
@@ -1629,7 +1628,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   align-items: baseline;
   gap: 6px;
   margin: 0 0 12px;
-  font: 600 13px/1.3 Inter, sans-serif;
+  font: 600 13px/1.3 Noto Sans, sans-serif;
 
   span {
     color: $faint;
@@ -1887,7 +1886,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
 .cardTitle {
   color: $ink;
-  font: 600 13.5px/1.3 Inter, sans-serif;
+  font: 600 13.5px/1.3 Noto Sans, sans-serif;
 }
 
 // Pinned to the bottom, so every card's button sits on the same line.
@@ -2010,7 +2009,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   min-width: 0;
   overflow: hidden;
   color: $faint;
-  font: 500 12px/1.3 Inter, sans-serif;
+  font: 500 12px/1.3 Noto Sans, sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2029,7 +2028,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 .tplCount {
   margin-bottom: 10px;
   color: $faint;
-  font: 400 12px/1.3 Inter, sans-serif;
+  font: 400 12px/1.3 Noto Sans, sans-serif;
 }
 
 .input {
@@ -2041,7 +2040,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 15px;
   background: hsl(var(--card));
   color: $ink;
-  font: 400 13px/1 Inter, sans-serif;
+  font: 400 13px/1 Noto Sans, sans-serif;
   outline: none;
 
   &::placeholder {
@@ -2105,7 +2104,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     border-radius: 10px;
     background: hsl(var(--card));
     color: $muted;
-    font: 500 10px/1.2 Inter, sans-serif;
+    font: 500 10px/1.2 Noto Sans, sans-serif;
     font-style: normal;
   }
 }
@@ -2123,7 +2122,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
   strong {
     overflow: hidden;
-    font: 600 14px/1.3 Inter, sans-serif;
+    font: 600 14px/1.3 Noto Sans, sans-serif;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -2146,7 +2145,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 11px;
   background: none;
   color: $ink;
-  font: 600 14px/1.3 Inter, sans-serif;
+  font: 600 14px/1.3 Noto Sans, sans-serif;
   text-align: left;
   cursor: text;
   transition: background-color 140ms ease-out;
@@ -2184,7 +2183,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 11px;
   background: hsl(var(--card));
   color: $ink;
-  font: 600 14px/1.3 Inter, sans-serif;
+  font: 600 14px/1.3 Noto Sans, sans-serif;
   outline: none;
 }
 
@@ -2236,7 +2235,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 18px;
   background: $ink;
   color: #ffffff;
-  font: 500 13px/1.3 Inter, sans-serif;
+  font: 500 13px/1.3 Noto Sans, sans-serif;
   box-shadow: 0 16px 36px -18px rgba(24, 24, 31, 0.5);
 
   button {
@@ -2245,7 +2244,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     border-radius: 13px;
     background: none;
     color: hsl(var(--primary) / 0.14);
-    font: 600 13px/1 Inter, sans-serif;
+    font: 600 13px/1 Noto Sans, sans-serif;
     cursor: pointer;
 
     &:hover {
@@ -2301,7 +2300,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   flex: none;
   padding: 0 4px;
   color: $faint;
-  font: 500 11.5px/1 Inter, sans-serif;
+  font: 500 11.5px/1 Noto Sans, sans-serif;
 }
 
 .rcSide,
@@ -2358,7 +2357,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   gap: 6px;
   overflow: hidden;
   color: $faint;
-  font: 600 10.5px/1 Inter, sans-serif;
+  font: 600 10.5px/1 Noto Sans, sans-serif;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -2368,7 +2367,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 36px;
   padding: 0 9px;
   color: $body;
-  font: 500 13px/1 Inter, sans-serif;
+  font: 500 13px/1 Noto Sans, sans-serif;
 
   svg:first-child {
     color: $muted;
@@ -2405,7 +2404,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 .rcPanelHead {
   padding: 10px 12px 0;
   color: $faint;
-  font: 500 11.5px/1.3 Inter, sans-serif;
+  font: 500 11.5px/1.3 Noto Sans, sans-serif;
 }
 
 // Dropdown options with a checkbox or an icon.
@@ -2419,7 +2418,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 13px;
   background: none;
   color: $ink;
-  font: 500 13px/1.2 Inter, sans-serif;
+  font: 500 13px/1.2 Noto Sans, sans-serif;
   text-align: left;
   cursor: pointer;
 
@@ -2514,7 +2513,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     outline: 0;
     background: none;
     color: $ink;
-    font: 400 13px/1 Inter, sans-serif;
+    font: 400 13px/1 Noto Sans, sans-serif;
   }
 }
 
@@ -2566,7 +2565,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   strong {
     overflow: hidden;
     color: $ink;
-    font: 600 13px/1.3 Inter, sans-serif;
+    font: 600 13px/1.3 Noto Sans, sans-serif;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -2586,7 +2585,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 11px;
   background: $hair;
   color: $muted;
-  font: 600 10.5px/1.4 Inter, sans-serif;
+  font: 600 10.5px/1.4 Noto Sans, sans-serif;
   font-style: normal;
 }
 
@@ -2605,7 +2604,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 21px;
   padding: 0 7px;
   border-radius: 11px;
-  font: 600 12px/1 Inter, sans-serif;
+  font: 600 12px/1 Noto Sans, sans-serif;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -2652,7 +2651,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 15px;
   background: hsl(var(--card));
   box-shadow: 0 8px 20px -12px rgba(24, 24, 31, 0.3);
-  font: 400 12px/1.3 Inter, sans-serif;
+  font: 400 12px/1.3 Noto Sans, sans-serif;
   font-variant-numeric: tabular-nums;
 
   strong {
@@ -2750,7 +2749,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   justify-content: space-between;
   gap: 6px;
   color: $muted;
-  font: 500 12px/1.3 Inter, sans-serif;
+  font: 500 12px/1.3 Noto Sans, sans-serif;
 }
 
 .rcMultipleFigures {
@@ -2817,7 +2816,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     max-width: 100%;
     overflow: hidden;
     color: $body;
-    font: 600 11px/1 Inter, sans-serif;
+    font: 600 11px/1 Noto Sans, sans-serif;
     font-variant-numeric: tabular-nums;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2842,7 +2841,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 .rcBarLabel {
   overflow: hidden;
   color: $muted;
-  font: 500 11.5px/1.2 Inter, sans-serif;
+  font: 500 11.5px/1.2 Noto Sans, sans-serif;
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2865,7 +2864,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 .rcTable {
   width: 100%;
   border-collapse: collapse;
-  font: 400 13px/1.3 Inter, sans-serif;
+  font: 400 13px/1.3 Noto Sans, sans-serif;
   font-variant-numeric: tabular-nums;
 
   th,
@@ -2947,7 +2946,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
 .rcTileLabel {
   color: $muted;
-  font: 500 12px/1.2 Inter, sans-serif;
+  font: 500 12px/1.2 Noto Sans, sans-serif;
 }
 
 .rcTileValue {
@@ -3012,7 +3011,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 .rcLiftName {
   overflow: hidden;
   color: $body;
-  font: 500 12.5px/1.2 Inter, sans-serif;
+  font: 500 12.5px/1.2 Noto Sans, sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3060,7 +3059,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
 .rcLiftValue {
   color: $ink;
-  font: 600 12.5px/1 Inter, sans-serif;
+  font: 600 12.5px/1 Noto Sans, sans-serif;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -3139,7 +3138,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   display: block;
   overflow: hidden;
   color: $ink;
-  font: 600 13px/1.3 Inter, sans-serif;
+  font: 600 13px/1.3 Noto Sans, sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3149,7 +3148,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   margin-top: 3px;
   overflow: hidden;
   color: $faint;
-  font: 400 11.5px/1.3 Inter, sans-serif;
+  font: 400 11.5px/1.3 Noto Sans, sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3162,7 +3161,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 .tpNum {
   width: 132px;
   color: $ink;
-  font: 600 13px/1.2 Inter, sans-serif;
+  font: 600 13px/1.2 Noto Sans, sans-serif;
   font-variant-numeric: tabular-nums;
   text-align: right !important;
   white-space: nowrap;
@@ -3180,7 +3179,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-bottom: 1px solid $hair;
   background: hsl(var(--card));
   color: $faint;
-  font: 500 11.5px/1.3 Inter, sans-serif;
+  font: 500 11.5px/1.3 Noto Sans, sans-serif;
 }
 
 .tpBars {
@@ -3298,13 +3297,13 @@ $attention-bar: hsl(var(--warning));
   small {
     margin-left: 2px;
     color: $faint;
-    font: 500 13px/1 Inter, sans-serif;
+    font: 500 13px/1 Noto Sans, sans-serif;
     letter-spacing: 0;
   }
 }
 
 .ihBand {
-  font: 600 12.5px/1 Inter, sans-serif;
+  font: 600 12.5px/1 Noto Sans, sans-serif;
 
   &.ihHealthy { color: $gain; }
   &.ihAttention { color: $attention; }
@@ -3344,7 +3343,7 @@ $attention-bar: hsl(var(--warning));
   gap: 4px 12px;
   margin: 0;
   color: $faint;
-  font: 400 12px/1.4 Inter, sans-serif;
+  font: 400 12px/1.4 Noto Sans, sans-serif;
 
   span:first-child {
     color: $body;
@@ -3373,7 +3372,7 @@ $attention-bar: hsl(var(--warning));
   strong {
     overflow: hidden;
     color: $ink;
-    font: 500 13px/1.25 Inter, sans-serif;
+    font: 500 13px/1.25 Noto Sans, sans-serif;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -3387,7 +3386,7 @@ $attention-bar: hsl(var(--warning));
 .ihResultScore {
   flex: none !important;
   color: $muted;
-  font: 600 12px/1 Inter, sans-serif;
+  font: 600 12px/1 Noto Sans, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
@@ -3397,7 +3396,7 @@ $attention-bar: hsl(var(--warning));
   border: 0;
   background: none;
   color: $muted;
-  font: 500 12px/1 Inter, sans-serif;
+  font: 500 12px/1 Noto Sans, sans-serif;
   cursor: pointer;
 
   &:hover:not(:disabled) { color: $ink; text-decoration: underline; }
@@ -3447,7 +3446,7 @@ $attention-bar: hsl(var(--warning));
 .ihItemName {
   overflow: hidden;
   color: $ink;
-  font: 600 13px/1.3 Inter, sans-serif;
+  font: 600 13px/1.3 Noto Sans, sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3466,7 +3465,7 @@ $attention-bar: hsl(var(--warning));
   strong {
     min-width: 22px;
     color: $ink;
-    font: 600 13px/1 Inter, sans-serif;
+    font: 600 13px/1 Noto Sans, sans-serif;
     font-variant-numeric: tabular-nums;
     text-align: right;
   }
@@ -3490,7 +3489,7 @@ $attention-bar: hsl(var(--warning));
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 12px;
-  font: 400 12.5px/1.4 Inter, sans-serif;
+  font: 400 12.5px/1.4 Noto Sans, sans-serif;
 
   dt { color: $muted; }
 
@@ -3534,7 +3533,7 @@ $attention-bar: hsl(var(--warning));
 
 .ihAlert {
   color: $ink;
-  font: 500 12.5px/1.35 Inter, sans-serif;
+  font: 500 12.5px/1.35 Noto Sans, sans-serif;
   text-decoration: none;
 
   &:hover { color: hsl(var(--primary)); text-decoration: underline; }
@@ -3543,7 +3542,7 @@ $attention-bar: hsl(var(--warning));
 .ihAlertMeta,
 .ihNone {
   color: $faint;
-  font: 400 11.5px/1.3 Inter, sans-serif;
+  font: 400 11.5px/1.3 Noto Sans, sans-serif;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3654,7 +3653,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
 
   small {
     color: $faint;
-    font: 400 11.5px/1.2 Inter, sans-serif;
+    font: 400 11.5px/1.2 Noto Sans, sans-serif;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -3716,7 +3715,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
 
 .emptyFactLabel {
   color: $faint;
-  font: 600 11px/1 Inter, sans-serif;
+  font: 600 11px/1 Noto Sans, sans-serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -3724,7 +3723,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
 .emptyFact {
   margin: 0;
   color: $muted;
-  font: 400 15px/1.55 Inter, sans-serif;
+  font: 400 15px/1.55 Noto Sans, sans-serif;
   text-wrap: balance;
 }
 
@@ -3749,7 +3748,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
   border: 0;
   background: none;
   color: $muted;
-  font: 500 13px/1.3 Inter, sans-serif;
+  font: 500 13px/1.3 Noto Sans, sans-serif;
   cursor: pointer;
 
   &:hover {
@@ -3797,7 +3796,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
 
   dt {
     color: $faint;
-    font: 600 11px/1.2 Inter, sans-serif;
+    font: 600 11px/1.2 Noto Sans, sans-serif;
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
@@ -3816,7 +3815,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
   span {
     overflow: hidden;
     color: $faint;
-    font: 400 11.5px/1.3 Inter, sans-serif;
+    font: 400 11.5px/1.3 Noto Sans, sans-serif;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -3854,7 +3853,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
 .opName {
   overflow: hidden;
   color: $ink;
-  font: 600 13px/1.3 Inter, sans-serif;
+  font: 600 13px/1.3 Noto Sans, sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3874,12 +3873,12 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
 
   strong {
     color: $ink;
-    font: 600 13px/1.2 Inter, sans-serif;
+    font: 600 13px/1.2 Noto Sans, sans-serif;
   }
 
   small {
     color: $faint;
-    font: 400 11.5px/1.2 Inter, sans-serif;
+    font: 400 11.5px/1.2 Noto Sans, sans-serif;
   }
 }
 
@@ -3887,7 +3886,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
   margin: 0;
   padding: 24px 0;
   color: $faint;
-  font: 400 13px/1.5 Inter, sans-serif;
+  font: 400 13px/1.5 Noto Sans, sans-serif;
   text-align: center;
 }
 
@@ -3898,7 +3897,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
   align-self: flex-start;
   gap: 6px;
   color: hsl(var(--primary));
-  font: 600 13px/1 Inter, sans-serif;
+  font: 600 13px/1 Noto Sans, sans-serif;
   text-decoration: none;
 
   &:hover { text-decoration: underline; }
@@ -3963,7 +3962,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
   min-height: 34px;
   margin: 0;
   color: $faint;
-  font: 400 12px/1.4 Inter, sans-serif;
+  font: 400 12px/1.4 Noto Sans, sans-serif;
 }
 
 .nkStats {
@@ -3984,7 +3983,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
 
   dt {
     color: $faint;
-    font: 600 11px/1.2 Inter, sans-serif;
+    font: 600 11px/1.2 Noto Sans, sans-serif;
     letter-spacing: 0.05em;
     text-transform: uppercase;
   }
@@ -4043,7 +4042,7 @@ $warn-bar: hsl(var(--warning));
   justify-content: space-between;
   gap: 12px;
   color: $body;
-  font: 500 12.5px/1.3 Inter, sans-serif;
+  font: 500 12.5px/1.3 Noto Sans, sans-serif;
 
   b {
     color: $ink;
@@ -4096,7 +4095,7 @@ $warn-bar: hsl(var(--warning));
 
   th {
     color: $faint;
-    font: 500 10.5px/1 Inter, sans-serif;
+    font: 500 10.5px/1 Noto Sans, sans-serif;
     font-variant-numeric: tabular-nums;
   }
 
@@ -4130,7 +4129,7 @@ $warn-bar: hsl(var(--warning));
 .inHeatLegend {
   margin: 0;
   color: $faint;
-  font: 400 11.5px/1.4 Inter, sans-serif;
+  font: 400 11.5px/1.4 Noto Sans, sans-serif;
 }
 
 // The ranked list: the head stays put while the rows scroll.
@@ -4157,7 +4156,7 @@ $warn-bar: hsl(var(--warning));
   padding: 0 2px 6px;
   border-bottom: 1px solid $hair;
   color: $faint;
-  font: 600 11px/1.2 Inter, sans-serif;
+  font: 600 11px/1.2 Noto Sans, sans-serif;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -4188,7 +4187,7 @@ $warn-bar: hsl(var(--warning));
   gap: 6px;
   min-width: 0;
   color: $ink;
-  font: 600 13px/1.3 Inter, sans-serif;
+  font: 600 13px/1.3 Noto Sans, sans-serif;
 
   > span {
     overflow: hidden;
@@ -4205,7 +4204,7 @@ $warn-bar: hsl(var(--warning));
   border-radius: 11px;
   background: hsl(var(--muted));
   color: $muted;
-  font: 600 10.5px/1.3 Inter, sans-serif;
+  font: 600 10.5px/1.3 Noto Sans, sans-serif;
   font-style: normal;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4214,7 +4213,7 @@ $warn-bar: hsl(var(--warning));
 .inMeta {
   overflow: hidden;
   color: $faint;
-  font: 400 11.5px/1.35 Inter, sans-serif;
+  font: 400 11.5px/1.35 Noto Sans, sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -4253,7 +4252,7 @@ $warn-bar: hsl(var(--warning));
 
   strong {
     color: $ink;
-    font: 600 13px/1.2 Inter, sans-serif;
+    font: 600 13px/1.2 Noto Sans, sans-serif;
     white-space: nowrap;
 
     &.inGood { color: $gain; }
@@ -4263,7 +4262,7 @@ $warn-bar: hsl(var(--warning));
 
   small {
     color: $faint;
-    font: 400 11.5px/1.2 Inter, sans-serif;
+    font: 400 11.5px/1.2 Noto Sans, sans-serif;
     white-space: nowrap;
   }
 }
@@ -4297,7 +4296,7 @@ $warn-bar: hsl(var(--warning));
   border-radius: 11px;
   background: $tint;
   color: hsl(var(--primary));
-  font: 600 10.5px/1 Inter, sans-serif;
+  font: 600 10.5px/1 Noto Sans, sans-serif;
   letter-spacing: 0.02em;
 }
 
@@ -4365,7 +4364,7 @@ $warn-bar: hsl(var(--warning));
   h5 {
     margin: 0;
     color: $faint;
-    font: 600 10.5px/1.2 Inter, sans-serif;
+    font: 600 10.5px/1.2 Noto Sans, sans-serif;
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
@@ -4373,7 +4372,7 @@ $warn-bar: hsl(var(--warning));
   p {
     margin: 0;
     color: $body;
-    font: 400 12.5px/1.5 Inter, sans-serif;
+    font: 400 12.5px/1.5 Noto Sans, sans-serif;
     text-wrap: pretty;
   }
 
@@ -4390,7 +4389,7 @@ $warn-bar: hsl(var(--warning));
 
   strong {
     color: $ink;
-    font: 600 14px/1.3 Inter, sans-serif;
+    font: 600 14px/1.3 Noto Sans, sans-serif;
   }
 }
 

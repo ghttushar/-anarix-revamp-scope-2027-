@@ -269,20 +269,20 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
           <div style={{ width: 480 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
               <span style={{ width: 8, height: 8, borderRadius: '50%', background: execProgress >= 100 ? 'hsl(var(--success))' : 'hsl(var(--warning))' }} />
-              <span style={{ font: '500 11px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{execProgress >= 100 ? 'Completed' : 'Applying changes'}</span>
-              <span style={{ marginLeft: 'auto', font: '600 13px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{execProgress}%</span>
+              <span style={{ font: '500 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{execProgress >= 100 ? 'Completed' : 'Applying changes'}</span>
+              <span style={{ marginLeft: 'auto', font: '600 13px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{execProgress}%</span>
             </div>
-            <div style={{ font: '600 16px/1.4 Inter,sans-serif', color: 'hsl(var(--foreground))', marginTop: 11 }}>{sel.title}</div>
+            <div style={{ font: '600 16px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', marginTop: 11 }}>{sel.title}</div>
             <div style={{ height: 6, borderRadius: 3, background: 'hsl(var(--muted))', marginTop: 14, overflow: 'hidden' }}>
               <div style={{ width: `${execProgress}%`, height: '100%', background: 'hsl(var(--primary))', transition: 'width .5s ease' }} />
             </div>
-            <div style={{ font: '400 12px/1.65 Inter,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 12 }}>You can leave this alert. Progress continues in the background.</div>
+            <div style={{ font: '400 12px/1.65 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 12 }}>You can leave this alert. Progress continues in the background.</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginTop: 16 }}>
               {execProgress >= 100 ? (
-                <span onClick={onViewReport} className={motion.btnPrimary} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Inter,sans-serif', cursor: 'pointer' }}>View impact report</span>
+                <span onClick={onViewReport} className={motion.btnPrimary} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer' }}>View impact report</span>
               ) : (
                 onUndoExecute && (
-                  <span onClick={onUndoExecute} className={motion.btnSecondary} style={{ padding: '10px 16px', borderRadius: 7, border: '1px solid hsl(var(--border))', font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>Undo</span>
+                  <span onClick={onUndoExecute} className={motion.btnSecondary} style={{ padding: '10px 16px', borderRadius: 7, border: '1px solid hsl(var(--border))', font: '600 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>Undo</span>
                 )
               )}
             </div>
@@ -298,16 +298,16 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
         <div style={{ height: '100%', overflowY: 'auto', padding: 24 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
             <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'hsl(var(--success))' }} />
-            <span style={{ font: '500 11px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>Verified over 7 days on conversion</span>
+            <span style={{ font: '500 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>Verified over 7 days on conversion</span>
           </div>
-          <div style={{ font: '600 17px/1.4 Inter,sans-serif', color: 'hsl(var(--foreground))', marginTop: 11 }}>Recovered $7,240</div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 90px 90px', padding: '9px 0', borderBottom: '1px solid hsl(var(--muted))', font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.06em', color: 'hsl(var(--muted-foreground))', marginTop: 14 }}>
+          <div style={{ font: '600 17px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', marginTop: 11 }}>Recovered $7,240</div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 90px 90px', padding: '9px 0', borderBottom: '1px solid hsl(var(--muted))', font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.06em', color: 'hsl(var(--muted-foreground))', marginTop: 14 }}>
             <div>METRIC</div><div style={{ textAlign: 'right' }}>BEFORE</div><div style={{ textAlign: 'right' }}>AFTER</div><div style={{ textAlign: 'right' }}>CHANGE</div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 90px 90px', padding: '11px 0', borderBottom: '1px solid hsl(var(--muted))', font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 90px 90px', padding: '11px 0', borderBottom: '1px solid hsl(var(--muted))', font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>
             <div>Conversion</div><div style={{ textAlign: 'right' }}>6.4%</div><div style={{ textAlign: 'right' }}>8.9%</div><div style={{ textAlign: 'right', color: 'hsl(var(--success))', fontWeight: 600 }}>+2.5 pt</div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 90px 90px', padding: '11px 0', font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 90px 90px', padding: '11px 0', font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>
             <div>Net profit · 7d</div><div style={{ textAlign: 'right' }}>$12,180</div><div style={{ textAlign: 'right' }}>$19,420</div><div style={{ textAlign: 'right', color: 'hsl(var(--success))', fontWeight: 600 }}>+$7,240</div>
           </div>
           <BackButton onClick={onBackToAlerts} className="mt-[18px]">Back to alerts</BackButton>
@@ -321,25 +321,25 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
       <div style={{ flex: 1, minWidth: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'hidden' }}>
         <div style={{ height: '100%', overflowY: 'auto', padding: '20px 24px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ font: '600 14px/1 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>Review generated content</span>
+            <span style={{ font: '600 14px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Review generated content</span>
             <AiDraftBadge label="AI DRAFT · NOT PUBLISHED" />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, background: 'hsl(var(--border))', border: '1px solid hsl(var(--border))', borderRadius: 8, overflow: 'hidden', marginTop: 14 }}>
             <div style={{ background: 'hsl(var(--card))', padding: 15 }}>
-              <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Live now</div>
-              <div style={{ marginTop: 10, padding: 12, border: '1px solid hsl(var(--border))', borderRadius: 7, background: 'hsl(var(--muted) / 0.5)', font: '400 12px/1.75 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>Premium whey isolate<br />25g protein per serving<br />Great taste, mixes well</div>
+              <div style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Live now</div>
+              <div style={{ marginTop: 10, padding: 12, border: '1px solid hsl(var(--border))', borderRadius: 7, background: 'hsl(var(--muted) / 0.5)', font: '400 12px/1.75 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>Premium whey isolate<br />25g protein per serving<br />Great taste, mixes well</div>
             </div>
             <div style={{ background: 'hsl(var(--tint))', padding: 15 }}>
-              <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--primary))' }}>Proposed · editable</div>
-              <textarea className={motion.focusRing} style={{ width: '100%', marginTop: 10, padding: 12, border: '1px solid hsl(var(--primary))', borderRadius: 7, background: 'hsl(var(--card))', font: '400 12px/1.75 Inter,sans-serif', color: 'hsl(var(--foreground))', minHeight: 88, outline: 'none', resize: 'vertical' as const }} defaultValue={`Ultra-filtered whey protein isolate — 25g protein, 0g sugar\nThird-party lab tested for banned substances\nMixes instantly, no clumping`} />
+              <div style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--primary))' }}>Proposed · editable</div>
+              <textarea className={motion.focusRing} style={{ width: '100%', marginTop: 10, padding: 12, border: '1px solid hsl(var(--primary))', borderRadius: 7, background: 'hsl(var(--card))', font: '400 12px/1.75 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', minHeight: 88, outline: 'none', resize: 'vertical' as const }} defaultValue={`Ultra-filtered whey protein isolate — 25g protein, 0g sugar\nThird-party lab tested for banned substances\nMixes instantly, no clumping`} />
               <div style={{ display: 'flex', gap: 6, marginTop: 9 }}>
-                <span style={{ padding: '3px 8px', borderRadius: 5, background: 'hsl(var(--success) / 0.12)', font: '600 9px/1.5 Inter,sans-serif', color: 'hsl(var(--success))' }}>COMPLIANCE PASSED</span>
+                <span style={{ padding: '3px 8px', borderRadius: 5, background: 'hsl(var(--success) / 0.12)', font: '600 9px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--success))' }}>COMPLIANCE PASSED</span>
               </div>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginTop: 16 }}>
-            <span onClick={runScoped} className={motion.btnPrimary} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Inter,sans-serif', cursor: 'pointer' }}>Approve and publish</span>
-            <span style={{ font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>Applies to {(scope ?? pendingKeys).length} of {sel.itemsCount} items</span>
+            <span onClick={runScoped} className={motion.btnPrimary} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer' }}>Approve and publish</span>
+            <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>Applies to {(scope ?? pendingKeys).length} of {sel.itemsCount} items</span>
             <Button variant="text" size="sm" onClick={onBackToAlerts}>Cancel</Button>
           </div>
         </div>
@@ -367,13 +367,13 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 24 }}>
             <div style={{ minWidth: 0 }}>
-              <div style={{ font: '600 18px/1.35 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>{sel.title}</div>
-              <div style={{ font: '400 12px/1.55 Inter,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 6 }}>{sel.subheader}</div>
+              <div style={{ font: '600 18px/1.35 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>{sel.title}</div>
+              <div style={{ font: '400 12px/1.55 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 6 }}>{sel.subheader}</div>
             </div>
             {!sel.hideValue && (
               <div style={{ textAlign: 'right', flex: 'none' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 3, justifyContent: 'flex-end' }}>
-                  <div style={{ font: '600 22px/1 Inter,sans-serif', color: valueColor }}>{money(sel.valueNum)}</div>
+                  <div style={{ font: '600 22px/1 Noto Sans,sans-serif', color: valueColor }}>{money(sel.valueNum)}</div>
                   <ValueInfoIcon label={explainAlertValue(sel)} size={11} />
                 </div>
               </div>
@@ -386,18 +386,18 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
               <SparkleIcon size={11} />
-              <span style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))' }}>Aan's analysis</span>
+              <span style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))' }}>Aan's analysis</span>
             </div>
-            <div className={motion.contentFadeIn} style={{ font: '400 13px/1.6 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{sel.why}</div>
-            <div className={motion.contentFadeIn} style={{ font: '400 13px/1.6 Inter,sans-serif', color: 'hsl(var(--text-body))', marginTop: 4, animationDelay: '110ms', animationFillMode: 'backwards' }}>{sel.root}</div>
+            <div className={motion.contentFadeIn} style={{ font: '400 13px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{sel.why}</div>
+            <div className={motion.contentFadeIn} style={{ font: '400 13px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', marginTop: 4, animationDelay: '110ms', animationFillMode: 'backwards' }}>{sel.root}</div>
           </div>
 
           {/* Strategy picker — the decision this whole card exists to support, so it gets a primary border instead of blending in with the reference cards around it */}
           <div style={{ border: '1.5px solid hsl(var(--primary))', borderRadius: 8, overflow: 'hidden', boxShadow: '0 0 0 3px hsl(var(--primary) / 0.07)' }}>
             <div style={{ padding: '12px 14px', borderBottom: '1px solid hsl(var(--primary) / 0.14)', background: 'hsl(var(--tint))', display: 'flex', alignItems: 'center', gap: 9, flexWrap: 'wrap' }}>
-              <span style={{ font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>Suggested actions</span>
+              <span style={{ font: '600 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Suggested actions</span>
               {applied.length > 0 && pending.length > 0 && (
-                <span style={{ marginLeft: 'auto', font: '500 11px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>For the {pending.length} items still affected</span>
+                <span style={{ marginLeft: 'auto', font: '500 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>For the {pending.length} items still affected</span>
               )}
             </div>
             {/* A batch on some of the items runs right here, then says what was done, so the rest can take a different action. */}
@@ -405,9 +405,9 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
               <div className={motion.contentFadeIn} style={{ padding: '11px 14px', borderBottom: '1px solid hsl(var(--primary) / 0.14)', background: 'hsl(var(--card))' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                   <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'hsl(var(--warning))', flex: 'none' }} />
-                  <span style={{ font: '500 12px/1.4 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>Applying <b style={{ fontWeight: 600, color: 'hsl(var(--foreground))' }}>{inlineRun.batch.label}</b> to {inlineRun.batch.keys.length} item{inlineRun.batch.keys.length === 1 ? '' : 's'}…</span>
-                  <span style={{ marginLeft: 'auto', font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{inlineRun.progress}%</span>
-                  {onUndoBatch && <span onClick={() => onUndoBatch(inlineRun.batch.id)} className={motion.btnSecondary} style={{ padding: '6px 11px', border: '1px solid hsl(var(--border))', borderRadius: 6, font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', background: 'hsl(var(--card))' }}>Undo</span>}
+                  <span style={{ font: '500 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>Applying <b style={{ fontWeight: 600, color: 'hsl(var(--foreground))' }}>{inlineRun.batch.label}</b> to {inlineRun.batch.keys.length} item{inlineRun.batch.keys.length === 1 ? '' : 's'}…</span>
+                  <span style={{ marginLeft: 'auto', font: '600 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{inlineRun.progress}%</span>
+                  {onUndoBatch && <span onClick={() => onUndoBatch(inlineRun.batch.id)} className={motion.btnSecondary} style={{ padding: '6px 11px', border: '1px solid hsl(var(--border))', borderRadius: 6, font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', background: 'hsl(var(--card))' }}>Undo</span>}
                 </div>
                 <div style={{ height: 4, borderRadius: 2, background: 'hsl(var(--muted))', marginTop: 9, overflow: 'hidden' }}>
                   <div style={{ width: inlineRun.progress + '%', height: '100%', background: 'hsl(var(--primary))', transition: 'width .5s ease' }} />
@@ -416,8 +416,8 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
             ) : latest && pending.length > 0 && (
               <div className={motion.contentFadeIn} style={{ padding: '11px 14px', borderBottom: '1px solid hsl(var(--success) / 0.12)', background: 'hsl(var(--muted))', display: 'flex', alignItems: 'center', gap: 9 }}>
                 <svg width="13" height="13" viewBox="0 0 16 16" fill="none" style={{ flex: 'none' }}><path d="M3 8l3.5 3.5L13 4.5" stroke="hsl(var(--success))" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                <span style={{ font: '500 12px/1.4 Inter,sans-serif', color: 'hsl(var(--success))' }}><b style={{ fontWeight: 600 }}>{latest.label}</b> applied to {latest.keys.length} item{latest.keys.length === 1 ? '' : 's'}. Pick an action for the {pending.length} left.</span>
-                {onUndoBatch && <span onClick={() => onUndoBatch(latest.id)} className={motion.btnSecondary} style={{ marginLeft: 'auto', padding: '6px 11px', border: '1px solid hsl(var(--success) / 0.4)', borderRadius: 6, font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--success))', cursor: 'pointer', background: 'hsl(var(--card))', flex: 'none' }}>Undo</span>}
+                <span style={{ font: '500 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--success))' }}><b style={{ fontWeight: 600 }}>{latest.label}</b> applied to {latest.keys.length} item{latest.keys.length === 1 ? '' : 's'}. Pick an action for the {pending.length} left.</span>
+                {onUndoBatch && <span onClick={() => onUndoBatch(latest.id)} className={motion.btnSecondary} style={{ marginLeft: 'auto', padding: '6px 11px', border: '1px solid hsl(var(--success) / 0.4)', borderRadius: 6, font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--success))', cursor: 'pointer', background: 'hsl(var(--card))', flex: 'none' }}>Undo</span>}
               </div>
             )}
             {sel.options.map((o) => (
@@ -425,11 +425,11 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
                 <span style={{ width: 14, height: 14, borderRadius: '50%', border: optId === o.id ? '4px solid hsl(var(--primary))' : '1px solid hsl(var(--border))', flex: 'none', marginTop: 2, transition: 'border 140ms ease-out' }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' as const }}>
-                    <span style={{ font: '600 12px/1.4 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>{o.isOther ? 'Ask Aan' : o.label}</span>
+                    <span style={{ font: '600 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>{o.isOther ? 'Ask Aan' : o.label}</span>
                     {o.recommended && <AiDraftBadge label="Aan recommends" />}
                   </span>
                   {(o.expected || o.confidence !== undefined) && (
-                    <div style={{ font: '400 11px/1.4 Inter,sans-serif', color: 'hsl(var(--text-faint))', marginTop: 3 }}>
+                    <div style={{ font: '400 11px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))', marginTop: 3 }}>
                       {o.expected ? `Est. ${o.expected}` : ''}{o.expected && o.confidence !== undefined ? ' · ' : ''}{o.confidence !== undefined ? `${o.confidence}% confidence` : ''}
                     </div>
                   )}
@@ -437,7 +437,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
                     <span
                       onClick={(e) => { e.stopPropagation(); setActionPickerOpen(true); }}
                       className={motion.btnSecondary}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 9, padding: '8px 13px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', background: 'hsl(var(--card))' }}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 9, padding: '8px 13px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', background: 'hsl(var(--card))' }}
                     >
                       Choose action type <span style={{ color: 'hsl(var(--primary))' }}>→</span>
                     </span>
@@ -446,7 +446,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
               </div>
             ))}
             <div key="action" className={motion.contentFadeIn} style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 9, background: 'hsl(var(--muted) / 0.5)' }}>
-              <span role="button" tabIndex={inlineRun ? -1 : 0} onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !inlineRun) { e.preventDefault(); handleExecute(); } }} onClick={() => { if (!inlineRun) handleExecute(); }} className={inlineRun ? undefined : motion.btnPrimary} aria-disabled={Boolean(inlineRun)} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Inter,sans-serif', cursor: inlineRun ? 'wait' : 'pointer', opacity: inlineRun ? 0.6 : 1, display: 'flex', alignItems: 'center', gap: 7 }}>
+              <span role="button" tabIndex={inlineRun ? -1 : 0} onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !inlineRun) { e.preventDefault(); handleExecute(); } }} onClick={() => { if (!inlineRun) handleExecute(); }} className={inlineRun ? undefined : motion.btnPrimary} aria-disabled={Boolean(inlineRun)} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: inlineRun ? 'wait' : 'pointer', opacity: inlineRun ? 0.6 : 1, display: 'flex', alignItems: 'center', gap: 7 }}>
                 <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 4.5" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 {executeLabel}
               </span>
@@ -457,7 +457,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
                 onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !dismissed) { e.preventDefault(); (e.currentTarget as HTMLElement).click(); } }}
                 onClick={() => { if (dismissed) return; setDismissed(true); onDismiss(); setLastLogged({ label: 'Dismissed', sent: false }); window.setTimeout(() => setLastLogged(null), 3200); }}
                 className={dismissed ? undefined : motion.btnSecondary}
-                style={{ padding: '9px 14px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 12px/1 Inter,sans-serif', color: dismissed ? 'hsl(var(--text-faint))' : 'hsl(var(--text-body))', cursor: dismissed ? 'default' : 'pointer', transition: 'color 150ms ease-out' }}
+                style={{ padding: '9px 14px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 12px/1 Noto Sans,sans-serif', color: dismissed ? 'hsl(var(--text-faint))' : 'hsl(var(--text-body))', cursor: dismissed ? 'default' : 'pointer', transition: 'color 150ms ease-out' }}
               >
                 {dismissed ? 'Dismissed' : applied.length > 0 && pending.length > 0 ? 'Dismiss remaining ' + pending.length : 'Dismiss'}
               </span>
@@ -468,8 +468,8 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
           {sel.items.length > 0 && (
             <div style={{ border: '1px solid hsl(var(--border))', borderRadius: 8, overflow: 'hidden' }}>
               <div style={{ padding: '12px 14px', borderBottom: '1px solid hsl(var(--muted))', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>Affected items</span>
-                <span style={{ font: '400 11px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>
+                <span style={{ font: '600 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Affected items</span>
+                <span style={{ font: '400 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>
                   {pending.length === 0 && batches.length > 0 ? <b style={{ color: 'hsl(var(--success))', fontWeight: 600 }}>All {sel.itemsCount} handled</b> : pending.length < sel.itemsCount ? <><b style={{ color: 'hsl(var(--warning))', fontWeight: 600 }}>{pending.length} still affected</b> · {sel.itemsCount} total</> : sel.itemsCount + ' total'}
                 </span>
               </div>
@@ -477,23 +477,23 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
               {batches.map((b) => (
                 <div key={b.id} style={{ padding: '9px 14px', display: 'flex', alignItems: 'center', gap: 9, borderBottom: '1px solid hsl(var(--muted))', background: 'hsl(var(--muted) / 0.5)' }}>
                   {b.dismissed
-                    ? <span style={{ width: 13, height: 13, display: 'grid', placeItems: 'center', color: 'hsl(var(--text-faint))', font: '600 12px/1 Inter,sans-serif', flex: 'none' }}>–</span>
+                    ? <span style={{ width: 13, height: 13, display: 'grid', placeItems: 'center', color: 'hsl(var(--text-faint))', font: '600 12px/1 Noto Sans,sans-serif', flex: 'none' }}>–</span>
                     : <svg width="13" height="13" viewBox="0 0 16 16" fill="none" style={{ flex: 'none' }}><path d="M3 8l3.5 3.5L13 4.5" stroke="hsl(var(--success))" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>}
-                  <span style={{ flex: 1, minWidth: 0, font: '500 12px/1.4 Inter,sans-serif', color: b.dismissed ? 'hsl(var(--muted-foreground))' : 'hsl(var(--success))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{b.label} · {b.keys.length} item{b.keys.length === 1 ? '' : 's'}</span>
-                  <span onClick={() => setViewBatch(b)} className={motion.pressable} style={{ font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--primary))', cursor: 'pointer', flex: 'none' }}>View</span>
+                  <span style={{ flex: 1, minWidth: 0, font: '500 12px/1.4 Noto Sans,sans-serif', color: b.dismissed ? 'hsl(var(--muted-foreground))' : 'hsl(var(--success))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{b.label} · {b.keys.length} item{b.keys.length === 1 ? '' : 's'}</span>
+                  <span onClick={() => setViewBatch(b)} className={motion.pressable} style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))', cursor: 'pointer', flex: 'none' }}>View</span>
                 </div>
               ))}
               {pending.slice(0, 4).map((it, i) => (
                 <div key={i} style={{ padding: '9px 14px', display: 'flex', alignItems: 'center', gap: 11, borderBottom: '1px solid hsl(var(--muted))' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ font: '400 12px/1.4 Inter,sans-serif', color: 'hsl(var(--text-body))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{it.name}</div>
-                    <div style={{ font: '400 10.5px/1.4 Inter,sans-serif', color: 'hsl(var(--text-faint))', marginTop: 1 }}>ASIN {it.sku}</div>
+                    <div style={{ font: '400 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{it.name}</div>
+                    <div style={{ font: '400 10.5px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))', marginTop: 1 }}>ASIN {it.sku}</div>
                   </div>
-                  <span style={{ font: '600 12px/1 Inter,sans-serif', color: it.color, flex: 'none' }}>{it.impact}</span>
+                  <span style={{ font: '600 12px/1 Noto Sans,sans-serif', color: it.color, flex: 'none' }}>{it.impact}</span>
                 </div>
               ))}
               <div onClick={onOpenItems} className={motion.rowHover} style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
-                <span style={{ font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--primary))' }}>Show all {sel.itemsCount} →</span>
+                <span style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))' }}>Show all {sel.itemsCount} →</span>
               </div>
             </div>
           )}
@@ -508,7 +508,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
             else setDetailMenu(detailMenu === 'assign' ? null : 'assign');
           }}
           className={motion.btnSecondary}
-          style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 12px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 11px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', position: 'relative' }}
+          style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 12px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', position: 'relative' }}
         >
           <AssignIcon size={13} /> Assign
           {detailMenu === 'assign' && (
@@ -517,18 +517,18 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
             </div>
           )}
         </span>
-        <span onClick={() => setDetailMenu(detailMenu === 'share' ? null : 'share')} className={motion.btnSecondary} style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 12px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 11px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', position: 'relative' }}>
+        <span onClick={() => setDetailMenu(detailMenu === 'share' ? null : 'share')} className={motion.btnSecondary} style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 12px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', position: 'relative' }}>
           <ShareIcon size={13} /> Share
           {detailMenu === 'share' && (
             <div className={motion.popInBottomLeft} style={{ position: 'absolute', left: 0, bottom: 38, width: 180, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 9, boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: 6, zIndex: 70, textAlign: 'left' }}>
-              <div style={{ padding: '6px 10px 8px', font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))' }}>Share via</div>
-              <div onClick={() => { setDetailMenu(null); setEmailFor(GENERIC_SEND_UPDATE); }} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 10px', borderRadius: 6, font: '500 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}><EnvelopeSmallIcon size={12} /> Email</div>
-              <div className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 10px', borderRadius: 6, font: '500 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}><WorkspaceSmallIcon size={12} /> Workspace · {sel.account}</div>
+              <div style={{ padding: '6px 10px 8px', font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))' }}>Share via</div>
+              <div onClick={() => { setDetailMenu(null); setEmailFor(GENERIC_SEND_UPDATE); }} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 10px', borderRadius: 6, font: '500 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}><EnvelopeSmallIcon size={12} /> Email</div>
+              <div className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 10px', borderRadius: 6, font: '500 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}><WorkspaceSmallIcon size={12} /> Workspace · {sel.account}</div>
             </div>
           )}
         </span>
         <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 9, position: 'relative' }}>
-          <span style={{ font: '400 10px/1 Inter,sans-serif', color: 'hsl(var(--text-faint))' }}>Rate these results</span>
+          <span style={{ font: '400 10px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))' }}>Rate these results</span>
           <span onClick={() => { setThumb('up'); setFeedbackOpen(false); }} className={motion.pressable} style={{ display: 'flex', cursor: 'pointer' }}>
             <ThumbUpIcon size={15} color={thumb === 'up' ? 'hsl(var(--success))' : 'hsl(var(--text-faint))'} />
           </span>
@@ -537,10 +537,10 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
           </span>
           {feedbackOpen && (
             <div className={motion.popInBottomRight} style={{ position: 'absolute', right: 0, bottom: 38, width: 280, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: 16, zIndex: 75, textAlign: 'left' }}>
-              <div style={{ font: '600 13px/1.4 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>Help us make it better for you</div>
-              <textarea placeholder="What was off about this recommendation?" className={motion.focusRing} style={{ width: '100%', marginTop: 11, padding: '9px 11px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '400 12px/1.5 Inter,sans-serif', color: 'hsl(var(--text-body))', resize: 'vertical' as const, minHeight: 64, outline: 'none' }} />
+              <div style={{ font: '600 13px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Help us make it better for you</div>
+              <textarea placeholder="What was off about this recommendation?" className={motion.focusRing} style={{ width: '100%', marginTop: 11, padding: '9px 11px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '400 12px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', resize: 'vertical' as const, minHeight: 64, outline: 'none' }} />
               <div style={{ display: 'flex', gap: 8, marginTop: 11 }}>
-                <span onClick={() => setFeedbackOpen(false)} className={motion.btnPrimary} style={{ padding: '9px 15px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Inter,sans-serif', cursor: 'pointer' }}>Send</span>
+                <span onClick={() => setFeedbackOpen(false)} className={motion.btnPrimary} style={{ padding: '9px 15px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer' }}>Send</span>
                 <Button variant="text" size="sm" onClick={() => setFeedbackOpen(false)}>Cancel</Button>
               </div>
             </div>
@@ -565,7 +565,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
       )}
 
       {lastLogged && (
-        <div className={motion.toastIn} style={{ position: 'absolute', right: 20, bottom: 20, padding: '12px 16px', borderRadius: 9, background: '#23232d', color: '#ffffff', font: '500 12px/1.4 Inter,sans-serif', boxShadow: '0 12px 28px rgba(20, 22, 33, .28)', zIndex: 250, display: 'flex', alignItems: 'center', gap: 9 }}>
+        <div className={motion.toastIn} style={{ position: 'absolute', right: 20, bottom: 20, padding: '12px 16px', borderRadius: 9, background: '#23232d', color: '#ffffff', font: '500 12px/1.4 Noto Sans,sans-serif', boxShadow: '0 12px 28px rgba(20, 22, 33, .28)', zIndex: 250, display: 'flex', alignItems: 'center', gap: 9 }}>
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 4.5" stroke="hsl(var(--success) / 0.4)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
           {lastLogged.sent ? `Sent: ${lastLogged.label}` : `Logged: ${lastLogged.label}`}
         </div>

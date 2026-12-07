@@ -76,7 +76,7 @@ export function StatusTag({ status, size = 'sm', onClick, chevron, title }: {
         margin: interactive ? (md ? '-4px -7px -4px -5px' : '-3px -6px -3px -4px') : 0,
         borderRadius: 6, background: hover ? 'hsl(var(--muted))' : 'transparent',
         cursor: interactive ? 'pointer' : 'default', transition: 'background-color 120ms ease-out',
-        font: `500 ${md ? 12.5 : 11.5}px/1 Inter,sans-serif`, color: 'hsl(var(--muted-foreground))', whiteSpace: 'nowrap',
+        font: `500 ${md ? 12.5 : 11.5}px/1 Noto Sans,sans-serif`, color: 'hsl(var(--muted-foreground))', whiteSpace: 'nowrap',
       }}
     >
       <StatusCircleIcon status={status} size={md ? 14 : 12} />

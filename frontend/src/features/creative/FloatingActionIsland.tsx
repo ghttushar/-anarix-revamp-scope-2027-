@@ -204,11 +204,11 @@ export function FloatingActionIsland() {
               <button
                 type="button"
                 onClick={openCopilot}
-                className="k-inset group flex items-center gap-1 h-7 pl-0.5 pr-2.5 rounded-full bg-card border border-border shadow-sm hover:shadow-md hover:border-primary/40 transition-all"
+                className="k-inset group flex items-center gap-2.5 h-7 pl-0.5 pr-2.5 rounded-full bg-card border border-border shadow-sm hover:shadow-md hover:border-primary/40 transition-all"
                 title="Ask Aan"
               >
-                <AanMascot size={24} state="idle" interactive floating layoutId="aan-island-mascot" />
-                <span className="text-xs font-medium text-foreground whitespace-nowrap">Ask <AanWord /></span>
+                <span className="-my-1 flex shrink-0">{/* bigger mascot overflows the pill a touch instead of making it taller */}<AanMascot size={38} state="idle" interactive floating layoutId="aan-island-mascot" /></span>
+                <span className="text-xs font-medium text-primary whitespace-nowrap">Ask <AanWord /></span>
               </button>
             )}
             <GlideTooltipGroup side="top" className="flex items-center gap-0.5">

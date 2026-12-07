@@ -12,7 +12,7 @@ import { BarAppliedSlot } from "@/components/bars/appliedSlot";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -73,7 +73,8 @@ interface DataTableToolbarProps {
   onSelectAllColumns?: () => void;
   onClearAllColumns?: () => void;
   /** Run the export (may return a promise); the button shows done only after it finishes. */
-  onDownload?: () => void | Promise<void>;
+  /** Runs the export. "filtered" = what the table shows now; "all" = the toolbar's filters lifted for the export. */
+  onDownload?: (scope: "filtered" | "all") => void | Promise<void>;
   viewMode?: "view" | "edit";
   onViewModeChange?: (mode: "view" | "edit") => void;
   /** Called by the leave-edit-mode dialog before switching back to view (commit or drop the edits). */
@@ -314,16 +315,36 @@ export function DataTableToolbar({
 
   // Export → Exporting ↻ → Exported ✓, then back
   const [exportPhase, setExportPhase] = useState<"idle" | "working" | "done">("idle");
+  // Export never downloads on its own: hovering or clicking it opens "With filters / Without filters", and only
+  // picking one runs the export.
+  const [exportOpen, setExportOpen] = useState(false);
+  const exportBtnRef = useRef<HTMLButtonElement | null>(null);
+  const exportHoverRef = useRef<number | null>(null);
+  const holdExportMenu = (open: boolean) => {
+    if (exportHoverRef.current) window.clearTimeout(exportHoverRef.current);
+    exportHoverRef.current = window.setTimeout(() => setExportOpen(open), open ? 80 : 200);
+  };
+  useEffect(() => () => { if (exportHoverRef.current) window.clearTimeout(exportHoverRef.current); }, []);
   // The export is the real work: done ✓ only once it has actually run (no fake wait).
-  const runExport = async () => {
+  const runExport = async (scope: "filtered" | "all") => {
     if (exportPhase !== "idle") return;
+    setExportOpen(false);
     setExportPhase("working");
+    // "Without filters": lift the toolbar's filters for the export, then put them back
+    const restore = scope === "all" && activeFilters.length > 0 ? activeFilters : null;
     try {
-      await onDownload?.();
+      if (restore) {
+        onFiltersChange?.([]);
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }
+      exportBtnRef.current?.focus(); // table exports find their table from the focused export button
+      await onDownload?.(scope);
       setExportPhase("done");
       window.setTimeout(() => setExportPhase("idle"), 1400);
     } catch {
       setExportPhase("idle");
+    } finally {
+      if (restore) onFiltersChange?.(restore);
     }
   };
 
@@ -542,7 +563,7 @@ export function DataTableToolbar({
                       <BarIconButton
                         icon={Funnel}
                         label="Filter"
-                        value={activeFilters.length > 0 ? `${activeFilters.length} applied` : undefined}
+                        value={activeFilters.length > 0 ? String(activeFilters.length) : undefined}
                         hint={activeFilters.length > 0 ? `${activeFilters.length} applied` : undefined}
                         active={activeFilters.length > 0}
                         badge={activeFilters.length}
@@ -655,16 +676,41 @@ export function DataTableToolbar({
                   />
                 ),
                 onDownload && (
-                  <BarIconButton
-                    key="export"
-                    data-write-action
-                    icon={exportPhase === "working" ? Loader2 : exportPhase === "done" ? CheckIcon : Download}
-                    label="Export CSV"
-                    name="Export"
-                    className={cn(exportPhase === "working" && "[&_svg]:animate-spin", exportPhase === "done" && "text-success hover:text-success")}
-                    disabled={exportPhase !== "idle"}
-                    onClick={runExport}
-                  />
+                  <DropdownMenu key="export" open={exportOpen} onOpenChange={setExportOpen} modal={false}>
+                    <DropdownMenuTrigger asChild>
+                      <BarIconButton
+                        ref={exportBtnRef}
+                        data-write-action
+                        icon={exportPhase === "working" ? Loader2 : exportPhase === "done" ? CheckIcon : Download}
+                        label="Export CSV"
+                        name="Export"
+                        className={cn(exportPhase === "working" && "[&_svg]:animate-spin", exportPhase === "done" && "text-success hover:text-success")}
+                        disabled={exportPhase !== "idle"}
+                        onMouseEnter={() => holdExportMenu(true)}
+                        onMouseLeave={() => holdExportMenu(false)}
+                        // a click only opens the menu (never toggles it shut under a hovering pointer, never downloads)
+                        onPointerDown={(e) => { e.preventDefault(); setExportOpen(true); }}
+                      />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      align="end"
+                      className="w-56 p-1"
+                      onMouseEnter={() => holdExportMenu(true)}
+                      onMouseLeave={() => holdExportMenu(false)}
+                      onCloseAutoFocus={(e) => e.preventDefault()}
+                    >
+                      <DropdownMenuItem className="flex-col items-start gap-0 py-1.5" onSelect={() => void runExport("filtered")}>
+                        <span className="text-sm text-foreground">With filters</span>
+                        <span className="text-2xs text-muted-foreground">
+                          {activeFilters.length > 0 ? `What the table shows · ${activeFilters.length} ${activeFilters.length === 1 ? "filter" : "filters"}` : "What the table shows now"}
+                        </span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="flex-col items-start gap-0 py-1.5" onSelect={() => void runExport("all")}>
+                        <span className="text-sm text-foreground">Without filters</span>
+                        <span className="text-2xs text-muted-foreground">Every row, filters ignored</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 ),
               ],
             ].map((g) => g.filter(Boolean)).filter((g) => g.length > 0);

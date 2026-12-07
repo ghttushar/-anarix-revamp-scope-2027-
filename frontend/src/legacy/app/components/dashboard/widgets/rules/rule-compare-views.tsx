@@ -33,7 +33,7 @@ export interface CompareProps {
   preview?: boolean;
 }
 
-const AXIS = { fontSize: 11, fill: 'hsl(var(--text-faint))', fontFamily: 'Inter, sans-serif' };
+const AXIS = { fontSize: 11, fill: 'hsl(var(--text-faint))', fontFamily: 'Noto Sans, sans-serif' };
 
 const totalsOf = (p: CompareProps) => ({ a: sumDays(p.a.days), b: sumDays(p.b.days) });
 

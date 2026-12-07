@@ -32,13 +32,13 @@
   position: static;
 }
 
-/* anarix-ui styles.scss: `* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter' !important }` */
+/* anarix-ui styles.scss: `* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Noto Sans' !important }` */
 :where(.np-scope),
 :where(.np-scope) * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: 'Inter', sans-serif !important;
+  font-family: 'Noto Sans', sans-serif !important;
   /* This app sets scrollbar-color on the page, and it inherits. While it is set, Chrome ignores every
      ::-webkit-scrollbar rule, so the pages' own scrollbars would fall back to the browser default. */
   scrollbar-color: auto;

@@ -172,7 +172,7 @@ export function WorkStationDetailPanel({
                 if (e.key === 'Escape') { setTitleDraft(task.text); setEditingTitle(false); }
               }}
               className={motion.focusRing}
-              style={{ flex: 1, minWidth: 0, font: '600 15px/1.4 Inter,sans-serif', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border))', borderRadius: 6, padding: '4px 7px', outline: 'none', fontFamily: 'inherit' }}
+              style={{ flex: 1, minWidth: 0, font: '600 15px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border))', borderRadius: 6, padding: '4px 7px', outline: 'none', fontFamily: 'inherit' }}
             />
           ) : (
             <div
@@ -180,7 +180,7 @@ export function WorkStationDetailPanel({
               className={motion.rowHover}
               style={{ display: 'flex', alignItems: 'flex-start', gap: 7, flex: 1, minWidth: 0, cursor: 'pointer', padding: '4px 7px', margin: '-4px -7px', borderRadius: 6 }}
             >
-              <span style={{ font: '600 15px/1.4 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>
+              <span style={{ font: '600 15px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>
                 {linkedAlert && !linkedAlert.hideValue && (
                   <span style={{ color: linkedAlert.valueNum < 0 ? 'hsl(var(--destructive))' : '#0c9a2d' }}>{formatAlertValue(linkedAlert.valueNum)}{' '}</span>
                 )}
@@ -201,10 +201,10 @@ export function WorkStationDetailPanel({
       <div className={scrollStyles.sleekScroll} style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '18px 20px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 14, rowGap: 16, padding: '14px 16px', border: '1px solid hsl(var(--line-2))', borderRadius: 10 }}>
           <div>
-            <div style={{ font: '600 9.5px/1 Inter,sans-serif', letterSpacing: '0.07em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', marginBottom: 8 }}>Assignee</div>
+            <div style={{ font: '600 9.5px/1 Noto Sans,sans-serif', letterSpacing: '0.07em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', marginBottom: 8 }}>Assignee</div>
             <span onClick={() => setAssignMenuOpen((v) => !v)} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, cursor: 'pointer', position: 'relative', border: '1px solid hsl(var(--border))', borderRadius: 7, padding: '5px 9px 5px 7px', background: 'hsl(var(--card))' }}>
               <Avatar name={task.assignee} size={20} vivid={task.assignee !== 'Unassigned'} />
-              <span style={{ font: '600 12.5px/1 Inter,sans-serif', color: task.assignee === 'Unassigned' ? 'hsl(var(--warning))' : 'hsl(var(--text-body))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{task.assignee}</span>
+              <span style={{ font: '600 12.5px/1 Noto Sans,sans-serif', color: task.assignee === 'Unassigned' ? 'hsl(var(--warning))' : 'hsl(var(--text-body))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{task.assignee}</span>
               <ChevronDownIcon size={8} color="hsl(var(--text-faint))" />
               {assignMenuOpen && (
                 <div className={motion.popIn} style={{ position: 'absolute', left: 0, top: 32, width: 220, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 9, boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: 6, zIndex: 50 }} onClick={(e) => e.stopPropagation()}>
@@ -215,7 +215,7 @@ export function WorkStationDetailPanel({
           </div>
 
           <div>
-            <div style={{ font: '600 9.5px/1 Inter,sans-serif', letterSpacing: '0.07em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', marginBottom: 8 }}>Status</div>
+            <div style={{ font: '600 9.5px/1 Noto Sans,sans-serif', letterSpacing: '0.07em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', marginBottom: 8 }}>Status</div>
             <span style={{ display: 'inline-flex', position: 'relative' }}>
               <StatusTag status={task.status} size="md" chevron onClick={() => setStatusMenuOpen((v) => !v)} />
               {statusMenuOpen && (
@@ -223,7 +223,7 @@ export function WorkStationDetailPanel({
                   {STATUS_ORDER.map((s) => (
                     <div key={s} onClick={() => { onSetStatus(s); setStatusMenuOpen(false); }} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 8px', borderRadius: 6, cursor: 'pointer' }}>
                       <StatusCircleIcon status={s} />
-                      <span style={{ font: '500 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{STATUS_LABEL[s]}</span>
+                      <span style={{ font: '500 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{STATUS_LABEL[s]}</span>
                     </div>
                   ))}
                 </div>
@@ -232,17 +232,17 @@ export function WorkStationDetailPanel({
           </div>
 
           <div>
-            <div style={{ font: '600 9.5px/1 Inter,sans-serif', letterSpacing: '0.07em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', marginBottom: 8 }}>Priority</div>
+            <div style={{ font: '600 9.5px/1 Noto Sans,sans-serif', letterSpacing: '0.07em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', marginBottom: 8 }}>Priority</div>
             <span onClick={() => setPriorityMenuOpen((v) => !v)} className={motion.pressable} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px 4px 7px', borderRadius: 999, background: withAlpha(PRIORITY_COLOR[task.priority], '14'), cursor: 'pointer', position: 'relative' }}>
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: PRIORITY_COLOR[task.priority], flex: 'none' }} />
-              <span style={{ font: '600 12.5px/1 Inter,sans-serif', color: PRIORITY_COLOR[task.priority] }}>{task.priority}</span>
+              <span style={{ font: '600 12.5px/1 Noto Sans,sans-serif', color: PRIORITY_COLOR[task.priority] }}>{task.priority}</span>
               <ChevronDownIcon size={8} color={PRIORITY_COLOR[task.priority]} />
               {priorityMenuOpen && (
                 <div className={motion.popIn} style={{ position: 'absolute', left: 0, top: 30, width: 140, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 9, boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: 6, zIndex: 50 }} onClick={(e) => e.stopPropagation()}>
                   {PRIORITY_ORDER.map((p) => (
                     <div key={p} onClick={() => { onSetPriority(p); setPriorityMenuOpen(false); }} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 8px', borderRadius: 6, cursor: 'pointer' }}>
                       <span style={{ width: 7, height: 7, borderRadius: '50%', background: PRIORITY_COLOR[p], flex: 'none' }} />
-                      <span style={{ font: '500 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{p}</span>
+                      <span style={{ font: '500 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{p}</span>
                     </div>
                   ))}
                 </div>
@@ -251,14 +251,14 @@ export function WorkStationDetailPanel({
           </div>
 
           <div>
-            <div style={{ font: '600 9.5px/1 Inter,sans-serif', letterSpacing: '0.07em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', marginBottom: 8 }}>Due</div>
+            <div style={{ font: '600 9.5px/1 Noto Sans,sans-serif', letterSpacing: '0.07em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', marginBottom: 8 }}>Due</div>
             <DueDateField value={task.due} onChange={onSetDue} />
           </div>
         </div>
 
         <div style={{ marginTop: 20, paddingTop: 18, borderTop: '1px solid hsl(var(--muted))' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-            <span style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Description</span>
+            <span style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Description</span>
             {linkedAlert && !linkedAlert.hideValue && <ValueInfoIcon label={explainAlertValue(linkedAlert)} size={11} />}
           </div>
           {editingDescription ? (
@@ -272,7 +272,7 @@ export function WorkStationDetailPanel({
               }}
               className={motion.focusRing}
               rows={3}
-              style={{ width: '100%', boxSizing: 'border-box' as const, resize: 'vertical' as const, marginTop: 8, font: '400 12.5px/1.65 Inter,sans-serif', color: 'hsl(var(--text-body))', border: '1px solid hsl(var(--border))', borderRadius: 7, padding: '8px 10px', outline: 'none', fontFamily: 'inherit' }}
+              style={{ width: '100%', boxSizing: 'border-box' as const, resize: 'vertical' as const, marginTop: 8, font: '400 12.5px/1.65 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', border: '1px solid hsl(var(--border))', borderRadius: 7, padding: '8px 10px', outline: 'none', fontFamily: 'inherit' }}
             />
           ) : (
             <div
@@ -280,7 +280,7 @@ export function WorkStationDetailPanel({
               className={motion.rowHover}
               style={{ display: 'flex', alignItems: 'flex-start', gap: 7, cursor: 'pointer', marginTop: 8, padding: '4px 7px', margin: '8px -7px 0', borderRadius: 6 }}
             >
-              <div style={{ flex: 1, font: '400 12.5px/1.65 Inter,sans-serif', color: task.description ? 'hsl(var(--text-body))' : 'hsl(var(--text-faint))' }}>{task.description || 'Add a description…'}</div>
+              <div style={{ flex: 1, font: '400 12.5px/1.65 Noto Sans,sans-serif', color: task.description ? 'hsl(var(--text-body))' : 'hsl(var(--text-faint))' }}>{task.description || 'Add a description…'}</div>
               <span style={{ flex: 'none', marginTop: 3, opacity: 0.5 }}><PencilIcon size={11} /></span>
             </div>
           )}
@@ -288,7 +288,7 @@ export function WorkStationDetailPanel({
           {linkedAlert && (
             <div style={{ display: 'flex', gap: 7, marginTop: 12 }}>
               <span style={{ flex: 'none', marginTop: 3 }}><SparkleIcon size={11} /></span>
-              <div style={{ font: '400 12.5px/1.65 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{linkedAlert.why} {linkedAlert.root}</div>
+              <div style={{ font: '400 12.5px/1.65 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{linkedAlert.why} {linkedAlert.root}</div>
             </div>
           )}
         </div>
@@ -298,18 +298,18 @@ export function WorkStationDetailPanel({
             {linkedAlert.options.length > 0 && (
               <div style={{ marginTop: 14, border: '1.5px solid hsl(var(--primary))', borderRadius: 8, overflow: 'hidden', boxShadow: '0 0 0 3px hsl(var(--primary) / 0.07)' }}>
                 <div style={{ padding: '12px 14px', borderBottom: '1px solid hsl(var(--primary) / 0.14)', background: 'hsl(var(--tint))' }}>
-                  <span style={{ font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>Suggested actions</span>
+                  <span style={{ font: '600 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Suggested actions</span>
                 </div>
                 {linkedAlert.options.map((o) => (
                   <div key={o.id} onClick={() => setOptId(o.id)} className={motion.rowHover} style={{ padding: '13px 14px', borderBottom: '1px solid hsl(var(--muted))', display: 'flex', gap: 11, alignItems: 'flex-start', cursor: 'pointer', background: optId === o.id ? 'hsl(var(--tint))' : 'hsl(var(--card))' }}>
                     <span style={{ width: 14, height: 14, borderRadius: '50%', border: optId === o.id ? '4px solid hsl(var(--primary))' : '1px solid hsl(var(--border))', flex: 'none', marginTop: 2, transition: 'border 140ms ease-out' }} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' as const }}>
-                        <span style={{ font: '600 12px/1.4 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>{o.isOther ? 'Ask Aan' : o.label}</span>
+                        <span style={{ font: '600 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>{o.isOther ? 'Ask Aan' : o.label}</span>
                         {o.recommended && <AiDraftBadge label="Aan recommends" />}
                       </span>
                       {(o.expected || o.confidence !== undefined) && (
-                        <div style={{ font: '400 11px/1.4 Inter,sans-serif', color: 'hsl(var(--text-faint))', marginTop: 3 }}>
+                        <div style={{ font: '400 11px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))', marginTop: 3 }}>
                           {o.expected ? `Est. ${o.expected}` : ''}{o.expected && o.confidence !== undefined ? ' · ' : ''}{o.confidence !== undefined ? `${o.confidence}% confidence` : ''}
                         </div>
                       )}
@@ -317,11 +317,11 @@ export function WorkStationDetailPanel({
                   </div>
                 ))}
                 <div style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 9, background: 'hsl(var(--muted) / 0.5)' }}>
-                  <span onClick={handleExecuteAlert} className={alertExecuted ? undefined : motion.btnPrimary} style={{ padding: '10px 16px', borderRadius: 7, background: alertExecuted ? 'hsl(var(--line-2))' : 'hsl(var(--primary))', color: alertExecuted ? 'hsl(var(--text-faint))' : 'hsl(var(--card))', font: '600 12px/1 Inter,sans-serif', cursor: alertExecuted ? 'default' : 'pointer', display: 'flex', alignItems: 'center', gap: 7 }}>
+                  <span onClick={handleExecuteAlert} className={alertExecuted ? undefined : motion.btnPrimary} style={{ padding: '10px 16px', borderRadius: 7, background: alertExecuted ? 'hsl(var(--line-2))' : 'hsl(var(--primary))', color: alertExecuted ? 'hsl(var(--text-faint))' : 'hsl(var(--card))', font: '600 12px/1 Noto Sans,sans-serif', cursor: alertExecuted ? 'default' : 'pointer', display: 'flex', alignItems: 'center', gap: 7 }}>
                     <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 4.5" stroke={alertExecuted ? 'hsl(var(--text-faint))' : 'hsl(var(--card))'} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     {alertExecuted ? 'Logged' : 'Execute'}
                   </span>
-                  <span onClick={handleDismissAlert} className={alertDismissed ? undefined : motion.btnSecondary} style={{ padding: '9px 14px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 12px/1 Inter,sans-serif', color: alertDismissed ? 'hsl(var(--text-faint))' : 'hsl(var(--text-body))', cursor: alertDismissed ? 'default' : 'pointer' }}>
+                  <span onClick={handleDismissAlert} className={alertDismissed ? undefined : motion.btnSecondary} style={{ padding: '9px 14px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 12px/1 Noto Sans,sans-serif', color: alertDismissed ? 'hsl(var(--text-faint))' : 'hsl(var(--text-body))', cursor: alertDismissed ? 'default' : 'pointer' }}>
                     {alertDismissed ? 'Dismissed' : 'Dismiss'}
                   </span>
                 </div>
@@ -331,20 +331,20 @@ export function WorkStationDetailPanel({
             {linkedAlert.items.length > 0 && (
               <div style={{ marginTop: 14, border: '1px solid hsl(var(--border))', borderRadius: 8, overflow: 'hidden' }}>
                 <div style={{ padding: '12px 14px', borderBottom: '1px solid hsl(var(--muted))', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>Affected items</span>
-                  <span style={{ font: '400 11px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{linkedAlert.itemsCount} total</span>
+                  <span style={{ font: '600 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Affected items</span>
+                  <span style={{ font: '400 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{linkedAlert.itemsCount} total</span>
                 </div>
                 {getDisplayItems(linkedAlert).slice(0, 4).map((it, i) => (
                   <div key={i} style={{ padding: '9px 14px', display: 'flex', alignItems: 'center', gap: 11, borderBottom: '1px solid hsl(var(--muted))' }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ font: '400 12px/1.4 Inter,sans-serif', color: 'hsl(var(--text-body))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{it.name}</div>
-                      <div style={{ font: '400 10.5px/1.4 Inter,sans-serif', color: 'hsl(var(--text-faint))', marginTop: 1 }}>ASIN {it.sku}</div>
+                      <div style={{ font: '400 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{it.name}</div>
+                      <div style={{ font: '400 10.5px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))', marginTop: 1 }}>ASIN {it.sku}</div>
                     </div>
-                    <span style={{ font: '600 12px/1 Inter,sans-serif', color: it.color, flex: 'none' }}>{it.impact}</span>
+                    <span style={{ font: '600 12px/1 Noto Sans,sans-serif', color: it.color, flex: 'none' }}>{it.impact}</span>
                   </div>
                 ))}
                 <div onClick={() => setItemsModalOpen(true)} className={motion.rowHover} style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
-                  <span style={{ font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--primary))' }}>Show all {linkedAlert.itemsCount} →</span>
+                  <span style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))' }}>Show all {linkedAlert.itemsCount} →</span>
                 </div>
               </div>
             )}
@@ -356,7 +356,7 @@ export function WorkStationDetailPanel({
             <span style={{ display: 'flex', transform: contextOpen ? 'none' : 'rotate(-90deg)', transition: 'transform 160ms ease-out' }}>
               <ChevronDownIcon size={9} color="hsl(var(--muted-foreground))" />
             </span>
-            <span style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Context</span>
+            <span style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Context</span>
           </div>
           <div className={`${motion.accordionRow} ${contextOpen ? motion.accordionRowOpen : ''}`}>
             <div style={{ paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 9 }}>
@@ -373,10 +373,10 @@ export function WorkStationDetailPanel({
                       >
                         <SourceBadge source="meeting" size={22} />
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ font: '600 13px/1.4 Inter,sans-serif', color: 'hsl(var(--foreground))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{task.meetingLabel ?? 'Meeting'}</div>
-                          <div style={{ font: '400 11px/1.5 Inter,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 2 }}>{linkedMeeting?.attendees?.[0]?.name ?? 'Host TBD'}</div>
+                          <div style={{ font: '600 13px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{task.meetingLabel ?? 'Meeting'}</div>
+                          <div style={{ font: '400 11px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 2 }}>{linkedMeeting?.attendees?.[0]?.name ?? 'Host TBD'}</div>
                         </div>
-                        <span style={{ font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))', flex: 'none' }}>{extractMeetingTime(linkedMeeting?.dateTimeLabel)}</span>
+                        <span style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))', flex: 'none' }}>{extractMeetingTime(linkedMeeting?.dateTimeLabel)}</span>
                       </div>
                     );
                   }
@@ -392,11 +392,11 @@ export function WorkStationDetailPanel({
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
                           <SourceBadge source="email" size={18} />
-                          <span style={{ flex: 1, minWidth: 0, font: '600 11.5px/1.3 Inter,sans-serif', color: 'hsl(var(--foreground))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>Re: {task.text}</span>
-                          <span style={{ font: '400 10px/1 Inter,sans-serif', color: 'hsl(var(--text-faint))', flex: 'none' }}>{log?.time ?? ''}</span>
+                          <span style={{ flex: 1, minWidth: 0, font: '600 11.5px/1.3 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>Re: {task.text}</span>
+                          <span style={{ font: '400 10px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))', flex: 'none' }}>{log?.time ?? ''}</span>
                         </div>
-                        <div style={{ font: '400 11.5px/1.4 Inter,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 5 }}>{emailAddressFor(sender, account)}</div>
-                        <div style={{ font: '400 12px/1.4 Inter,sans-serif', color: 'hsl(var(--text-body))', marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>
+                        <div style={{ font: '400 11.5px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 5 }}>{emailAddressFor(sender, account)}</div>
+                        <div style={{ font: '400 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>
                           {log?.text ?? 'Followed up over email.'}
                         </div>
                       </div>
@@ -411,10 +411,10 @@ export function WorkStationDetailPanel({
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
                         <SourceBadge source="slack" size={18} />
-                        <span style={{ flex: 1, minWidth: 0, font: '600 11.5px/1.3 Inter,sans-serif', color: 'hsl(var(--foreground))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{`#${account ? slug(account) : 'team'}-pod`}</span>
-                        <span style={{ font: '400 10px/1 Inter,sans-serif', color: 'hsl(var(--text-faint))', flex: 'none' }}>{log?.time ?? ''}</span>
+                        <span style={{ flex: 1, minWidth: 0, font: '600 11.5px/1.3 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{`#${account ? slug(account) : 'team'}-pod`}</span>
+                        <span style={{ font: '400 10px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))', flex: 'none' }}>{log?.time ?? ''}</span>
                       </div>
-                      <div style={{ font: '400 12px/1.4 Inter,sans-serif', color: 'hsl(var(--text-body))', marginTop: 5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>
+                      <div style={{ font: '400 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', marginTop: 5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>
                         <span style={{ fontWeight: 600, color: 'hsl(var(--text-body))' }}>{sender}: </span>
                         {log?.text ?? 'Discussed in Slack.'}
                       </div>
@@ -423,7 +423,7 @@ export function WorkStationDetailPanel({
                 })
               ) : task.contextNotes?.length ? (
                 task.contextNotes.map((note, i) => (
-                  <div key={i} style={{ padding: '10px 12px', border: '1px solid hsl(var(--line-2))', borderRadius: 8, background: 'hsl(var(--card))', font: '400 12px/1.5 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>
+                  <div key={i} style={{ padding: '10px 12px', border: '1px solid hsl(var(--line-2))', borderRadius: 8, background: 'hsl(var(--card))', font: '400 12px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>
                     {note}
                   </div>
                 ))
@@ -434,8 +434,8 @@ export function WorkStationDetailPanel({
                   style={{ padding: '10px 12px', border: '1px solid hsl(var(--line-2))', borderRadius: 8, background: 'hsl(var(--card))', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7 }}
                 >
                   <OriginGlyph origin="alert" size={18} />
-                  <span style={{ flex: 1, minWidth: 0, font: '600 11.5px/1.3 Inter,sans-serif', color: 'hsl(var(--foreground))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{linkedAlert?.account ?? 'Alert'} · {linkedAlert?.title ?? task.alertId}</span>
-                  <span style={{ font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--primary))', flex: 'none' }}>Open alert →</span>
+                  <span style={{ flex: 1, minWidth: 0, font: '600 11.5px/1.3 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{linkedAlert?.account ?? 'Alert'} · {linkedAlert?.title ?? task.alertId}</span>
+                  <span style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))', flex: 'none' }}>Open alert →</span>
                 </div>
               ) : task.origin === 'meeting' ? (
                 <div
@@ -445,20 +445,20 @@ export function WorkStationDetailPanel({
                 >
                   <SourceBadge source="meeting" size={22} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ font: '600 13px/1.4 Inter,sans-serif', color: 'hsl(var(--foreground))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{task.meetingLabel}</div>
-                    <div style={{ font: '400 11px/1.5 Inter,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 2 }}>{linkedMeeting?.attendees?.[0]?.name ?? 'Host TBD'}</div>
+                    <div style={{ font: '600 13px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{task.meetingLabel}</div>
+                    <div style={{ font: '400 11px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 2 }}>{linkedMeeting?.attendees?.[0]?.name ?? 'Host TBD'}</div>
                   </div>
-                  <span style={{ font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))', flex: 'none' }}>{extractMeetingTime(linkedMeeting?.dateTimeLabel)}</span>
+                  <span style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))', flex: 'none' }}>{extractMeetingTime(linkedMeeting?.dateTimeLabel)}</span>
                 </div>
               ) : null}
               {task.origin === 'generative' && (
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 9, font: '400 12px/1.6 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 9, font: '400 12px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>
                   <span style={{ flex: 'none', marginTop: 1 }}><OriginGlyph origin="generative" size={18} /></span>
                   <span>Synthesized from patterns across recent alerts and meetings on this account, rather than tied to any one of them.</span>
                 </div>
               )}
               {task.origin === 'direct' && (
-                <div style={{ font: '400 12px/1.6 Inter,sans-serif', color: 'hsl(var(--text-faint))' }}>
+                <div style={{ font: '400 12px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))' }}>
                   Created directly by {task.createdBy === 'You' ? 'you' : task.createdBy} — no linked alert or meeting.
                 </div>
               )}
@@ -471,7 +471,7 @@ export function WorkStationDetailPanel({
             <span style={{ display: 'flex', transform: activityOpen ? 'none' : 'rotate(-90deg)', transition: 'transform 160ms ease-out' }}>
               <ChevronDownIcon size={9} color="hsl(var(--muted-foreground))" />
             </span>
-            <span style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Activity</span>
+            <span style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Activity</span>
           </div>
           <div className={`${motion.accordionRow} ${activityOpen ? motion.accordionRowOpen : ''}`}>
             {/* No padding-top on this outer, clipped element — the accordion's collapsed height is
@@ -492,8 +492,8 @@ export function WorkStationDetailPanel({
                         {byJiva ? <DiamondMascot size={22} /> : <Avatar name={l.by} size={22} vivid />}
                       </span>
                       <div>
-                        <div style={{ font: '500 13px/1.5 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{l.text}</div>
-                        <div style={{ font: '400 11.5px/1 Inter,sans-serif', color: 'hsl(var(--text-faint))', marginTop: 4 }}>{l.time}</div>
+                        <div style={{ font: '500 13px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{l.text}</div>
+                        <div style={{ font: '400 11.5px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))', marginTop: 4 }}>{l.time}</div>
                       </div>
                     </div>
                   );
@@ -515,9 +515,9 @@ export function WorkStationDetailPanel({
                         }}
                         placeholder="Add a comment…"
                         className={motion.focusRing}
-                        style={{ flex: 1, minWidth: 0, boxSizing: 'border-box' as const, padding: '7px 10px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 13px/1.4 Inter,sans-serif', color: 'hsl(var(--text-body))', outline: 'none' }}
+                        style={{ flex: 1, minWidth: 0, boxSizing: 'border-box' as const, padding: '7px 10px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 13px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', outline: 'none' }}
                       />
-                      <span onClick={postComment} className={`${motion.pressable} ${motion.btnPrimary}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 14px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Inter,sans-serif', cursor: 'pointer', flex: 'none' }}>
+                      <span onClick={postComment} className={`${motion.pressable} ${motion.btnPrimary}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 14px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer', flex: 'none' }}>
                         Post
                       </span>
                     </div>
@@ -526,10 +526,10 @@ export function WorkStationDetailPanel({
                   <div onClick={() => setCommentComposerOpen(true)} className={`${motion.pressable} ${motion.rowHover}`} style={{ display: 'flex', alignItems: 'center', gap: 10, position: 'relative', cursor: 'pointer', padding: '4px 0', borderRadius: 6 }}>
                     <span style={{ width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', zIndex: 1 }}>
                       <span style={{ width: 18, height: 18, borderRadius: '50%', border: '1px dashed hsl(var(--primary) / 0.32)', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'hsl(var(--card))' }}>
-                        <span style={{ font: '700 12px/1 Inter,sans-serif', color: 'hsl(var(--primary) / 0.7)' }}>+</span>
+                        <span style={{ font: '700 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary) / 0.7)' }}>+</span>
                       </span>
                     </span>
-                    <span style={{ font: '500 13px/1 Inter,sans-serif', color: 'hsl(var(--text-faint))' }}>Add a comment…</span>
+                    <span style={{ font: '500 13px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))' }}>Add a comment…</span>
                   </div>
                 )}
               </div>
@@ -541,7 +541,7 @@ export function WorkStationDetailPanel({
 
       <div style={{ padding: '13px 20px', borderTop: '1px solid hsl(var(--muted))', display: 'flex', alignItems: 'center', gap: 8, flex: 'none' }}>
         {isDelegated(task) ? (
-          <span onClick={onRemind} className={`${motion.pressable} ${motion.btnPrimary}`} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '9px 12px', borderRadius: 7, font: '600 11px/1 Inter,sans-serif', color: '#ffffff', background: 'hsl(var(--primary))', cursor: 'pointer', flex: 'none' }}>
+          <span onClick={onRemind} className={`${motion.pressable} ${motion.btnPrimary}`} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '9px 12px', borderRadius: 7, font: '600 11px/1 Noto Sans,sans-serif', color: '#ffffff', background: 'hsl(var(--primary))', cursor: 'pointer', flex: 'none' }}>
             <BellIcon size={13} color="#ffffff" /> Remind {task.assignee}
           </span>
         ) : (
@@ -549,16 +549,16 @@ export function WorkStationDetailPanel({
         )}
         <div style={{ display: 'flex', gap: 8, marginLeft: 'auto' }}>
           <span style={{ position: 'relative' }}>
-            <span onClick={() => setShareOpen((v) => !v)} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 12px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 11px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>
+            <span onClick={() => setShareOpen((v) => !v)} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 12px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>
               <ShareIcon size={13} /> Share
             </span>
             {shareOpen && (
               <div className={motion.popInBottomRight} style={{ position: 'absolute', right: 0, bottom: 38, width: 190, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 9, boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: 6, zIndex: 50 }} onClick={(e) => e.stopPropagation()}>
-                <div style={{ padding: '6px 10px 8px', font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))' }}>Share via</div>
-                <div onClick={() => setShareOpen(false)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '9px 10px', borderRadius: 6, cursor: 'pointer', font: '500 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>
+                <div style={{ padding: '6px 10px 8px', font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))' }}>Share via</div>
+                <div onClick={() => setShareOpen(false)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '9px 10px', borderRadius: 6, cursor: 'pointer', font: '500 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>
                   <EnvelopeSmallIcon size={12} /> Email
                 </div>
-                <div onClick={() => setShareOpen(false)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '9px 10px', borderRadius: 6, cursor: 'pointer', font: '500 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>
+                <div onClick={() => setShareOpen(false)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '9px 10px', borderRadius: 6, cursor: 'pointer', font: '500 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>
                   <WorkspaceSmallIcon size={12} /> Workspace
                 </div>
               </div>
@@ -572,7 +572,7 @@ export function WorkStationDetailPanel({
       )}
 
       {alertToast && (
-        <div className={motion.toastIn} style={{ position: 'absolute', right: 20, bottom: 70, padding: '12px 16px', borderRadius: 9, background: '#23232d', color: '#ffffff', font: '500 12px/1.4 Inter,sans-serif', boxShadow: '0 12px 28px rgba(20, 22, 33, .28)', zIndex: 250, display: 'flex', alignItems: 'center', gap: 9 }}>
+        <div className={motion.toastIn} style={{ position: 'absolute', right: 20, bottom: 70, padding: '12px 16px', borderRadius: 9, background: '#23232d', color: '#ffffff', font: '500 12px/1.4 Noto Sans,sans-serif', boxShadow: '0 12px 28px rgba(20, 22, 33, .28)', zIndex: 250, display: 'flex', alignItems: 'center', gap: 9 }}>
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 4.5" stroke="hsl(var(--success) / 0.4)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
           {alertToast}
         </div>

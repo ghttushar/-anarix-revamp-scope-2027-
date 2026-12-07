@@ -23,7 +23,7 @@
 }
 
 .headerTitle {
-  font: 700 24px/29px Inter, sans-serif;
+  font: 700 24px/29px Noto Sans, sans-serif;
   color: hsl(var(--foreground));
 }
 
@@ -34,7 +34,7 @@
   padding: 7px 13px;
   border: 0.5px solid hsl(var(--primary));
   border-radius: 13px;
-  font: 600 11px/1 Inter, sans-serif;
+  font: 600 11px/1 Noto Sans, sans-serif;
   color: hsl(var(--primary));
   cursor: pointer;
   background-color: hsl(var(--card));
@@ -78,7 +78,7 @@
 .tab {
   position: relative;
   padding-bottom: 9px;
-  font: 600 14px/1 Inter, sans-serif;
+  font: 600 14px/1 Noto Sans, sans-serif;
   color: hsl(var(--muted-foreground));
   border-bottom: 2px solid transparent;
   cursor: pointer;
@@ -147,14 +147,14 @@
 }
 
 .calendarMonth {
-  font: 600 12px/1 Inter, sans-serif;
+  font: 600 12px/1 Noto Sans, sans-serif;
   color: hsl(var(--foreground));
 }
 
 .calendarArrows {
   display: flex;
   gap: 10px;
-  font: 700 12px/1 Inter, sans-serif;
+  font: 700 12px/1 Noto Sans, sans-serif;
   color: hsl(var(--muted-foreground));
 }
 
@@ -169,7 +169,7 @@
   text-align: center;
   padding: 6px 0;
   border-radius: 11px;
-  font: 500 11px/1 Inter, sans-serif;
+  font: 500 11px/1 Noto Sans, sans-serif;
 }
 
 .calendarActions {
@@ -185,7 +185,7 @@
   border-radius: 11px;
   background: hsl(var(--primary));
   color: #ffffff;
-  font: 600 11px/1 Inter, sans-serif;
+  font: 600 11px/1 Noto Sans, sans-serif;
   cursor: pointer;
   border: none;
 }
@@ -196,7 +196,7 @@
   padding: 8px;
   border-radius: 11px;
   border: 1px solid hsl(var(--border));
-  font: 600 11px/1 Inter, sans-serif;
+  font: 600 11px/1 Noto Sans, sans-serif;
   color: hsl(var(--text-body));
   cursor: pointer;
   background: hsl(var(--card));

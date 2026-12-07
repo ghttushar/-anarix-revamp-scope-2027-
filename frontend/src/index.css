@@ -1,18 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Allura&display=swap');
+@import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Righteous&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Satoshi Variable Font */
-@font-face {
-  font-family: 'Satoshi';
-  src: url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap') format('woff2');
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
+/* Satoshi (Fontshare) for headings, Noto Sans for body, Righteous (OFL) only for the word "Aan". */
 
 /* PERIWINKLE SYSTEM 01 - LOCKED DESIGN SYSTEM (the only palette: nothing overrides these at runtime)
    DO NOT MODIFY WITHOUT EXPLICIT INSTRUCTION
@@ -206,7 +200,7 @@
     /* Typography */
     --font-heading: 'Satoshi', system-ui, sans-serif;
     --font-body: 'Noto Sans', system-ui, sans-serif;
-    --font-aan: 'Allura', cursive;
+    --font-aan: 'Righteous', system-ui, sans-serif;
 
     /* Aan AI Gradient - Purple to Indigo to Blue (left to right) */
     --aan-gradient-start: 258 90% 66%; /* #8B5CF6 Violet-500 */
@@ -360,7 +354,7 @@
     --control-border: 240 12% 22%;
     --border: 240 12% 18%;
     --k-shadow-e1: 0 1px 0 hsl(240 12% 18%);
-    --k-shadow-e2: 0 12px 28px -10px rgb(0 0 0 / 0.6), 0 0 0 1px hsl(var(--highlight) / 0.45), 0 0 24px -10px hsl(var(--highlight) / 0.4); /* floating surfaces get the coral rim in the dark */
+    --k-shadow-e2: 0 12px 28px -10px rgb(0 0 0 / 0.6), 0 0 0 1px hsl(var(--primary) / 0.4), 0 0 24px -10px hsl(var(--primary) / 0.35); /* floating surfaces get the action island's rim (primary / 40) in the dark */
     --k-shadow-island: 0 12px 28px -10px rgb(0 0 0 / 0.6), 0 0 0 1px hsl(240 12% 20%); /* the island stays plain until it's picked up */
     --k-shadow-e3: 0 28px 56px -16px rgb(0 0 0 / 0.7), 0 0 0 1px hsl(240 12% 20%);
   }
@@ -472,18 +466,20 @@
     background-clip: text;
   }
 
-  /* Aan Typography - Allura at readable size */
+  /* Aan Typography - Righteous: one weight (400), so never fake a bold */
   .font-aan {
     font-family: var(--font-aan);
+    font-weight: 400;
+    font-synthesis: none;
   }
 
   .text-aan {
-    font-size: 2rem; /* 32px - readable */
+    font-size: 1.2rem; /* ~21.6px: sidebar / header wordmark */
     line-height: 1.2;
   }
 
   .text-aan-lg {
-    font-size: 2.5rem; /* 40px - larger contexts */
+    font-size: 1.8rem; /* ~32px: larger contexts */
     line-height: 1.2;
   }
 }
@@ -1387,17 +1383,17 @@ html.theme-switching *::after { transition: none !important; }
 .pulse-table td[data-col-clipped] * { min-width: 0; }
 .pulse-table td[data-col-clipped] :is(span, a, p, div) { white-space: normal !important; text-overflow: clip !important; overflow-wrap: anywhere; }
 
-/* Toasts: in the dark a card-coloured drop disappears into the page, so the liquid and the card get a coral rim and
-   a faint coral glow (the goo filter reads --toast-rim; light mode keeps it borderless). */
+/* Toasts: in the dark a card-coloured drop disappears into the page, so the liquid and the card get the action
+   island's rim (primary / 40) and a faint glow (the goo filter reads --toast-rim; light mode keeps it borderless). */
 :root { --toast-rim: 0; }
-.dark { --toast-rim: 0.7; }
-.dark [data-toast] { box-shadow: 0 0 0 1px hsl(var(--highlight) / 0.7), 0 0 28px -8px hsl(var(--highlight) / 0.45); }
+.dark { --toast-rim: 0.4; }
+.dark [data-toast] { box-shadow: 0 0 0 1px hsl(var(--primary) / 0.4), 0 0 28px -8px hsl(var(--primary) / 0.35); }
 
 /* ==== Coral highlight uses (see --highlight) ==== */
-/* Floating surfaces in the dark — menus, popovers, selects, dialogs, sheets, tooltips — get a thin coral rim so they
+/* Floating surfaces in the dark — menus, popovers, selects, dialogs, sheets, tooltips — get the action island's rim so they
    stand off the page instead of melting into it (light mode keeps its shadows). */
 .dark :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], .k-tooltip) {
-  box-shadow: 0 0 0 1px hsl(var(--highlight) / 0.45), 0 0 24px -10px hsl(var(--highlight) / 0.4), 0 18px 40px -18px rgb(0 0 0 / 0.8);
+  box-shadow: 0 0 0 1px hsl(var(--primary) / 0.4), 0 0 24px -10px hsl(var(--primary) / 0.35), 0 18px 40px -18px rgb(0 0 0 / 0.8);
 }
 /* Edit mode: the table's frame takes a coral edge; each campaign with unsaved changes gets a coral bar and tint. */
 [data-table-frame][data-edit-mode] { border-color: hsl(var(--highlight) / 0.5); box-shadow: 0 0 0 3px hsl(var(--highlight) / 0.08); }
@@ -1668,3 +1664,16 @@ table thead tr > th {
   ) > svg:only-child {
   color: hsl(var(--primary)) !important;
 }
+
+/* Dark mode: no coral edges. Edit-mode frames, the picked-up island and the Rules hero outline take the action
+   island's rim colour (primary / 40) instead. */
+.dark [data-table-frame][data-edit-mode] { border-color: hsl(var(--primary) / 0.4); box-shadow: 0 0 0 3px hsl(var(--primary) / 0.08); }
+.dark [data-table-toolbar]:has(+ [data-table-frame][data-edit-mode]) { border-color: hsl(var(--primary) / 0.4) !important; }
+.dark .pulse-table > tbody > tr[data-edited] > td:first-child { box-shadow: inset 3px 0 0 hsl(var(--primary) / 0.6); }
+.dark [data-island][data-dragging] {
+  border-color: hsl(var(--primary) / 0.6) !important;
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.16), 0 0 28px -6px hsl(var(--primary) / 0.4), 0 12px 28px -12px rgb(0 0 0 / 0.5) !important;
+}
+.dark .rules-hero-edge { stroke: hsl(var(--primary) / 0.4); }
+.dark .rules-hero-comet { stroke: hsl(var(--primary)); filter: drop-shadow(0 0 4px hsl(var(--primary) / 0.7)); }
+.dark [data-rules-hero] { box-shadow: 0 18px 40px -28px hsl(var(--primary) / 0.45); }

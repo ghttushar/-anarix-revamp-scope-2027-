@@ -58,7 +58,7 @@ function Pill({ x, y, color, label }: { x: number; y: number; color: string; lab
         position: 'absolute', left: x, top: y,
         display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px 4px 7px', borderRadius: 999,
         boxShadow: '0 10px 22px -8px rgba(20, 22, 33, .22)',
-        font: '600 10px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', whiteSpace: 'nowrap' as const,
+        font: '600 10px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', whiteSpace: 'nowrap' as const,
       }}
     >
       <span style={{ width: 5, height: 5, borderRadius: '50%', background: color, flex: 'none' }} />
@@ -146,11 +146,11 @@ export function ConnectedEmptyHero({ title = 'Your work.', subtitle, categories 
   return (
     <div style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '32px 28px' }}>
       <ConnectedHero />
-      <div style={{ font: '800 25px/1.3 Inter,sans-serif', color: 'hsl(var(--foreground))', marginTop: 4, textAlign: 'center' as const }}>
+      <div style={{ font: '800 25px/1.3 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', marginTop: 4, textAlign: 'center' as const }}>
         {title}{' '}
         <span style={{ background: 'linear-gradient(90deg, hsl(var(--primary)), hsl(var(--highlight)))', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Connected.</span>
       </div>
-      <div style={{ font: '400 12.5px/1.6 Inter,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 8, maxWidth: 380, textAlign: 'center' as const }}>{subtitle}</div>
+      <div style={{ font: '400 12.5px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 8, maxWidth: 380, textAlign: 'center' as const }}>{subtitle}</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(120px, 1fr))', gap: 12, marginTop: 26, width: '100%', maxWidth: 480 }}>
         {categories.map(({ key, ...c }) => <CategoryCard key={key} {...c} />)}
       </div>

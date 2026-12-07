@@ -1,4 +1,4 @@
-// Shared building blocks for the Smart Campaign Creator. Same palette and Inter typeface as the rest of
+// Shared building blocks for the Smart Campaign Creator. Same palette and Noto Sans / Satoshi typefaces as the rest of
 // the app (Signals / Alerts), refined with depth, accent tints and motion.
 // Colours mirror the --ccd-* tokens in src/styles.css; they stay as hex here because SVG presentation
 // attributes (fill/stroke) cannot read CSS variables.
@@ -17,7 +17,7 @@ export const GOOD = 'hsl(var(--success))';
 export const WARN = 'hsl(var(--warning))';
 export const BAD = 'hsl(var(--destructive))';
 
-export const FONT = 'Inter, sans-serif';
+export const FONT = 'Noto Sans, sans-serif';
 
 /** Interaction states (hover / focus / press / entrance) that inline styles cannot express. */
 export function CcGlobalStyles() {
@@ -26,7 +26,7 @@ export function CcGlobalStyles() {
       .ccd-root, .ccd-root * { box-sizing: border-box; }
       .ccd-root { -webkit-font-smoothing: antialiased; }
       .ccd-root button, .ccd-root input, .ccd-root textarea, .ccd-root select { font-family: inherit; }
-      .ccd-root h1 { font-family: 'Inter Tight', Inter, sans-serif !important; letter-spacing: -0.025em !important; }
+      .ccd-root h1 { font-family: Satoshi, Noto Sans, sans-serif !important; letter-spacing: -0.025em !important; }
       .ccd-root h1 { background: var(--ccd-heading-gradient); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
       .ccd-root button:focus-visible, .ccd-root [role="button"]:focus-visible, .ccd-root [role="radio"]:focus-visible, .ccd-root [role="checkbox"]:focus-visible, .ccd-root a:focus-visible {
         outline: 2px solid var(--ccd-brand); outline-offset: 2px; border-radius: 8px;
@@ -234,7 +234,7 @@ export function StepHeading({ eyebrow, title, aside, group }: {
         </div>
       )}
       <div className="ccd-step-heading__row">
-        <h1 style={{ margin: 0, font: `600 20px/1.3 'Inter Tight', Inter, sans-serif`, color: TEXT_PRIMARY }}>{title}{group ?? <GroupSwitch />}</h1>
+        <h1 style={{ margin: 0, font: `600 20px/1.3 Satoshi, Noto Sans, sans-serif`, color: TEXT_PRIMARY }}>{title}{group ?? <GroupSwitch />}</h1>
         {aside && <div className="ccd-step-heading__tools">{aside}</div>}
       </div>
     </header>

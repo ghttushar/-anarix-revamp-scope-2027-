@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Aan wordmark · 20 font options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura:wght@400&family=Fraunces:wght@300;400;600;800;900&family=Instrument+Serif:ital,wght@0,400;1,400&family=Playfair+Display:wght@400;600;800;900&family=DM+Serif+Display:ital,wght@0,400;1,400&family=Young+Serif:wght@400&family=Gloock:wght@400&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@300;400;600;800&family=Syne:wght@400;600;700;800&family=Unbounded:wght@300;400;600;800;900&family=Space+Grotesk:wght@300;400;500;700&family=Sora:wght@300;400;600;800&family=Chakra+Petch:wght@300;400;600;700&family=Comfortaa:wght@300;400;600;700&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;700;800&family=Shantell+Sans:wght@300;400;600;800&family=Caveat:wght@400;500;600;700&family=Dancing+Script:wght@400;500;600;700&family=Pacifico:wght@400&family=Righteous:wght@400&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700&display=swap" />
+<style>
+  :root { --bg:#F5F6FA; --card:#fff; --fg:#0F1020; --muted:#555D78; --border:#E3E6EF; --primary:#4A64D9;
+          --g:linear-gradient(135deg,#8B5CF6 0%,#6366F1 50%,#3B82F6 100%); }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:'Noto Sans',system-ui,sans-serif; background:var(--bg); color:var(--fg); }
+  h1,h2,h3 { font-family:'Satoshi',system-ui,sans-serif; }
+  .top { position:sticky; top:0; z-index:5; background:rgba(245,246,250,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:14px 32px; }
+  .top h1 { font-size:22px; }
+  .top p { font-size:13px; color:var(--muted); margin-top:2px; max-width:960px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .chips a { font-size:12px; text-decoration:none; color:var(--fg); background:#fff; border:1px solid var(--border); border-radius:999px; padding:3px 10px; }
+  .chips a:hover { border-color:var(--primary); color:var(--primary); }
+  main { max-width:1180px; margin:0 auto; padding:24px 32px 60px; display:grid; gap:20px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px 24px; scroll-margin-top:210px; }
+  .card.current { border-style:dashed; background:#FBFBFD; }
+  .card header { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+  .idx { font-size:11px; font-weight:600; color:var(--primary); letter-spacing:.08em; }
+  .card h2 { font-size:22px; }
+  .meta { font-size:12px; color:var(--muted); margin-top:2px; }
+  .lic { color:#1E8A5A; font-weight:600; }
+  .hero { font-size:88px; line-height:1.1; background:var(--g); -webkit-background-clip:text; background-clip:text; color:transparent; padding:0 8px 6px; }
+  .note { font-size:13px; color:var(--muted); margin:6px 0 4px; max-width:720px; }
+  h3 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:18px 0 8px; }
+  .uses { border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .use { display:flex; align-items:center; min-height:48px; padding:6px 14px; border-top:1px solid var(--border); }
+  .use:first-child { border-top:0; }
+  .lbl { width:160px; flex-shrink:0; font-size:11px; color:var(--muted); }
+  .aan { display:inline-block; line-height:1.15; }
+  .u11 { font-size:11px; color:var(--muted); }
+  .u12 { font-size:12px; font-weight:500; color:var(--primary); }
+  .u15 { font-size:15px; }
+  .u22 { font-size:22px; font-family:'Satoshi',sans-serif; font-weight:700; }
+  .u40 { font-size:40px; font-family:'Satoshi',sans-serif; font-weight:700; }
+  .island { display:inline-flex; align-items:center; gap:10px; height:32px; padding:0 12px 0 6px; border:2px solid rgba(74,100,217,.4); border-radius:999px; background:#fff; }
+  .dot { width:18px; height:18px; border-radius:5px; transform:rotate(45deg); background:#F2616B; display:inline-block; }
+  .tip { background:#1B1C2B; padding:4px 10px; border-radius:6px; }
+  .navpill { display:inline-flex; align-items:center; gap:8px; height:34px; width:200px; padding:0 12px; border:1px solid var(--border); border-radius:999px; background:#fff; }
+  .glyph { width:13px; height:13px; border-radius:4px; transform:rotate(45deg); background:var(--g); display:inline-block; }
+  .input { display:inline-flex; align-items:center; gap:4px; height:36px; width:340px; padding:0 14px; border:1px solid var(--border); border-radius:10px; background:#F8F9FC; color:var(--muted); font-size:14px; }
+  .side { display:inline-flex; align-items:center; gap:8px; }
+  .weights, .colors { display:flex; flex-wrap:wrap; gap:10px; }
+  .weights div, .sw { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:110px; padding:12px 14px 8px; border:1px solid var(--border); border-radius:12px; }
+  .weights span, .sw span { font-size:34px; line-height:1.2; }
+  small { font-size:11px; color:var(--muted); }
+  .grad { background:var(--g); -webkit-background-clip:text; background-clip:text; color:transparent; padding-bottom:3px; }
+  .on-primary { background:var(--primary); border-color:var(--primary); } .on-primary small { color:#DCE2FA; }
+  .on-dark { background:#14152A; border-color:#14152A; } .on-dark small { color:#9AA0BC; }
+  footer { text-align:center; font-size:12px; color:var(--muted); padding-bottom:40px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>A face for Aan · 20 options</h1>
+  <p>Every option is on Google Fonts under the SIL Open Font License 1.1: free for commercial use, embedding and self-hosting, served as WOFF2 (every modern browser). Each card shows the real places "Aan" appears in the app, smallest to biggest, then every weight and the palette's colours. The first card is today's Allura for comparison.</p>
+  <nav class="chips"><a href="#allura">Allura (now)</a><a href="#fraunces">1. Fraunces</a><a href="#instrument-serif">2. Instrument Serif</a><a href="#playfair-display">3. Playfair Display</a><a href="#dm-serif-display">4. DM Serif Display</a><a href="#young-serif">5. Young Serif</a><a href="#gloock">6. Gloock</a><a href="#bricolage-grotesque">7. Bricolage Grotesque</a><a href="#syne">8. Syne</a><a href="#unbounded">9. Unbounded</a><a href="#space-grotesk">10. Space Grotesk</a><a href="#sora">11. Sora</a><a href="#chakra-petch">12. Chakra Petch</a><a href="#comfortaa">13. Comfortaa</a><a href="#baloo-2">14. Baloo 2</a><a href="#shantell-sans">15. Shantell Sans</a><a href="#caveat">16. Caveat</a><a href="#dancing-script">17. Dancing Script</a><a href="#pacifico">18. Pacifico</a><a href="#righteous">19. Righteous</a><a href="#space-mono">20. Space Mono</a></nav>
+</div>
+<main>
+
+<section class="card current" id="allura">
+  <header>
+    <div>
+      <p class="idx">NOW</p>
+      <h2>Allura</h2>
+      <p class="meta">Script · current · weights 400 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Allura';font-weight:400">Aan</div>
+  </header>
+  <p class="note">What Aan uses today, for reference: elegant, but hairline-thin and hard to read under 16px.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Allura';font-weight:400;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Allura';font-weight:400;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Allura';font-weight:400;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Allura';font-weight:400;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Allura';font-weight:400;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Allura';font-weight:400;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Allura';font-weight:400;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Allura';font-weight:400;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Allura';font-weight:400;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Allura';font-weight:400">Aan</span><small>400</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Allura';font-weight:400;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Allura';font-weight:400;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Allura';font-weight:400;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Allura';font-weight:400">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Allura';font-weight:400;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Allura';font-weight:400">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="fraunces">
+  <header>
+    <div>
+      <p class="idx">01</p>
+      <h2>Fraunces</h2>
+      <p class="meta">Soft serif · variable · weights 300, 400, 600, 800, 900 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Fraunces';font-weight:900">Aan</div>
+  </header>
+  <p class="note">A "wonky" old-style serif with soft, chunky curves at heavy weights. Warm and characterful while staying very readable.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Fraunces';font-weight:600;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Fraunces';font-weight:600;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Fraunces';font-weight:600;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Fraunces';font-weight:600;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Fraunces';font-weight:600;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Fraunces';font-weight:600;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Fraunces';font-weight:900;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Fraunces';font-weight:900;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Fraunces';font-weight:900;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Fraunces';font-weight:300">Aan</span><small>300</small></div><div><span style="font-family:'Fraunces';font-weight:400">Aan</span><small>400</small></div><div><span style="font-family:'Fraunces';font-weight:600">Aan</span><small>600</small></div><div><span style="font-family:'Fraunces';font-weight:800">Aan</span><small>800</small></div><div><span style="font-family:'Fraunces';font-weight:900">Aan</span><small>900</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Fraunces';font-weight:600;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Fraunces';font-weight:600;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Fraunces';font-weight:600;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Fraunces';font-weight:600">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Fraunces';font-weight:600;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Fraunces';font-weight:600">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="instrument-serif">
+  <header>
+    <div>
+      <p class="idx">02</p>
+      <h2>Instrument Serif</h2>
+      <p class="meta">Condensed display serif · weights 400 + italics · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Instrument Serif';font-weight:400">Aan</div>
+  </header>
+  <p class="note">Tall, editorial and modern. Looks fashion-magazine; its italic is very fancy. One weight only.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Instrument Serif';font-weight:400;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Instrument Serif';font-weight:400;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Instrument Serif';font-weight:400;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Instrument Serif';font-weight:400;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Instrument Serif';font-weight:400;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Instrument Serif';font-weight:400;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Instrument Serif';font-weight:400;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Instrument Serif';font-weight:400;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Instrument Serif';font-weight:400;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Instrument Serif';font-weight:400">Aan</span><small>400</small></div><div><span style="font-family:'Instrument Serif';font-weight:400;font-style:italic">Aan</span><small>italic</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Instrument Serif';font-weight:400;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Instrument Serif';font-weight:400;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Instrument Serif';font-weight:400;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Instrument Serif';font-weight:400">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Instrument Serif';font-weight:400;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Instrument Serif';font-weight:400">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="playfair-display">
+  <header>
+    <div>
+      <p class="idx">03</p>
+      <h2>Playfair Display</h2>
+      <p class="meta">High-contrast serif · weights 400, 600, 800, 900 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Playfair Display';font-weight:900">Aan</div>
+  </header>
+  <p class="note">Classic luxury serif: thick-thin strokes. Strong at the 600–900 weights, softer at small sizes.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Playfair Display';font-weight:600;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Playfair Display';font-weight:600;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Playfair Display';font-weight:600;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Playfair Display';font-weight:600;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Playfair Display';font-weight:600;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Playfair Display';font-weight:600;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Playfair Display';font-weight:900;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Playfair Display';font-weight:900;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Playfair Display';font-weight:900;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Playfair Display';font-weight:400">Aan</span><small>400</small></div><div><span style="font-family:'Playfair Display';font-weight:600">Aan</span><small>600</small></div><div><span style="font-family:'Playfair Display';font-weight:800">Aan</span><small>800</small></div><div><span style="font-family:'Playfair Display';font-weight:900">Aan</span><small>900</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Playfair Display';font-weight:600;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Playfair Display';font-weight:600;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Playfair Display';font-weight:600;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Playfair Display';font-weight:600">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Playfair Display';font-weight:600;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Playfair Display';font-weight:600">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="dm-serif-display">
+  <header>
+    <div>
+      <p class="idx">04</p>
+      <h2>DM Serif Display</h2>
+      <p class="meta">Display serif · weights 400 + italics · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'DM Serif Display';font-weight:400">Aan</div>
+  </header>
+  <p class="note">Bold, rounded high-contrast serif. Friendly yet premium; holds up well at small sizes for a display face.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'DM Serif Display';font-weight:400;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'DM Serif Display';font-weight:400;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'DM Serif Display';font-weight:400;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'DM Serif Display';font-weight:400;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'DM Serif Display';font-weight:400;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'DM Serif Display';font-weight:400;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'DM Serif Display';font-weight:400;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'DM Serif Display';font-weight:400;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'DM Serif Display';font-weight:400;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'DM Serif Display';font-weight:400">Aan</span><small>400</small></div><div><span style="font-family:'DM Serif Display';font-weight:400;font-style:italic">Aan</span><small>italic</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'DM Serif Display';font-weight:400;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'DM Serif Display';font-weight:400;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'DM Serif Display';font-weight:400;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'DM Serif Display';font-weight:400">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'DM Serif Display';font-weight:400;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'DM Serif Display';font-weight:400">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="young-serif">
+  <header>
+    <div>
+      <p class="idx">05</p>
+      <h2>Young Serif</h2>
+      <p class="meta">Heavy old-style serif · weights 400 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Young Serif';font-weight:400">Aan</div>
+  </header>
+  <p class="note">Chunky, bookish, slightly retro. Very legible small, very distinctive big.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Young Serif';font-weight:400;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Young Serif';font-weight:400;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Young Serif';font-weight:400;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Young Serif';font-weight:400;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Young Serif';font-weight:400;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Young Serif';font-weight:400;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Young Serif';font-weight:400;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Young Serif';font-weight:400;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Young Serif';font-weight:400;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Young Serif';font-weight:400">Aan</span><small>400</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Young Serif';font-weight:400;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Young Serif';font-weight:400;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Young Serif';font-weight:400;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Young Serif';font-weight:400">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Young Serif';font-weight:400;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Young Serif';font-weight:400">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="gloock">
+  <header>
+    <div>
+      <p class="idx">06</p>
+      <h2>Gloock</h2>
+      <p class="meta">Sharp display serif · weights 400 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Gloock';font-weight:400">Aan</div>
+  </header>
+  <p class="note">Dramatic wedge serifs and high contrast. A confident, fashion-forward mark.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Gloock';font-weight:400;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Gloock';font-weight:400;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Gloock';font-weight:400;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Gloock';font-weight:400;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Gloock';font-weight:400;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Gloock';font-weight:400;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Gloock';font-weight:400;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Gloock';font-weight:400;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Gloock';font-weight:400;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Gloock';font-weight:400">Aan</span><small>400</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Gloock';font-weight:400;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Gloock';font-weight:400;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Gloock';font-weight:400;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Gloock';font-weight:400">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Gloock';font-weight:400;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Gloock';font-weight:400">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="bricolage-grotesque">
+  <header>
+    <div>
+      <p class="idx">07</p>
+      <h2>Bricolage Grotesque</h2>
+      <p class="meta">Quirky grotesque · variable · weights 300, 400, 600, 800 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Bricolage Grotesque';font-weight:800">Aan</div>
+  </header>
+  <p class="note">A sans with ink-trap quirks that get louder as it gets bolder. Playful but very readable.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Bricolage Grotesque';font-weight:600;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Bricolage Grotesque';font-weight:600;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Bricolage Grotesque';font-weight:600;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Bricolage Grotesque';font-weight:600;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Bricolage Grotesque';font-weight:600;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Bricolage Grotesque';font-weight:600;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Bricolage Grotesque';font-weight:800;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Bricolage Grotesque';font-weight:800;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Bricolage Grotesque';font-weight:800;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Bricolage Grotesque';font-weight:300">Aan</span><small>300</small></div><div><span style="font-family:'Bricolage Grotesque';font-weight:400">Aan</span><small>400</small></div><div><span style="font-family:'Bricolage Grotesque';font-weight:600">Aan</span><small>600</small></div><div><span style="font-family:'Bricolage Grotesque';font-weight:800">Aan</span><small>800</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Bricolage Grotesque';font-weight:600;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Bricolage Grotesque';font-weight:600;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Bricolage Grotesque';font-weight:600;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Bricolage Grotesque';font-weight:600">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Bricolage Grotesque';font-weight:600;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Bricolage Grotesque';font-weight:600">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="syne">
+  <header>
+    <div>
+      <p class="idx">08</p>
+      <h2>Syne</h2>
+      <p class="meta">Art-gallery sans · weights 400, 600, 700, 800 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Syne';font-weight:800">Aan</div>
+  </header>
+  <p class="note">Gets wider and stranger as it gets bolder. Very artsy at 800; calm at 400.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Syne';font-weight:600;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Syne';font-weight:600;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Syne';font-weight:600;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Syne';font-weight:600;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Syne';font-weight:600;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Syne';font-weight:600;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Syne';font-weight:800;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Syne';font-weight:800;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Syne';font-weight:800;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Syne';font-weight:400">Aan</span><small>400</small></div><div><span style="font-family:'Syne';font-weight:600">Aan</span><small>600</small></div><div><span style="font-family:'Syne';font-weight:700">Aan</span><small>700</small></div><div><span style="font-family:'Syne';font-weight:800">Aan</span><small>800</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Syne';font-weight:600;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Syne';font-weight:600;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Syne';font-weight:600;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Syne';font-weight:600">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Syne';font-weight:600;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Syne';font-weight:600">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="unbounded">
+  <header>
+    <div>
+      <p class="idx">09</p>
+      <h2>Unbounded</h2>
+      <p class="meta">Wide geometric · weights 300, 400, 600, 800, 900 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Unbounded';font-weight:900">Aan</div>
+  </header>
+  <p class="note">Extra-wide, rounded, futuristic. Feels like a tech brand; very legible tiny.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Unbounded';font-weight:600;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Unbounded';font-weight:600;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Unbounded';font-weight:600;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Unbounded';font-weight:600;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Unbounded';font-weight:600;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Unbounded';font-weight:600;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Unbounded';font-weight:900;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Unbounded';font-weight:900;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Unbounded';font-weight:900;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Unbounded';font-weight:300">Aan</span><small>300</small></div><div><span style="font-family:'Unbounded';font-weight:400">Aan</span><small>400</small></div><div><span style="font-family:'Unbounded';font-weight:600">Aan</span><small>600</small></div><div><span style="font-family:'Unbounded';font-weight:800">Aan</span><small>800</small></div><div><span style="font-family:'Unbounded';font-weight:900">Aan</span><small>900</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Unbounded';font-weight:600;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Unbounded';font-weight:600;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Unbounded';font-weight:600;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Unbounded';font-weight:600">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Unbounded';font-weight:600;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Unbounded';font-weight:600">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="space-grotesk">
+  <header>
+    <div>
+      <p class="idx">10</p>
+      <h2>Space Grotesk</h2>
+      <p class="meta">Techy grotesque · weights 300, 400, 500, 700 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Space Grotesk';font-weight:700">Aan</div>
+  </header>
+  <p class="note">Quirky letterforms from a monospace family. Smart, techy, still neutral.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Space Grotesk';font-weight:700;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Space Grotesk';font-weight:700;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Space Grotesk';font-weight:700;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Space Grotesk';font-weight:700;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Space Grotesk';font-weight:700;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Space Grotesk';font-weight:700;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Space Grotesk';font-weight:700;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Space Grotesk';font-weight:700;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Space Grotesk';font-weight:700;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Space Grotesk';font-weight:300">Aan</span><small>300</small></div><div><span style="font-family:'Space Grotesk';font-weight:400">Aan</span><small>400</small></div><div><span style="font-family:'Space Grotesk';font-weight:500">Aan</span><small>500</small></div><div><span style="font-family:'Space Grotesk';font-weight:700">Aan</span><small>700</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Space Grotesk';font-weight:700;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Space Grotesk';font-weight:700;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Space Grotesk';font-weight:700;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Space Grotesk';font-weight:700">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Space Grotesk';font-weight:700;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Space Grotesk';font-weight:700">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="sora">
+  <header>
+    <div>
+      <p class="idx">11</p>
+      <h2>Sora</h2>
+      <p class="meta">Clean geometric · weights 300, 400, 600, 800 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Sora';font-weight:800">Aan</div>
+  </header>
+  <p class="note">Crisp, modern, slightly wide. The safest "AI product" option here.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Sora';font-weight:600;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Sora';font-weight:600;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Sora';font-weight:600;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Sora';font-weight:600;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Sora';font-weight:600;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Sora';font-weight:600;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Sora';font-weight:800;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Sora';font-weight:800;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Sora';font-weight:800;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Sora';font-weight:300">Aan</span><small>300</small></div><div><span style="font-family:'Sora';font-weight:400">Aan</span><small>400</small></div><div><span style="font-family:'Sora';font-weight:600">Aan</span><small>600</small></div><div><span style="font-family:'Sora';font-weight:800">Aan</span><small>800</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Sora';font-weight:600;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Sora';font-weight:600;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Sora';font-weight:600;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Sora';font-weight:600">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Sora';font-weight:600;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Sora';font-weight:600">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="chakra-petch">
+  <header>
+    <div>
+      <p class="idx">12</p>
+      <h2>Chakra Petch</h2>
+      <p class="meta">Angular / sci-fi · weights 300, 400, 600, 700 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Chakra Petch';font-weight:700">Aan</div>
+  </header>
+  <p class="note">Cut corners like a HUD or game UI. Strong robot / agent character.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Chakra Petch';font-weight:600;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Chakra Petch';font-weight:600;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Chakra Petch';font-weight:600;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Chakra Petch';font-weight:600;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Chakra Petch';font-weight:600;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Chakra Petch';font-weight:600;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Chakra Petch';font-weight:700;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Chakra Petch';font-weight:700;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Chakra Petch';font-weight:700;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Chakra Petch';font-weight:300">Aan</span><small>300</small></div><div><span style="font-family:'Chakra Petch';font-weight:400">Aan</span><small>400</small></div><div><span style="font-family:'Chakra Petch';font-weight:600">Aan</span><small>600</small></div><div><span style="font-family:'Chakra Petch';font-weight:700">Aan</span><small>700</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Chakra Petch';font-weight:600;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Chakra Petch';font-weight:600;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Chakra Petch';font-weight:600;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Chakra Petch';font-weight:600">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Chakra Petch';font-weight:600;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Chakra Petch';font-weight:600">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="comfortaa">
+  <header>
+    <div>
+      <p class="idx">13</p>
+      <h2>Comfortaa</h2>
+      <p class="meta">Rounded geometric · weights 300, 400, 600, 700 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Comfortaa';font-weight:700">Aan</div>
+  </header>
+  <p class="note">Soft, round, friendly. Pairs well with the round mascot.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Comfortaa';font-weight:600;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Comfortaa';font-weight:600;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Comfortaa';font-weight:600;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Comfortaa';font-weight:600;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Comfortaa';font-weight:600;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Comfortaa';font-weight:600;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Comfortaa';font-weight:700;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Comfortaa';font-weight:700;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Comfortaa';font-weight:700;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Comfortaa';font-weight:300">Aan</span><small>300</small></div><div><span style="font-family:'Comfortaa';font-weight:400">Aan</span><small>400</small></div><div><span style="font-family:'Comfortaa';font-weight:600">Aan</span><small>600</small></div><div><span style="font-family:'Comfortaa';font-weight:700">Aan</span><small>700</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Comfortaa';font-weight:600;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Comfortaa';font-weight:600;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Comfortaa';font-weight:600;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Comfortaa';font-weight:600">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Comfortaa';font-weight:600;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Comfortaa';font-weight:600">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="baloo-2">
+  <header>
+    <div>
+      <p class="idx">14</p>
+      <h2>Baloo 2</h2>
+      <p class="meta">Bubbly rounded · weights 400, 500, 700, 800 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Baloo 2';font-weight:800">Aan</div>
+  </header>
+  <p class="note">Plump and cheerful, like a character name in a game brand. Very readable.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Baloo 2';font-weight:700;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Baloo 2';font-weight:700;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Baloo 2';font-weight:700;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Baloo 2';font-weight:700;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Baloo 2';font-weight:700;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Baloo 2';font-weight:700;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Baloo 2';font-weight:800;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Baloo 2';font-weight:800;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Baloo 2';font-weight:800;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Baloo 2';font-weight:400">Aan</span><small>400</small></div><div><span style="font-family:'Baloo 2';font-weight:500">Aan</span><small>500</small></div><div><span style="font-family:'Baloo 2';font-weight:700">Aan</span><small>700</small></div><div><span style="font-family:'Baloo 2';font-weight:800">Aan</span><small>800</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Baloo 2';font-weight:700;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Baloo 2';font-weight:700;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Baloo 2';font-weight:700;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Baloo 2';font-weight:700">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Baloo 2';font-weight:700;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Baloo 2';font-weight:700">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="shantell-sans">
+  <header>
+    <div>
+      <p class="idx">15</p>
+      <h2>Shantell Sans</h2>
+      <p class="meta">Marker handwriting · weights 300, 400, 600, 800 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Shantell Sans';font-weight:800">Aan</div>
+  </header>
+  <p class="note">Hand-drawn but tidy, made for legibility. Feels personal and human.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Shantell Sans';font-weight:600;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Shantell Sans';font-weight:600;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Shantell Sans';font-weight:600;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Shantell Sans';font-weight:600;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Shantell Sans';font-weight:600;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Shantell Sans';font-weight:600;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Shantell Sans';font-weight:800;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Shantell Sans';font-weight:800;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Shantell Sans';font-weight:800;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Shantell Sans';font-weight:300">Aan</span><small>300</small></div><div><span style="font-family:'Shantell Sans';font-weight:400">Aan</span><small>400</small></div><div><span style="font-family:'Shantell Sans';font-weight:600">Aan</span><small>600</small></div><div><span style="font-family:'Shantell Sans';font-weight:800">Aan</span><small>800</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Shantell Sans';font-weight:600;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Shantell Sans';font-weight:600;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Shantell Sans';font-weight:600;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Shantell Sans';font-weight:600">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Shantell Sans';font-weight:600;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Shantell Sans';font-weight:600">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="caveat">
+  <header>
+    <div>
+      <p class="idx">16</p>
+      <h2>Caveat</h2>
+      <p class="meta">Casual handwriting · weights 400, 500, 600, 700 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Caveat';font-weight:700">Aan</div>
+  </header>
+  <p class="note">Quick pen-written notes. Personal; needs to be set a size up.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Caveat';font-weight:600;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Caveat';font-weight:600;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Caveat';font-weight:600;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Caveat';font-weight:600;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Caveat';font-weight:600;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Caveat';font-weight:600;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Caveat';font-weight:700;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Caveat';font-weight:700;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Caveat';font-weight:700;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Caveat';font-weight:400">Aan</span><small>400</small></div><div><span style="font-family:'Caveat';font-weight:500">Aan</span><small>500</small></div><div><span style="font-family:'Caveat';font-weight:600">Aan</span><small>600</small></div><div><span style="font-family:'Caveat';font-weight:700">Aan</span><small>700</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Caveat';font-weight:600;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Caveat';font-weight:600;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Caveat';font-weight:600;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Caveat';font-weight:600">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Caveat';font-weight:600;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Caveat';font-weight:600">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="dancing-script">
+  <header>
+    <div>
+      <p class="idx">17</p>
+      <h2>Dancing Script</h2>
+      <p class="meta">Readable script · weights 400, 500, 600, 700 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Dancing Script';font-weight:700">Aan</div>
+  </header>
+  <p class="note">The closest swap for Allura: still a flowing script, but much sturdier and comes in bold.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Dancing Script';font-weight:600;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Dancing Script';font-weight:600;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Dancing Script';font-weight:600;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Dancing Script';font-weight:600;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Dancing Script';font-weight:600;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Dancing Script';font-weight:600;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Dancing Script';font-weight:700;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Dancing Script';font-weight:700;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Dancing Script';font-weight:700;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Dancing Script';font-weight:400">Aan</span><small>400</small></div><div><span style="font-family:'Dancing Script';font-weight:500">Aan</span><small>500</small></div><div><span style="font-family:'Dancing Script';font-weight:600">Aan</span><small>600</small></div><div><span style="font-family:'Dancing Script';font-weight:700">Aan</span><small>700</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Dancing Script';font-weight:600;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Dancing Script';font-weight:600;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Dancing Script';font-weight:600;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Dancing Script';font-weight:600">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Dancing Script';font-weight:600;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Dancing Script';font-weight:600">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="pacifico">
+  <header>
+    <div>
+      <p class="idx">18</p>
+      <h2>Pacifico</h2>
+      <p class="meta">Retro brush script · weights 400 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Pacifico';font-weight:400">Aan</div>
+  </header>
+  <p class="note">Thick, surf-shop brush lettering. Bold and fun; one weight.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Pacifico';font-weight:400;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Pacifico';font-weight:400;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Pacifico';font-weight:400;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Pacifico';font-weight:400;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Pacifico';font-weight:400;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Pacifico';font-weight:400;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Pacifico';font-weight:400;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Pacifico';font-weight:400;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Pacifico';font-weight:400;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Pacifico';font-weight:400">Aan</span><small>400</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Pacifico';font-weight:400;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Pacifico';font-weight:400;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Pacifico';font-weight:400;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Pacifico';font-weight:400">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Pacifico';font-weight:400;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Pacifico';font-weight:400">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="righteous">
+  <header>
+    <div>
+      <p class="idx">19</p>
+      <h2>Righteous</h2>
+      <p class="meta">Retro display · weights 400 · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Righteous';font-weight:400">Aan</div>
+  </header>
+  <p class="note">Streamlined 70s/80s display letters. Distinctive and very legible.</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Righteous';font-weight:400;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Righteous';font-weight:400;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Righteous';font-weight:400;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Righteous';font-weight:400;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Righteous';font-weight:400;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Righteous';font-weight:400;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Righteous';font-weight:400;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Righteous';font-weight:400;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Righteous';font-weight:400;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Righteous';font-weight:400">Aan</span><small>400</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Righteous';font-weight:400;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Righteous';font-weight:400;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Righteous';font-weight:400;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Righteous';font-weight:400">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Righteous';font-weight:400;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Righteous';font-weight:400">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+
+<section class="card" id="space-mono">
+  <header>
+    <div>
+      <p class="idx">20</p>
+      <h2>Space Mono</h2>
+      <p class="meta">Monospace · weights 400, 700 + italics · <span class="lic">SIL OFL 1.1 · free for commercial use</span></p>
+    </div>
+    <div class="hero" style="font-family:'Space Mono';font-weight:700">Aan</div>
+  </header>
+  <p class="note">Typewriter / terminal feel. Says "agent at work".</p>
+
+  <h3>In the app · smallest to biggest</h3>
+  <div class="uses">
+    <div class="use"><span class="lbl">11px · disclaimer</span><span class="u11"><span class="aan " style="font-family:'Space Mono';font-weight:700;font-size:11px;color:var(--primary)">Aan</span> can make mistakes.</span></div>
+    <div class="use"><span class="lbl">12px · action island</span><span class="island"><i class="dot"></i><span class="u12">Ask <span class="aan " style="font-family:'Space Mono';font-weight:700;font-size:12px">Aan</span></span></span></div>
+    <div class="use"><span class="lbl">13px · tooltip</span><span class="tip"><span class="aan " style="font-family:'Space Mono';font-weight:700;font-size:13px;color:#fff">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · left-nav pill</span><span class="navpill"><i class="glyph"></i><span class="aan " style="font-family:'Space Mono';font-weight:700;font-size:14px;color:var(--fg)">Aan</span></span></div>
+    <div class="use"><span class="lbl">14px · composer</span><span class="input">Ask <span class="aan " style="font-family:'Space Mono';font-weight:700;font-size:14px;color:var(--muted)">Aan</span> anything…</span></div>
+    <div class="use"><span class="lbl">15px · in a sentence</span><span class="u15"><span class="aan " style="font-family:'Space Mono';font-weight:700;font-size:15px;color:var(--primary)">Aan</span> found 3 campaigns wasting spend this week.</span></div>
+    <div class="use"><span class="lbl">17.6px · sidebar header</span><span class="side"><i class="glyph"></i><span class="aan grad" style="font-family:'Space Mono';font-weight:700;font-size:17.6px">Aan</span></span></div>
+    <div class="use"><span class="lbl">22px · page title</span><span class="aan " style="font-family:'Space Mono';font-weight:700;font-size:22px;color:var(--fg)">Aan</span><span class="u22">&nbsp;Workspace</span></div>
+    <div class="use"><span class="lbl">44px · headline</span><span class="aan grad" style="font-family:'Space Mono';font-weight:700;font-size:44px">Aan</span><span class="u40">&nbsp;is on it.</span></div>
+  </div>
+
+  <h3>Weights</h3>
+  <div class="weights"><div><span style="font-family:'Space Mono';font-weight:400">Aan</span><small>400</small></div><div><span style="font-family:'Space Mono';font-weight:700">Aan</span><small>700</small></div><div><span style="font-family:'Space Mono';font-weight:700;font-style:italic">Aan</span><small>italic</small></div></div>
+
+  <h3>Colours</h3>
+  <div class="colors">
+    <div class="sw"><span style="font-family:'Space Mono';font-weight:700;color:var(--fg)">Aan</span><small>Ink</small></div>
+    <div class="sw"><span style="font-family:'Space Mono';font-weight:700;color:var(--primary)">Aan</span><small>Primary</small></div>
+    <div class="sw"><span style="font-family:'Space Mono';font-weight:700;color:var(--muted)">Aan</span><small>Muted</small></div>
+    <div class="sw"><span class="grad" style="font-family:'Space Mono';font-weight:700">Aan</span><small>Aan gradient</small></div>
+    <div class="sw on-primary"><span style="font-family:'Space Mono';font-weight:700;color:#fff">Aan</span><small>On primary</small></div>
+    <div class="sw on-dark"><span class="grad" style="font-family:'Space Mono';font-weight:700">Aan</span><small>Gradient on dark</small></div>
+  </div>
+</section>
+</main>
+<footer>Fonts load from Google Fonts here. In the app, pick one and add a single import (or self-host the WOFF2).</footer>
+</body>
+</html>

@@ -67,7 +67,7 @@ export function MeetingDetailPanel({ meetingId, onCreatePresentation, onFilterCa
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 24 }}>
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-              <span style={{ font: '400 12px/1.6 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{detail.dateTimeLabel}</span>
+              <span style={{ font: '400 12px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{detail.dateTimeLabel}</span>
               <HoverTip label={detail.attendees.map((a) => `${a.name}, ${a.role}`).join(' · ')}>
                 <span style={{ display: 'flex', alignItems: 'center' }}>
                   {detail.attendees.map((a, i) => (
@@ -78,12 +78,12 @@ export function MeetingDetailPanel({ meetingId, onCreatePresentation, onFilterCa
                 </span>
               </HoverTip>
             </div>
-            <div style={{ font: '600 18px/1.4 Inter,sans-serif', color: 'hsl(var(--foreground))', marginTop: 5 }}>{meeting.title}</div>
+            <div style={{ font: '600 18px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', marginTop: 5 }}>{meeting.title}</div>
             {previousMeeting && (
               <span
                 onClick={() => onOpenMeeting?.(previousMeeting.id)}
                 className={motion.pressable}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 5, font: '600 12px/1.6 Inter,sans-serif', cursor: 'pointer' }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 5, font: '600 12px/1.6 Noto Sans,sans-serif', cursor: 'pointer' }}
                 onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')}
                 onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}
               >
@@ -106,25 +106,25 @@ export function MeetingDetailPanel({ meetingId, onCreatePresentation, onFilterCa
       <div style={{ padding: '18px 24px', display: 'flex', flexDirection: 'column', gap: 18 }}>
         {/* Agenda */}
         <div>
-          <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Agenda</div>
-          <div style={{ font: '400 12px/1.6 Inter,sans-serif', color: 'hsl(var(--text-body))', marginTop: 9 }}>{detail.agenda}</div>
+          <div style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Agenda</div>
+          <div style={{ font: '400 12px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', marginTop: 9 }}>{detail.agenda}</div>
         </div>
 
         {/* Positives + Negatives */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
           <div style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8, padding: '16px 18px' }}>
-            <div style={{ font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>Positives to raise</div>
+            <div style={{ font: '600 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Positives to raise</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
               {record.positives.map((p, i) => (
-                <div key={i} style={{ display: 'flex', gap: 9 }}><span style={{ width: 6, height: 6, borderRadius: '50%', background: 'hsl(var(--success))', marginTop: 6, flex: 'none' }} /><span style={{ font: '400 12px/1.6 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{p}</span></div>
+                <div key={i} style={{ display: 'flex', gap: 9 }}><span style={{ width: 6, height: 6, borderRadius: '50%', background: 'hsl(var(--success))', marginTop: 6, flex: 'none' }} /><span style={{ font: '400 12px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{p}</span></div>
               ))}
             </div>
           </div>
           <div style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8, padding: '16px 18px' }}>
-            <div style={{ font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>Negatives to get ahead of</div>
+            <div style={{ font: '600 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Negatives to get ahead of</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
               {record.negatives.map((p, i) => (
-                <div key={i} style={{ display: 'flex', gap: 9 }}><span style={{ width: 6, height: 6, borderRadius: '50%', background: 'hsl(var(--destructive))', marginTop: 6, flex: 'none' }} /><span style={{ font: '400 12px/1.6 Inter,sans-serif', color: 'hsl(var(--text-body))' }}>{p}</span></div>
+                <div key={i} style={{ display: 'flex', gap: 9 }}><span style={{ width: 6, height: 6, borderRadius: '50%', background: 'hsl(var(--destructive))', marginTop: 6, flex: 'none' }} /><span style={{ font: '400 12px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{p}</span></div>
               ))}
             </div>
           </div>
@@ -132,7 +132,7 @@ export function MeetingDetailPanel({ meetingId, onCreatePresentation, onFilterCa
 
         {/* Discussion points — same card design as the completed-meeting MOM's Decisions section */}
         <div>
-          <div style={{ font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Discussion points</div>
+          <div style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Discussion points</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 11 }}>
             {discussion.map((d, i) => (
               <div key={i} style={{ display: 'flex', gap: 11, padding: '12px 14px', border: '1px solid hsl(var(--border))', borderRadius: 8 }}>
@@ -145,29 +145,29 @@ export function MeetingDetailPanel({ meetingId, onCreatePresentation, onFilterCa
                     onBlur={() => setEditingIdx(null)}
                     onKeyDown={(e) => { if (e.key === 'Enter') setEditingIdx(null); }}
                     className={motion.focusRing}
-                    style={{ flex: 1, minWidth: 0, font: '400 12px/1.6 Inter,sans-serif', color: 'hsl(var(--text-body))', border: '1px solid hsl(var(--primary))', borderRadius: 6, padding: '4px 8px', outline: 'none' }}
+                    style={{ flex: 1, minWidth: 0, font: '400 12px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', border: '1px solid hsl(var(--primary))', borderRadius: 6, padding: '4px 8px', outline: 'none' }}
                   />
                 ) : (
-                  <span onClick={() => setEditingIdx(i)} className={motion.rowHover} style={{ flex: 1, font: '400 12px/1.6 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'text', padding: '3px 6px', margin: '-3px -6px', borderRadius: 5 }}>{d}</span>
+                  <span onClick={() => setEditingIdx(i)} className={motion.rowHover} style={{ flex: 1, font: '400 12px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'text', padding: '3px 6px', margin: '-3px -6px', borderRadius: 5 }}>{d}</span>
                 )}
               </div>
             ))}
-            <div onClick={addPoint} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ padding: '11px 14px', border: '1px dashed hsl(var(--input))', borderRadius: 8, font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))', cursor: 'pointer' }}>+ Add a discussion point</div>
+            <div onClick={addPoint} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ padding: '11px 14px', border: '1px dashed hsl(var(--input))', borderRadius: 8, font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))', cursor: 'pointer' }}>+ Add a discussion point</div>
           </div>
         </div>
 
         {/* Relevant alerts, actions taken and impact */}
         <div style={{ border: '1px solid hsl(var(--border))', borderRadius: 8, overflow: 'hidden' }}>
-          <div style={{ padding: '13px 16px', borderBottom: '1px solid hsl(var(--muted))', font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>Relevant alerts, actions taken and impact</div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 190px 100px', padding: '9px 16px', background: 'hsl(var(--muted) / 0.5)', borderBottom: '1px solid hsl(var(--muted))', font: '600 10px/1 Inter,sans-serif', letterSpacing: '0.06em', color: 'hsl(var(--muted-foreground))' }}>
+          <div style={{ padding: '13px 16px', borderBottom: '1px solid hsl(var(--muted))', font: '600 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Relevant alerts, actions taken and impact</div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 190px 100px', padding: '9px 16px', background: 'hsl(var(--muted) / 0.5)', borderBottom: '1px solid hsl(var(--muted))', font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.06em', color: 'hsl(var(--muted-foreground))' }}>
             <div>ALERT</div><div>ACTION TAKEN</div><div style={{ textAlign: 'right' }}>IMPACT</div>
           </div>
           {record.actions.map((a, i) => (
-            <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 190px 100px', padding: '12px 16px', borderBottom: i < record.actions.length - 1 ? '1px solid hsl(var(--muted))' : 'none', alignItems: 'center', font: '400 12px/1.4 Inter,sans-serif' }}>
+            <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 190px 100px', padding: '12px 16px', borderBottom: i < record.actions.length - 1 ? '1px solid hsl(var(--muted))' : 'none', alignItems: 'center', font: '400 12px/1.4 Noto Sans,sans-serif' }}>
               <div style={{ color: 'hsl(var(--text-body))' }}>{a.alert}</div>
               <div>
                 <div style={{ color: 'hsl(var(--muted-foreground))' }}>{a.action}</div>
-                <div style={{ font: '400 10.5px/1.4 Inter,sans-serif', color: 'hsl(var(--text-faint))', marginTop: 2 }}>{a.by} · {a.date}</div>
+                <div style={{ font: '400 10.5px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))', marginTop: 2 }}>{a.by} · {a.date}</div>
               </div>
               <div style={{ textAlign: 'right', fontWeight: 600, color: a.impactColor, fontStyle: a.impactStyle }}>{a.impact}</div>
             </div>
@@ -177,7 +177,7 @@ export function MeetingDetailPanel({ meetingId, onCreatePresentation, onFilterCa
     </div>
 
     <DetailFooterBar>
-      <span onClick={onCreatePresentation} className={`${motion.pressable} ${motion.btnPrimary}`} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Inter,sans-serif', cursor: 'pointer' }}>Create presentation</span>
+      <span onClick={onCreatePresentation} className={`${motion.pressable} ${motion.btnPrimary}`} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer' }}>Create presentation</span>
     </DetailFooterBar>
     </div>
   );
@@ -186,9 +186,9 @@ export function MeetingDetailPanel({ meetingId, onCreatePresentation, onFilterCa
 export function StatCard({ stat }: { stat: MeetingStat }) {
   return (
     <div style={{ background: 'hsl(var(--card))', padding: 15 }}>
-      <div style={{ font: '400 11px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{stat.label}</div>
-      <div style={{ font: '600 18px/1 Inter,sans-serif', color: 'hsl(var(--foreground))', marginTop: 8 }}>{stat.value}</div>
-      <div style={{ font: '500 11px/1 Inter,sans-serif', color: stat.trendColor, marginTop: 6 }}>{stat.trend}</div>
+      <div style={{ font: '400 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{stat.label}</div>
+      <div style={{ font: '600 18px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', marginTop: 8 }}>{stat.value}</div>
+      <div style={{ font: '500 11px/1 Noto Sans,sans-serif', color: stat.trendColor, marginTop: 6 }}>{stat.trend}</div>
     </div>
   );
 }

@@ -23,7 +23,7 @@ function targetingSub(draft: CcDraft): string | undefined {
 
 /** Signals' page tint — what every card sits on. */
 export const PAGE_TINT = 'hsl(var(--muted))';
-export const DISPLAY = "'Inter Tight', Inter, sans-serif";
+export const DISPLAY = "Satoshi, Noto Sans, sans-serif";
 
 // ── Card ──────────────────────────────────────────────────────────────────────────────────────
 

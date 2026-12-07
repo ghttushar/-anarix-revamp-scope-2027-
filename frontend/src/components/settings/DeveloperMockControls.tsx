@@ -136,9 +136,6 @@ export function DeveloperMockControls() {
   const preview = useNotificationPreview();
   return (
     <div className="space-y-4">
-      <p className="rounded-lg border border-dashed border-border bg-muted/40 px-3 py-2 font-mono text-2xs text-muted-foreground">
-        Developer mock controls — force states to look at them. Nothing here changes real data.
-      </p>
 
       <Group title="Notifications" hint="Come out of the bell and land in the notification centre.">
         <div className="flex flex-wrap items-center gap-3">

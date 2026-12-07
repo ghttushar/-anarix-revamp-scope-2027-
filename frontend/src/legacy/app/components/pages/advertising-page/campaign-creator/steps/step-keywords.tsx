@@ -31,7 +31,7 @@ export default function StepKeywords({ draft: sharedDraft, scopes: groupScopes, 
     return (
       <div>
         <StepHeading title={heading} />
-        <Panel><p style={{ margin: 0, padding: '28px 0', textAlign: 'center', font: '400 13.5px/1.5 Inter, sans-serif', color: 'hsl(var(--muted-foreground))' }}>There are no campaigns to add keywords to yet. Go back and choose a structure.</p></Panel>
+        <Panel><p style={{ margin: 0, padding: '28px 0', textAlign: 'center', font: '400 13.5px/1.5 Noto Sans, sans-serif', color: 'hsl(var(--muted-foreground))' }}>There are no campaigns to add keywords to yet. Go back and choose a structure.</p></Panel>
       </div>
     );
   }

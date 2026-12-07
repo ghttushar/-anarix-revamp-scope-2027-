@@ -1,3 +1,4 @@
+import { productImageFor } from "@/lib/productImage";
 import { Brand, TrackedKeyword, SOVDataPoint, KeywordSOVData, ProductSOVData, SOVMetrics } from "@/types/bi";
 
 export const sovMetrics: SOVMetrics = {
@@ -57,8 +58,8 @@ export const keywordSOVData: KeywordSOVData[] = [
 ];
 
 export const productSOVData: ProductSOVData[] = [
-  { id: "1", name: "NapQueen 10\" Memory Foam Mattress", image: "/placeholder.svg", sku: "NQ-MF-10-Q", organicSOV: 0.8, sponsoredSOV: 1.2, totalSOV: 2.0, position: 5, impressions: 45000 },
-  { id: "2", name: "NapQueen 12\" Hybrid Mattress", image: "/placeholder.svg", sku: "NQ-HB-12-Q", organicSOV: 0.6, sponsoredSOV: 0.9, totalSOV: 1.5, position: 8, impressions: 32000 },
-  { id: "3", name: "NapQueen 8\" Gel Memory Foam", image: "/placeholder.svg", sku: "NQ-GMF-8-T", organicSOV: 0.4, sponsoredSOV: 0.7, totalSOV: 1.1, position: 12, impressions: 28000 },
-  { id: "4", name: "NapQueen Mattress Topper 3\"", image: "/placeholder.svg", sku: "NQ-TOP-3-Q", organicSOV: 0.3, sponsoredSOV: 0.5, totalSOV: 0.8, position: 15, impressions: 21000 },
+  { id: "1", name: "NapQueen 10\" Memory Foam Mattress", image: productImageFor("NapQueen 10\" Memory Foam Mattress"), sku: "NQ-MF-10-Q", organicSOV: 0.8, sponsoredSOV: 1.2, totalSOV: 2.0, position: 5, impressions: 45000 },
+  { id: "2", name: "NapQueen 12\" Hybrid Mattress", image: productImageFor("NapQueen 12\" Hybrid Mattress"), sku: "NQ-HB-12-Q", organicSOV: 0.6, sponsoredSOV: 0.9, totalSOV: 1.5, position: 8, impressions: 32000 },
+  { id: "3", name: "NapQueen 8\" Gel Memory Foam", image: productImageFor("NapQueen 8\" Gel Memory Foam"), sku: "NQ-GMF-8-T", organicSOV: 0.4, sponsoredSOV: 0.7, totalSOV: 1.1, position: 12, impressions: 28000 },
+  { id: "4", name: "NapQueen Mattress Topper 3\"", image: productImageFor("NapQueen Mattress Topper 3\""), sku: "NQ-TOP-3-Q", organicSOV: 0.3, sponsoredSOV: 0.5, totalSOV: 0.8, position: 15, impressions: 21000 },
 ];

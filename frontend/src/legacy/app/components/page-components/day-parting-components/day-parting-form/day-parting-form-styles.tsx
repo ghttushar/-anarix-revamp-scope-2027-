@@ -4,7 +4,7 @@ export const textFieldStyles = {
     height: 'calc(3.1 * var(--np-rem))',
     borderRadius: 'calc(0 * var(--np-rem))',
     fontSize: 'calc(1.2 * var(--np-rem))',
-    fontFamily: 'Inter, sans-serif !important',
+    fontFamily: 'Noto Sans, sans-serif !important',
     marginTop: '0',
     marginBottom: 'calc(1.4 * var(--np-rem))',
     padding: 0,

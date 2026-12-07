@@ -32,7 +32,7 @@ export default function StepPreview({ draft: sharedDraft, selectedProducts, scop
     return (
       <div>
         <StepHeading title="Review before we create" />
-        <Panel><p style={{ margin: 0, padding: '28px 0', textAlign: 'center', font: '400 13.5px/1.5 Inter, sans-serif', color: 'hsl(var(--muted-foreground))' }}>There's nothing to preview yet. Go back and choose a structure.</p></Panel>
+        <Panel><p style={{ margin: 0, padding: '28px 0', textAlign: 'center', font: '400 13.5px/1.5 Noto Sans, sans-serif', color: 'hsl(var(--muted-foreground))' }}>There's nothing to preview yet. Go back and choose a structure.</p></Panel>
       </div>
     );
   }

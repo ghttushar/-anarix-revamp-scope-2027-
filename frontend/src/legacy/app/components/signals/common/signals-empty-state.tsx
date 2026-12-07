@@ -56,7 +56,7 @@ export function CategoryCard({ label, count, unit, color, onClick }: EmptyStateC
       style={{ padding: '13px 14px', borderRadius: 12, background: `${withAlpha(color, '0f')}`, border: `1px solid ${withAlpha(color, '20')}`, cursor: onClick ? 'pointer' : 'default', textAlign: 'left' as const }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ font: '600 12px/1.3 Inter,sans-serif', color: 'hsl(var(--text-body))', flex: 1, minWidth: 0 }}>{label}</span>
+        <span style={{ font: '600 12px/1.3 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', flex: 1, minWidth: 0 }}>{label}</span>
         {onClick && (
           <span style={{ flex: 'none', display: 'flex', color: 'hsl(var(--text-faint))' }}>
             <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M6 3.5l5 4.5-5 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -64,8 +64,8 @@ export function CategoryCard({ label, count, unit, color, onClick }: EmptyStateC
         )}
       </div>
       <div style={{ marginTop: 9, display: 'flex', alignItems: 'baseline', gap: 5 }}>
-        <span style={{ font: '700 21px/1 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>{count}</span>
-        <span style={{ font: '400 11px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{unit}</span>
+        <span style={{ font: '700 21px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>{count}</span>
+        <span style={{ font: '400 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{unit}</span>
       </div>
     </div>
   );
@@ -80,8 +80,8 @@ export function SignalsEmptyState({ icon, title, subtitle, categories }: {
   return (
     <div style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '32px 28px' }}>
       <OrbitIcon icon={icon} dotColors={categories.map((c) => c.color)} />
-      <div style={{ font: '700 18px/1.4 Inter,sans-serif', color: 'hsl(var(--foreground))', marginTop: 20, textAlign: 'center' as const }}>{title}</div>
-      <div style={{ font: '400 12.5px/1.6 Inter,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 8, maxWidth: 380, textAlign: 'center' as const }}>{subtitle}</div>
+      <div style={{ font: '700 18px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', marginTop: 20, textAlign: 'center' as const }}>{title}</div>
+      <div style={{ font: '400 12.5px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 8, maxWidth: 380, textAlign: 'center' as const }}>{subtitle}</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(120px, 1fr))', gap: 12, marginTop: 26, width: '100%', maxWidth: 480 }}>
         {categories.map(({ key, ...c }) => <CategoryCard key={key} {...c} />)}
       </div>

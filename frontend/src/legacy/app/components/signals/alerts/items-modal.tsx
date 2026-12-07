@@ -100,7 +100,7 @@ export function ItemsModal({ items, itemCount, breakdown, onClose, mode = 'view'
       const label = statusFor(props.row.original);
       const pending = label === 'Pending';
       return (
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, font: '500 11.5px/1.3 Inter,sans-serif', color: pending ? 'hsl(var(--warning))' : label === 'Dismissed' ? 'hsl(var(--text-faint))' : 'hsl(var(--success))' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, font: '500 11.5px/1.3 Noto Sans,sans-serif', color: pending ? 'hsl(var(--warning))' : label === 'Dismissed' ? 'hsl(var(--text-faint))' : 'hsl(var(--success))' }}>
           <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'currentColor', flex: 'none' }} />
           {label}
         </span>
@@ -134,20 +134,20 @@ export function ItemsModal({ items, itemCount, breakdown, onClose, mode = 'view'
     <div className={motion.backdropIn} style={{ position: 'fixed', inset: 0, background: 'rgba(20, 22, 33, .44)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 200 }}>
       <div className={motion.overlayIn} style={{ width: 1180, maxHeight: '84vh', background: 'hsl(var(--card))', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <div style={{ padding: '16px 22px', borderBottom: '1px solid hsl(var(--border))', display: 'flex', alignItems: 'center', gap: 12, flex: 'none' }}>
-          <span style={{ font: '700 15px/1 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>{title ?? (selecting ? `Choose items · ${actionLabel ?? 'Execute'}` : 'All affected items')}</span>
-          <span style={{ font: '400 12px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{breakdown}</span>
+          <span style={{ font: '700 15px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>{title ?? (selecting ? `Choose items · ${actionLabel ?? 'Execute'}` : 'All affected items')}</span>
+          <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{breakdown}</span>
           <SearchField className="ml-auto w-60" value={search} onChange={setSearch} placeholder="Search ASIN, listing or campaign" />
           <div style={{ display: 'flex', alignItems: 'center', gap: 5, border: '1px solid hsl(var(--border))', borderRadius: 7, overflow: 'hidden' }}>
-            <span onClick={() => setOp('>')} className={motion.pressable} style={{ padding: '9px 10px', background: op === '>' ? 'hsl(var(--tint))' : 'hsl(var(--card))', font: '700 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', transition: 'background 120ms ease-out' }}>{'>'}</span>
-            <span onClick={() => setOp('<')} className={motion.pressable} style={{ padding: '9px 10px', background: op === '<' ? 'hsl(var(--tint))' : 'hsl(var(--card))', font: '700 12px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', transition: 'background 120ms ease-out' }}>{'<'}</span>
+            <span onClick={() => setOp('>')} className={motion.pressable} style={{ padding: '9px 10px', background: op === '>' ? 'hsl(var(--tint))' : 'hsl(var(--card))', font: '700 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', transition: 'background 120ms ease-out' }}>{'>'}</span>
+            <span onClick={() => setOp('<')} className={motion.pressable} style={{ padding: '9px 10px', background: op === '<' ? 'hsl(var(--tint))' : 'hsl(var(--card))', font: '700 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', transition: 'background 120ms ease-out' }}>{'<'}</span>
             <span style={{ width: 1, height: 20, background: 'hsl(var(--border))' }} />
-            <span style={{ paddingLeft: 8, font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--text-faint))' }}>$</span>
-            <input value={threshold} onChange={(e) => setThreshold(e.target.value)} placeholder="impact" style={{ width: 80, padding: '9px 10px 9px 2px', border: 'none', font: '400 12px/1 Inter,sans-serif', outline: 'none' }} />
+            <span style={{ paddingLeft: 8, font: '600 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))' }}>$</span>
+            <input value={threshold} onChange={(e) => setThreshold(e.target.value)} placeholder="impact" style={{ width: 80, padding: '9px 10px 9px 2px', border: 'none', font: '400 12px/1 Noto Sans,sans-serif', outline: 'none' }} />
           </div>
           <span onClick={onClose} className={motion.pressable} style={{ display: 'flex', cursor: 'pointer', padding: '0 4px' }}><CloseIcon size={13} /></span>
         </div>
         <div style={{ padding: '8px 22px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flex: 'none' }}>
-          <span style={{ font: '400 11px/1 Inter,sans-serif', color: 'hsl(var(--text-faint))' }}>
+          <span style={{ font: '400 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))' }}>
             {selecting ? `Untick the items to leave out. Showing ${filtered.length} of ${itemCount}` : `Showing ${filtered.length} of ${itemCount}`}
             {stillAffected !== null && stillAffected < items.length && (stillAffected === 0
               ? <> · <b style={{ color: 'hsl(var(--success))', fontWeight: 600 }}>all handled</b></>
@@ -156,7 +156,7 @@ export function ItemsModal({ items, itemCount, breakdown, onClose, mode = 'view'
           <span
             onClick={() => downloadItemsCsv(filtered)}
             className={`${motion.pressable} ${motion.btnSecondary}`}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 11px', border: '1px solid hsl(var(--border))', borderRadius: 6, font: '600 11px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 11px', border: '1px solid hsl(var(--border))', borderRadius: 6, font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}
           >
             <DownloadIcon size={12} /> Download
           </span>
@@ -183,16 +183,16 @@ export function ItemsModal({ items, itemCount, breakdown, onClose, mode = 'view'
         </div>
         {selecting && (
           <div style={{ padding: '12px 22px', borderTop: '1px solid hsl(var(--border))', background: 'hsl(var(--muted) / 0.5)', display: 'flex', alignItems: 'center', gap: 10, flex: 'none' }}>
-            <span style={{ font: '600 12px/1 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>{picked.length} of {itemCount} selected</span>
+            <span style={{ font: '600 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>{picked.length} of {itemCount} selected</span>
             {picked.length < itemCount && picked.length > 0 && (
-              <span style={{ font: '400 11.5px/1 Inter,sans-serif', color: 'hsl(var(--muted-foreground))' }}>The other {itemCount - picked.length} stay open for a different action.</span>
+              <span style={{ font: '400 11.5px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>The other {itemCount - picked.length} stay open for a different action.</span>
             )}
             <Button variant="text" size="sm" onClick={onClose} className="ml-auto">Cancel</Button>
             <span
               role="button" aria-disabled={picked.length === 0}
               onClick={() => { if (picked.length > 0) onConfirm?.(picked); }}
               className={picked.length > 0 ? motion.btnPrimary : undefined}
-              style={{ padding: '10px 16px', borderRadius: 7, background: picked.length > 0 ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.14)', color: picked.length > 0 ? 'hsl(var(--card))' : 'hsl(var(--text-faint))', font: '600 12px/1 Inter,sans-serif', cursor: picked.length > 0 ? 'pointer' : 'not-allowed' }}
+              style={{ padding: '10px 16px', borderRadius: 7, background: picked.length > 0 ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.14)', color: picked.length > 0 ? 'hsl(var(--card))' : 'hsl(var(--text-faint))', font: '600 12px/1 Noto Sans,sans-serif', cursor: picked.length > 0 ? 'pointer' : 'not-allowed' }}
             >
               Execute on {plural(picked.length, 'item')}
             </span>

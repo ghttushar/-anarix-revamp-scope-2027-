@@ -1,10 +1,11 @@
+import { productImageFor } from "@/lib/productImage";
 import { CatalogProduct } from "@/types/catalog";
 
 export const catalogProducts: CatalogProduct[] = [
   {
     id: "cat-001",
     name: "Premium Wireless Earbuds Pro Max with Active Noise Cancellation",
-    image: "/placeholder.svg",
+    image: productImageFor("Premium Wireless Earbuds Pro Max with Active Noise Cancellation"),
     itemId: "WMT-78234",
     sku: "AUDIO-EARBUD-001",
     tags: ["3P", "WFS Eligible", "Walmart Fulfilled"],
@@ -27,7 +28,7 @@ export const catalogProducts: CatalogProduct[] = [
   {
     id: "cat-002",
     name: "Smart Home Hub Controller 2.0 with Voice Assistant Integration",
-    image: "/placeholder.svg",
+    image: productImageFor("Smart Home Hub Controller 2.0 with Voice Assistant Integration"),
     itemId: "WMT-45678",
     sku: "SMARTHOME-HUB-002",
     tags: ["3P", "WFS Eligible"],
@@ -50,7 +51,7 @@ export const catalogProducts: CatalogProduct[] = [
   {
     id: "cat-003",
     name: "Organic Cotton Bedsheet Set Queen - 400 Thread Count Egyptian Cotton",
-    image: "/placeholder.svg",
+    image: productImageFor("Organic Cotton Bedsheet Set Queen - 400 Thread Count Egyptian Cotton"),
     itemId: "WMT-23456",
     sku: "HOME-BEDSHEET-003",
     tags: ["3P", "Walmart Fulfilled"],
@@ -73,7 +74,7 @@ export const catalogProducts: CatalogProduct[] = [
   {
     id: "cat-004",
     name: "Portable Power Bank 20000mAh Fast Charging USB-C",
-    image: "/placeholder.svg",
+    image: productImageFor("Portable Power Bank 20000mAh Fast Charging USB-C"),
     itemId: "WMT-67890",
     sku: "TECH-POWER-004",
     tags: ["3P", "WFS Eligible", "Walmart Fulfilled"],
@@ -96,7 +97,7 @@ export const catalogProducts: CatalogProduct[] = [
   {
     id: "cat-005",
     name: "Stainless Steel Water Bottle 32oz Insulated Vacuum Sealed",
-    image: "/placeholder.svg",
+    image: productImageFor("Stainless Steel Water Bottle 32oz Insulated Vacuum Sealed"),
     itemId: "WMT-12345",
     sku: "OUTDOOR-BOTTLE-005",
     tags: ["3P"],
@@ -119,7 +120,7 @@ export const catalogProducts: CatalogProduct[] = [
   {
     id: "cat-006",
     name: "Wireless Bluetooth Mouse Ergonomic Design",
-    image: "/placeholder.svg",
+    image: productImageFor("Wireless Bluetooth Mouse Ergonomic Design"),
     itemId: "WMT-34567",
     sku: "TECH-MOUSE-006",
     tags: ["3P", "WFS Eligible"],
@@ -142,7 +143,7 @@ export const catalogProducts: CatalogProduct[] = [
   {
     id: "cat-007",
     name: "LED Desk Lamp with USB Charging Port Adjustable",
-    image: "/placeholder.svg",
+    image: productImageFor("LED Desk Lamp with USB Charging Port Adjustable"),
     itemId: "WMT-56789",
     sku: "HOME-LAMP-007",
     tags: ["3P"],
@@ -165,7 +166,7 @@ export const catalogProducts: CatalogProduct[] = [
   {
     id: "cat-008",
     name: "Yoga Mat Premium Non-Slip Extra Thick",
-    image: "/placeholder.svg",
+    image: productImageFor("Yoga Mat Premium Non-Slip Extra Thick"),
     itemId: "WMT-89012",
     sku: "FITNESS-MAT-008",
     tags: ["3P", "Walmart Fulfilled"],

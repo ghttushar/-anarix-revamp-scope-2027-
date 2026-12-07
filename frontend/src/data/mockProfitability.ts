@@ -1,3 +1,4 @@
+import { productImageFor } from "@/lib/productImage";
 import { ProfitabilitySummary, ProfitabilityProduct, ProfitabilityOrder, GeographicalData, PnLRow, TrendDataPoint, ScatterDataPoint } from "@/types/profitability";
 
 export const profitabilitySummaries: ProfitabilitySummary[] = [
@@ -170,7 +171,7 @@ export const profitabilityProducts: ProfitabilityProduct[] = PRODUCT_TEMPLATES.m
   return {
     id: `prod-${String(i + 1).padStart(3, "0")}`,
     name: t.name,
-    image: "/placeholder.svg",
+    image: productImageFor(t.name),
     itemId: `B0BDR${(100000 + i).toString(36).toUpperCase()}`,
     sku: `NQ${45000 + i}${"BGPRYO"[i % 6]}`,
     price: t.price,

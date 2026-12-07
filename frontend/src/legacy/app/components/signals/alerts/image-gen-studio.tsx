@@ -44,7 +44,7 @@ function ImageTile({ img, selected, onSelect }: { img: ImageResult; selected: bo
       <div style={{ aspectRatio: '1 / 1', background: GRADIENTS[img.seed % GRADIENTS.length], display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="4.5" width="19" height="15" rx="2" stroke="hsl(var(--primary) / 0.7)" strokeWidth="1.4" /><circle cx="8" cy="10" r="1.7" stroke="hsl(var(--primary) / 0.7)" strokeWidth="1.4" /><path d="M3.5 16.5l5-4.5 3 2.5 4-4 5 6" stroke="hsl(var(--primary) / 0.7)" strokeWidth="1.4" strokeLinejoin="round" /></svg>
       </div>
-      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '4px 7px', background: 'rgba(20, 22, 33, .55)', font: '600 9.5px/1.4 Inter,sans-serif', color: '#ffffff' }}>{img.label}</div>
+      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '4px 7px', background: 'rgba(20, 22, 33, .55)', font: '600 9.5px/1.4 Noto Sans,sans-serif', color: '#ffffff' }}>{img.label}</div>
       {selected && (
         <div style={{ position: 'absolute', top: 5, right: 5, width: 18, height: 18, borderRadius: '50%', background: 'hsl(var(--primary))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><CheckIcon size={10} /></div>
       )}
@@ -94,16 +94,16 @@ export function ImageGenStudio({ alert, onBack, onPublish }: Props) {
       {/* Header */}
       <div style={{ padding: '14px 20px', borderBottom: '1px solid hsl(var(--muted))', display: 'flex', alignItems: 'center', gap: 10, flex: 'none' }}>
         <span onClick={onBack} className={motion.pressable} style={{ display: 'flex', cursor: 'pointer', padding: '2px 4px' }}><BackArrowIcon size={14} /></span>
-        <span style={{ font: '700 14px/1 Inter,sans-serif', color: 'hsl(var(--foreground))' }}>Image Studio</span>
+        <span style={{ font: '700 14px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Image Studio</span>
         <AiDraftBadge label="Aan" />
         <span style={{ position: 'relative', marginLeft: 'auto' }}>
-          <span onClick={() => setToolMenuOpen((v) => !v)} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 11px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 11px/1 Inter,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>
+          <span onClick={() => setToolMenuOpen((v) => !v)} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 11px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>
             {tool} <ChevronDownIcon size={8} />
           </span>
           {toolMenuOpen && (
             <div className={motion.popIn} style={{ position: 'absolute', right: 0, top: 34, width: 200, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 9, boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: 6, zIndex: 20 }}>
               {TOOLS.map((t) => (
-                <div key={t} onClick={() => { setTool(t); setToolMenuOpen(false); }} className={motion.rowHover} style={{ padding: '8px 10px', borderRadius: 6, cursor: 'pointer', font: '500 12px/1 Inter,sans-serif', color: t === tool ? 'hsl(var(--primary))' : 'hsl(var(--text-body))', background: t === tool ? 'hsl(var(--tint))' : 'transparent' }}>{t}</div>
+                <div key={t} onClick={() => { setTool(t); setToolMenuOpen(false); }} className={motion.rowHover} style={{ padding: '8px 10px', borderRadius: 6, cursor: 'pointer', font: '500 12px/1 Noto Sans,sans-serif', color: t === tool ? 'hsl(var(--primary))' : 'hsl(var(--text-body))', background: t === tool ? 'hsl(var(--tint))' : 'transparent' }}>{t}</div>
               ))}
             </div>
           )}
@@ -118,11 +118,11 @@ export function ImageGenStudio({ alert, onBack, onPublish }: Props) {
               {t.role === 'assistant' && !t.generating && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 6 }}>
                   <SparkleIcon size={10} />
-                  <span style={{ font: '700 10px/1 Inter,sans-serif', color: 'hsl(var(--primary))' }}>Aan</span>
+                  <span style={{ font: '700 10px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))' }}>Aan</span>
                 </div>
               )}
               {t.text && (
-                <div style={{ padding: '10px 13px', borderRadius: 12, background: t.role === 'user' ? 'hsl(var(--primary))' : 'hsl(var(--tint))', color: t.role === 'user' ? 'hsl(var(--card))' : 'hsl(var(--primary))', font: '400 12.5px/1.55 Inter,sans-serif' }}>
+                <div style={{ padding: '10px 13px', borderRadius: 12, background: t.role === 'user' ? 'hsl(var(--primary))' : 'hsl(var(--tint))', color: t.role === 'user' ? 'hsl(var(--card))' : 'hsl(var(--primary))', font: '400 12.5px/1.55 Noto Sans,sans-serif' }}>
                   {t.text}
                 </div>
               )}
@@ -131,7 +131,7 @@ export function ImageGenStudio({ alert, onBack, onPublish }: Props) {
                   <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'hsl(var(--primary) / 0.7)', animation: 'jivaDot 1s .0s infinite' }} />
                   <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'hsl(var(--primary) / 0.7)', animation: 'jivaDot 1s .15s infinite' }} />
                   <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'hsl(var(--primary) / 0.7)', animation: 'jivaDot 1s .3s infinite' }} />
-                  <span style={{ font: '500 11px/1 Inter,sans-serif', color: 'hsl(var(--primary) / 0.7)', marginLeft: 4 }}>Generating with {tool}…</span>
+                  <span style={{ font: '500 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary) / 0.7)', marginLeft: 4 }}>Generating with {tool}…</span>
                 </div>
               )}
               {t.images && (
@@ -156,7 +156,7 @@ export function ImageGenStudio({ alert, onBack, onPublish }: Props) {
           <span
             onClick={() => runGeneration(suggestedPrompt)}
             className={`${motion.pressable} ${motion.btnSecondary}`}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 10, padding: '8px 12px', borderRadius: 8, border: '1px dashed hsl(var(--primary) / 0.32)', background: 'hsl(var(--tint))', font: '500 11.5px/1.4 Inter,sans-serif', color: 'hsl(var(--primary))', cursor: 'pointer' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 10, padding: '8px 12px', borderRadius: 8, border: '1px dashed hsl(var(--primary) / 0.32)', background: 'hsl(var(--tint))', font: '500 11.5px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--primary))', cursor: 'pointer' }}
           >
             <SparkleIcon size={11} /> Use suggested prompt: “{suggestedPrompt}”
           </span>
@@ -171,7 +171,7 @@ export function ImageGenStudio({ alert, onBack, onPublish }: Props) {
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (input.trim()) runGeneration(input.trim()); } }}
             placeholder="Describe the image you want, or ask for a change…"
             className={motion.focusRing}
-            style={{ flex: 1, minHeight: 34, maxHeight: 90, padding: '9px 12px', border: '1px solid hsl(var(--border))', borderRadius: 10, font: '400 12.5px/1.4 Inter,sans-serif', color: 'hsl(var(--text-body))', outline: 'none', resize: 'vertical' as const }}
+            style={{ flex: 1, minHeight: 34, maxHeight: 90, padding: '9px 12px', border: '1px solid hsl(var(--border))', borderRadius: 10, font: '400 12.5px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', outline: 'none', resize: 'vertical' as const }}
           />
           <span
             onClick={() => input.trim() && runGeneration(input.trim())}
@@ -188,7 +188,7 @@ export function ImageGenStudio({ alert, onBack, onPublish }: Props) {
         <span
           onClick={() => selectedImage && onPublish()}
           className={selectedImage ? `${motion.pressable} ${motion.btnPrimary}` : motion.pressable}
-          style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '10px 16px', borderRadius: 7, background: selectedImage ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.14)', color: '#ffffff', font: '600 12px/1 Inter,sans-serif', cursor: selectedImage ? 'pointer' : 'default' }}
+          style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '10px 16px', borderRadius: 7, background: selectedImage ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.14)', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: selectedImage ? 'pointer' : 'default' }}
         >
           {selectedImage && <CheckIcon size={12} />}
           {selectedImage ? `Use ${selectedImage.label} & publish` : 'Select an image to continue'}
