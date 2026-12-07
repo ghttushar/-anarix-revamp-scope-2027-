@@ -8,6 +8,8 @@ import { useIntegrations } from "@/contexts/IntegrationsContext";
 import { toast } from "@/lib/toast";
 import { WORKSPACE_APPS, WorkspaceStack, type WorkspaceApp } from "./BrandLogos";
 
+import { AanWord } from "@/components/aan/AanWord";
+import { withAanWord } from "@/components/aan/AanWord";
 /** Connecting is a mock: it waits a moment and the workspace counts as connected. */
 const CONNECT_DELAY_MS = 700;
 
@@ -40,7 +42,7 @@ function WorkspaceRow({ app, connected, onConnect, onDisconnect }: {
             Connected
           </p>
         ) : (
-          <p className="mt-0.5 text-xs text-muted-foreground">{app.desc}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{withAanWord(app.desc)}</p>
         )}
       </div>
       {connected ? (
@@ -70,7 +72,7 @@ export function WorkspaceConnectFlow({ open, onOpenChange }: { open: boolean; on
             <div>
               <SheetTitle className="text-base">Connect a workspace</SheetTitle>
               <SheetDescription className="text-xs">
-                Bring Aan into the tools your team already chats in. You can connect more than one.
+                Bring <AanWord /> into the tools your team already chats in. You can connect more than one.
               </SheetDescription>
             </div>
           </div>

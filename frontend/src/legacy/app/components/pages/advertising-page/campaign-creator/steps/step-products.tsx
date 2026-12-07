@@ -245,8 +245,8 @@ function compactMoney(n: number): string {
 }
 
 /** One row of the Added Products table. Memoised, so a change to one row, or to the picker, does not redraw thousands of others. */
-const AddedRow = memo(function AddedRow({ product: p, group, checked, factor, onToggle, onOpenGroup }: {
-  product: CcProduct; group: ProductGroup | undefined; checked: boolean; factor: number;
+const AddedRow = memo(function AddedRow({ product: p, group, checked, factor, onToggle, onOpenGroup, plain }: {
+  product: CcProduct; group: ProductGroup | undefined; checked: boolean; factor: number; plain?: boolean;
   onToggle: (id: string) => void; onOpenGroup: (anchor: DOMRect, product: CcProduct) => void;
 }) {
   return (
@@ -257,7 +257,7 @@ const AddedRow = memo(function AddedRow({ product: p, group, checked, factor, on
       <td className="ccd-sticky" style={{ ...TD, ...STICKY_PRODUCT, overflow: 'hidden', background: 'hsl(var(--card))' }}>
         <ProductCell title={p.title} color={p.thumbnailColor} sku={p.sku} asin={p.asin} eligible={p.eligible} reason={p.ineligibleReason} indent={Boolean(p.parentTitle)} />
       </td>
-      <td style={TD}><GroupCell product={p} group={group} onOpen={onOpenGroup} /></td>
+      {!plain && <td style={TD}><GroupCell product={p} group={group} onOpen={onOpenGroup} /></td>}
       <Metrics inventory={p.inventory} sales={p.sales} adSpend={p.adSpend} adSales={p.adSales} acos={p.acos} seed={p.asin} factor={factor} />
     </tr>
   );
@@ -285,8 +285,14 @@ const PANEL_TABLE: React.CSSProperties = { border: `1px solid ${BORDER}`, border
 
 // ── Step ──────────────────────────────────────────────────────────────────────────────────────
 
-export default function StepProducts({ draft, products, selectedProducts, onChange }: {
+/**
+ * The product picker: All Products on the left, Added Products on the right.
+ * `plain` drops everything about groups (for adding product ads to an existing ad group from Campaign Manager):
+ * the left action becomes "Add selections" and there is no Group column, Groups menu or recommended groups.
+ */
+export default function StepProducts({ draft, products, selectedProducts, onChange, plain = false, tableHeight = 460 }: {
   draft: CcDraft; products: CcProduct[]; selectedProducts: CcProduct[]; onChange: (patch: Partial<CcDraft>) => void;
+  plain?: boolean; tableHeight?: number;
 }) {
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
@@ -451,7 +457,9 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
 
   return (
     <div>
-      <StepHeading title="Choose products to promote" aside={<DateRangeSelect value={range} onChange={setRange} />} />
+      {plain
+        ? <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}><DateRangeSelect value={range} onChange={setRange} /></div>
+        : <StepHeading title="Choose products to promote" aside={<DateRangeSelect value={range} onChange={setRange} />} />}
 
       <div className="ccd-product-stage">
       <div className="ccd-product-grid">
@@ -459,12 +467,16 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
         <Panel pad={14} className="ccd-product-panel">
           {/* Same two rows as Added Products: title with its list button, then search, Filter and the main action. */}
           <PanelHead title="All Products" count={listedCount}>
-            <ToolButton disabled={suggestions.length === 0} onClick={(e) => layerRef.current?.openRecommendations(e.currentTarget.getBoundingClientRect())} haspopup>
+            {!plain && <ToolButton disabled={suggestions.length === 0} onClick={(e) => layerRef.current?.openRecommendations(e.currentTarget.getBoundingClientRect())} haspopup>
               Recommended groups <span className="ccd-gcount ccd-num">{suggestions.length.toLocaleString()}</span>
-            </ToolButton>
+            </ToolButton>}
           </PanelHead>
           <Toolbar
-            action={(
+            action={plain ? (
+              <ToolButton primary disabled={staged.size === 0} onClick={addStaged}>
+                Add selections{staged.size > 0 ? ` (${staged.size})` : ''}
+              </ToolButton>
+            ) : (
               <ToolButton primary disabled={staged.size === 0} haspopup onClick={(e) => addStagedToGroup(e.currentTarget.getBoundingClientRect())}>
                 Add to a group{staged.size > 0 ? ` (${staged.size})` : ''}
               </ToolButton>
@@ -474,7 +486,7 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
             <FilterButton filters={filters} onChange={setFilters} />
           </Toolbar>
 
-          <div className="ccd-scroll" style={{ ...PANEL_TABLE, height: 460 }}>
+          <div className="ccd-scroll" style={{ ...PANEL_TABLE, height: tableHeight }}>
             <table style={{ width: '100%', minWidth: TABLE_MIN, tableLayout: 'fixed', borderCollapse: 'separate', borderSpacing: 0, font: `400 13px/1.4 ${FONT}` }}>
               <colgroup>{COLUMNS.map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
               <thead>
@@ -570,9 +582,9 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
         <Panel pad={14} className="ccd-product-panel ccd-product-panel--selected">
           <PanelHead title="Added Products" count={selectedProducts.length}>
             {/* Always there, so both cards keep the same rows; disabled until a group exists. */}
-            <ToolButton disabled={draft.productGroups.length === 0} onClick={(e) => layerRef.current?.openManager(e.currentTarget.getBoundingClientRect())} haspopup>
+            {!plain && <ToolButton disabled={draft.productGroups.length === 0} onClick={(e) => layerRef.current?.openManager(e.currentTarget.getBoundingClientRect())} haspopup>
               Groups <span className="ccd-gcount ccd-num">{draft.productGroups.length.toLocaleString()}</span>
-            </ToolButton>
+            </ToolButton>}
           </PanelHead>
           <Toolbar
             action={(
@@ -590,11 +602,11 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
               <button type="button" onClick={() => setGroupFilter(null)}>Show all</button>
             </div>
           )}
-          {draft.productGroups.length === 0 && <GroupHint products={selectedProducts.length} />}
+          {!plain && draft.productGroups.length === 0 && <GroupHint products={selectedProducts.length} />}
 
-          <div className="ccd-scroll" style={{ ...PANEL_TABLE, height: 460 }}>
-            <table style={{ width: '100%', minWidth: ADDED_MIN, tableLayout: 'fixed', borderCollapse: 'separate', borderSpacing: 0, font: `400 13px/1.4 ${FONT}` }}>
-              <colgroup>{ADDED_COLUMNS.map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
+          <div className="ccd-scroll" style={{ ...PANEL_TABLE, height: tableHeight }}>
+            <table style={{ width: '100%', minWidth: plain ? TABLE_MIN : ADDED_MIN, tableLayout: 'fixed', borderCollapse: 'separate', borderSpacing: 0, font: `400 13px/1.4 ${FONT}` }}>
+              <colgroup>{(plain ? COLUMNS : ADDED_COLUMNS).map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
               <thead>
                 <tr>
                   <th style={{ ...TH, ...CHECK_COL, ...STICKY_HEAD_CHECK }}>
@@ -604,7 +616,7 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
                     />
                   </th>
                   <th style={{ ...TH, ...STICKY_HEAD_PRODUCT }}>Product</th>
-                  <th style={TH}>Group</th>
+                  {!plain && <th style={TH}>Group</th>}
                   <th style={NUM_TH}>Inventory</th>
                   <th style={NUM_TH}>Sales</th>
                   <th style={NUM_TH}>Ad spend</th>
@@ -618,11 +630,11 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
               </thead>
               <tbody>
                 {shownAdded.map((p) => (
-                  <AddedRow key={p.id} product={p} group={groupByProduct.get(p.id)} checked={stagedRemove.has(p.id)} factor={factor} onToggle={toggleStagedRemove} onOpenGroup={openGroupPicker} />
+                  <AddedRow key={p.id} product={p} group={groupByProduct.get(p.id)} checked={stagedRemove.has(p.id)} factor={factor} onToggle={toggleStagedRemove} onOpenGroup={openGroupPicker} plain={plain} />
                 ))}
                 {shownAdded.length === 0 && (
                   <tr>
-                    <td colSpan={12} style={{ height: 380, textAlign: 'center', color: TEXT_MUTED }}>
+                    <td colSpan={plain ? 11 : 12} style={{ height: tableHeight - 80, textAlign: 'center', color: TEXT_MUTED }}>
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, font: `400 13px/1.4 ${FONT}` }}>
                         <span style={{ color: TEXT_FAINT, display: 'flex' }}><BoxIcon /></span>
                         {selectedProducts.length === 0 ? "There isn't any product added in the list." : 'No added products match these filters.'}
@@ -637,10 +649,10 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
       </div>
       </div>
 
-      <GroupLayer
+      {!plain && <GroupLayer
         ref={layerRef} draft={draft} onChange={onChange} viewingId={viewingGroup ? viewingGroup.id : null} onView={setGroupFilter}
         recommendations={suggestions} onApplyRecommendation={applyRecommendation}
-      />
+      />}
     </div>
   );
 }

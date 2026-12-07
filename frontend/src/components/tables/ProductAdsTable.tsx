@@ -12,7 +12,6 @@ import { mockProductAds, productAdsTotals } from "@/data/mockProductAds";
 import { mockCampaigns } from "@/data/mockCampaigns";
 import { Badge } from "@/components/ui/badge";
 import { X } from "lucide-react";
-import { AddProductAdsModal } from "@/components/advertising/AddProductAdsModal";
 import { TablePagination } from "./TablePagination";
 import { SortableTableHead, sortData, usePinning } from "./SortableTableHead";
 import { cn } from "@/lib/utils";
@@ -21,6 +20,8 @@ interface ProductAdsTableProps {
   searchQuery?: string;
   /** Rows kept in the page bar's multi-select search; empty = all rows. */
   pickedIds?: string[];
+  /** The toolbar's applied filters, as a row test (rows failing it are hidden). */
+  rowFilter?: (row: any) => boolean;
   showAddButton?: boolean;
   showDeltas?: boolean;
   onRowClick?: (productAd: typeof import("@/data/mockProductAds").mockProductAds[0]) => void;
@@ -29,8 +30,7 @@ interface ProductAdsTableProps {
 const PINNABLE = ["adGroupName", "campaignName", "impressions", "clicks", "ctr", "adUnits", "cvr", "cpc", "adSpend", "adSales", "roas", "acos"];
 const FIXED_OFFSET = 436;
 
-export function ProductAdsTable({ searchQuery = "", pickedIds, showAddButton = false, showDeltas = false, onRowClick }: ProductAdsTableProps) {
-  const [addModalOpen, setAddModalOpen] = useState(false);
+export function ProductAdsTable({ searchQuery = "", pickedIds, rowFilter, showAddButton = false, showDeltas = false, onRowClick }: ProductAdsTableProps) {
   const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -39,7 +39,7 @@ export function ProductAdsTable({ searchQuery = "", pickedIds, showAddButton = f
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(PINNABLE, FIXED_OFFSET);
 
-  const filteredAds = mockProductAds.filter((ad) => isPicked(pickedIds, ad.id) && (
+  const filteredAds = mockProductAds.filter((ad) => isPicked(pickedIds, ad.id) && (!rowFilter || rowFilter(ad)) && (
     ad.productName.toLowerCase().includes(searchQuery.toLowerCase()) ||
     ad.sku.toLowerCase().includes(searchQuery.toLowerCase()) ||
     ad.itemId.toLowerCase().includes(searchQuery.toLowerCase())
@@ -185,7 +185,6 @@ export function ProductAdsTable({ searchQuery = "", pickedIds, showAddButton = f
         </div>
         <TablePagination page={currentPage} pageSize={pageSize} totalItems={filteredAds.length} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />
       </div>
-      <AddProductAdsModal open={addModalOpen} onOpenChange={setAddModalOpen} />
     </>
   );
 }

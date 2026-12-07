@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { UploadDialog } from "@/components/advertising/UploadDialog";
 import { cn } from "@/lib/utils";
-import { Check as CheckIcon, Loader2 } from "lucide-react";
+import { Check as CheckIcon, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { GlideTooltipGroup } from "@/components/motion/GlideTooltip";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { EASE } from "@/lib/motion";
@@ -73,6 +73,8 @@ interface DataTableToolbarProps {
   view?: { value: string; onChange: (value: string) => void; items: SegmentItem<string>[] };
   /** Sits in the toolbar's top-left corner, before everything else (e.g. an EdgeRailTabs view switcher). */
   leading?: ReactNode;
+  /** Page-specific row tools (e.g. Custom bid), first in the tool dock; always shown, usually disabled until rows are ticked. */
+  tools?: ReactNode;
   /** The one labelled button (Create campaign, Add keyword…). */
   primaryAction?: TablePrimaryAction;
   /** The page puts its search somewhere else (the page bar), so the toolbar shows none. */
@@ -148,6 +150,7 @@ export function DataTableToolbar({
   filterFields = [],
   view,
   leading,
+  tools,
   primaryAction,
   selection,
   editActions,
@@ -173,29 +176,10 @@ export function DataTableToolbar({
   const [editConfirmOpen, setEditConfirmOpen] = useState(false);
   const [sortPopoverOpen, setSortPopoverOpen] = useState(false);
   const reduceMotion = useReducedMotion();
-  // The Filter tool's two faces: hovering it (with filters applied) peeks a small sub-menu of what's applied;
-  // clicking opens the full editor. Applied filters never sit on the table itself.
-  const [filterMode, setFilterMode] = useState<"peek" | "edit">("edit");
-  const peekTimer = useRef<number>();
-  const openPeek = () => {
-    window.clearTimeout(peekTimer.current);
-    if (activeFilters.length === 0 || (filterOpen && filterMode === "edit")) return;
-    peekTimer.current = window.setTimeout(() => {
-      setFilterMode("peek");
-      setFilterOpen(true);
-    }, 120);
-  };
-  const closePeek = () => {
-    window.clearTimeout(peekTimer.current);
-    if (filterMode !== "peek") return;
-    peekTimer.current = window.setTimeout(() => setFilterOpen(false), 180);
-  };
-  useEffect(() => () => window.clearTimeout(peekTimer.current), []);
+  // The Filter tool opens the editor on click; the applied-filters row under the toolbar lists what's applied.
 
   const handleOpenFilter = () => {
-    window.clearTimeout(peekTimer.current);
     setDraftFilters(activeFilters.length > 0 ? [...activeFilters] : [{ id: crypto.randomUUID(), field: filterFields[0] || "", operator: "is", value: "" }]);
-    setFilterMode("edit");
     setFilterOpen(true);
   };
   const removeApplied = (id: string) => {
@@ -422,6 +406,7 @@ export function DataTableToolbar({
           {(() => {
             // The same tools in view and edit mode; edit mode only adds the bulk actions on the left.
             const groups: ReactNode[][] = [
+              [tools && <span key="tools" className="contents">{tools}</span>],
               [
                 showViewToggle && onViewModeChange && (
                   <BarIconButton
@@ -482,7 +467,7 @@ export function DataTableToolbar({
                   </Popover>
                 ),
                 filterFields.length > 0 && (
-                  <Popover key="filter" open={filterOpen} onOpenChange={(o) => { setFilterOpen(o); if (!o) setFilterMode("edit"); }}>
+                  <Popover key="filter" open={filterOpen} onOpenChange={setFilterOpen}>
                     <PopoverTrigger asChild>
                       <BarIconButton
                         icon={Filter}
@@ -490,100 +475,49 @@ export function DataTableToolbar({
                         hint={activeFilters.length > 0 ? `${activeFilters.length} applied` : undefined}
                         active={activeFilters.length > 0}
                         badge={activeFilters.length}
-                        onClick={(e) => {
-                          // a click while peeking moves on to the editor instead of closing
-                          if (filterOpen && filterMode === "peek") e.preventDefault();
-                          handleOpenFilter();
-                        }}
-                        onPointerEnter={openPeek}
-                        onPointerLeave={closePeek}
+                        onClick={handleOpenFilter}
                       />
                     </PopoverTrigger>
-                    {filterMode === "peek" ? (
-                      <PopoverContent
-                        align="end"
-                        sideOffset={6}
-                        className="w-[280px] p-1"
-                        onOpenAutoFocus={(e) => e.preventDefault()}
-                        onPointerEnter={openPeek}
-                        onPointerLeave={closePeek}
-                      >
-                        <p className="flex items-baseline justify-between px-2 pb-1 pt-1.5 text-2xs font-medium uppercase tracking-wider text-faint">
-                          <span>{activeFilters.length} filter{activeFilters.length === 1 ? "" : "s"} applied</span>
-                          <button onClick={clearAllFilters} className="normal-case tracking-normal text-muted-foreground hover:text-foreground">
-                            Clear all
-                          </button>
-                        </p>
-                        <ul>
-                          {activeFilters.map((f) => (
-                            <li key={f.id} className="group/filter flex items-center gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-hover">
-                              <span className="min-w-0 flex-1 truncate">
-                                <span className="font-medium text-foreground">{f.field}</span>{" "}
-                                <span className="text-muted-foreground">{f.operator}</span>{" "}
-                                <span className="text-foreground">{f.value}</span>
-                              </span>
-                              <button
-                                onClick={() => removeApplied(f.id)}
-                                aria-label={`Remove filter ${f.field} ${f.operator} ${f.value}`}
-                                className="shrink-0 rounded p-0.5 text-muted-foreground opacity-60 hover:bg-control hover:text-foreground group-hover/filter:opacity-100"
-                              >
-                                <X className="h-3 w-3" />
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                        <div className="mt-1 border-t border-border pt-1">
-                          <button
-                            onClick={handleOpenFilter}
-                            className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs text-primary hover:bg-hover"
-                          >
-                            <Pencil className="h-3 w-3" />
-                            Edit filters
-                          </button>
-                        </div>
-                      </PopoverContent>
-                    ) : (
-                    <PopoverContent align="end" className="w-[520px] max-w-[92vw] p-3 space-y-2">
-                <p className="text-xs font-medium text-foreground">Filters</p>
-                <div className="space-y-1.5">
-                  {draftFilters.map((rule, idx) => (
-                    <div key={rule.id} className="flex items-center gap-1.5">
-                      <span className="text-2xs text-muted-foreground w-10 shrink-0">{idx === 0 ? "Where" : "And"}</span>
-                      <Select value={rule.field} onValueChange={(v) => updateFilterRule(rule.id, "field", v)}>
-                        <SelectTrigger className="h-7 w-[130px] text-2xs"><SelectValue placeholder="Field" /></SelectTrigger>
-                        <SelectContent>
-                          {filterFields.map((f) => (<SelectItem key={f} value={f} className="text-xs">{f}</SelectItem>))}
-                        </SelectContent>
-                      </Select>
-                      <Select value={rule.operator} onValueChange={(v) => updateFilterRule(rule.id, "operator", v)}>
-                        <SelectTrigger className="h-7 w-[160px] text-2xs"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          {OPERATORS.map((op) => (<SelectItem key={op} value={op} className="text-xs">{op}</SelectItem>))}
-                        </SelectContent>
-                      </Select>
-                      <Input
-                        value={rule.value}
-                        onChange={(e) => updateFilterRule(rule.id, "value", e.target.value)}
-                        placeholder="Value..."
-                        className="h-7 w-[110px] text-2xs"
-                      />
-                      <button onClick={() => removeFilterRule(rule.id)} className="p-1 hover:bg-hover rounded cursor-pointer" title="Remove filter">
-                        <Trash2 className="h-3 w-3 text-muted-foreground" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex items-center justify-between pt-1">
-                  <button onClick={addFilterRule} className="flex items-center gap-1 text-2xs text-primary hover:underline cursor-pointer">
-                    <Plus className="h-3 w-3" />Add Filter
-                  </button>
-                  <div className="flex items-center gap-1.5">
-                    <Button variant="text" size="sm" onClick={cancelFilters} className="h-7 text-xs px-3">Cancel</Button>
-                    <Button size="sm" onClick={applyFilters} className="h-7 text-xs px-3">Apply</Button>
-                  </div>
-                </div>
+                    {/* Compact editor: one tight line per rule, Add + Cancel/Apply in a slim footer. */}
+                    <PopoverContent align="end" className="w-auto max-w-[92vw] p-0">
+                      <div className="space-y-1 p-1.5">
+                        {draftFilters.map((rule, idx) => (
+                          <div key={rule.id} className="flex items-center gap-1">
+                            <span className="w-9 shrink-0 pl-1 text-2xs text-muted-foreground">{idx === 0 ? "Where" : "And"}</span>
+                            <Select value={rule.field} onValueChange={(v) => updateFilterRule(rule.id, "field", v)}>
+                              <SelectTrigger className="h-6 w-[112px] px-2 text-2xs"><SelectValue placeholder="Field" /></SelectTrigger>
+                              <SelectContent>
+                                {filterFields.map((f) => (<SelectItem key={f} value={f} className="text-xs">{f}</SelectItem>))}
+                              </SelectContent>
+                            </Select>
+                            <Select value={rule.operator} onValueChange={(v) => updateFilterRule(rule.id, "operator", v)}>
+                              <SelectTrigger className="h-6 w-[96px] px-2 text-2xs"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                {OPERATORS.map((op) => (<SelectItem key={op} value={op} className="text-xs">{op}</SelectItem>))}
+                              </SelectContent>
+                            </Select>
+                            <Input
+                              value={rule.value}
+                              onChange={(e) => updateFilterRule(rule.id, "value", e.target.value)}
+                              onKeyDown={(e) => { if (e.key === "Enter") applyFilters(); }}
+                              placeholder="Value"
+                              className="h-6 w-[96px] px-2 text-2xs"
+                            />
+                            <button onClick={() => removeFilterRule(rule.id)} className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-foreground" title="Remove rule" aria-label="Remove rule">
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="flex items-center gap-1 border-t border-border px-1.5 py-1">
+                        <button onClick={addFilterRule} className="flex h-6 items-center gap-1 rounded px-1.5 text-2xs font-medium text-primary hover:bg-hover">
+                          <Plus className="h-3 w-3" />Add rule
+                        </button>
+                        <span className="flex-1" />
+                        <Button variant="text" size="xs" onClick={cancelFilters}>Cancel</Button>
+                        <Button size="xs" onClick={applyFilters}>Apply</Button>
+                      </div>
               </PopoverContent>
-                    )}
                   </Popover>
                 ),
                 columns.length > 0 && onColumnToggle && (
@@ -684,7 +618,70 @@ export function DataTableToolbar({
         </div>
       </div>
 
-      {/* Applied filters live in the Filter tool: its badge counts them and hovering it lists them (no row on the table). */}
+      {/* The applied-filters row: the toolbar's second line, shown only while a search or filter narrows the table.
+          [⏷ Filtered by +] [search chip] [Field op value ×]…   ·····   [n rows?] [Clear all] */}
+      <AnimatePresence initial={false}>
+        {(activeFilters.length > 0 || (!hideSearch && !!searchValue.trim())) && (
+          <motion.div
+            key="applied"
+            data-tb-applied
+            initial={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            animate={reduceMotion ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+            exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: EASE }}
+            className="overflow-hidden"
+          >
+            <div className="flex items-start gap-2 border-t border-border/70 py-1.5">
+              <span className="flex h-6 shrink-0 items-center gap-1 text-2xs font-medium uppercase tracking-wider text-faint">
+                <Filter className="h-3 w-3" />
+                Filtered by
+              </span>
+              {filterFields.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleOpenFilter}
+                  aria-label="Add filter"
+                  title="Add filter"
+                  className="-ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded text-primary transition-colors hover:bg-primary/10"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              )}
+              <ThinScrollRow>
+                {!hideSearch && !!searchValue.trim() && (
+                  <AppliedChip
+                    field="Search"
+                    operator="contains"
+                    value={`“${searchValue.trim()}”`}
+                    onRemove={() => onSearchChange("")}
+                  />
+                )}
+                {activeFilters.map((f) => (
+                  <AppliedChip
+                    key={f.id}
+                    field={f.field}
+                    operator={f.operator}
+                    value={f.value}
+                    onEdit={filterFields.length > 0 ? handleOpenFilter : undefined}
+                    onRemove={() => removeApplied(f.id)}
+                  />
+                ))}
+              </ThinScrollRow>
+              <Button
+                variant="text"
+                size="xs"
+                className="h-6 shrink-0"
+                onClick={() => {
+                  if (activeFilters.length > 0) clearAllFilters();
+                  if (searchValue && !hideSearch) onSearchChange("");
+                }}
+              >
+                Clear all
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Upload Dialog */}
       <UploadDialog
@@ -769,6 +766,102 @@ function ToolbarSearch({ value, onChange, hint }: { value: string; onChange: (v:
         >
           <X className="h-3 w-3" />
         </button>
+      )}
+    </div>
+  );
+}
+
+/** One applied filter in the toolbar's applied-filters row: "Field op value ×". Clicking the chip opens the editor. */
+function AppliedChip({ field, operator, value, onEdit, onRemove }: {
+  field: string;
+  operator: string;
+  value: string;
+  onEdit?: () => void;
+  onRemove: () => void;
+}) {
+  return (
+    <span className="group/chip flex h-6 max-w-[280px] shrink-0 items-center rounded-md border border-primary/25 bg-primary/[0.06] text-2xs animate-in fade-in-0 zoom-in-95 duration-150">
+      <button
+        type="button"
+        onClick={onEdit}
+        disabled={!onEdit}
+        title={`${field} ${operator} ${value}`}
+        className="flex min-w-0 items-center gap-1 truncate rounded-l-md py-0.5 pl-2 pr-1 enabled:hover:bg-primary/[0.08] disabled:cursor-default"
+      >
+        <span className="font-medium text-foreground">{field}</span>
+        <span className="text-muted-foreground">{operator}</span>
+        <span className="truncate font-medium text-primary">{value}</span>
+      </button>
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={`Remove filter ${field} ${operator} ${value}`}
+        className="mr-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground"
+      >
+        <X className="h-3 w-3" />
+      </button>
+    </span>
+  );
+}
+
+/** A row of chips that scrolls sideways. When it overflows, a 2px track sits under the chips (with a gap) between ‹ ›
+ *  buttons that scroll it; the native bar is hidden. The chips stay on the first line, level with the label and
+ *  Clear all. Edges fade where there's more. */
+function ThinScrollRow({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [bar, setBar] = useState({ left: 0, width: 100, start: true, end: true });
+  const measure = () => {
+    const el = ref.current;
+    if (!el) return;
+    const { scrollLeft, scrollWidth, clientWidth } = el;
+    const next = {
+      left: scrollWidth > 0 ? (scrollLeft / scrollWidth) * 100 : 0,
+      width: scrollWidth > 0 ? Math.min(100, (clientWidth / scrollWidth) * 100) : 100,
+      start: scrollLeft <= 1,
+      end: scrollLeft + clientWidth >= scrollWidth - 1,
+    };
+    // only update when something moved, so measuring after each render can't loop
+    setBar((b) => (b.left === next.left && b.width === next.width && b.start === next.start && b.end === next.end ? b : next));
+  };
+  useEffect(() => {
+    measure();
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    Array.from(el.children).forEach((c) => ro.observe(c));
+    return () => ro.disconnect();
+  });
+  const by = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * Math.max(160, ref.current.clientWidth * 0.6), behavior: "smooth" });
+  const overflow = bar.width < 99.5;
+  const fade = `linear-gradient(to right, ${bar.start ? "black" : "transparent"}, black 16px, black calc(100% - 16px), ${bar.end ? "black" : "transparent"})`;
+  const arrow = "flex h-4 w-4 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-30";
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <div
+        ref={ref}
+        onScroll={measure}
+        onWheel={(e) => {
+          // a vertical wheel scrolls the row sideways
+          if (ref.current && Math.abs(e.deltaY) > Math.abs(e.deltaX)) ref.current.scrollLeft += e.deltaY;
+        }}
+        className="no-scrollbar flex h-6 min-w-0 items-center gap-1.5 overflow-x-auto"
+        style={{ maskImage: fade, WebkitMaskImage: fade }}
+      >
+        {children}
+      </div>
+      {overflow && (
+        <div data-scrollbar className="flex items-center gap-1">
+          <button type="button" aria-label="Scroll filters left" disabled={bar.start} onClick={() => by(-1)} className={arrow}>
+            <ChevronLeft className="h-3 w-3" />
+          </button>
+          <div aria-hidden className="relative h-0.5 flex-1 rounded-full bg-border/60">
+            <div className="absolute inset-y-0 rounded-full bg-muted-foreground/50 transition-[left] duration-75" style={{ left: `${bar.left}%`, width: `${bar.width}%` }} />
+          </div>
+          <button type="button" aria-label="Scroll filters right" disabled={bar.end} onClick={() => by(1)} className={arrow}>
+            <ChevronRight className="h-3 w-3" />
+          </button>
+        </div>
       )}
     </div>
   );

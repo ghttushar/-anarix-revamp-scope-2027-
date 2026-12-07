@@ -140,7 +140,8 @@ export function DateRangePanel({
           numberOfMonths={1}
           className="pointer-events-auto"
         />
-        <div className="flex items-center gap-2 border-t border-border px-2.5 py-2">
+        {/* Pinned to the bottom: the preset rail is often taller than the month. */}
+        <div className="mt-auto flex items-center gap-2 border-t border-border px-2.5 py-2">
           <span className={cn("min-w-0 flex-1 truncate text-xs tabular-nums", tooLong ? "text-destructive" : "text-muted-foreground")} aria-live="polite">
             {!complete ? "Pick a start date" : tooLong ? `${span} days · up to ${maxDays}` : formatRange(complete)}
           </span>

@@ -12,6 +12,7 @@ import { useAanPresence } from "./AanPresenceContext";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
+import { AanWord } from "@/components/aan/AanWord";
 const isReportRequest = (message: string): boolean => {
   const lower = message.toLowerCase();
   return lower.includes("report") || lower.includes("generate report") || lower.includes("create report") || lower.includes("performance report") || lower.includes("last 7 days") || lower.includes("weekly report") || lower.includes("data visualization");
@@ -338,8 +339,8 @@ export function AanInput({ compact = false }: { compact?: boolean } = {}) {
   const currentModel = AI_MODELS.find(m => m.id === selectedModel) || AI_MODELS[0];
 
   return (
-    <div className="shrink-0 bg-surface">
-      <div className={compact ? "px-3 pb-3 pt-2" : "px-4 pb-4 pt-3"}>
+    <div className={cn("shrink-0", compact ? "bg-surface" : "bg-transparent")}>
+      <div className={compact ? "px-3 pb-3 pt-2" : "pb-4 pt-3 px-[max(1rem,calc((100%-48rem)/2))]"}>
         <div className="relative">
           {/* Aan presence slot - sits above the input, left-aligned. Reserves height even when no suggestion is active. */}
           <div className="flex items-center gap-3 pl-3 mb-2 h-[52px]">
@@ -429,7 +430,7 @@ export function AanInput({ compact = false }: { compact?: boolean } = {}) {
                   <Square className="h-3.5 w-3.5" />
                 </Button>
               ) : (
-                <Button size="icon" onClick={() => handleSend()} disabled={!input.trim()} className="h-8 w-8 rounded-lg bg-gradient-to-r from-primary to-accent hover:opacity-90 disabled:opacity-30">
+                <Button size="icon" onClick={() => handleSend()} disabled={!input.trim()} className="h-8 w-8 rounded-md disabled:opacity-30">
                   <Send className="h-3.5 w-3.5" />
                 </Button>
               )}
@@ -474,7 +475,7 @@ export function AanInput({ compact = false }: { compact?: boolean } = {}) {
             </PopoverContent>
           </Popover>
           <p className="whitespace-nowrap text-2xs text-muted-foreground font-thin mx-0">
-            Aan can make mistakes.
+            <AanWord /> can make mistakes.
           </p>
         </div>
       </div>

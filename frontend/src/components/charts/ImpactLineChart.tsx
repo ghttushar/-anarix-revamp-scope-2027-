@@ -17,7 +17,7 @@ import {
 } from "@/lib/utils/impactSeries";
 import { IMPACT_METRIC_OPTIONS } from "@/components/advertising/ImpactMetricMultiSelect";
 import { useCurrency } from "@/contexts/CurrencyContext";
-import { ChartLegend } from "@/components/charts/ChartCard";
+import { ChartLegend, useHiddenSeries } from "@/components/charts/ChartCard";
 import { AXIS, CURSOR_LINE, GRID, VALUE_AXIS, compactNumber } from "@/components/charts/theme";
 
 interface Props {
@@ -30,8 +30,11 @@ interface Props {
 
 const isRatio = (m: ImpactMetricKey) => m === "ctr" || m === "roas" || m === "acos";
 
-export function ImpactLineChart({ items, previous, impact, metrics, height = 280 }: Props) {
+export function ImpactLineChart({ items, previous, impact, metrics: allMetrics, height = 280 }: Props) {
   const { formatCurrency } = useCurrency();
+  // metrics switched off in the legend leave the plot
+  const hidden = useHiddenSeries();
+  const metrics = allMetrics.filter((m) => !hidden.includes(m));
   const data = buildImpactSeries(items, previous, impact, metrics);
 
   const fmt = (metric: ImpactMetricKey, value: number) => {

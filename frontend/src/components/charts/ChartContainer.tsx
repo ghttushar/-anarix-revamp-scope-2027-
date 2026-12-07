@@ -76,7 +76,7 @@ export function ChartContainer({
 
   const legend = (metrics ?? [])
     .filter((m) => legendAll || m.active)
-    .map((m) => ({ key: m.key, label: m.label, color: m.color, active: m.active }));
+    .map((m) => ({ key: m.key, label: m.label, color: m.color, active: legendAll ? m.active : undefined }));
 
   return (
     <ChartCard
@@ -87,7 +87,7 @@ export function ChartContainer({
       onChartTypeChange={(t) => onChartTypeChange(t as ChartType)}
       chartTypes={availableChartTypes.filter((t) => t !== "pie") as ChartKind[]}
       legend={legend}
-      onLegendToggle={onMetricToggle}
+      onLegendToggle={legendAll ? onMetricToggle : undefined}
       height={height}
       className={className}
     >

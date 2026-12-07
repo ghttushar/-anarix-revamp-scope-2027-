@@ -32,6 +32,8 @@ interface CampaignTableProps {
   searchQuery?: string;
   /** Rows kept in the page bar's multi-select search; empty = all rows. */
   pickedIds?: string[];
+  /** The toolbar's applied filters, as a row test (rows failing it are hidden). */
+  rowFilter?: (row: any) => boolean;
   viewMode?: "view" | "edit";
   onRowClick?: (id: string) => void;
   hiddenColumns?: Set<string>;
@@ -60,7 +62,7 @@ export function CampaignTable({
   onActiveToggle,
   onCampaignUpdate,
   showTotalBudget = true,
-  searchQuery = "", pickedIds,
+  searchQuery = "", pickedIds, rowFilter,
   viewMode = "view",
   onRowClick,
   hiddenColumns,
@@ -71,7 +73,7 @@ export function CampaignTable({
 }: CampaignTableProps) {
   const { formatCurrency } = useCurrency();
   const show = (col: string) => !hiddenColumns?.has(col);
-  const filteredCampaigns = campaigns.filter((c) => isPicked(pickedIds, c.id) && (
+  const filteredCampaigns = campaigns.filter((c) => isPicked(pickedIds, c.id) && (!rowFilter || rowFilter(c)) && (
     c.name.toLowerCase().includes(searchQuery.toLowerCase())
   ));
   const [sortField, setSortField] = useState<string | null>(null);

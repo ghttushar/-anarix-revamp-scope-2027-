@@ -65,6 +65,7 @@ export default function ImpactCampaignDetail() {
           subtitle="Ad groups in this campaign — before and after, side by side"
         />
         <AppTaskbar
+          showAdType
           breadcrumbs={[{ label: "Impact Analysis", href: "/advertising/impact" }, { label: campaign?.name ?? "Campaign" }]}
           showRunButton
           onRun={() => mockRequest()}

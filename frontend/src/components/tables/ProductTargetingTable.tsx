@@ -18,6 +18,8 @@ interface ProductTargetingTableProps {
   searchQuery?: string;
   /** Rows kept in the page bar's multi-select search; empty = all rows. */
   pickedIds?: string[];
+  /** The toolbar's applied filters, as a row test (rows failing it are hidden). */
+  rowFilter?: (row: any) => boolean;
   showDeltas?: boolean;
 }
 
@@ -29,14 +31,14 @@ const targetTypeColors: Record<string, string> = {
 const PINNABLE = ["targetType", "adGroupName", "campaignName", "minBid", "maxBid", "targetBid", "impressions", "clicks", "ctr", "adUnits", "cvr", "cpc", "adSpend", "adSales", "roas", "acos"];
 const FIXED_OFFSET = 316;
 
-export function ProductTargetingTable({ searchQuery = "", pickedIds, showDeltas = false }: ProductTargetingTableProps) {
+export function ProductTargetingTable({ searchQuery = "", pickedIds, rowFilter, showDeltas = false }: ProductTargetingTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [sortField, setSortField] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(PINNABLE, FIXED_OFFSET);
 
-  const filteredTargets = mockProductTargets.filter((pt) => isPicked(pickedIds, pt.id) && (
+  const filteredTargets = mockProductTargets.filter((pt) => isPicked(pickedIds, pt.id) && (!rowFilter || rowFilter(pt)) && (
     pt.targetLabel.toLowerCase().includes(searchQuery.toLowerCase()) ||
     pt.targetValue.toLowerCase().includes(searchQuery.toLowerCase()) ||
     pt.adGroupName.toLowerCase().includes(searchQuery.toLowerCase()) ||

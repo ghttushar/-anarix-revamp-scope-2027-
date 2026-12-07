@@ -22,6 +22,7 @@ import { BackButton } from "@/components/kit/BackButton";
 import { AskAanButton } from "@/components/aan/AskAanButton";
 import { useAan, useAanResponder } from "@/components/aan/AanContext";
 
+import { AanWord } from "@/components/aan/AanWord";
 const NO_FLASH: Record<BlockKey, number> = { when: 0, scope: 0, if: 0, then: 0, guard: 0 };
 
 /** The dotted canvas behind the flow: an inline SVG pattern (no gradients). */
@@ -198,7 +199,7 @@ export default function RuleCanvas() {
                 <div className="mx-auto mb-6 max-w-3xl text-center">
                   <p className="text-2xs font-semibold uppercase tracking-wider text-faint">The rule</p>
                   <p className={cn("mt-1 text-sm", ready ? "text-foreground" : "text-muted-foreground")}>
-                    {empty ? "Describe your rule to Aan in the side panel, or click a block to start by hand." : oneLiner(draft)}
+                    {empty ? <>Describe your rule to <AanWord /> in the side panel, or click a block to start by hand.</> : oneLiner(draft)}
                   </p>
                 </div>
 

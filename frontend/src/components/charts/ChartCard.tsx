@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { Children, cloneElement, createContext, isValidElement, useContext, useState, type ReactNode } from "react";
 import {
   AnxChartArea as AreaChart, AnxChartBar as BarChart3, AnxInfo as Info, AnxChartLine as LineChart, AnxExpand as Maximize2,
   AnxChartScatter as ScatterChart,
@@ -97,24 +97,63 @@ export interface LegendItem {
   active?: boolean;
 }
 
-/** The legend: always under the plot, centred. Click a series to hide or show it when onToggle is given. */
+/** Which series the legend has switched off in the nearest ChartCard, and how to switch one. */
+const SeriesVisibility = createContext<{ hidden: string[]; toggle: (key: string) => void } | null>(null);
+
+/** The series keys switched off in this chart's legend (empty outside a ChartCard). For charts drawn inside their own
+ *  component, which the card can't prune for them. */
+export function useHiddenSeries(): string[] {
+  return useContext(SeriesVisibility)?.hidden ?? [];
+}
+
+/** Whether a series' dataKey belongs to a hidden legend key: "gmv", "gmv_previous", "gmv_impact", "brands.gmv". */
+function isHiddenKey(dataKey: unknown, hidden: string[]) {
+  if (typeof dataKey !== "string") return false;
+  return hidden.some((k) => dataKey === k || dataKey.startsWith(`${k}_`) || dataKey.endsWith(`.${k}`));
+}
+
+/** Drops the Line / Bar / Area elements of hidden series from a chart's element tree, so the axes rescale to what's left. */
+export function pruneHiddenSeries(node: ReactNode, hidden: string[]): ReactNode {
+  if (!hidden.length) return node;
+  return Children.map(node, (child) => {
+    if (!isValidElement(child)) return child;
+    const props = child.props as { dataKey?: unknown; children?: ReactNode };
+    if (isHiddenKey(props.dataKey, hidden) && props.children === undefined) return null;
+    if (props.children === undefined || typeof props.children === "function") return child;
+    return cloneElement(child, undefined, pruneHiddenSeries(props.children, hidden));
+  });
+}
+
+/**
+ * The legend: always under the plot, centred. Each series is a radio-style switch: a filled ring while it's drawn, an
+ * empty ring once switched off (its data leaves the plot). Without onToggle it switches the series in its ChartCard.
+ */
 export function ChartLegend({ items, onToggle, className }: { items: LegendItem[]; onToggle?: (key: string) => void; className?: string }) {
+  const vis = useContext(SeriesVisibility);
   if (!items.length) return null;
+  const toggle = onToggle ?? vis?.toggle;
   return (
     <div className={cn("flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-3", className)} data-chart-legend>
       {items.map((it) => {
-        const Comp = onToggle ? "button" : "span";
+        const on = it.active ?? !(vis?.hidden.includes(it.key) ?? false);
+        const Comp = toggle ? "button" : "span";
         return (
           <Comp
             key={it.key}
-            {...(onToggle ? { type: "button" as const, onClick: () => onToggle(it.key), "aria-pressed": it.active !== false } : {})}
+            {...(toggle ? { type: "button" as const, role: "switch", "aria-checked": on, onClick: () => toggle(it.key), title: on ? `Hide ${it.label}` : `Show ${it.label}` } : {})}
             className={cn(
-              "inline-flex items-center gap-1.5 text-2xs text-muted-foreground transition-opacity",
-              onToggle && "hover:text-foreground",
-              it.active === false && "opacity-40",
+              "inline-flex items-center gap-1.5 rounded px-1 py-0.5 text-2xs transition-colors",
+              on ? "text-foreground/80" : "text-muted-foreground/70",
+              toggle && "hover:bg-hover hover:text-foreground",
             )}
           >
-            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: it.color }} />
+            <span
+              aria-hidden
+              className="flex h-3 w-3 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors"
+              style={{ borderColor: on ? it.color : "hsl(var(--muted-foreground) / 0.45)" }}
+            >
+              <span className={cn("h-1.5 w-1.5 rounded-full transition-transform duration-150", on ? "scale-100" : "scale-0")} style={{ background: it.color }} />
+            </span>
             {it.label}
           </Comp>
         );
@@ -132,7 +171,7 @@ interface ChartCardProps extends Omit<ChartBarProps, "onExpand"> {
   /** Anything else under the plot (a gradient scale). Replaces `legend` when both are given. */
   footer?: ReactNode;
   /** Renders the plot. `height` is the px height to draw at ("100%" when the plot fills). */
-  children: (size: { height: number | "100%"; expanded: boolean }) => ReactNode;
+  children: (size: { height: number | "100%"; expanded: boolean; hidden: string[] }) => ReactNode;
   bodyClassName?: string;
 }
 
@@ -140,13 +179,18 @@ interface ChartCardProps extends Omit<ChartBarProps, "onExpand"> {
 export function ChartCard({ height = "md", legend, onLegendToggle, footer, children, className, bodyClassName, ...bar }: ChartCardProps) {
   const [expanded, setExpanded] = useState(false);
   const px = typeof height === "number" ? height : height === "fill" || height === "auto" ? null : CHART_HEIGHT[height];
+  // Series switched off in the legend (unless the page drives the legend itself with onLegendToggle).
+  const [hidden, setHidden] = useState<string[]>([]);
+  const toggle = (k: string) => setHidden((h) => (h.includes(k) ? h.filter((x) => x !== k) : [...h, k]));
   const under = footer ?? (legend ? <ChartLegend items={legend} onToggle={onLegendToggle} /> : null);
+  const plot = (size: { height: number | "100%"; expanded: boolean }) => pruneHiddenSeries(children({ ...size, hidden }), hidden);
 
   return (
+    <SeriesVisibility.Provider value={{ hidden, toggle }}>
     <div className={cn("flex min-w-0 flex-col rounded-lg border border-border bg-card p-4", className)} data-chart-card>
       <ChartBar {...bar} onExpand={() => setExpanded(true)} />
       <div className={cn("mt-3 min-w-0", height === "fill" && "min-h-[240px] flex-1", bodyClassName)} style={px ? { height: px } : undefined}>
-        {children({ height: px ?? "100%", expanded: false })}
+        {plot({ height: px ?? "100%", expanded: false })}
       </div>
       {under}
 
@@ -155,10 +199,11 @@ export function ChartCard({ height = "md", legend, onLegendToggle, footer, child
           <DialogTitle className="sr-only">{bar.title}</DialogTitle>
           <DialogDescription className="sr-only">Expanded chart</DialogDescription>
           <ChartBar {...bar} className="pr-8" />
-          <div className="min-h-0 flex-1">{expanded && children({ height: "100%", expanded: true })}</div>
+          <div className="min-h-0 flex-1">{expanded && plot({ height: "100%", expanded: true })}</div>
           {under}
         </DialogContent>
       </Dialog>
     </div>
+    </SeriesVisibility.Provider>
   );
 }

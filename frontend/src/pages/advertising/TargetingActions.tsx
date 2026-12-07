@@ -6,6 +6,7 @@ import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { AddKeywordTargetModal } from "@/components/advertising/AddKeywordTargetModal";
+import { AddProductsDialog } from "@/components/advertising/AddProductsDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -35,11 +36,12 @@ import { mockRequest } from "@/lib/mockApi";
 import { MultiSearchPicker } from "@/components/bars";
 import { isPicked } from "@/lib/adPickerItems";
 
-type AmazonTab = "product-action" | "keyword-negation" | "product-negation" | "history" | "archive";
+type AmazonTab = "product-action" | "keyword-action" | "keyword-negation" | "product-negation" | "history" | "archive";
 type WalmartTab = "keyword-action" | "history" | "archive";
 
 const AMAZON_TABS = [
   { value: "product-action", label: "Product Action" },
+  { value: "keyword-action", label: "Keyword Action" },
   { value: "keyword-negation", label: "Keyword Negation" },
   { value: "product-negation", label: "Product Negation" },
   { value: "history", label: "History" },
@@ -93,6 +95,11 @@ export default function TargetingActions() {
   const [bidAction, setBidAction] = useState("increase_pct");
   const [bidValue, setBidValue] = useState("");
   const [addKeywordsOpen, setAddKeywordsOpen] = useState(false);
+  const [addProductsOpen, setAddProductsOpen] = useState(false);
+  const productTab = activeTab === "product-action";
+  // The main button per tab: product actions add products, negation tabs negate, History and Archive have none.
+  const negateNoun = activeTab === "keyword-negation" ? "keyword" : activeTab === "product-negation" ? "product" : null;
+  const showPrimary = activeTab !== "history" && activeTab !== "archive";
   const [activeFilters, setActiveFilters] = useState<{ id: string; field: string; operator: string; value: string }[]>([]);
   const [showDeltas, setShowDeltas] = useState(false);
   const [sortField, setSortField] = useState<string | null>(null);
@@ -157,6 +164,11 @@ export default function TargetingActions() {
     } finally {
       setApplyingBid(false);
     }
+  };
+  const handleNegate = () => {
+    const n = selectedRowIds.size;
+    toast.success(`Negated ${n} ${negateNoun}${n === 1 ? "" : "s"}`, { description: "They are added as negatives to the source ad groups." });
+    setSelectedRowIds(new Set());
   };
   const handleAddKeywords = (keywords: any[], _campaignId: string, _adGroupId: string) => {
     toast.success(`Added ${keywords.length} keyword(s) to target campaign`);
@@ -265,38 +277,39 @@ export default function TargetingActions() {
           sortField={sortField}
           sortDirection={sortDirection}
           onSortChange={(f, d) => { setSortField(f); setSortDirection(d); }}
+          tools={
+          <Popover>
+            <PopoverTrigger asChild>
+              <BarIconButton icon={DollarSign} label="Custom bid" disabled={!hasSelection} hint={hasSelection ? undefined : "Select rows to change their bids"} />
+            </PopoverTrigger>
+            <PopoverContent className="w-72" align="start">
+            <div className="space-y-3">
+              <p className="text-sm font-medium">Adjust Bids</p>
+              <Select value={bidAction} onValueChange={setBidAction}>
+                <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="increase_pct">Increase By %</SelectItem>
+                  <SelectItem value="decrease_pct">Decrease By %</SelectItem>
+                  <SelectItem value="set_to">Set To</SelectItem>
+                </SelectContent>
+              </Select>
+              <Field label={bidAction === "set_to" ? "New bid" : "Change by"} hint={bidAction === "set_to" ? "In dollars, e.g. 0.75" : "Percent, e.g. 10"}>
+                <Input type="number" placeholder={bidAction === "set_to" ? "0.75" : "10"} value={bidValue} onChange={(e) => setBidValue(e.target.value)} className="h-8 text-xs" step={bidAction === "set_to" ? 0.01 : 1} />
+              </Field>
+              <p className="prose-ui text-xs text-muted-foreground">Changes the bid on {selectedRowIds.size} selected target{selectedRowIds.size === 1 ? "" : "s"}. Spend follows the new bids from the next auction.</p>
+              <DisabledReason id="bid-why" reason={!bidValue ? (bidAction === "set_to" ? "Enter the new bid to apply" : "Enter a percentage to apply") : null} />
+              <Button size="sm" className="w-full" onClick={handleApplyBid} disabled={!bidValue} loading={applyingBid} aria-describedby={!bidValue ? "bid-why" : undefined}>Apply new bids</Button>
+            </div>
+          </PopoverContent>
+          </Popover>
+          }
           selection={{
             count: selectedRowIds.size,
             onClear: () => setSelectedRowIds(new Set()),
             actions: (
               <>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <BarIconButton icon={DollarSign} label="Custom bid" />
-                  </PopoverTrigger>
-                  <PopoverContent className="w-72" align="start">
-                  <div className="space-y-3">
-                    <p className="text-sm font-medium">Adjust Bids</p>
-                    <Select value={bidAction} onValueChange={setBidAction}>
-                      <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="increase_pct">Increase By %</SelectItem>
-                        <SelectItem value="decrease_pct">Decrease By %</SelectItem>
-                        <SelectItem value="set_to">Set To</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <Field label={bidAction === "set_to" ? "New bid" : "Change by"} hint={bidAction === "set_to" ? "In dollars, e.g. 0.75" : "Percent, e.g. 10"}>
-                      <Input type="number" placeholder={bidAction === "set_to" ? "0.75" : "10"} value={bidValue} onChange={(e) => setBidValue(e.target.value)} className="h-8 text-xs" step={bidAction === "set_to" ? 0.01 : 1} />
-                    </Field>
-                    <p className="prose-ui text-xs text-muted-foreground">Changes the bid on {selectedRowIds.size} selected target{selectedRowIds.size === 1 ? "" : "s"}. Spend follows the new bids from the next auction.</p>
-                    <DisabledReason id="bid-why" reason={!bidValue ? (bidAction === "set_to" ? "Enter the new bid to apply" : "Enter a percentage to apply") : null} />
-                    <Button size="sm" className="w-full" onClick={handleApplyBid} disabled={!bidValue} loading={applyingBid} aria-describedby={!bidValue ? "bid-why" : undefined}>Apply new bids</Button>
-                  </div>
-                </PopoverContent>
-                </Popover>
                 {activeTab !== "archive" && (
                   <>
-                    <span className="mx-1.5 h-4 w-px bg-border" aria-hidden />
                     <HoldButton onConfirm={archiveSelected} aria-label="Hold to archive the selected rows">
                       <Archive /> Archive
                     </HoldButton>
@@ -305,13 +318,13 @@ export default function TargetingActions() {
               </>
             ),
           }}
-          primaryAction={{
-            label: hasSelection ? `Add keyword (${selectedRowIds.size})` : "Add keyword",
+          primaryAction={showPrimary ? {
+            label: `${negateNoun ? `Negate ${negateNoun}` : productTab ? "Add products" : "Add keyword"}${hasSelection ? ` (${selectedRowIds.size})` : ""}`,
             write: true,
             disabled: !hasSelection,
-            hint: hasSelection ? undefined : "Select a search term to add it as a keyword",
-            onClick: () => setAddKeywordsOpen(true),
-          }}
+            hint: hasSelection ? undefined : negateNoun ? `Select a search term to negate it as a ${negateNoun}` : productTab ? "Select a search term to add products for it" : "Select a search term to add it as a keyword",
+            onClick: () => (negateNoun ? handleNegate() : productTab ? setAddProductsOpen(true) : setAddKeywordsOpen(true)),
+          } : undefined}
         />
 
         <div data-table-frame data-table-fill className="flex min-h-[360px] flex-1 flex-col rounded-lg border border-border bg-card">
@@ -433,6 +446,7 @@ export default function TargetingActions() {
         </div>
       </div>
 
+      <AddProductsDialog open={addProductsOpen} onOpenChange={setAddProductsOpen} />
       <AddKeywordTargetModal isOpen={addKeywordsOpen} onClose={() => setAddKeywordsOpen(false)} onAdd={handleAddKeywords} />
     </AppLayout>
   );

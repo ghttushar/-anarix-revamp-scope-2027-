@@ -11,6 +11,7 @@ import { MeetingTaskBundle } from "@/data/mockMeetingTasks";
 import { useAanEvents } from "./AanEventsContext";
 import { toast } from "@/lib/toast";
 
+import { AanWord } from "@/components/aan/AanWord";
 interface Props {
   bundle: MeetingTaskBundle;
   onClose: () => void;
@@ -80,7 +81,7 @@ export function MeetingBundleArtifact({ bundle, onClose }: Props) {
         <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-border shrink-0">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <div className="text-2xs uppercase tracking-wider font-semibold text-primary/80">Aan · From Meeting</div>
+              <div className="text-2xs uppercase tracking-wider font-semibold text-primary/80"><AanWord /> · From Meeting</div>
               <span className="text-2xs uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
                 {pendingCount > 0 ? `${pendingCount} waiting on you` : "All resolved"}
               </span>

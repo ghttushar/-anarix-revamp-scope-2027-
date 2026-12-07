@@ -18,6 +18,8 @@ interface KeywordTargetingTableProps {
   searchQuery?: string;
   /** Rows kept in the page bar's multi-select search; empty = all rows. */
   pickedIds?: string[];
+  /** The toolbar's applied filters, as a row test (rows failing it are hidden). */
+  rowFilter?: (row: any) => boolean;
   showDeltas?: boolean;
 }
 
@@ -30,14 +32,14 @@ const matchTypeColors: Record<string, string> = {
 const PINNABLE = ["matchType", "adGroupName", "campaignName", "minBid", "maxBid", "bid", "impressions", "clicks", "ctr", "adUnits", "cvr", "cpc", "adSpend"];
 const FIXED_OFFSET = 296;
 
-export function KeywordTargetingTable({ searchQuery = "", pickedIds, showDeltas = false }: KeywordTargetingTableProps) {
+export function KeywordTargetingTable({ searchQuery = "", pickedIds, rowFilter, showDeltas = false }: KeywordTargetingTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [sortField, setSortField] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(PINNABLE, FIXED_OFFSET);
 
-  const filteredKeywords = mockKeywords.filter((kw) => isPicked(pickedIds, kw.id) && (
+  const filteredKeywords = mockKeywords.filter((kw) => isPicked(pickedIds, kw.id) && (!rowFilter || rowFilter(kw)) && (
     kw.keyword.toLowerCase().includes(searchQuery.toLowerCase()) ||
     kw.adGroupName.toLowerCase().includes(searchQuery.toLowerCase()) ||
     kw.campaignName.toLowerCase().includes(searchQuery.toLowerCase())

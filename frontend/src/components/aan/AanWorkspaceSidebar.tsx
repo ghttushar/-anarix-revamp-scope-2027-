@@ -1,9 +1,13 @@
 import { useState, useMemo } from "react";
-import { FileText, Search, Palette, Bot, Plus, ChevronDown, ChevronRight, PanelLeft } from "lucide-react";
+import { FileText, Search, Palette, Bot, Plus, ChevronDown, ChevronRight, ChevronsUpDown, Check, PanelLeft } from "lucide-react";
 import { AanGlyph } from "./AanGlyph";
 import { cn } from "@/lib/utils";
 import { SearchField } from "@/components/bars";
-import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
+import { useAccounts } from "@/contexts/AccountContext";
+import { useMarketplace } from "@/contexts/MarketplaceContext";
+import { MarketplaceMark } from "@/components/layout/MarketplaceMark";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAan, FilterType } from "./AanContext";
 import { format, isToday, isYesterday, isThisWeek, isThisMonth } from "date-fns";
@@ -61,9 +65,9 @@ export function AanWorkspaceSidebar() {
 
   if (isCollapsed) {
     return (
-      <aside className="w-14 border-r border-border bg-card flex flex-col h-full shrink-0">
+      <aside className="w-14 border-r border-sidebar-border bg-sidebar flex flex-col h-full shrink-0">
         {/* Collapsed header - centered symbol logo */}
-        <div className="flex items-center justify-center h-12 border-b border-border/30 shrink-0">
+        <div className="flex items-center justify-center h-12 shrink-0">
           <AanGlyph className="h-6 w-6 aan-gradient-text" staticEyes />
         </div>
 
@@ -71,7 +75,7 @@ export function AanWorkspaceSidebar() {
         <div className="flex justify-center py-2">
           <button
             onClick={() => setIsCollapsed(false)}
-            className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-hover transition-colors cursor-pointer"
+            className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors cursor-pointer"
             title="Expand sidebar"
           >
             <PanelLeft className="h-4 w-4" />
@@ -82,8 +86,8 @@ export function AanWorkspaceSidebar() {
         <div className="flex justify-center py-1">
           <button
             onClick={() => startNewConversation()}
-            className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-hover transition-colors cursor-pointer"
-            title="New Chat"
+            className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors cursor-pointer"
+            title="New chat"
           >
             <Plus className="h-4 w-4" />
           </button>
@@ -100,7 +104,7 @@ export function AanWorkspaceSidebar() {
                   onClick={() => setActiveFilter(isActive ? "all" : section.id)}
                   className={cn(
                     "flex items-center justify-center h-8 w-8 rounded-md transition-colors cursor-pointer",
-                    isActive ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-hover"
+                    isActive ? "bg-selected text-primary" : "text-sidebar-foreground hover:bg-sidebar-accent"
                   )}
                   title={section.label}
                 >
@@ -114,33 +118,43 @@ export function AanWorkspaceSidebar() {
     );
   }
 
+  // Same rows as the app's left nav: 14px text, 6px rows, the nav's hover wash and selected tint.
+  const row = "flex w-full items-center gap-2.5 rounded-md px-3 py-1.5 text-sm transition-colors cursor-pointer";
+
   return (
-    <aside className="w-64 border-r border-border bg-card flex flex-col h-full shrink-0">
+    <aside className="w-60 border-r border-sidebar-border bg-sidebar flex flex-col h-full shrink-0">
       {/* Header - Logo left, collapse right (matches AppSidebar) */}
-      <div className="flex items-center justify-between h-12 px-3 border-b border-border/30 shrink-0">
+      <div className="flex items-center justify-between h-12 px-3 shrink-0">
         <div className="flex items-center gap-2">
-          <AanGlyph className="h-6 w-6 aan-gradient-text" staticEyes />
+          <AanGlyph className="h-5 w-5 aan-gradient-text" staticEyes />
           <span className="font-aan text-aan aan-gradient-text font-bold">Aan</span>
         </div>
         <button
           onClick={() => setIsCollapsed(true)}
-          className="flex items-center justify-center h-7 w-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-hover transition-colors cursor-pointer"
+          className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors cursor-pointer"
           title="Collapse sidebar"
         >
           <PanelLeft className="h-4 w-4" />
         </button>
       </div>
 
-      {/* New Chat Button */}
-      <div className="p-3">
-        <Button onClick={() => startNewConversation()} variant="outline" className="w-full justify-start gap-2">
-          <Plus className="h-4 w-4" />
-          New Chat
-        </Button>
+      {/* Sub-account: which store Aan answers about */}
+      <div className="px-2 pb-1.5">
+        <StoreSwitcher />
       </div>
 
+      {/* New chat: a nav row, not a big button */}
+      <div className="px-2 pb-1">
+        <button onClick={() => startNewConversation()} className={cn(row, "font-medium text-primary hover:bg-sidebar-accent")}>
+          <Plus className="h-4 w-4 shrink-0" />
+          New chat
+        </button>
+      </div>
+
+      <div className="mx-3 border-t border-border/30" />
+
       {/* Filter Sections */}
-      <div className="px-3 pb-3 space-y-1">
+      <div className="px-2 py-1 space-y-px">
         {filterSections.map(section => {
           const Icon = section.icon;
           const isActive = activeFilter === section.id;
@@ -149,8 +163,8 @@ export function AanWorkspaceSidebar() {
               key={section.id}
               onClick={() => setActiveFilter(isActive ? "all" : section.id)}
               className={cn(
-                "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all cursor-pointer",
-                isActive ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-hover hover:text-foreground"
+                row,
+                isActive ? "bg-selected text-primary" : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
               )}
             >
               <Icon className="h-4 w-4 shrink-0" />
@@ -160,17 +174,16 @@ export function AanWorkspaceSidebar() {
         })}
       </div>
 
-      {/* Divider */}
-      <div className="h-px bg-border mx-3" />
+      <div className="mx-3 border-t border-border/30" />
 
       {/* Chat History Section */}
       <div className="flex-1 flex flex-col min-h-0">
         <button
           onClick={() => setIsHistoryExpanded(!isHistoryExpanded)}
-          className="flex items-center justify-between px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+          className="mx-1 flex items-center justify-between rounded-md px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
         >
           <span>Chat History</span>
-          {isHistoryExpanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+          {isHistoryExpanded ? <ChevronDown className="h-3 w-3 opacity-50" /> : <ChevronRight className="h-3 w-3 opacity-50" />}
         </button>
 
         {isHistoryExpanded && (
@@ -180,12 +193,12 @@ export function AanWorkspaceSidebar() {
             </div>
 
             <ScrollArea className="flex-1 px-2">
-              <div className="space-y-4 pb-4">
+              <div className="space-y-3 pb-4">
                 {Object.entries(groupedConversations).map(([groupKey, convs]) => {
                   if (convs.length === 0) return null;
                   return (
                     <div key={groupKey}>
-                      <p className="text-xs font-medium text-muted-foreground px-2 mb-1">
+                      <p className="text-2xs font-medium text-faint px-3 mb-0.5">
                         {dateGroupLabels[groupKey]}
                       </p>
                       <div className="space-y-0.5">
@@ -194,14 +207,14 @@ export function AanWorkspaceSidebar() {
                             key={conv.id}
                             onClick={() => selectConversation(conv.id)}
                             className={cn(
-                              "flex flex-col w-full text-left rounded-md px-2 py-2 transition-colors cursor-pointer",
+                              "flex flex-col w-full text-left rounded-md px-3 py-1.5 transition-colors cursor-pointer",
                               currentConversation?.id === conv.id
-                                ? "bg-primary/10 text-foreground"
-                                : "text-muted-foreground hover:bg-hover hover:text-foreground"
+                                ? "bg-selected text-primary"
+                                : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                             )}
                           >
-                            <span className="text-sm font-medium truncate">{conv.title}</span>
-                            <span className="text-xs opacity-70">
+                            <span className="text-sm truncate">{conv.title}</span>
+                            <span className="text-2xs text-muted-foreground">
                               {format(new Date(conv.updatedAt), "MMM d, h:mm a")}
                             </span>
                           </button>
@@ -221,5 +234,48 @@ export function AanWorkspaceSidebar() {
         )}
       </div>
     </aside>
+  );
+}
+
+/** The store (sub-account) Aan answers about: the same stores as the page bar's switcher, as a nav-width row. */
+function StoreSwitcher() {
+  const navigate = useNavigate();
+  const { marketplace } = useMarketplace();
+  const { currentAccount, stores, currentStore, setCurrentStore } = useAccounts();
+  const accountName = currentAccount?.merchantName || "No account";
+  const storeName = currentStore?.name || accountName;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          disabled={!currentAccount}
+          aria-label={`Sub-account: ${storeName}. Change sub-account`}
+          className="flex h-10 w-full items-center gap-2 rounded-md border border-border/60 bg-surface px-2.5 text-left transition-colors hover:bg-sidebar-accent disabled:opacity-50"
+        >
+          <MarketplaceMark marketplace={marketplace} size={16} />
+          <span className="flex min-w-0 flex-1 flex-col leading-tight">
+            <span className="truncate text-xs font-medium text-foreground">{storeName}</span>
+            <span className="truncate text-2xs text-muted-foreground">{accountName}</span>
+          </span>
+          <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="z-[70] w-[--radix-dropdown-menu-trigger-width] min-w-56">
+        <DropdownMenuLabel className="text-2xs font-medium uppercase tracking-wider text-muted-foreground">{accountName}</DropdownMenuLabel>
+        {stores.map((st) => (
+          <DropdownMenuItem key={st.id} onSelect={() => setCurrentStore(st.id)} className="gap-2 text-xs">
+            <MarketplaceMark marketplace={marketplace} size={13} />
+            <span className={cn("min-w-0 flex-1 truncate", currentStore?.id === st.id && "font-medium text-primary")}>{st.name}</span>
+            <span className="text-2xs text-muted-foreground">{st.region}</span>
+            {currentStore?.id === st.id && <Check className="h-3 w-3 text-primary" />}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => navigate("/settings/accounts")} className="text-xs text-muted-foreground">
+          Manage sub-accounts
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

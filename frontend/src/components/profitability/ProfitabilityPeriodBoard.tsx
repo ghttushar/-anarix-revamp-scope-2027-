@@ -1,23 +1,23 @@
-import { useMemo, useState } from "react";
-import { format, startOfMonth, endOfMonth, subDays, subMonths, isSameMonth } from "date-fns";
+import { useEffect, useMemo, useState } from "react";
+import { endOfMonth, format, isSameDay } from "date-fns";
+import { AnimatePresence, motion } from "framer-motion";
 import { Calendar as CalendarIcon, ChevronRight, ChevronsDown, ChevronsRight, Sparkles, X } from "lucide-react";
-import { DatePicker } from "@/components/kit/DatePicker";
+import { DatePicker, DateRangePicker, type Range } from "@/components/kit/DatePicker";
 import { BackButton } from "@/components/kit/BackButton";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { cn } from "@/lib/utils";
 import { ProfitabilitySummary, TrendDataPoint } from "@/types/profitability";
 import { MetricFrequencyChart, MetricKey, Frequency } from "./MetricFrequencyChart";
+import { ChangeChip } from "./ChangeChip";
 import { getCountryFlagIcon } from "@legacy/utils";
 import { useCountUp } from "@/hooks/useCountUp";
+import { ui } from "@/lib/motion";
+import {
+  compareWindow, formatSpan, periodsFor, summaryFor, trendFor, type CompareMode, type Period, type PeriodSetId,
+} from "@/lib/profitability/periods";
 
-/** Each period has its own mood (profit-kit.css): a pastel wash on its header and an accent for its marks. */
-const ROW_TONE: Record<RowKey, string> = {
-  today: "pf-tone-lilac",
-  yesterday: "pf-tone-sky",
-  this_month: "pf-tone-teal",
-  last_month: "pf-tone-peach",
-  forecast: "pf-tone-lilac",
-};
+/** Each card has its own mood (profit-kit.css): a dot, and when selected a side bar and ring. */
+const TONES = ["pf-tone-lilac", "pf-tone-sky", "pf-tone-teal", "pf-tone-peach"];
 
 /** A figure that counts up to its value when it arrives or changes. */
 function Count({ value, format }: { value: number; format: (v: number) => string }) {
@@ -26,22 +26,19 @@ function Count({ value, format }: { value: number; format: (v: number) => string
 }
 
 /**
- * The Profitability dashboard's first card: one row per period (Today, Yesterday, This Month, Last Month and the
- * Forecast), each a header bar over six metrics, with the chart for the selected row on the right. "View More" swaps
- * the chart for that period's breakdown in place.
+ * The Profitability dashboard's first card: one row per period of the chosen set, each a header bar over six metrics,
+ * with the chart for the selected row on the right. With Compare on, every figure carries how it moved against its
+ * compared period and the chart draws that period dashed. "View More" swaps the chart for the period's breakdown.
  */
 
-type RowKey = "today" | "yesterday" | "this_month" | "last_month" | "forecast";
-
 interface Row {
-  key: RowKey;
-  label: string;
+  period: Period;
+  tone: string;
   range: string;
   summary: ProfitabilitySummary;
   trend: TrendDataPoint[];
-  compareTo: ProfitabilitySummary;
-  /** Single day rows pick a day; month rows pick a month. */
-  pick?: { mode: "day" | "month"; date: Date; onChange: (d: Date) => void };
+  /** The compared period (Compare on). */
+  previous?: { summary: ProfitabilitySummary; trend: TrendDataPoint[]; range: string };
   forecast?: boolean;
 }
 
@@ -74,23 +71,10 @@ function projected(s: ProfitabilitySummary): ProfitabilitySummary {
   };
 }
 
-/** "GMV | Auth Sales" style label and value pairs. */
-function Pair({ a, b, className }: { a: React.ReactNode; b?: React.ReactNode; className?: string }) {
-  return (
-    <span className={cn("flex flex-wrap items-baseline justify-center gap-x-1", className)}>
-      <span className="whitespace-nowrap">{a}</span>
-      {b !== undefined && (
-        <>
-          <span className="text-muted-foreground/40">|</span>
-          <span className="whitespace-nowrap">{b}</span>
-        </>
-      )}
-    </span>
-  );
-}
+type Fig = { key: string; v: number; f: (x: number) => string };
 
 function PeriodRow({
-  row, index, selected, expanded, onSelect, onViewMore, formatCurrency,
+  row, index, selected, expanded, onSelect, onViewMore, formatCurrency, onPick, onCustom,
 }: {
   row: Row;
   index: number;
@@ -98,25 +82,47 @@ function PeriodRow({
   expanded: boolean;
   onSelect: () => void;
   onViewMore: () => void;
-  formatCurrency: (v: number) => string;
+  formatCurrency: (v: number, o?: { minimumFractionDigits?: number; maximumFractionDigits?: number }) => string;
+  onPick: (d: Date) => void;
+  onCustom: (r: Range) => void;
 }) {
   const s = row.summary;
+  const p = row.previous?.summary;
   const n = (v: number) => (v ? Math.round(v).toLocaleString() : "-");
-  type Fig = { v: number; f: (x: number) => string };
-  const money = (v: number): Fig => ({ v, f: formatCurrency });
-  const count = (v: number): Fig => ({ v, f: n });
-  const cells: { label: [string, string?]; value: [Fig, Fig?]; net?: boolean }[] = [
-    { label: ["GMV", "Auth Sales"], value: [money(s.gmv), money(s.authSales)] },
-    { label: ["Orders", "Units"], value: [count(s.orders), count(s.units)] },
-    { label: ["Returns", "Cancelled"], value: [count(s.returns), count(s.cancelled)] },
-    { label: ["Ad Cost"], value: [money(s.adCost)] },
-    { label: ["Est. Payout"], value: [money(s.estPayout)] },
-    { label: [row.forecast ? "Est. Net Profit" : "Net Profit"], value: [money(s.netProfit)], net: true },
+  const money = (key: string, v: number): Fig => ({ key, v, f: formatCurrency });
+  const count = (key: string, v: number): Fig => ({ key, v, f: n });
+  const prevOf = (key: string) => (p ? ((p as unknown as Record<string, number>)[key] ?? 0) : 0);
+  /** The compared value as shown: whole units once it's in the thousands, so the line stays readable. */
+  const prevText = (v: Fig) => v.f(prevOf(v.key));
+  /** Compare on: the change as a tinted pill (sits at the right of a label line). Hover for the compared value. */
+  const pill = (v: Fig) =>
+    row.previous ? (
+      <motion.span key={row.previous.range} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={ui(0.2)} className="ml-auto flex shrink-0">
+        <ChangeChip metric={v.key} current={v.v} previous={prevOf(v.key)} format={v.f} vs={row.previous.range} size="xs" plain />
+      </motion.span>
+    ) : null;
+  /** Compare on: "vs $18,149.97" under the value, the compared figure in darker ink. Its slot is kept with compare
+   *  off (empty), so the card never grows. */
+  const was = (v: Fig) =>
+    row.previous ? (
+      <motion.span key={row.previous.range} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={ui(0.2)} className="block truncate whitespace-nowrap text-2xs leading-[14px]">
+        <span className="text-muted-foreground">vs </span>
+        <span className="font-medium tabular-nums text-foreground/75">{prevText(v)}</span>
+      </motion.span>
+    ) : null;
+  const tiles: { label: string; fig: Fig }[] = [
+    { label: "GMV", fig: money("gmv", s.gmv) },
+    { label: "Auth Sales", fig: money("authSales", s.authSales) },
+    { label: "Ad Cost", fig: money("adCost", s.adCost) },
+    { label: "Est. Payout", fig: money("estPayout", s.estPayout) },
+    { label: "Orders", fig: count("orders", s.orders) },
+    { label: "Units", fig: count("units", s.units) },
+    { label: "Returns", fig: count("returns", s.returns) },
+    { label: "Cancelled", fig: count("cancelled", s.cancelled) },
   ];
-  // Calm: a white card; the period's mood shows only as a dot (and, when selected, a side bar and ring).
-  const tone = ROW_TONE[row.key];
-  const headerTone = "bg-card text-foreground border-b border-border";
-  const hoverTone = "hover:bg-hover hover:text-[color:var(--pf-accent)]";
+  const net = { label: row.forecast ? "Est. Net Profit" : "Net Profit", fig: money("netProfit", s.netProfit) };
+  const fig = (v: Fig) => <Count value={v.v} format={v.f} />;
+  const { period } = row;
 
   return (
     <div
@@ -125,38 +131,66 @@ function PeriodRow({
       onClick={onSelect}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onSelect())}
       style={{ ["--pf-i" as string]: index }}
+      data-period={period.key}
       className={cn(
-        tone,
+        row.tone,
         "pf-rise pf-lift relative rounded-lg border bg-card overflow-hidden cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring",
         selected
-          ? "border-[color:var(--pf-accent)] shadow-[0_6px_18px_-10px_var(--pf-accent)] before:absolute before:inset-y-0 before:left-0 before:z-[1] before:w-[3px] before:bg-[color:var(--pf-accent)]"
+          ? "border-primary shadow-[0_6px_18px_-10px_hsl(var(--primary))] before:absolute before:inset-y-0 before:left-0 before:z-[1] before:w-[3px] before:bg-primary"
           : "border-border shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
-        row.forecast && !selected && "border-dashed border-primary/40"
+        row.forecast && !selected && "border-dashed border-primary/40",
       )}
     >
-      <div className={cn("grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 h-8 text-xs font-semibold transition-colors", headerTone)}>
-        <span className="flex items-center gap-2 truncate">
-          {row.forecast ? <Sparkles className="h-3 w-3 pf-text" /> : <span className={cn("pf-dot", selected && "pf-pop")} />}
-          <span className={cn(selected && "pf-text")}>{row.label}</span>
+      <div className="grid h-[26px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-border bg-card px-4 text-xs font-semibold text-foreground">
+        <span className="flex min-w-0 items-center gap-2 truncate">
+          {row.forecast && <Sparkles className={cn("h-3 w-3", selected ? "text-primary" : "text-muted-foreground")} />}
+          <span className={cn("truncate", selected && "text-primary")}>{period.label}</span>
         </span>
-        {row.pick ? (
-          <span className="flex justify-center" onClick={(e) => e.stopPropagation()}>
+        <span className="flex items-center justify-center gap-2" onClick={(e) => e.stopPropagation()}>
+          {period.custom ? (
+            <DateRangePicker
+              value={{ from: period.from, to: period.to }}
+              onChange={onCustom}
+              disabled={{ after: new Date() }}
+              align="center"
+              className="h-5 text-xs"
+              label="Range"
+            />
+          ) : period.pick ? (
             <DatePicker
-              value={row.pick.date}
-              onChange={(d) => d && row.pick?.onChange(d)}
+              value={period.from}
+              onChange={(d) => d && onPick(d)}
               formatValue={() => row.range}
               disabledDays={{ after: new Date() }}
               align="center"
-              className="h-6 w-auto font-medium"
-              aria-label={`${row.label} date`}
+              className="h-5 w-auto font-medium"
+              aria-label={`${period.label} ${period.pick === "month" ? "month" : "date"}`}
             />
-          </span>
-        ) : (
-          <span className={cn("flex items-center gap-1.5 font-medium", !selected && "text-muted-foreground")}>
-            {row.forecast ? <Sparkles className="h-3 w-3 opacity-80" /> : <CalendarIcon className="h-3 w-3 opacity-80" />}
-            {row.range}
-          </span>
-        )}
+          ) : (
+            <span className={cn("flex items-center gap-1.5 font-medium", !selected && "text-muted-foreground")}>
+              {row.forecast ? <Sparkles className="h-3 w-3 opacity-80" /> : <CalendarIcon className="h-3 w-3 opacity-80" />}
+              {row.range}
+              {row.forecast && (
+                <span className="font-normal text-muted-foreground" title={`${FORECAST_MULTIPLIER}x the run rate so far`}>· {FORECAST_CONFIDENCE}% confidence</span>
+              )}
+            </span>
+          )}
+          <AnimatePresence initial={false}>
+            {row.previous && (
+              <motion.span
+                key={row.previous.range}
+                initial={{ opacity: 0, x: -4 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0 }}
+                transition={ui(0.2)}
+                className="whitespace-nowrap text-2xs font-medium text-muted-foreground"
+                data-vs
+              >
+                vs {row.previous.range}
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </span>
         <span className="flex justify-end">
           <button
             type="button"
@@ -164,106 +198,124 @@ function PeriodRow({
               e.stopPropagation();
               onViewMore();
             }}
-            className={cn("flex items-center gap-1 rounded px-1.5 py-0.5 font-medium transition-colors", !selected && "text-muted-foreground", hoverTone)}
+            className={cn("flex items-center gap-1 rounded px-1.5 py-px font-medium transition-colors hover:bg-hover hover:text-primary", !selected && "text-muted-foreground")}
           >
             {expanded ? <ChevronsRight className="h-3.5 w-3.5" /> : <ChevronsDown className="h-3.5 w-3.5" />}
             View More
           </button>
         </span>
       </div>
-      <div className="grid grid-cols-[minmax(0,1.8fr)_minmax(0,1.05fr)_minmax(0,1.15fr)_minmax(0,0.85fr)_minmax(0,0.9fr)_minmax(0,0.9fr)] divide-x divide-border">
-        {cells.map((c) => (
-          <div key={c.label.join("|")} className="px-1 py-2.5 text-center min-w-0">
-            <Pair a={c.label[0]} b={c.label[1]} className="text-2xs text-muted-foreground" />
-            <Pair
-              a={<Count value={c.value[0].v} format={c.value[0].f} />}
-              b={c.value[1] ? <Count value={c.value[1].v} format={c.value[1].f} /> : undefined}
-              className={cn(
-                "mt-1 text-caption font-semibold tabular-nums",
-                c.net ? (c.value[0].v < 0 ? "text-destructive" : "text-success") : "text-foreground"
-              )}
-            />
+      {/* Money figures on top, counts on one compact line under them, and Net profit as the larger tile on the
+          right. Compare on fills a line under each value with its change and the compared value. That line is kept
+          (empty) with compare off, so the card never grows. */}
+      <div className="grid grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.1fr)]">
+        {/* Net profit: the same three lines as the other figures (label · change, value, vs), just larger. */}
+        <div className="col-start-5 row-span-2 row-start-1 flex min-w-0 flex-col justify-center border-l border-border px-3 py-1">
+          <span className="flex h-[14px] min-w-0 items-center gap-1">
+            <span className="truncate text-2xs text-muted-foreground">{net.label}</span>
+            {pill(net.fig)}
+          </span>
+          <span className={cn("truncate whitespace-nowrap text-base font-semibold leading-6 tabular-nums", net.fig.v < 0 ? "text-destructive" : "text-success")}>
+            {fig(net.fig)}
+          </span>
+          <span className="h-[14px] min-w-0">{was(net.fig)}</span>
+        </div>
+        {/* Money figures: label over value. */}
+        {tiles.slice(0, 4).map((t, i) => (
+          <div key={t.fig.key} className={cn("min-w-0 border-b border-border px-2.5 py-0.5", i < 3 && "border-r")}>
+            <div className="flex h-[14px] min-w-0 items-center gap-1">
+              <span className="truncate text-2xs text-muted-foreground">{t.label}</span>
+              {pill(t.fig)}
+            </div>
+            <div className="truncate text-caption font-semibold leading-[18px] tabular-nums text-foreground">{fig(t.fig)}</div>
+            <div className="h-[14px] min-w-0">{was(t.fig)}</div>
+          </div>
+        ))}
+        {/* Counts: the same label · change line on top, then the (short) value with "vs 114" beside it. */}
+        {tiles.slice(4).map((t, i) => (
+          <div key={t.fig.key} className={cn("min-w-0 border-border px-2.5 py-0.5", i < 3 && "border-r")}>
+            <div className="flex h-[14px] min-w-0 items-center gap-1">
+              <span className="truncate text-2xs text-muted-foreground">{t.label}</span>
+              {pill(t.fig)}
+            </div>
+            <div className="flex h-[18px] min-w-0 items-baseline gap-1.5">
+              <span className="whitespace-nowrap text-xs font-semibold tabular-nums text-foreground">{fig(t.fig)}</span>
+              <span className="min-w-0">{was(t.fig)}</span>
+            </div>
           </div>
         ))}
       </div>
-      {row.forecast && (
-        <div className="flex items-center gap-2 border-t border-border/60 px-4 py-1.5">
-          <span className="text-2xs text-muted-foreground">Confidence</span>
-          <div className="h-1.5 flex-1 rounded-full bg-track overflow-hidden">
-            <div className="pf-grow-x h-full rounded-full bg-primary" style={{ width: `${FORECAST_CONFIDENCE}%` }} />
-          </div>
-          <span className="text-2xs font-medium text-foreground">{FORECAST_CONFIDENCE}% · {FORECAST_MULTIPLIER}x</span>
-        </div>
-      )}
     </div>
   );
 }
 
-/** The breakdown that replaces the chart when a row's View More is open. */
+/** The breakdown that replaces the chart when a row's View More is open; with Compare on, every line has its change. */
 function PeriodBreakdown({ row, onClose, formatCurrency }: { row: Row; onClose: () => void; formatCurrency: (v: number) => string }) {
   const s = row.summary;
   const b = s.breakdown;
+  const p = row.previous?.summary;
   const [open, setOpen] = useState<Record<string, boolean>>({ sales: true });
   const toggle = (k: string) => setOpen((o) => ({ ...o, [k]: !o[k] }));
   const n = (v: number) => (v ? Math.round(v).toLocaleString() : "-");
-  const otherFees = Math.max(0, b.totalExpenses - s.adCost - b.cogs);
+  const fees = (x: ProfitabilitySummary) => Math.max(0, x.breakdown.totalExpenses - x.adCost - x.breakdown.cogs);
+  const pct = (v: number) => `${v.toFixed(1)}%`;
+  const times = (v: number) => `${v.toFixed(2)}x`;
 
-  const groups: { key: string; label: string; value: string; tone: string; children?: { label: string; value: string }[] }[] = [
+  type Line = { key: string; metric: string; label: string; get: (x: ProfitabilitySummary) => number; f: (v: number) => string };
+  const groups: (Line & { tone: string; children?: Line[] })[] = [
     {
-      key: "sales", label: "Sales", tone: "pf-tone-lilac", value: formatCurrency(s.gmv),
+      key: "sales", metric: "gmv", label: "Sales", tone: "pf-tone-lilac", get: (x) => x.gmv, f: formatCurrency,
       children: [
-        { label: "Organic", value: formatCurrency(b.organic) },
-        { label: "Sponsored Products", value: formatCurrency(b.sponsoredProducts) },
-        { label: "Sponsored Brands", value: formatCurrency(b.sponsoredBrands) },
-        { label: "Sponsored Video", value: formatCurrency(b.sponsoredVideo) },
+        { key: "organic", metric: "organic", label: "Organic", get: (x) => x.breakdown.organic, f: formatCurrency },
+        { key: "sp", metric: "sponsoredProducts", label: "Sponsored Products", get: (x) => x.breakdown.sponsoredProducts, f: formatCurrency },
+        { key: "sb", metric: "sponsoredBrands", label: "Sponsored Brands", get: (x) => x.breakdown.sponsoredBrands, f: formatCurrency },
+        { key: "sv", metric: "sponsoredVideo", label: "Sponsored Video", get: (x) => x.breakdown.sponsoredVideo, f: formatCurrency },
       ],
     },
     {
-      key: "orders", label: "Orders", tone: "pf-tone-sky", value: n(s.orders),
+      key: "orders", metric: "orders", label: "Orders", tone: "pf-tone-sky", get: (x) => x.orders, f: n,
       children: [
-        { label: "Auth Sales", value: formatCurrency(s.authSales) },
-        { label: "Returns", value: n(s.returns) },
-        { label: "Cancelled", value: n(s.cancelled) },
+        { key: "auth", metric: "authSales", label: "Auth Sales", get: (x) => x.authSales, f: formatCurrency },
+        { key: "returns", metric: "returns", label: "Returns", get: (x) => x.returns, f: n },
+        { key: "cancelled", metric: "cancelled", label: "Cancelled", get: (x) => x.cancelled, f: n },
       ],
     },
+    { key: "units", metric: "units", label: "Total Units", tone: "pf-tone-sky", get: (x) => x.units, f: n },
+    { key: "cogs", metric: "cogs", label: "COGS", tone: "pf-tone-peach", get: (x) => x.breakdown.cogs, f: formatCurrency },
     {
-      key: "units", label: "Total Units", tone: "pf-tone-sky", value: n(s.units),
+      key: "expenses", metric: "totalExpenses", label: "Total Expenses", tone: "pf-tone-plum", get: (x) => x.breakdown.totalExpenses, f: formatCurrency,
       children: [
-        { label: "Returned units", value: n(s.returns) },
-        { label: "Cancelled units", value: n(s.cancelled) },
-      ],
-    },
-    { key: "cogs", label: "COGS", tone: "pf-tone-peach", value: formatCurrency(b.cogs) },
-    {
-      key: "expenses", label: "Total Expenses", tone: "pf-tone-plum", value: formatCurrency(b.totalExpenses),
-      children: [
-        { label: "Ad Cost", value: formatCurrency(s.adCost) },
-        { label: "COGS", value: formatCurrency(b.cogs) },
-        { label: "Fees & other", value: formatCurrency(otherFees) },
+        { key: "ad", metric: "adCost", label: "Ad Cost", get: (x) => x.adCost, f: formatCurrency },
+        { key: "cogs2", metric: "cogs", label: "COGS", get: (x) => x.breakdown.cogs, f: formatCurrency },
+        { key: "fees", metric: "totalExpenses", label: "Fees & other", get: fees, f: formatCurrency },
       ],
     },
   ];
-  const calculated = [
-    { label: "Net Profit", value: formatCurrency(s.netProfit) },
-    { label: "TACOS", value: `${b.tacos.toFixed(1)}%` },
-    { label: "ROAS", value: `${b.roas.toFixed(2)}x` },
+  const calculated: Line[] = [
+    { key: "net", metric: "netProfit", label: "Net Profit", get: (x) => x.netProfit, f: formatCurrency },
+    { key: "tacos", metric: "tacos", label: "TACOS", get: (x) => x.breakdown.tacos, f: pct },
+    { key: "roas", metric: "roas", label: "ROAS", get: (x) => x.breakdown.roas, f: times },
   ];
+  const change = (l: Line) =>
+    p ? <ChangeChip metric={l.metric} current={l.get(s)} previous={l.get(p)} format={l.f} vs={row.previous!.range} size="xs" /> : null;
 
   return (
-    <div className="pf-rise rounded-lg border border-border bg-card overflow-hidden flex flex-col h-full min-h-[320px]">
-      <div className={cn(ROW_TONE[row.key], "pf-bar flex items-center gap-2 border-b border-border px-3 h-11 shrink-0 text-foreground")}>
+    <div className="pf-rise flex h-full min-h-[320px] flex-col overflow-hidden rounded-lg border border-border bg-card">
+      <div className={cn(row.tone, "pf-bar flex h-11 shrink-0 items-center gap-2 border-b border-border px-3 text-foreground")}>
         <BackButton size="xs" onClick={onClose}>Back to chart</BackButton>
         <img src={getCountryFlagIcon("US")} alt="" className="h-4 w-6 rounded-[2px] object-cover" />
-        <span className="flex-1 min-w-0">
+        <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">Where every dollar went</span>
-          <span className="block truncate text-2xs text-muted-foreground">{row.label} · {row.range}</span>
+          <span className="block truncate text-2xs text-muted-foreground">
+            {row.period.label} · {row.range}{row.previous ? ` · vs ${row.previous.range}` : ""}
+          </span>
         </span>
-        <button type="button" onClick={onClose} className="rounded p-1 hover:bg-primary/10 transition-colors" aria-label="Close breakdown">
+        <button type="button" onClick={onClose} className="rounded p-1 transition-colors hover:bg-primary/10" aria-label="Close breakdown">
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      <div className="pf-stagger flex-1 min-h-0 overflow-auto">
+      <div className="pf-stagger min-h-0 flex-1 overflow-auto">
         {groups.map((g) => (
           <div key={g.key} className={cn(g.tone, "border-b border-border/60")}>
             <button
@@ -276,14 +328,16 @@ function PeriodBreakdown({ row, onClose, formatCurrency }: { row: Row; onClose: 
               </span>
               <span className="pf-dot" />
               <span className="flex-1 text-sm font-medium text-foreground">{g.label}</span>
-              <span className="text-sm font-semibold tabular-nums text-foreground">{g.value}</span>
+              {change(g)}
+              <span className="min-w-[84px] text-right text-sm font-semibold tabular-nums text-foreground">{g.f(g.get(s))}</span>
             </button>
             {g.children && open[g.key] && (
               <div className="pf-stagger pb-1">
                 {g.children.map((c) => (
-                  <div key={c.label} className="flex items-center justify-between py-1.5 pl-10 pr-3 text-sm border-t border-border/40 first:border-t-0">
-                    <span className="text-foreground">{c.label}</span>
-                    <span className="tabular-nums text-foreground">{c.value}</span>
+                  <div key={c.key} className="flex items-center gap-2 border-t border-border/40 py-1.5 pl-10 pr-3 text-sm first:border-t-0">
+                    <span className="flex-1 text-foreground">{c.label}</span>
+                    {change(c)}
+                    <span className="min-w-[84px] text-right tabular-nums text-foreground">{c.f(c.get(s))}</span>
                   </div>
                 ))}
               </div>
@@ -292,12 +346,13 @@ function PeriodBreakdown({ row, onClose, formatCurrency }: { row: Row; onClose: 
         ))}
       </div>
 
-      <div className="pf-tone-teal border-t border-border px-3 py-2 shrink-0">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1">What's left</p>
+      <div className="pf-tone-teal shrink-0 border-t border-border px-3 py-2">
+        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">What's left</p>
         {calculated.map((c, i) => (
-          <div key={c.label} className="flex items-center justify-between py-1 text-xs border-t border-border/60 first:border-t-0">
-            <span className="text-muted-foreground">{c.label}</span>
-            <span className={cn("font-semibold tabular-nums", i === 0 ? (s.netProfit < 0 ? "text-destructive" : "text-success") : "text-foreground")}>{c.value}</span>
+          <div key={c.key} className="flex items-center gap-2 border-t border-border/60 py-1 text-xs first:border-t-0">
+            <span className="flex-1 text-muted-foreground">{c.label}</span>
+            {change(c)}
+            <span className={cn("min-w-[84px] text-right font-semibold tabular-nums", i === 0 ? (s.netProfit < 0 ? "text-destructive" : "text-success") : "text-foreground")}>{c.f(c.get(s))}</span>
           </div>
         ))}
       </div>
@@ -306,96 +361,110 @@ function PeriodBreakdown({ row, onClose, formatCurrency }: { row: Row; onClose: 
 }
 
 interface Props {
-  summaries: ProfitabilitySummary[];
-  trendDataByPeriod: Record<string, TrendDataPoint[]>;
+  /** Which four periods the cards show (the page bar's Periods chip). */
+  periodSet: PeriodSetId;
+  /** What every card is compared with (the page bar's Compare chip). */
+  compare: CompareMode;
+  /** The custom set's first card. */
+  customRange?: Range;
+  onCustomRangeChange?: (r: Range) => void;
   onPeriodChange?: (period: string) => void;
 }
 
-export function ProfitabilityPeriodBoard({ summaries, trendDataByPeriod, onPeriodChange }: Props) {
+export function ProfitabilityPeriodBoard({ periodSet, compare, customRange, onCustomRangeChange, onPeriodChange }: Props) {
   const { formatCurrency } = useCurrency();
-  const [selected, setSelected] = useState<RowKey>("today");
-  const [expanded, setExpanded] = useState<RowKey | null>(null);
+  const [selected, setSelected] = useState<string>("");
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [chartMetrics, setChartMetrics] = useState<MetricKey[]>(["gmv", "netProfit"]);
   const [chartFrequency, setChartFrequency] = useState<Frequency>("daily");
+  // A card's own day / month, picked from its header.
+  const [picked, setPicked] = useState<Record<string, Date>>({});
 
-  const today = new Date();
-  const [todayDate, setTodayDate] = useState<Date>(today);
-  const [yesterdayDate, setYesterdayDate] = useState<Date>(() => subDays(today, 1));
-  const [thisMonthDate, setThisMonthDate] = useState<Date>(today);
-  const [lastMonthDate, setLastMonthDate] = useState<Date>(() => subMonths(today, 1));
+  // A new set starts from its first card, with no picked dates.
+  useEffect(() => {
+    setPicked({});
+    setExpanded(null);
+    setSelected("");
+  }, [periodSet]);
 
-  const by = (p: ProfitabilitySummary["period"], i: number) => summaries.find((s) => s.period === p) || summaries[i] || summaries[0];
-  const todayS = by("today", 0);
-  const yesterdayS = by("yesterday", 1);
-  const thisMonthS = by("this_month", 2);
-  const lastMonthS = by("last_month", 3);
-  const trend = (k: string, fallback: string) => trendDataByPeriod[k] || trendDataByPeriod[fallback] || [];
+  const rows: Row[] = useMemo(() => {
+    const today = new Date();
+    const periods = periodsFor(periodSet, today, picked, customRange);
+    const built: Row[] = periods.map((p, i) => {
+      const w = compareWindow(p, compare);
+      return {
+        period: p,
+        tone: TONES[i % TONES.length],
+        range: formatSpan(p.from, p.to, today),
+        summary: summaryFor(p.from, p.to, p.label, today),
+        trend: trendFor(p.from, p.to, today),
+        // A running period is compared up to the same time of day (today so far vs yesterday until now).
+        previous: w ? { summary: summaryFor(w.from, w.to, "Compared", today, p.partial), trend: trendFor(w.from, w.to, today, p.partial), range: formatSpan(w.from, w.to, today) + (p.partial && isSameDay(p.to, today) ? ` · to ${format(today, "h a")}` : "") } : undefined,
+      };
+    });
+    // The standard set ends with this month's forecast (nothing to compare it with yet).
+    if (periodSet === "standard") {
+      const month = built[2];
+      built.push({
+        period: { key: "forecast", label: "Forecast", from: month.period.from, to: endOfMonth(today), unit: "month" },
+        tone: "pf-tone-lilac",
+        range: `Projected to ${format(endOfMonth(today), "MMM dd, yyyy")}`,
+        summary: projected(month.summary),
+        trend: month.trend.map((d) => ({ ...d, orders: d.orders * FORECAST_MULTIPLIER, units: d.units * FORECAST_MULTIPLIER })),
+        forecast: true,
+      });
+    }
+    return built;
+  }, [periodSet, compare, picked, customRange]);
 
-  const day = (d: Date) => format(d, "MMM dd, yyyy");
-  const monthRange = (d: Date) => {
-    const end = isSameMonth(d, today) ? subDays(today, 1) : endOfMonth(d);
-    return `${format(startOfMonth(d), "MMM dd, yyyy")} - ${format(end < startOfMonth(d) ? startOfMonth(d) : end, "MMM dd, yyyy")}`;
-  };
+  const selectedRow = rows.find((r) => r.period.key === selected) ?? rows[0];
+  const expandedRow = expanded ? rows.find((r) => r.period.key === expanded) : null;
 
-  const rows: Row[] = useMemo(() => [
-    { key: "today", label: "Today", range: day(todayDate), summary: todayS, compareTo: yesterdayS, trend: trend("today", "this_month"), pick: { mode: "day", date: todayDate, onChange: setTodayDate } },
-    { key: "yesterday", label: "Yesterday", range: day(yesterdayDate), summary: yesterdayS, compareTo: todayS, trend: trend("yesterday", "last_month"), pick: { mode: "day", date: yesterdayDate, onChange: setYesterdayDate } },
-    { key: "this_month", label: "This Month", range: monthRange(thisMonthDate), summary: thisMonthS, compareTo: lastMonthS, trend: trend("this_month", "this_month"), pick: { mode: "month", date: thisMonthDate, onChange: setThisMonthDate } },
-    { key: "last_month", label: "Last Month", range: monthRange(lastMonthDate), summary: lastMonthS, compareTo: thisMonthS, trend: trend("last_month", "this_month"), pick: { mode: "month", date: lastMonthDate, onChange: setLastMonthDate } },
-    {
-      key: "forecast", label: "Forecast", range: `Projected to ${format(endOfMonth(today), "MMM dd, yyyy")}`,
-      summary: projected(thisMonthS), compareTo: thisMonthS, forecast: true,
-      trend: trend("this_month", "this_month").map((d) => ({ ...d, orders: Math.round(d.orders * FORECAST_MULTIPLIER), units: Math.round(d.units * FORECAST_MULTIPLIER) })),
-    },
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [summaries, trendDataByPeriod, todayDate, yesterdayDate, thisMonthDate, lastMonthDate]);
-
-  const selectedRow = rows.find((r) => r.key === selected) ?? rows[0];
-  const expandedRow = expanded ? rows.find((r) => r.key === expanded) : null;
-
-  const select = (k: RowKey) => {
+  const select = (k: string) => {
     setSelected(k);
     if (k !== "forecast") onPeriodChange?.(k);
   };
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-4 items-stretch">
-      <div className="space-y-2.5 min-w-0">
+    <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="min-w-0 space-y-1.5">
         {rows.map((r, i) => (
           <PeriodRow
-            key={r.key}
+            key={r.period.key}
             row={r}
             index={i}
-            selected={selected === r.key}
-            expanded={expanded === r.key}
-            onSelect={() => select(r.key)}
+            selected={selectedRow.period.key === r.period.key}
+            expanded={expanded === r.period.key}
+            onSelect={() => select(r.period.key)}
             onViewMore={() => {
-              select(r.key);
-              setExpanded((e) => (e === r.key ? null : r.key));
+              select(r.period.key);
+              setExpanded((e) => (e === r.period.key ? null : r.period.key));
             }}
             formatCurrency={formatCurrency}
+            onPick={(d) => setPicked((prev) => ({ ...prev, [r.period.key]: d }))}
+            onCustom={(range) => onCustomRangeChange?.(range)}
           />
         ))}
       </div>
-      {/* The five cards set the row's height; the chart (or breakdown) fills exactly that, whichever card is selected.
+      {/* The cards set the row's height; the chart (or breakdown) fills exactly that, whichever card is selected.
           On xl it is taken out of the flow (absolute) so its own content can never make the row taller. */}
-      <div className="relative min-w-0 h-[440px] xl:h-auto">
+      <div className="relative h-[440px] min-w-0 xl:h-auto">
         <div className="h-full xl:absolute xl:inset-0">
-        {expandedRow ? (
-          <PeriodBreakdown row={expandedRow} onClose={() => setExpanded(null)} formatCurrency={formatCurrency} />
-        ) : (
-          <MetricFrequencyChart
-            summary={selectedRow.summary}
-            compareTo={selectedRow.compareTo}
-            trendData={selectedRow.trend}
-            selectedMetrics={chartMetrics}
-            onSelectedMetricsChange={setChartMetrics}
-            frequency={chartFrequency}
-            onFrequencyChange={setChartFrequency}
-            formatCurrency={formatCurrency}
-            contextLabel={`${selectedRow.label} · ${selectedRow.range}`}
-          />
-        )}
+          {expandedRow ? (
+            <PeriodBreakdown row={expandedRow} onClose={() => setExpanded(null)} formatCurrency={formatCurrency} />
+          ) : (
+            <MetricFrequencyChart
+              summary={selectedRow.summary}
+              trendData={selectedRow.trend}
+              previous={selectedRow.previous}
+              selectedMetrics={chartMetrics}
+              onSelectedMetricsChange={setChartMetrics}
+              frequency={chartFrequency}
+              onFrequencyChange={setChartFrequency}
+              formatCurrency={formatCurrency}
+              contextLabel={`${selectedRow.period.label} · ${selectedRow.range}`}
+            />
+          )}
         </div>
       </div>
     </div>

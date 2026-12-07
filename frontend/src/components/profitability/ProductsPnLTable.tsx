@@ -225,10 +225,12 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                     </TableRow>
 
                     {/* Child rows */}
-                    {isExpanded && cat.items.map((product) => (
+                    {isExpanded && cat.items.map((product, ci) => (
                       <TableRow key={product.id} className="bg-card hover:bg-hover group">
-                        <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors border-r border-border/20 pl-14">
-                          <div className="flex items-center gap-3">
+                        <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors border-r border-border/20">
+                          {/* Indented to the parent's name, with a tree line down from the centre of the parent's picture. */}
+                          <div className="relative flex items-center gap-3 pl-20">
+                            <TreeLine last={ci === cat.items.length - 1} />
                             <img src={product.image} alt={product.name} className="h-7 w-7 rounded border border-border object-cover flex-shrink-0" />
                             <div className="flex flex-col min-w-0">
                               <span className="text-xs font-medium text-foreground line-clamp-1">{product.name}</span>
@@ -402,8 +404,10 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
 
                   {isExpanded && order.products.map((product, idx) => (
                     <TableRow key={`${order.id}-${product.id}-${idx}`} className="bg-card hover:bg-hover">
-                      <TableCell className="sticky left-0 z-10 bg-card pl-14 border-r border-border/20">
-                        <div className="flex items-center gap-3">
+                      <TableCell className="sticky left-0 z-10 bg-card border-r border-border/20">
+                        <div className="relative flex items-center gap-3 pl-12">
+                          {/* Orders have no picture: the line drops from the chevron and the items sit past the order id. */}
+                          <TreeLine last={idx === order.products.length - 1} order />
                           <img src={product.image} alt={product.name} className="h-7 w-7 rounded border border-border object-cover flex-shrink-0" />
                           <div className="flex flex-col min-w-0">
                             <span className="text-xs font-medium text-foreground line-clamp-1">{product.name}</span>
@@ -456,5 +460,16 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
         onPageSizeChange={setPageSize}
       />
     </div>
+  );
+}
+
+/** The tree guide for a child row: a line down from under the parent's picture with a short elbow into the row. The last
+ *  child's line stops at the elbow. Spans the cell's vertical padding so lines join across rows. */
+function TreeLine({ last, order = false }: { last: boolean; order?: boolean }) {
+  return (
+    <>
+      <span aria-hidden className={cn("absolute top-[-10px] w-px bg-border", order ? "left-2" : "left-[3.125rem]", last ? "h-[calc(50%+10px)]" : "bottom-[-10px]")} />
+      <span aria-hidden className={cn("absolute top-1/2 h-px bg-border", order ? "left-2 w-8" : "left-[3.125rem] w-[1.5rem]")} />
+    </>
   );
 }

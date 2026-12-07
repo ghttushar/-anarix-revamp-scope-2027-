@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useAan } from "../AanContext";
 import { AskAanButton } from "../AskAanButton";
 
+import { AanWord } from "@/components/aan/AanWord";
 const BRIEFING = {
   greeting: "Good morning, Bharath",
   subtitle: "Here's what happened while you were away.",
@@ -64,9 +65,9 @@ export function MorningBriefingCard() {
           ))}
           <div className="pt-2 flex items-center gap-2">
             <Button size="sm" variant="outline" className="h-7 text-2xs" onClick={() => navigate("/aan/feed")}>
-              Open Aan Feed
+              Open <AanWord /> Feed
             </Button>
-            <AskAanButton onClick={() => openAan({ context: { page: "Morning briefing" } })}>Ask Aan a question</AskAanButton>
+            <AskAanButton onClick={() => openAan({ context: { page: "Morning briefing" } })}>Ask <AanWord /> a question</AskAanButton>
           </div>
         </div>
       )}

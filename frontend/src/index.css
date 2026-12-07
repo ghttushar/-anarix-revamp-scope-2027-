@@ -1614,3 +1614,16 @@ body:has([data-dragging]), body:has([data-dragging]) * { cursor: var(--cur-grabb
 /* Campaign Manager: KPIs + chart share one card; the inner pieces drop their own card chrome. */
 [data-kit="pro"] [data-kpi-chart] { box-shadow: var(--k-shadow-card); }
 [data-kit="pro"] [data-kpi-chart] :is([data-inline-kpi-strip], [data-chart-card]) { box-shadow: none; border-radius: 0; }
+
+/* Stale screen (lib/idleScrollbars.ts): after 5s with no input every scrollbar goes transparent, keeping its space so
+   nothing shifts; any input brings them back. Covers native bars and the app's own drawn ones ([data-scrollbar]). */
+html[data-idle] *,
+html[data-idle] {
+  scrollbar-color: transparent transparent !important;
+}
+html[data-idle] ::-webkit-scrollbar-thumb,
+html[data-idle] ::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+[data-scrollbar] { transition: opacity 0.3s ease; }
+html[data-idle] [data-scrollbar] { opacity: 0; }

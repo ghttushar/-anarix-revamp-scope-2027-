@@ -14,6 +14,7 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { format, subDays } from "date-fns";
 
+import { AanWord } from "@/components/aan/AanWord";
 /*
   System lab: every place the app has more than one version of the same component, side by side.
   Each variant has a code (A1, B2…). The user picks one per section; the pick becomes the only version app-wide.
@@ -284,19 +285,19 @@ export default function SystemLab() {
             <Variant code="A1" name="Mini island pill" where="Same as the island's Ask Aan, smaller" current>
               <button type="button" className="k-inset flex h-8 items-center gap-1.5 rounded-full border border-border bg-card pl-0.5 pr-3 shadow-sm transition-all hover:border-primary/40 hover:shadow-md">
                 <AanMascot size={26} state="idle" interactive={false} />
-                <span className="text-xs font-medium text-foreground">Ask Aan</span>
+                <span className="text-xs font-medium text-foreground">Ask <AanWord /></span>
               </button>
             </Variant>
             <Variant code="A2" name="Outline button + mascot" where="Like a normal secondary button">
               <Button variant="outline" size="sm" className="gap-1.5 pl-1.5">
                 <AanMascot size={20} state="idle" interactive={false} />
-                Ask Aan
+                Ask <AanWord />
               </Button>
             </Variant>
             <Variant code="A3" name="Text button + mascot" where="Quiet; sits in a sentence or a footer">
               <Button variant="text" size="sm" className="gap-1.5 px-1 text-primary hover:text-primary">
                 <AanMascot size={18} state="idle" interactive={false} />
-                Ask Aan
+                Ask <AanWord />
               </Button>
             </Variant>
             <Variant code="A4" name="Aan wordmark chip" where="Uses the panel's Aan logo">

@@ -104,6 +104,7 @@ export default function ImpactAnalysis() {
           subtitle="Did that change work? Compare before and after, side by side"
         />
         <AppTaskbar
+          showAdType
           showRunButton
           onRun={() => mockRequest()}
           searchSlot={

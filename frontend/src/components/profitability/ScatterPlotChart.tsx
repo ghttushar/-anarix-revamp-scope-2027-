@@ -483,6 +483,7 @@ export function ScatterPlotChart({ data, selectedIds, onPointToggle, onPointDeta
   const quadrantAggregates = Object.keys(quadrantLabels).map((q) => {
     const items = data.filter((d) => d.quadrant === q);
     return {
+      key: q,
       quadrant: quadrantLabels[q as keyof typeof quadrantLabels].title,
       count: items.length,
       avgMargin: items.length ? items.reduce((s, d) => s + d.profitMargin, 0) / items.length : 0,
@@ -491,15 +492,15 @@ export function ScatterPlotChart({ data, selectedIds, onPointToggle, onPointDeta
     };
   });
 
-  const renderBar = (height: number) => (
+  const renderBar = (height: number, hidden: string[]) => (
     <ResponsiveContainer width="100%" height={height}>
-      <BarChart data={quadrantAggregates} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+      <BarChart data={quadrantAggregates.filter((q) => !hidden.includes(q.key))} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
         <CartesianGrid {...GRID} />
         <XAxis {...AXIS} dataKey="quadrant" />
         <YAxis {...VALUE_AXIS} tickFormatter={compactCurrency} />
         <Tooltip cursor={CURSOR_BAND} content={<ChartTooltip nameOf={() => "Total sales"} valueOf={(_, v) => `$${v.toLocaleString()}`} />} />
         <Bar dataKey="totalSales" radius={[4, 4, 0, 0]} maxBarSize={56}>
-          {quadrantAggregates.map((item) => <Cell key={item.quadrant} fill={item.fill} />)}
+          {quadrantAggregates.filter((q) => !hidden.includes(q.key)).map((item) => <Cell key={item.quadrant} fill={item.fill} />)}
         </Bar>
       </BarChart>
     </ResponsiveContainer>
@@ -522,10 +523,10 @@ export function ScatterPlotChart({ data, selectedIds, onPointToggle, onPointDeta
 
   const ViewIcon = viewIcons[chartView];
 
-  const renderChart = (h: number) =>
-    chartView === "bar" ? renderBar(h)
+  const renderChart = (h: number, hidden: string[]) =>
+    chartView === "bar" ? renderBar(h, hidden)
     : chartView === "line" ? renderLine(h)
-    : <ScatterCanvas data={data} selectedIds={selectedIds} onPointToggle={onPointToggle} onPointDetail={onPointDetail} height={h} />;
+    : <ScatterCanvas data={data.filter((d) => !hidden.includes(tierOf(d.profitMargin)))} selectedIds={selectedIds} onPointToggle={onPointToggle} onPointDetail={onPointDetail} height={h} />;
 
   const tierLegend = [
     { tier: "loss" as const, label: "Loss (<0%)" },
@@ -536,7 +537,9 @@ export function ScatterPlotChart({ data, selectedIds, onPointToggle, onPointDeta
   const legendItems =
     chartView === "scatter"
       ? tierLegend.map((t) => ({ key: t.tier, label: t.label, color: tierColor[t.tier] }))
-      : Object.entries(quadrantLabels).map(([key, value]) => ({ key, label: value.title, color: quadrantColors[key as keyof typeof quadrantColors] }));
+      : chartView === "bar"
+        ? Object.entries(quadrantLabels).map(([key, value]) => ({ key, label: value.title, color: quadrantColors[key as keyof typeof quadrantColors] }))
+        : [];
 
   return (
     <ChartCard
@@ -550,7 +553,7 @@ export function ScatterPlotChart({ data, selectedIds, onPointToggle, onPointDeta
       height="lg"
       legend={legendItems}
     >
-      {({ expanded }) => renderChart(expanded ? (typeof window !== "undefined" ? Math.min(700, window.innerHeight * 0.62) : 560) : 400)}
+      {({ expanded, hidden }) => renderChart(expanded ? (typeof window !== "undefined" ? Math.min(700, window.innerHeight * 0.62) : 560) : 400, hidden)}
     </ChartCard>
   );
 }

@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef } from "react";
+import { motion } from "framer-motion";
+import { ui } from "@/lib/motion";
 import { RollingNumber } from "@/components/motion/RollingNumber";
 import { cn } from "@/lib/utils";
 
@@ -44,9 +46,9 @@ function Steady({ text, active }: { text: string; active: boolean }) {
 }
 
 /**
- * The app's tabs: browser-style tabs, each led by its number. The numbers are for power users — press 1–9 (top row or
- * numpad) to jump straight to a tab. Quiet by default: the tabs you're not on are flat and muted, the current one is a
- * raised card-coloured tab. Nothing moves or resizes on hover or when switching.
+ * The app's tabs: a quiet underline row. Press 1–9 (top row or numpad) to jump
+ * straight to a tab. The current tab is primary with a primary underline that glides between tabs; the others use the left
+ * nav's unselected colours (text and hover wash). Labels keep their width when bold, so nothing shifts on switch.
  */
 export function UnderlineTabs({ tabs, value, onChange }: UnderlineTabsProps) {
   const id = useId();
@@ -76,7 +78,7 @@ export function UnderlineTabs({ tabs, value, onChange }: UnderlineTabsProps) {
   }, [id]);
 
   return (
-    <div role="tablist" className="flex items-end gap-0.5 overflow-x-auto border-b border-primary px-1 [scrollbar-width:none]" data-tabs>
+    <div role="tablist" className="relative flex items-center gap-1 overflow-x-auto border-b border-border [scrollbar-width:none]" data-tabs>
       {tabs.map((tab, i) => {
         const active = value === tab.value;
         const key = i < 9 ? i + 1 : null;
@@ -90,19 +92,36 @@ export function UnderlineTabs({ tabs, value, onChange }: UnderlineTabsProps) {
             title={key ? `${tab.label} · press ${key}` : tab.label}
             onClick={() => onChange(tab.value)}
             className={cn(
-              "relative -mb-px flex shrink-0 cursor-pointer items-baseline gap-2 whitespace-nowrap rounded-t-[20px] border border-b-0 px-3.5 py-1.5 text-[13px] transition-colors duration-150 [corner-shape:squircle]",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-              active
-                ? "z-10 border-primary bg-card text-foreground"
-                : "border-transparent text-muted-foreground/75 hover:bg-card/60 hover:text-foreground",
+              "group relative flex h-10 shrink-0 cursor-pointer items-center whitespace-nowrap px-1 text-[13px] outline-none",
+              active ? "text-primary" : "text-sidebar-foreground hover:text-sidebar-accent-foreground",
             )}
           >
-            {key && <span className={cn("text-[11px] font-semibold tabular-nums", active ? "text-primary" : "text-foreground/40")}>{key}</span>}
-            <Steady text={tab.label} active={active} />
-            {tab.count !== undefined && (
-              <span className={cn("text-2xs tabular-nums", active ? "text-muted-foreground" : "text-muted-foreground/60")}>
-                <RollingNumber value={tab.count} />
-              </span>
+            {/* The hover wash sits inside the tab, so the underline below stays crisp. */}
+            <span
+              className={cn(
+                "flex items-center gap-2 rounded-md px-2.5 py-1 transition-colors duration-150",
+                !active && "group-hover:bg-sidebar-accent",
+                "group-focus-visible:ring-2 group-focus-visible:ring-ring",
+              )}
+            >
+              <Steady text={tab.label} active={active} />
+              {tab.count !== undefined && (
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 text-2xs leading-4 tabular-nums transition-colors",
+                    active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
+                  )}
+                >
+                  <RollingNumber value={tab.count} />
+                </span>
+              )}
+            </span>
+            {active && (
+              <motion.span
+                layoutId={`tab-line-${id}`}
+                transition={ui(0.25)}
+                className="absolute inset-x-1 -bottom-px h-0.5 rounded-full bg-primary"
+              />
             )}
           </button>
         );

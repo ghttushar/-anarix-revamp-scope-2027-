@@ -11,6 +11,7 @@ import { useAanEvents } from "@/components/aan/autonomous/AanEventsContext";
 import { AAN_PRESENCE_MESSAGES } from "@/components/aan/autonomous/AanEventsContext";
 
 
+import { AanWord } from "@/components/aan/AanWord";
 const kindMeta: Record<FeedEntry["kind"], { icon: any; color: string; label: string }> = {
   briefing: { icon: Coffee, color: "text-primary", label: "Prepared" },
   listened: { icon: Ear, color: "text-muted-foreground", label: "Listening" },
@@ -43,9 +44,9 @@ export default function AanFeedPage() {
             <AanMascot size={42} state={liveMode ? "listening" : "idle"} interactive={false} />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-2xs uppercase tracking-wider font-semibold text-primary">Aan Feed · Today</div>
+            <div className="text-2xs uppercase tracking-wider font-semibold text-primary"><AanWord /> Feed · Today</div>
             <p className="text-xs text-muted-foreground mt-1">
-              A chronological log of everything Aan attended, listened to, detected, recommended, and executed today.
+              A chronological log of everything <AanWord /> attended, listened to, detected, recommended, and executed today.
             </p>
             <div className="mt-2 inline-flex items-center gap-2 text-2xs text-foreground/80 rounded-full bg-primary/[0.08] border border-primary/20 px-3 py-1">
               <Activity className="h-3 w-3 text-primary" />

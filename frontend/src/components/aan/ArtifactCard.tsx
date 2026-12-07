@@ -28,7 +28,7 @@ export function ArtifactCard({ artifact, onClick, className }: ArtifactCardProps
     <button
       onClick={onClick}
       className={cn(
-        "k-inset w-full text-left rounded-lg border border-border bg-card p-4 transition-all hover:border-primary/50 hover:shadow-sm group",
+        "w-full text-left rounded-lg border border-border bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition-all hover:border-primary/50 hover:shadow-sm group dark:bg-card",
         className
       )}
     >

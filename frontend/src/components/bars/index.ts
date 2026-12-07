@@ -6,3 +6,4 @@ export * from "./tokens";
 export { BarDensity, useBarDensity, type Density } from "./density";
 export { ProductSearchPicker, type PickerProduct } from "./ProductSearchPicker";
 export { MultiSearchPicker, type PickerItem } from "./MultiSearchPicker";
+export { SectionBar } from "./SectionBar";

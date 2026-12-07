@@ -12,6 +12,8 @@ import { toast } from "@/lib/toast";
 import { ChatGptLogo, ClaudeLogo } from "./BrandLogos";
 import { FlowStepper } from "./FlowStepper";
 
+import { AanWord } from "@/components/aan/AanWord";
+import { withAanWord } from "@/components/aan/AanWord";
 const MCP_SERVER_URL = "https://mcp.anarix.ai/mcp/sse";
 const LOGIN_COMMAND = "use anarix mcp and login";
 const STEPS = ["Choose", "Setup", "Authenticate", "Verify"];
@@ -147,7 +149,7 @@ export function McpConnectFlow({ open, onOpenChange }: Props) {
             </div>
             <div>
               <SheetTitle className="text-base">Connect MCP</SheetTitle>
-              <SheetDescription className="text-xs">Connect your AI assistant to Aan.</SheetDescription>
+              <SheetDescription className="text-xs">Connect your AI assistant to <AanWord />.</SheetDescription>
             </div>
           </div>
           <FlowStepper steps={STEPS} current={step} />
@@ -159,7 +161,7 @@ export function McpConnectFlow({ open, onOpenChange }: Props) {
               <div className="space-y-4">
                 <div>
                   <h3 className="text-sm font-medium text-foreground">Choose your AI assistant</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5">Select which assistant will connect to Aan.</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Select which assistant will connect to <AanWord />.</p>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   {CLIENTS.map(({ key, name, Logo, desc }) => {
@@ -182,7 +184,7 @@ export function McpConnectFlow({ open, onOpenChange }: Props) {
                         )}
                         <Logo size={28} />
                         <p className="mt-3 text-sm font-medium text-foreground">{name}</p>
-                        <p className="mt-1 text-xs text-muted-foreground">{desc}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">{withAanWord(desc)}</p>
                       </button>
                     );
                   })}
@@ -217,7 +219,7 @@ export function McpConnectFlow({ open, onOpenChange }: Props) {
                           <>Click <strong>Add Custom Connector</strong>.</>,
                           <CopyField label="Connector name" value="Aan" />,
                           <CopyField label="Paste the MCP server URL" value={MCP_SERVER_URL} />,
-                          <>Click <strong>Save</strong>, then verify <strong>Aan</strong> appears in the connector list.</>,
+                          <>Click <strong>Save</strong>, then verify <strong><AanWord /></strong> appears in the connector list.</>,
                         ]}
                       />
                     </Section>

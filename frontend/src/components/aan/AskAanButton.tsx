@@ -2,6 +2,7 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { AanMascot } from "./AanMascot";
 
+import { AanWord } from "./AanWord";
 interface AskAanButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   /** Defaults to "Ask Aan". */
   children?: ReactNode;
@@ -11,7 +12,7 @@ interface AskAanButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>
  * The one in-page "Ask Aan" button: a mini version of the action island's pill. Every in-page Ask Aan uses it, and it
  * always opens the minimized Aan side panel (pass `onClick={() => openAan({ context, prompt })}`).
  */
-export const AskAanButton = forwardRef<HTMLButtonElement, AskAanButtonProps>(function AskAanButton({ children = "Ask Aan", className, ...props }, ref) {
+export const AskAanButton = forwardRef<HTMLButtonElement, AskAanButtonProps>(function AskAanButton({ children = <>Ask <AanWord /></>, className, ...props }, ref) {
   return (
     <button
       ref={ref}

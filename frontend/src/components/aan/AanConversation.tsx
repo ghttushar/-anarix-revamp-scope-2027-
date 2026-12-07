@@ -8,10 +8,11 @@ import { format } from "date-fns";
 import { ArtifactCard } from "./ArtifactCard";
 import { FloatingDots } from "./FloatingDots";
 
+import { withAanWord } from "./AanWord";
 /** Renders **bold** spans in a message; everything else stays plain text. */
 function withBold(text: string) {
   return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong> : part,
+    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? <strong key={i} className="font-semibold">{withAanWord(part.slice(2, -2))}</strong> : <span key={i}>{withAanWord(part)}</span>,
   );
 }
 
@@ -51,7 +52,7 @@ export function AanConversation({ compact = false }: { compact?: boolean }) {
   }, [isGenerating, generationAnchorEl, registerAnchor]);
 
   return (
-    <div ref={scrollRef} className={cn("flex-1 overflow-y-auto", compact ? "p-3 space-y-3" : "p-4 space-y-4")}>
+    <div ref={scrollRef} className={cn("flex-1 overflow-y-auto", compact ? "p-3 space-y-3" : "space-y-4 px-6 py-6")}>
       {messages.map((message) => (
         <div
           key={message.id}

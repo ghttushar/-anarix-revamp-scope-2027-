@@ -3,6 +3,7 @@ import { ScatterDataPoint } from "@/types/profitability";
 import { Tier, tierColor } from "./scatterCluster";
 import { cn } from "@/lib/utils";
 
+import { AanWord } from "@/components/aan/AanWord";
 const TIER_TONE: Record<Tier, string> = { loss: "pf-tone-plum", mid: "pf-tone-peach", winner: "pf-tone-teal" };
 
 interface Props {
@@ -90,7 +91,7 @@ export function ScatterTooltipCard({ points, tier, x, y, onAskAan, onViewDetails
               className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-primary/[0.08] px-2 py-1 text-2xs font-medium text-primary hover:bg-primary/10"
             >
               <Sparkles className="h-3 w-3" />
-              Ask Aan
+              Ask <AanWord />
             </button>
           </div>
         </>

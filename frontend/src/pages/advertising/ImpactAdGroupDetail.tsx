@@ -65,6 +65,7 @@ export default function ImpactAdGroupDetail() {
           subtitle="Products in this ad group — before and after, side by side"
         />
         <AppTaskbar
+          showAdType
           breadcrumbs={[
             { label: "Impact Analysis", href: "/advertising/impact" },
             { label: campaign?.name ?? "Campaign", href: `/advertising/impact/campaigns/${campaignId}` },

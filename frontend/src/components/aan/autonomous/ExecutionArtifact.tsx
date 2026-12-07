@@ -16,6 +16,7 @@ import { toast } from "@/lib/toast";
 import { useAan, useAanResponder } from "@/components/aan/AanContext";
 import { AskAanButton } from "@/components/aan/AskAanButton";
 
+import { AanWord } from "@/components/aan/AanWord";
 interface Props {
   event: AanEvent;
   onClose: () => void;
@@ -194,7 +195,7 @@ export function ExecutionArtifact({ event, onClose, onAskAan }: Props) {
         <div className="flex items-start justify-between border-b border-border px-6 py-4 shrink-0 gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <div className="text-2xs uppercase tracking-wider font-semibold text-primary/80">Aan · Action Item</div>
+              <div className="text-2xs uppercase tracking-wider font-semibold text-primary/80"><AanWord /> · Action Item</div>
               <span className={cn("text-2xs uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded border", pill.tone)}>
                 {pill.label}
               </span>
@@ -515,7 +516,7 @@ export function ExecutionArtifact({ event, onClose, onAskAan }: Props) {
         {/* Talk to Aan about this item: opens the Aan side panel with this item as its context */}
         <div className="border-t border-border shrink-0 bg-card flex items-center gap-3 px-5 py-3">
           <AskAanButton onClick={handleAskAan} />
-          <span className="text-2xs text-muted-foreground">Why, what if, alternatives — in the Aan panel</span>
+          <span className="text-2xs text-muted-foreground">Why, what if, alternatives — in the <AanWord /> panel</span>
         </div>
 
       </div>

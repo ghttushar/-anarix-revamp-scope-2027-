@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { AnarixLogo } from "@/components/branding/AnarixLogo";
 
+import { AanWord } from "@/components/aan/AanWord";
 interface NavItem {
   title: string;
   url: string;
@@ -222,7 +223,7 @@ export function AppSidebar() {
             >
               <div className="absolute inset-0 rounded-full aan-gradient opacity-0 group-hover:opacity-[0.06] transition-opacity" />
               <AanGlyph className="h-4 w-4 shrink-0 aan-gradient-text" staticEyes />
-              <span>Ask Aan</span>
+              <span>Ask <AanWord /></span>
             </button>
           ) : (
             <Tooltip>
@@ -234,7 +235,7 @@ export function AppSidebar() {
                   <AanGlyph className="h-4 w-4 aan-gradient-text" staticEyes />
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="right">Ask Aan</TooltipContent>
+              <TooltipContent side="right">Ask <AanWord /></TooltipContent>
             </Tooltip>
           )}
         </div>

@@ -13,6 +13,7 @@ import { useAanResponder } from "../AanContext";
 import { cn } from "@/lib/utils";
 import { AanMascot } from "@/components/aan/AanMascot";
 
+import { AanWord } from "@/components/aan/AanWord";
 interface Props {
   /** When true, render outside the app shell (no close button, no border-l). Used by /panels routes. */
   standalone?: boolean;
@@ -89,7 +90,7 @@ export function AanInboxPanel({ standalone = false, focusScenarioId, onlyMorning
             <AanMascot size={22} state={liveMode ? "listening" : "idle"} interactive={false} />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="font-heading text-sm font-semibold text-foreground truncate">Aan Inbox</h2>
+            <h2 className="font-heading text-sm font-semibold text-foreground truncate"><AanWord /> Inbox</h2>
             <p className="text-2xs text-muted-foreground truncate">
               {pendingCount} awaiting · {fulfilled.length} executed today
             </p>

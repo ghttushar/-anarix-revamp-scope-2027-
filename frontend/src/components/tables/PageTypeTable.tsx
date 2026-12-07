@@ -15,12 +15,14 @@ interface PageTypeTableProps {
   searchQuery?: string;
   /** Rows kept in the page bar's multi-select search; empty = all rows. */
   pickedIds?: string[];
+  /** The toolbar's applied filters, as a row test (rows failing it are hidden). */
+  rowFilter?: (row: any) => boolean;
   showDeltas?: boolean;
 }
 
 const PINNABLE = ["bidModifier", "impressions", "clicks", "ctr", "cpc", "adSpend", "adSales", "roas", "acos"];
 
-export function PageTypeTable({ searchQuery = "", pickedIds, showDeltas = false }: PageTypeTableProps) {
+export function PageTypeTable({ searchQuery = "", pickedIds, rowFilter, showDeltas = false }: PageTypeTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [sortField, setSortField] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export function PageTypeTable({ searchQuery = "", pickedIds, showDeltas = false 
     return initial;
   });
 
-  const filteredTypes = mockPageTypes.filter((pt) => isPicked(pickedIds, pt.id) && (
+  const filteredTypes = mockPageTypes.filter((pt) => isPicked(pickedIds, pt.id) && (!rowFilter || rowFilter(pt)) && (
     pt.pageType.toLowerCase().includes(searchQuery.toLowerCase())
   ));
 

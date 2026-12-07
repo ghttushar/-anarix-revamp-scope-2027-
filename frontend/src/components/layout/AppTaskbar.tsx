@@ -28,6 +28,7 @@ import { useAanEvents } from "@/components/aan/autonomous/AanEventsContext";
 import { BarChip, BarDivider, BarIconButton, type BarChipProps, BarSearch } from "@/components/bars";
 import { DateRangePicker } from "@/components/kit/DatePicker";
 
+import { AanWord } from "@/components/aan/AanWord";
 // Date presets live in kit/DatePicker (DATE_PRESETS).
 
 const MARKETPLACE_LOGOS: Record<string, string | null> = {
@@ -299,7 +300,7 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
                   <AanGlyph className="h-4 w-4 text-primary" staticEyes />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent side="bottom" className="text-xs">Ask Aan</TooltipContent>
+              <TooltipContent side="bottom" className="text-xs">Ask <AanWord /></TooltipContent>
             </Tooltip>
             <BarIconButton icon={RefreshCw} label="Refresh" onClick={() => void mockRequest().then(() => toast.success("Data refreshed", { description: "Showing the latest numbers." }))} />
           </>

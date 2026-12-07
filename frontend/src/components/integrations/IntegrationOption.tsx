@@ -2,6 +2,7 @@ import { forwardRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+import { withAanWord } from "@/components/aan/AanWord";
 interface Props {
   icon: ReactNode;
   /** Tailwind classes for the icon tile's tint, e.g. "bg-primary/10". */
@@ -41,7 +42,7 @@ export const IntegrationOption = forwardRef<HTMLDivElement, Props>(function Inte
             <span className="rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-semibold uppercase tracking-wide text-primary">New</span>
           )}
         </div>
-        <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
+        <p className="text-xs text-muted-foreground mt-0.5">{withAanWord(description)}</p>
       </div>
       <div className="flex items-center gap-3 shrink-0">
         {status}

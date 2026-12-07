@@ -15,6 +15,7 @@ import { appliedRules, ruleTemplates, suggestionChips, type RuleTemplate } from 
 import { draftFromTemplate, oneLiner } from "@/data/ruleDraft";
 import { cn } from "@/lib/utils";
 
+import { AanWord } from "@/components/aan/AanWord";
 const draftCount = appliedRules.filter((r) => r.status === "draft").length;
 
 /** Each template's mark: an icon and a mood (bids peach, budgets mint, stopping things rose, stock sky, growth lilac). */
@@ -130,7 +131,7 @@ export default function RuleAgents() {
               <h2 className="truncate text-sm font-medium text-foreground">What should your rule do?</h2>
               <p className="truncate text-2xs text-muted-foreground">
                 <span className="mr-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-highlight align-middle" />
-                Aan is ready — describe it and it builds the rule on a canvas
+                <AanWord /> is ready — describe it and it builds the rule on a canvas
               </p>
             </div>
           </div>

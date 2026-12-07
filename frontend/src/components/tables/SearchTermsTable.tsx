@@ -18,6 +18,8 @@ interface SearchTermsTableProps {
   searchQuery?: string;
   /** Rows kept in the page bar's multi-select search; empty = all rows. */
   pickedIds?: string[];
+  /** The toolbar's applied filters, as a row test (rows failing it are hidden). */
+  rowFilter?: (row: any) => boolean;
   showDeltas?: boolean;
 }
 
@@ -30,7 +32,7 @@ const matchTypeColors: Record<string, string> = {
 const PINNABLE = ["matchType", "keyword", "adGroupName", "campaignName", "impressions", "clicks", "ctr", "adUnits", "cvr", "cpc", "adSpend", "adSales", "roas", "acos"];
 const FIXED_OFFSET = 240;
 
-export function SearchTermsTable({ searchQuery = "", pickedIds, showDeltas = false }: SearchTermsTableProps) {
+export function SearchTermsTable({ searchQuery = "", pickedIds, rowFilter, showDeltas = false }: SearchTermsTableProps) {
   const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -38,7 +40,7 @@ export function SearchTermsTable({ searchQuery = "", pickedIds, showDeltas = fal
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(PINNABLE, FIXED_OFFSET);
 
-  const filteredTerms = mockSearchTerms.filter((term) => isPicked(pickedIds, term.id) && (
+  const filteredTerms = mockSearchTerms.filter((term) => isPicked(pickedIds, term.id) && (!rowFilter || rowFilter(term)) && (
     term.searchTerm.toLowerCase().includes(searchQuery.toLowerCase()) ||
     term.productName.toLowerCase().includes(searchQuery.toLowerCase()) ||
     term.keyword.toLowerCase().includes(searchQuery.toLowerCase())

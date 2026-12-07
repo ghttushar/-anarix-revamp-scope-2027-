@@ -23,6 +23,7 @@ import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { DeveloperMockControls } from "@/components/settings/DeveloperMockControls";
 import { usePersistentState } from "@/hooks/usePersistentState";
 
+import { AanWord } from "@/components/aan/AanWord";
 const CUSTOM_SHORTCUTS_KEY = "anarix-custom-shortcuts";
 
 interface ShortcutDef {
@@ -409,7 +410,7 @@ export default function Preferences() {
             <h2 className="font-heading text-base font-medium text-foreground">Floating Action Island</h2>
             <p className="text-sm text-muted-foreground">
               Persistent action hub at the bottom of every screen. When off, all island actions
-              (Insights, Notifications, Aan, Refresh, Export, Screenshot, Theme) move into the App Taskbar.
+              (Insights, Notifications, <AanWord />, Refresh, Export, Screenshot, Theme) move into the App Taskbar.
             </p>
           </div>
           <div className="rounded-lg border border-border bg-card">
@@ -433,8 +434,8 @@ export default function Preferences() {
                 <h2 className="font-heading text-base font-medium text-foreground">Edit Alerts</h2>
               </div>
               <p className="text-sm text-muted-foreground mt-1">
-                Decide what Aan can act on without asking, and what still needs your approval. Every policy is
-                a decision pattern you approved once — turn any off and Aan falls back to asking.
+                Decide what <AanWord /> can act on without asking, and what still needs your approval. Every policy is
+                a decision pattern you approved once — turn any off and <AanWord /> falls back to asking.
               </p>
             </div>
           </div>
@@ -442,7 +443,7 @@ export default function Preferences() {
           <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 flex items-start gap-2">
             <AlertTriangle className="h-3.5 w-3.5 text-warning mt-0.5 shrink-0" />
             <div className="text-caption text-foreground/80">
-              <span className="font-medium">Autonomy is opt-in.</span> Aan only auto-executes scenarios covered by an
+              <span className="font-medium">Autonomy is opt-in.</span> <AanWord /> only auto-executes scenarios covered by an
               enabled policy. Everything else lands in Alerts for your approval.
             </div>
           </div>
@@ -470,7 +471,7 @@ export default function Preferences() {
           <div className="rounded-lg border border-border bg-card p-4">
             <div className="mb-3">
               <h3 className="font-heading text-sm font-semibold text-foreground">Alert categories</h3>
-              <p className="text-caption text-muted-foreground mt-0.5">Choose which situations Aan surfaces in your Alerts stream. Off means silent — Aan still watches, but won't notify.</p>
+              <p className="text-caption text-muted-foreground mt-0.5">Choose which situations <AanWord /> surfaces in your Alerts stream. Off means silent — <AanWord /> still watches, but won't notify.</p>
             </div>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {ALERT_CATEGORIES.map(({ key, icon: CatIcon, label, description }) => {
@@ -492,7 +493,7 @@ export default function Preferences() {
           </div>
 
           <div className="pt-1">
-            <div className="text-2xs uppercase tracking-wider font-semibold text-muted-foreground mb-2">How Aan can act without asking</div>
+            <div className="text-2xs uppercase tracking-wider font-semibold text-muted-foreground mb-2">How <AanWord /> can act without asking</div>
           </div>
 
           <ul className="space-y-3">
@@ -542,7 +543,7 @@ export default function Preferences() {
             >
               <Shield className="h-4 w-4 text-muted-foreground shrink-0" />
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-foreground">How Aan decides</div>
+                <div className="text-sm font-medium text-foreground">How <AanWord /> decides</div>
                 <div className="text-2xs text-muted-foreground">Connected systems and decision model</div>
               </div>
               <ChevronDown className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform", howAanOpen && "rotate-180")} />
@@ -550,7 +551,7 @@ export default function Preferences() {
             {howAanOpen && (
               <div className="border-t border-border/60 px-4 py-4 space-y-4">
                 <p className="text-caption text-muted-foreground leading-relaxed">
-                  Aan is an autonomous coworker, not a chatbot. It watches your channels, correlates that context
+                  <AanWord /> is an autonomous coworker, not a chatbot. It watches your channels, correlates that context
                   with your live business data, and never acts without your approval unless a policy above allows it.
                 </p>
                 <div>
@@ -575,7 +576,7 @@ export default function Preferences() {
                     <Plug className="h-3 w-3" /> Connect a workspace
                   </div>
                   <p className="text-caption text-muted-foreground mb-2 leading-relaxed">
-                    Give Aan access to the places your team already works. Aan reads context (decisions, action items,
+                    Give <AanWord /> access to the places your team already works. <AanWord /> reads context (decisions, action items,
                     threads) — it never posts without your approval unless a policy above allows it.
                   </p>
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">

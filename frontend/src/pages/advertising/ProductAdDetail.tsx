@@ -12,7 +12,7 @@ import { adPickerItems, AD_LEVEL_NOUN, type AdLevel } from "@/lib/adPickerItems"
 import { InlineKPIStrip } from "@/components/advertising/InlineKPIStrip";
 import { PerformanceChart } from "@/components/charts/PerformanceChart";
 import { SearchTermsTable } from "@/components/tables/SearchTermsTable";
-import { AddProductAdsPanel } from "@/components/advertising/AddProductAdsPanel";
+import { AddProductsDialog } from "@/components/advertising/AddProductsDialog";
 import { mockCampaigns, mockChartData, mockKPIData } from "@/data/mockCampaigns";
 import { mockAdGroups } from "@/data/mockAdGroups";
 import { mockProductAds } from "@/data/mockProductAds";
@@ -21,7 +21,6 @@ import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/status/StatusBadge";
 import { Play, Pencil, Plus } from "lucide-react";
 import { useFilter } from "@/contexts/FilterContext";
-import { useActivePanel } from "@/contexts/ActivePanelContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { toast } from "@/lib/toast";
 export default function ProductAdDetail() {
@@ -29,7 +28,7 @@ export default function ProductAdDetail() {
   const navigate = useNavigate();
   const { adType } = useFilter();
   const { formatCurrency } = useCurrency();
-  const { setDataPanel } = useActivePanel();
+  const [addProductsOpen, setAddProductsOpen] = useState(false);
   const viewKey = useLocation().pathname; // this view's saved state (§15)
   const [searchQuery, setSearchQuery] = usePersistentState(`${viewKey}:searchQuery`, "");
   // The page bar's multi-select search: what's kept on each tab (empty = everything shows).
@@ -124,14 +123,14 @@ export default function ProductAdDetail() {
             activeFilters={activeFilters}
             onFiltersChange={setActiveFilters}
             filterFields={["Search Term", "Impressions", "Clicks", "CTR", "Spend", "Sales", "ACOS", "ROAS"]}
-            primaryAction={{ label: "Add product ad", onClick: () => setDataPanel("addProductAd") }}
+            primaryAction={{ label: "Add product ad", onClick: () => setAddProductsOpen(true) }}
           />
 
 
           <SearchTermsTable pickedIds={picked} showDeltas={showDeltas} />
         </div>
 
-        <AddProductAdsPanel />
+        <AddProductsDialog open={addProductsOpen} onOpenChange={setAddProductsOpen} target={adGroup?.name} />
       </div>
 </AppLayout>
   );

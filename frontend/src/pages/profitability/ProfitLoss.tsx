@@ -10,13 +10,14 @@ import { PnLParameterTable } from "@/components/profitability/PnLParameterTable"
 import { ProductsPnLTable } from "@/components/profitability/ProductsPnLTable";
 import { ProductDetailPanel } from "@/components/profitability/ProductDetailPanel";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
+import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ChevronDown, X } from "lucide-react";
-import { pnlData, profitabilityProducts } from "@/data/mockProfitability";
+import { pnlData, profitabilityOrders, profitabilityProducts } from "@/data/mockProfitability";
 import { PnLRow, ProfitabilityProduct } from "@/types/profitability";
 import { toast } from "@/lib/toast";
 import { useActivePanel } from "@/contexts/ActivePanelContext";
@@ -100,6 +101,13 @@ export default function ProfitLoss() {
     () => pnlData.map((row) => projectRow(row, pnlFrequency)),
     [pnlFrequency]
   );
+
+  const filteredOrders = useMemo(() => {
+    const q = searchValue.toLowerCase();
+    return profitabilityOrders.filter((o) =>
+      !q || o.orderId.toLowerCase().includes(q) || o.country.toLowerCase().includes(q) || o.products.some((p) => p.name.toLowerCase().includes(q)),
+    );
+  }, [searchValue]);
 
   const filteredProducts = useMemo(
     () =>
@@ -225,15 +233,20 @@ export default function ProfitLoss() {
 
           <PnLParameterTable data={projectedPnlData} weeks={periods} showDeltas={showDeltas} />
 
+          {/* Products / Orders: the same tabs as the Dashboard, right above the table (press 1 or 2). */}
+          <UnderlineTabs
+            tabs={[
+              { value: "products", label: "Products" },
+              { value: "orders", label: "Orders" },
+            ]}
+            value={tableTab}
+            onChange={(v) => setTableTab(v as "products" | "orders")}
+          />
           <div className="space-y-3">
             <DataTableToolbar
-              view={{ value: tableTab, onChange: (v) => setTableTab(v as "products" | "orders"), items: [
-                { value: "products", label: "Products" },
-                { value: "orders", label: "Orders" },
-              ] }}
               searchValue={searchValue}
               onSearchChange={setSearchValue}
-              searchPlaceholder="Search by Product Name / Item ID / SKU..."
+              searchPlaceholder={tableTab === "products" ? "Search by Product Name / Item ID / SKU..." : "Search by Order ID / Country / Product..."}
               columns={columns}
               onColumnToggle={(id) =>
                 setColumns((prev) => prev.map((c) => (c.id === id ? { ...c, visible: !c.visible } : c)))
@@ -256,6 +269,8 @@ export default function ProfitLoss() {
             />
             <ProductsPnLTable
               products={filteredProducts}
+              orders={filteredOrders}
+              mode={tableTab}
               visibleColumns={columns.filter((c) => c.visible).map((c) => c.id)}
               showDeltas={showDeltas}
               onMoreClick={handleOpenDetail}

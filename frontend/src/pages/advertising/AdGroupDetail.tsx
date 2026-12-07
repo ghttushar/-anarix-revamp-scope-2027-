@@ -3,7 +3,7 @@ import { usePersistentState } from "@/hooks/usePersistentState";
 import { mockRequest } from "@/lib/mockApi";
 import { exportVisibleTable } from "@/lib/exportCsv";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import { AddProductAdsPanel } from "@/components/advertising/AddProductAdsPanel";
+import { AddProductsDialog } from "@/components/advertising/AddProductsDialog";
 import { AdGroupSettingsPanel } from "@/components/advertising/AdGroupSettingsPanel";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -23,7 +23,6 @@ import { mockAdGroups } from "@/data/mockAdGroups";
 import { Button } from "@/components/ui/button";
 import { Play, Plus } from "lucide-react";
 import { useFilter } from "@/contexts/FilterContext";
-import { useActivePanel } from "@/contexts/ActivePanelContext";
 import { toast } from "@/lib/toast";
 type TabValue = "product-ads" | "keywords" | "search-terms";
 
@@ -38,7 +37,7 @@ export default function AdGroupDetail() {
   const { campaignId, adGroupId } = useParams();
   const navigate = useNavigate();
   const { adType } = useFilter();
-  const { setDataPanel } = useActivePanel();
+  const [addProductsOpen, setAddProductsOpen] = useState(false);
   const viewKey = useLocation().pathname; // this view's saved state (§15)
   const [activeTab, setActiveTab] = usePersistentState<TabValue>(`${viewKey}:activeTab`, "product-ads");
   const [searchQuery, setSearchQuery] = usePersistentState(`${viewKey}:searchQuery`, "");
@@ -115,14 +114,14 @@ export default function AdGroupDetail() {
             onDownload={() => exportVisibleTable(null, "ad-group-detail.csv", "product ads")}
             showDeltas={showDeltas}
             onShowDeltasChange={setShowDeltas}
-            primaryAction={activeTab === "product-ads" ? { label: "Add product ad", onClick: () => setDataPanel("addProductAd") } : undefined}
+            primaryAction={activeTab === "product-ads" ? { label: "Add product ad", onClick: () => setAddProductsOpen(true) } : undefined}
           />
 
           {renderTable()}
         </div>
 
         {adGroup && <AdGroupSettingsPanel adGroup={adGroup} />}
-        <AddProductAdsPanel />
+        <AddProductsDialog open={addProductsOpen} onOpenChange={setAddProductsOpen} target={adGroupName} />
       </div>
 </AppLayout>
   );

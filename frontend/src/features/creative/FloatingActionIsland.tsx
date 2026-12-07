@@ -22,6 +22,7 @@ import { LegacyNotificationsDrawer, useLegacyUnreadNotifications } from "@legacy
 import { IslandBell } from "@/components/notifications/IslandBell";
 import { GlideTooltipGroup } from "@/components/motion/GlideTooltip";
 
+import { AanWord } from "@/components/aan/AanWord";
 interface ActionItem {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
@@ -207,7 +208,7 @@ export function FloatingActionIsland() {
                 title="Ask Aan"
               >
                 <AanMascot size={32} state="idle" interactive floating layoutId="aan-island-mascot" />
-                <span className="text-sm font-medium text-foreground whitespace-nowrap">Ask Aan</span>
+                <span className="text-sm font-medium text-foreground whitespace-nowrap">Ask <AanWord /></span>
               </button>
             )}
             <GlideTooltipGroup side="top" className="flex items-center gap-0.5">

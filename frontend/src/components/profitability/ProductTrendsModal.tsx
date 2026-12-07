@@ -54,6 +54,9 @@ export function ProductTrendsModal({ product, isOpen, onClose }: ProductTrendsMo
   };
 
   const activeOptions = METRICS_OPTIONS.filter((m) => selectedMetrics.includes(m.key));
+  // Series switched off in the legend stay listed but leave the plot.
+  const [hiddenSeries, setHiddenSeries] = useState<string[]>([]);
+  const drawnOptions = activeOptions.filter((m) => !hiddenSeries.includes(m.key));
 
   const tooltipStyle = {
     backgroundColor: "hsl(var(--card))",
@@ -79,20 +82,20 @@ export function ProductTrendsModal({ product, isOpen, onClose }: ProductTrendsMo
         <BarChart data={chartData} margin={margin} barGap={2}>
           {axes}
           {tip(true)}
-          {activeOptions.map((m) => <Bar key={m.key} dataKey={m.key} name={m.label} {...barSeries(m.color)} />)}
+          {drawnOptions.map((m) => <Bar key={m.key} dataKey={m.key} name={m.label} {...barSeries(m.color)} />)}
         </BarChart>
       ) : chartType === "area" ? (
         <AreaChart data={chartData} margin={margin}>
-          {seriesGradients(activeOptions.map((m) => ({ id: gradientId("ptm", m.key), color: m.color })))}
+          {seriesGradients(drawnOptions.map((m) => ({ id: gradientId("ptm", m.key), color: m.color })))}
           {axes}
           {tip()}
-          {activeOptions.map((m) => <Area key={m.key} dataKey={m.key} name={m.label} {...areaSeries(m.color, gradientId("ptm", m.key))} />)}
+          {drawnOptions.map((m) => <Area key={m.key} dataKey={m.key} name={m.label} {...areaSeries(m.color, gradientId("ptm", m.key))} />)}
         </AreaChart>
       ) : (
         <LineChart data={chartData} margin={margin}>
           {axes}
           {tip()}
-          {activeOptions.map((m) => <Line key={m.key} dataKey={m.key} name={m.label} {...lineSeries(m.color)} />)}
+          {drawnOptions.map((m) => <Line key={m.key} dataKey={m.key} name={m.label} {...lineSeries(m.color)} />)}
         </LineChart>
       )}
     </ResponsiveContainer>
@@ -147,7 +150,10 @@ export function ProductTrendsModal({ product, isOpen, onClose }: ProductTrendsMo
             <div ref={plotRef} className="h-[260px]">
               {renderChart()}
             </div>
-            <ChartLegend items={activeOptions.map((m) => ({ key: m.key, label: m.label, color: m.color }))} />
+            <ChartLegend
+              items={activeOptions.map((m) => ({ key: m.key, label: m.label, color: m.color, active: !hiddenSeries.includes(m.key) }))}
+              onToggle={(k) => setHiddenSeries((h) => (h.includes(k) ? h.filter((x) => x !== k) : [...h, k]))}
+            />
           </div>
         </div>
       </DialogContent>

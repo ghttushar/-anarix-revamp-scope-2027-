@@ -15,12 +15,14 @@ interface PlatformTableProps {
   searchQuery?: string;
   /** Rows kept in the page bar's multi-select search; empty = all rows. */
   pickedIds?: string[];
+  /** The toolbar's applied filters, as a row test (rows failing it are hidden). */
+  rowFilter?: (row: any) => boolean;
   showDeltas?: boolean;
 }
 
 const PINNABLE = ["bidModifier", "impressions", "clicks", "ctr", "cpc", "adSpend", "adSales", "roas", "acos"];
 
-export function PlatformTable({ searchQuery = "", pickedIds, showDeltas = false }: PlatformTableProps) {
+export function PlatformTable({ searchQuery = "", pickedIds, rowFilter, showDeltas = false }: PlatformTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [sortField, setSortField] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export function PlatformTable({ searchQuery = "", pickedIds, showDeltas = false 
     return initial;
   });
 
-  const filteredPlatforms = mockPlatforms.filter((p) => isPicked(pickedIds, p.id) && (
+  const filteredPlatforms = mockPlatforms.filter((p) => isPicked(pickedIds, p.id) && (!rowFilter || rowFilter(p)) && (
     p.platform.toLowerCase().includes(searchQuery.toLowerCase())
   ));
 

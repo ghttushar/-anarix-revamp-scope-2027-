@@ -109,7 +109,6 @@ export function PnLParameterTable({ data, weeks, showDeltas = false }: PnLParame
               ) : (
                 <span className="w-4" />
               )}
-              {top && tone && <span className="pf-dot" />}
               <span className={cn("text-sm", bottomLine && "font-semibold")}>{row.parameter}</span>
             </div>
           </TableCell>

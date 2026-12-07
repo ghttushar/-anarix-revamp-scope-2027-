@@ -59,6 +59,17 @@ page's long description goes in `searchPlaceholder` and shows as the tooltip; th
 
 A table only switches an action on or off. It never reorders them or adds its own.
 
+**Applied filters** have one designated place: a second line inside the toolbar, under the tools, shown only while
+something narrows the table (it slides open and closed):
+
+```
+[⏷ FILTERED BY +] [Search contains “x” ×] [Status is Live ×] …   ·····   [Clear all]
+```
+
+Each applied filter is a chip (field · operator · value); clicking it opens the Filter editor and × removes it; the + after the label adds another. The
+search query shows as its own chip. Pages get this for free from `activeFilters` and `searchValue`; they never draw
+their own filter row.
+
 **Slots:**
 
 - `view` is a segmented switch before the search, such as Products | Orders.

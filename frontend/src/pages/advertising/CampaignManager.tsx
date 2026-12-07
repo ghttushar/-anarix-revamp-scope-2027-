@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { matchesFilters, type FilterGetters } from "@/lib/tableFilters";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { mockRequest } from "@/lib/mockApi";
@@ -112,6 +113,37 @@ const FILTER_FIELDS: Record<string, string[]> = {
   "search-terms": ["Search Term", "Keyword", "Match Type", "Campaign"],
   "page-type": ["Page Type", "Bid Modifier", "ROAS"],
   platform: ["Platform", "Bid Modifier", "ROAS"],
+};
+
+/** How each filter field (FILTER_FIELDS) reads its value off a row, per tab. */
+const FILTER_GETTERS: Record<string, FilterGetters<any>> = {
+  campaigns: {
+    "Campaign Status": (r) => r.status, "Campaign Name": (r) => r.name, "Campaign Type": (r) => r.type,
+    "Daily Budget": (r) => r.dailyBudget, Spend: (r) => r.spend, ROAS: (r) => r.roas, ACOS: (r) => r.acos,
+    "Bidding Strategy": (r) => r.biddingStrategy,
+  },
+  "ad-groups": {
+    Status: (r) => r.status, "Ad Group Name": (r) => r.name, "Campaign Name": (r) => r.campaignName,
+    Impressions: (r) => r.impressions, ROAS: (r) => r.roas,
+  },
+  "product-ads": {
+    Status: (r) => r.status, "Product Name": (r) => r.productName, SKU: (r) => r.sku,
+    "Ad Group": (r) => r.adGroupName, Campaign: (r) => r.campaignName,
+  },
+  keywords: {
+    Status: (r) => r.status, Keyword: (r) => r.keyword, "Match Type": (r) => r.matchType,
+    "Ad Group": (r) => r.adGroupName, Campaign: (r) => r.campaignName,
+  },
+  "product-targeting": {
+    Status: (r) => r.status, Target: (r) => `${r.targetValue} ${r.targetLabel ?? ""}`, Type: (r) => r.targetType,
+    "Ad Group": (r) => r.adGroupName, Campaign: (r) => r.campaignName,
+  },
+  "search-terms": {
+    "Search Term": (r) => r.searchTerm, Keyword: (r) => r.keyword, "Match Type": (r) => r.matchType,
+    Campaign: (r) => r.campaignName,
+  },
+  "page-type": { "Page Type": (r) => r.pageType, "Bid Modifier": (r) => r.bidModifier, ROAS: (r) => r.roas },
+  platform: { Platform: (r) => r.platform, "Bid Modifier": (r) => r.bidModifier, ROAS: (r) => r.roas },
 };
 
 const SORTABLE_FIELDS: Record<string, { id: string; label: string }[]> = {
@@ -319,18 +351,23 @@ function CampaignManagerInner() {
   // Every campaign the table holds across all its pages (it filters by the search the same way).
   const matchingCampaignIds = campaigns.filter((c) => isPicked(picked, c.id)).map((c) => c.id);
 
+  // The toolbar's applied filters, as a row test for the current tab's table.
+  const rowFilter = activeFilters.length
+    ? (row: unknown) => matchesFilters(row, activeFilters, FILTER_GETTERS[activeTab] ?? {})
+    : undefined;
+
   const renderTable = () => {
     // Mobile uses the same desktop tables — CSS handles the horizontal
     // scroll + sticky first column. Drill-down detail screens keep their
     switch (activeTab) {
-      case "campaigns": return <CampaignTable campaigns={campaigns} onActiveToggle={handleActiveToggle} onCampaignUpdate={handleCampaignUpdate} showTotalBudget={isWalmart} pickedIds={picked} viewMode={viewMode} onRowClick={(id) => guard(() => navigate(`/advertising/campaigns/${id}`))} hiddenColumns={hiddenColumns} showDeltas={showDeltas} selectedIds={selectedIds} onSelectionChange={setSelectedIds} editedIds={edited} />;
-      case "ad-groups": return <AdGroupsTable pickedIds={picked} showDeltas={showDeltas} />;
-      case "product-ads": return <ProductAdsTable pickedIds={picked} showDeltas={showDeltas} />;
-      case "keywords": return <KeywordTargetingTable pickedIds={picked} showDeltas={showDeltas} />;
-      case "product-targeting": return <ProductTargetingTable pickedIds={picked} showDeltas={showDeltas} />;
-      case "search-terms": return <SearchTermsTable pickedIds={picked} showDeltas={showDeltas} />;
-      case "page-type": return <PageTypeTable pickedIds={picked} showDeltas={showDeltas} />;
-      case "platform": return <PlatformTable pickedIds={picked} showDeltas={showDeltas} />;
+      case "campaigns": return <CampaignTable campaigns={campaigns} onActiveToggle={handleActiveToggle} onCampaignUpdate={handleCampaignUpdate} showTotalBudget={isWalmart} pickedIds={picked} rowFilter={rowFilter} viewMode={viewMode} onRowClick={(id) => guard(() => navigate(`/advertising/campaigns/${id}`))} hiddenColumns={hiddenColumns} showDeltas={showDeltas} selectedIds={selectedIds} onSelectionChange={setSelectedIds} editedIds={edited} />;
+      case "ad-groups": return <AdGroupsTable pickedIds={picked} rowFilter={rowFilter} showDeltas={showDeltas} />;
+      case "product-ads": return <ProductAdsTable pickedIds={picked} rowFilter={rowFilter} showDeltas={showDeltas} />;
+      case "keywords": return <KeywordTargetingTable pickedIds={picked} rowFilter={rowFilter} showDeltas={showDeltas} />;
+      case "product-targeting": return <ProductTargetingTable pickedIds={picked} rowFilter={rowFilter} showDeltas={showDeltas} />;
+      case "search-terms": return <SearchTermsTable pickedIds={picked} rowFilter={rowFilter} showDeltas={showDeltas} />;
+      case "page-type": return <PageTypeTable pickedIds={picked} rowFilter={rowFilter} showDeltas={showDeltas} />;
+      case "platform": return <PlatformTable pickedIds={picked} rowFilter={rowFilter} showDeltas={showDeltas} />;
       default: return null;
     }
   };

@@ -14,8 +14,13 @@ import { ProductDetailPanel } from "@/components/profitability/ProductDetailPane
 import { ProductTrendsModal } from "@/components/profitability/ProductTrendsModal";
 import { PeriodBreakdownPanel } from "@/components/profitability/PeriodBreakdownPanel";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
+import { BarChip, SectionBar } from "@/components/bars";
+import { GitCompareArrows } from "lucide-react";
 import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
-import { profitabilitySummaries, profitabilityProducts, profitabilityOrders, trendDataByPeriod } from "@/data/mockProfitability";
+import { profitabilityProducts, profitabilityOrders } from "@/data/mockProfitability";
+import { COMPARE_MODES, PERIOD_SETS, type CompareMode, type PeriodSetId } from "@/lib/profitability/periods";
+import type { Range } from "@/components/kit/DatePicker";
+import { subDays } from "date-fns";
 import { ProfitabilityProduct, ProfitabilitySummary } from "@/types/profitability";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
@@ -64,6 +69,10 @@ export default function ProfitabilityDashboard() {
   const validTabs = ["products", "orders"] as const;
   const initialTab = (routeTab && validTabs.includes(routeTab as any)) ? routeTab as "products" | "orders" : "products";
   const [selectedPeriod, setSelectedPeriod] = useState<string>("today");
+  // The period board's set of cards and what each card is compared with (page bar chips; they apply at once).
+  const [periodSet, setPeriodSet] = useState<PeriodSetId>("standard");
+  const [compare, setCompare] = useState<CompareMode>("off");
+  const [customRange, setCustomRange] = useState<Range>(() => ({ from: subDays(new Date(), 7), to: subDays(new Date(), 1) }));
   const [tableTab, setTableTab] = useState<"products" | "orders">(initialTab);
 
   useEffect(() => {
@@ -81,6 +90,8 @@ export default function ProfitabilityDashboard() {
   const [activeFilters, setActiveFilters] = useState<any[]>([]);
   const [products, setProducts] = useState(profitabilityProducts);
   const [showDeltas, setShowDeltas] = useState(false);
+  // Comparing periods also shows the table's changes; the table's own toggle still works on its own.
+  useEffect(() => setShowDeltas(compare !== "off"), [compare]);
   const [catalogue, setCatalogue] = useState("all");
   
   const [sortField, setSortField] = useState<string | null>(null);
@@ -149,11 +160,33 @@ export default function ProfitabilityDashboard() {
           <IntegrationsBanner />
           <AppTaskbar showDateRange showRunButton onRun={() => mockRequest()} />
 
+          {/* The KPI section's own bar: which periods the cards show and what each one is compared with. */}
+          <div className="space-y-3">
+          <SectionBar title="Performance by period">
+            <BarChip label="Periods" value={periodSet} onChange={(v) => setPeriodSet(v as PeriodSetId)} options={PERIOD_SETS} heading="Cards to show" align="end" />
+            <BarChip
+              label="Compare"
+              icon={<GitCompareArrows />}
+              value={compare}
+              onChange={(v) => setCompare(v as CompareMode)}
+              heading="Compare each card with"
+              align="end"
+              options={COMPARE_MODES.map((m) => ({
+                value: m.value,
+                label: m.value === "off" ? "No compare" : m.label,
+                short: m.value === "off" ? "Off" : m.short,
+                description: m.description,
+              }))}
+            />
+          </SectionBar>
           <ProfitabilityPeriodBoard
-            summaries={profitabilitySummaries}
-            trendDataByPeriod={trendDataByPeriod}
-            onPeriodChange={(p) => setSelectedPeriod(p as typeof selectedPeriod)}
+            periodSet={periodSet}
+            compare={compare}
+            customRange={customRange}
+            onCustomRangeChange={setCustomRange}
+            onPeriodChange={(p) => setSelectedPeriod(p)}
           />
+          </div>
 
           {/* Products / Orders: the app's numbered browser tabs, right above the table (press 1 or 2). */}
           <UnderlineTabs
