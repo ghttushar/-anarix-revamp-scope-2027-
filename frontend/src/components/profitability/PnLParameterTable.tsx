@@ -85,7 +85,8 @@ export function PnLParameterTable({ data, weeks, showDeltas = false }: PnLParame
     const bottomLine = top && isBottomLine(row.parameter);
     // Section heads (and the bottom-line rows) carry their mood as a fill; their children rise in when opened.
     const filled = top && tone && (row.isParent || bottomLine);
-    const fig = (v: number | null) => (bottomLine && v !== null ? (v < 0 ? "text-destructive font-semibold" : "text-success font-semibold") : undefined);
+    // No font colour in this table: the bottom line is only bold (its sign says profit or loss).
+    const fig = (v: number | null) => (bottomLine && v !== null ? "font-semibold" : undefined);
 
     return (
       <>
@@ -117,16 +118,16 @@ export function PnLParameterTable({ data, weeks, showDeltas = false }: PnLParame
               <div className="flex items-center justify-end gap-1">
                 <span className={fig(row.weeklyValues[week])}>{formatValue(row.weeklyValues[week], isCurrency)}</span>
                 {showDeltas && row.weeklyValues[week] !== null && (
-                  <DeltaBadge value={getDelta(row.id, week)} />
+                  <DeltaBadge value={getDelta(row.id, week)} className="text-muted-foreground" />
                 )}
               </div>
             </TableCell>
           ))}
           <TableCell {...pin("total", "text-right font-medium text-sm")}>
             <div className="flex items-center justify-end gap-1">
-              <span className={cn(fig(row.total), filled && !bottomLine && "pf-text")}>{formatValue(row.total, isCurrency)}</span>
+              <span className={fig(row.total)}>{formatValue(row.total, isCurrency)}</span>
               {showDeltas && row.total !== null && (
-                <DeltaBadge value={getDelta(row.id, "total")} />
+                <DeltaBadge value={getDelta(row.id, "total")} className="text-muted-foreground" />
               )}
             </div>
           </TableCell>

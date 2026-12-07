@@ -1,3 +1,4 @@
+import { AppliedChip, AppliedRow } from "@/components/kit/AppliedRow";
 import { removeWithUndo } from "@/lib/undo";
 import { useMemo, useState } from "react";
 import { mockRequest } from "@/lib/mockApi";
@@ -8,15 +9,14 @@ import { BarChipTrigger, SearchField } from "@/components/bars";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { PnLParameterTable } from "@/components/profitability/PnLParameterTable";
 import { ProductsPnLTable } from "@/components/profitability/ProductsPnLTable";
-import { ProductDetailPanel } from "@/components/profitability/ProductDetailPanel";
+import { ProductDetailPanel, splitScroll } from "@/components/profitability/ProductDetailPanel";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ChevronDown, X } from "lucide-react";
+import { ChevronDown, Package } from "lucide-react";
 import { pnlData, profitabilityOrders, profitabilityProducts } from "@/data/mockProfitability";
 import { PnLRow, ProfitabilityProduct } from "@/types/profitability";
 import { toast } from "@/lib/toast";
@@ -153,8 +153,8 @@ export default function ProfitLoss() {
 
   return (
     <AppLayout>
-      <div className="flex flex-1 h-full min-h-0 min-w-0">
-        <div className="flex-1 min-w-0 space-y-6 p-0">
+      <div className={splitScroll(!!showDetail).row}>
+        <div data-split-page className={splitScroll(!!showDetail).page}>
           <PageHeader title="Profit" accent="& Loss" subtitle="Every line of the story, from first sale to net profit" />
 
           <AppTaskbar
@@ -207,28 +207,19 @@ export default function ProfitLoss() {
           </AppTaskbar>
 
           {selectedProductIds.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 px-1">
-              <span className="text-xs text-muted-foreground">Selected:</span>
+            <AppliedRow
+              label="Products"
+              icon={Package}
+              onAdd={() => setProductPickerOpen(true)}
+              addLabel="Add products"
+              onClearAll={() => { const before = selectedProductIds; removeWithUndo({ label: `${before.length} product${before.length === 1 ? "" : "s"} cleared`, remove: () => setSelectedProductIds([]), restore: () => setSelectedProductIds(before), restoredLabel: "Products restored" }); }}
+            >
               {selectedProductIds.map((id) => {
                 const p = profitabilityProducts.find((x) => x.id === id);
                 if (!p) return null;
-                return (
-                  <Badge key={id} variant="secondary" className="gap-1 pr-1 text-2xs">
-                    <span className="max-w-[160px] truncate">{p.name}</span>
-                    <button
-                      onClick={() => toggleProduct(id)}
-                      className="rounded hover:bg-surface/60 p-0.5"
-                      aria-label={`Remove ${p.name}`}
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </Badge>
-                );
+                return <AppliedChip key={id} value={p.name} onRemove={() => toggleProduct(id)} />;
               })}
-              <Button variant="ghost" size="sm" className="h-6 text-2xs" onClick={() => { const before = selectedProductIds; removeWithUndo({ label: `${before.length} product${before.length === 1 ? "" : "s"} cleared`, remove: () => setSelectedProductIds([]), restore: () => setSelectedProductIds(before), restoredLabel: "Products restored" }); }}>
-                Clear all
-              </Button>
-            </div>
+            </AppliedRow>
           )}
 
           <PnLParameterTable data={projectedPnlData} weeks={periods} showDeltas={showDeltas} />

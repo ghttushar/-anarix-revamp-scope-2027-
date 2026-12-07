@@ -90,6 +90,9 @@ export function ChartBar({ title, context, info, controls, chartType, onChartTyp
   );
 }
 
+/** Every chart popup (a card's Expand, a product's Trends) is this one size. */
+export const CHART_POPUP_CLASS = "flex h-[80vh] w-[92vw] max-w-6xl flex-col gap-3";
+
 export interface LegendItem {
   key: string;
   label: string;
@@ -195,7 +198,7 @@ export function ChartCard({ height = "md", legend, onLegendToggle, footer, child
       {under}
 
       <Dialog open={expanded} onOpenChange={setExpanded}>
-        <DialogContent className="flex h-[80vh] w-[92vw] max-w-6xl flex-col gap-3">
+        <DialogContent className={CHART_POPUP_CLASS}>
           <DialogTitle className="sr-only">{bar.title}</DialogTitle>
           <DialogDescription className="sr-only">Expanded chart</DialogDescription>
           <ChartBar {...bar} className="pr-8" />

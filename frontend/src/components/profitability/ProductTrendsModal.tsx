@@ -13,7 +13,7 @@ import {
 import { ProfitabilityProduct } from "@/types/profitability";
 import { SERIES_COLORS } from "@/lib/constants/metrics";
 import { BarChip } from "@/components/bars";
-import { ChartBar, ChartLegend, type ChartKind } from "@/components/charts/ChartCard";
+import { CHART_POPUP_CLASS, ChartBar, ChartLegend, type ChartKind } from "@/components/charts/ChartCard";
 import { AXIS, CURSOR_BAND, CURSOR_LINE, ChartTooltip, GRID, seriesGradients, VALUE_AXIS, areaSeries, barSeries, compactCurrency, gradientId, lineSeries } from "@/components/charts/theme";
 import { ChartType } from "@/components/charts/ChartContainer";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -36,6 +36,8 @@ export function ProductTrendsModal({ product, isOpen, onClose }: ProductTrendsMo
   const [selectedMetrics, setSelectedMetrics] = useState<string[]>(["orderSales", "totalSales"]);
   const [chartType, setChartType] = useState<ChartType>("line");
   const plotRef = useRef<HTMLDivElement>(null);
+  // Series switched off in the legend stay listed but leave the plot (a hook, so above the early return).
+  const [hiddenSeries, setHiddenSeries] = useState<string[]>([]);
 
   if (!product) return null;
 
@@ -54,8 +56,6 @@ export function ProductTrendsModal({ product, isOpen, onClose }: ProductTrendsMo
   };
 
   const activeOptions = METRICS_OPTIONS.filter((m) => selectedMetrics.includes(m.key));
-  // Series switched off in the legend stay listed but leave the plot.
-  const [hiddenSeries, setHiddenSeries] = useState<string[]>([]);
   const drawnOptions = activeOptions.filter((m) => !hiddenSeries.includes(m.key));
 
   const tooltipStyle = {
@@ -103,12 +103,12 @@ export function ProductTrendsModal({ product, isOpen, onClose }: ProductTrendsMo
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-[700px]">
+      <DialogContent className={CHART_POPUP_CLASS}>
         <DialogHeader>
           <DialogTitle className="text-base">Product Trends</DialogTitle>
           <DialogDescription className="sr-only">View product trends over time</DialogDescription>
         </DialogHeader>
-        <div className="space-y-4">
+        <div className="flex min-h-0 flex-1 flex-col gap-4">
           {/* Product info */}
           <div className="flex items-center gap-3">
             <img src={product.image} alt={product.name} className="h-10 w-10 rounded-md border border-border object-cover flex-shrink-0" />
@@ -146,8 +146,8 @@ export function ProductTrendsModal({ product, isOpen, onClose }: ProductTrendsMo
             chartTypes={["line", "bar", "area"]}
           />
 
-          <div>
-            <div ref={plotRef} className="h-[260px]">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div ref={plotRef} className="min-h-0 flex-1">
               {renderChart()}
             </div>
             <ChartLegend

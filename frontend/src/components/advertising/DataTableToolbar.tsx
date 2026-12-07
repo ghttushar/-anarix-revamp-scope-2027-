@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DisabledReason } from "@/components/kit/DisabledReason";
+import { AppliedChip, AppliedRow } from "@/components/kit/AppliedRow";
 import { Trash2, type LucideIcon } from "lucide-react";
 import {
   AnxSearch as Search, AnxFilter as Filter, AnxExport as Download, AnxColumns as Columns, AnxClose as X, AnxEdit as Pencil,
@@ -9,7 +10,6 @@ import {
 import { BarDivider, BarIconButton, BarSegmented, SearchField, type SegmentItem } from "@/components/bars";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { UploadDialog } from "@/components/advertising/UploadDialog";
 import { cn } from "@/lib/utils";
-import { Check as CheckIcon, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { Check as CheckIcon, Loader2 } from "lucide-react";
 import { GlideTooltipGroup } from "@/components/motion/GlideTooltip";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { EASE } from "@/lib/motion";
@@ -631,54 +631,33 @@ export function DataTableToolbar({
             transition={{ duration: 0.25, ease: EASE }}
             className="overflow-hidden"
           >
-            <div className="flex items-start gap-2 border-t border-border/70 py-1.5">
-              <span className="flex h-6 shrink-0 items-center gap-1 text-2xs font-medium uppercase tracking-wider text-faint">
-                <Filter className="h-3 w-3" />
-                Filtered by
-              </span>
-              {filterFields.length > 0 && (
-                <button
-                  type="button"
-                  onClick={handleOpenFilter}
-                  aria-label="Add filter"
-                  title="Add filter"
-                  className="-ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded text-primary transition-colors hover:bg-primary/10"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
+            <AppliedRow
+              className="border-t border-border/70"
+              onAdd={filterFields.length > 0 ? handleOpenFilter : undefined}
+              onClearAll={() => {
+                if (activeFilters.length > 0) clearAllFilters();
+                if (searchValue && !hideSearch) onSearchChange("");
+              }}
+            >
+              {!hideSearch && !!searchValue.trim() && (
+                <AppliedChip
+                  field="Search"
+                  operator="contains"
+                  value={`“${searchValue.trim()}”`}
+                  onRemove={() => onSearchChange("")}
+                />
               )}
-              <ThinScrollRow>
-                {!hideSearch && !!searchValue.trim() && (
-                  <AppliedChip
-                    field="Search"
-                    operator="contains"
-                    value={`“${searchValue.trim()}”`}
-                    onRemove={() => onSearchChange("")}
-                  />
-                )}
-                {activeFilters.map((f) => (
-                  <AppliedChip
-                    key={f.id}
-                    field={f.field}
-                    operator={f.operator}
-                    value={f.value}
-                    onEdit={filterFields.length > 0 ? handleOpenFilter : undefined}
-                    onRemove={() => removeApplied(f.id)}
-                  />
-                ))}
-              </ThinScrollRow>
-              <Button
-                variant="text"
-                size="xs"
-                className="h-6 shrink-0"
-                onClick={() => {
-                  if (activeFilters.length > 0) clearAllFilters();
-                  if (searchValue && !hideSearch) onSearchChange("");
-                }}
-              >
-                Clear all
-              </Button>
-            </div>
+              {activeFilters.map((f) => (
+                <AppliedChip
+                  key={f.id}
+                  field={f.field}
+                  operator={f.operator}
+                  value={f.value}
+                  onEdit={filterFields.length > 0 ? handleOpenFilter : undefined}
+                  onRemove={() => removeApplied(f.id)}
+                />
+              ))}
+            </AppliedRow>
           </motion.div>
         )}
       </AnimatePresence>
@@ -766,102 +745,6 @@ function ToolbarSearch({ value, onChange, hint }: { value: string; onChange: (v:
         >
           <X className="h-3 w-3" />
         </button>
-      )}
-    </div>
-  );
-}
-
-/** One applied filter in the toolbar's applied-filters row: "Field op value ×". Clicking the chip opens the editor. */
-function AppliedChip({ field, operator, value, onEdit, onRemove }: {
-  field: string;
-  operator: string;
-  value: string;
-  onEdit?: () => void;
-  onRemove: () => void;
-}) {
-  return (
-    <span className="group/chip flex h-6 max-w-[280px] shrink-0 items-center rounded-md border border-primary/25 bg-primary/[0.06] text-2xs animate-in fade-in-0 zoom-in-95 duration-150">
-      <button
-        type="button"
-        onClick={onEdit}
-        disabled={!onEdit}
-        title={`${field} ${operator} ${value}`}
-        className="flex min-w-0 items-center gap-1 truncate rounded-l-md py-0.5 pl-2 pr-1 enabled:hover:bg-primary/[0.08] disabled:cursor-default"
-      >
-        <span className="font-medium text-foreground">{field}</span>
-        <span className="text-muted-foreground">{operator}</span>
-        <span className="truncate font-medium text-primary">{value}</span>
-      </button>
-      <button
-        type="button"
-        onClick={onRemove}
-        aria-label={`Remove filter ${field} ${operator} ${value}`}
-        className="mr-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground"
-      >
-        <X className="h-3 w-3" />
-      </button>
-    </span>
-  );
-}
-
-/** A row of chips that scrolls sideways. When it overflows, a 2px track sits under the chips (with a gap) between ‹ ›
- *  buttons that scroll it; the native bar is hidden. The chips stay on the first line, level with the label and
- *  Clear all. Edges fade where there's more. */
-function ThinScrollRow({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [bar, setBar] = useState({ left: 0, width: 100, start: true, end: true });
-  const measure = () => {
-    const el = ref.current;
-    if (!el) return;
-    const { scrollLeft, scrollWidth, clientWidth } = el;
-    const next = {
-      left: scrollWidth > 0 ? (scrollLeft / scrollWidth) * 100 : 0,
-      width: scrollWidth > 0 ? Math.min(100, (clientWidth / scrollWidth) * 100) : 100,
-      start: scrollLeft <= 1,
-      end: scrollLeft + clientWidth >= scrollWidth - 1,
-    };
-    // only update when something moved, so measuring after each render can't loop
-    setBar((b) => (b.left === next.left && b.width === next.width && b.start === next.start && b.end === next.end ? b : next));
-  };
-  useEffect(() => {
-    measure();
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    Array.from(el.children).forEach((c) => ro.observe(c));
-    return () => ro.disconnect();
-  });
-  const by = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * Math.max(160, ref.current.clientWidth * 0.6), behavior: "smooth" });
-  const overflow = bar.width < 99.5;
-  const fade = `linear-gradient(to right, ${bar.start ? "black" : "transparent"}, black 16px, black calc(100% - 16px), ${bar.end ? "black" : "transparent"})`;
-  const arrow = "flex h-4 w-4 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-30";
-  return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-      <div
-        ref={ref}
-        onScroll={measure}
-        onWheel={(e) => {
-          // a vertical wheel scrolls the row sideways
-          if (ref.current && Math.abs(e.deltaY) > Math.abs(e.deltaX)) ref.current.scrollLeft += e.deltaY;
-        }}
-        className="no-scrollbar flex h-6 min-w-0 items-center gap-1.5 overflow-x-auto"
-        style={{ maskImage: fade, WebkitMaskImage: fade }}
-      >
-        {children}
-      </div>
-      {overflow && (
-        <div data-scrollbar className="flex items-center gap-1">
-          <button type="button" aria-label="Scroll filters left" disabled={bar.start} onClick={() => by(-1)} className={arrow}>
-            <ChevronLeft className="h-3 w-3" />
-          </button>
-          <div aria-hidden className="relative h-0.5 flex-1 rounded-full bg-border/60">
-            <div className="absolute inset-y-0 rounded-full bg-muted-foreground/50 transition-[left] duration-75" style={{ left: `${bar.left}%`, width: `${bar.width}%` }} />
-          </div>
-          <button type="button" aria-label="Scroll filters right" disabled={bar.end} onClick={() => by(1)} className={arrow}>
-            <ChevronRight className="h-3 w-3" />
-          </button>
-        </div>
       )}
     </div>
   );

@@ -326,7 +326,6 @@ function PeriodBreakdown({ row, onClose, formatCurrency }: { row: Row; onClose: 
               <span className="w-3.5 shrink-0 text-muted-foreground">
                 {g.children && <ChevronRight className={cn("h-3.5 w-3.5 transition-transform duration-200", open[g.key] && "rotate-90")} />}
               </span>
-              <span className="pf-dot" />
               <span className="flex-1 text-sm font-medium text-foreground">{g.label}</span>
               {change(g)}
               <span className="min-w-[84px] text-right text-sm font-semibold tabular-nums text-foreground">{g.f(g.get(s))}</span>

@@ -537,7 +537,7 @@
   .density-compact table thead tr th {
     padding-top: 6px !important;
     padding-bottom: 6px !important;
-    font-size: 0.75rem;
+    font-size: 0.7333rem;
   }
 
   .density-compact .card,
@@ -1627,3 +1627,9 @@ html[data-idle] ::-webkit-scrollbar-track {
 }
 [data-scrollbar] { transition: opacity 0.3s ease; }
 html[data-idle] [data-scrollbar] { opacity: 0; }
+
+/* Table headers, app wide: one size (the xs step, 13.2px), whatever size a table set on its own heads. */
+table thead tr > th {
+  font-size: 0.7333rem !important;
+  line-height: 1.0556rem;
+}

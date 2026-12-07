@@ -9,7 +9,7 @@ import { useMarketplace } from "@/contexts/MarketplaceContext";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { ScatterPlotChart } from "@/components/profitability/ScatterPlotChart";
 import { ProductTrendsModal } from "@/components/profitability/ProductTrendsModal";
-import { ProductDetailPanel } from "@/components/profitability/ProductDetailPanel";
+import { ProductDetailPanel, splitScroll } from "@/components/profitability/ProductDetailPanel";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { scatterData, profitabilityProducts, profitabilityMetrics } from "@/data/mockProfitability";
@@ -131,8 +131,8 @@ export default function ProfitabilityTrends() {
 
   return (
     <AppLayout>
-      <div className="flex flex-1 h-full min-h-0 min-w-0">
-        <div className="flex-1 min-w-0 space-y-6">
+      <div className={splitScroll(!!detailProduct).row}>
+        <div data-split-page className={splitScroll(!!detailProduct).page}>
         <PageHeader title="Profitability" accent="Trends" subtitle="Which products are winning, growing or leaking" />
 
         <AppTaskbar

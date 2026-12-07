@@ -1,3 +1,4 @@
+import { AppliedChip, ThinScrollRow } from "@/components/kit/AppliedRow";
 import { DateField } from "@/components/kit/DatePicker";
 import { useState } from "react";
 import { X, Plus } from "lucide-react";
@@ -73,18 +74,14 @@ export function CreateSchedulePanel() {
           {/* Campaigns */}
           <div className="space-y-1.5">
             <Label className="text-xs">Campaigns</Label>
-            <div className="flex flex-wrap gap-1">
-              {selectedCampaigns.map((id) => {
-                const camp = dayPartingCampaigns.find((c) => c.id === id);
-                return (
-                  <Badge key={id} variant="secondary" className="gap-1 pr-1 text-2xs h-5">
-                    {camp?.name || id}
-                    <button onClick={() => removeCampaign(id)} className="rounded-full p-0.5 hover:bg-hover"><X className="h-2 w-2" /></button>
-                  </Badge>
-                );
-              })}
+            <div className="flex items-start gap-1.5">
+              <ThinScrollRow>
+                {selectedCampaigns.map((id) => (
+                  <AppliedChip key={id} value={dayPartingCampaigns.find((c) => c.id === id)?.name || id} onRemove={() => removeCampaign(id)} />
+                ))}
+              </ThinScrollRow>
               <Select onValueChange={(v) => { if (!selectedCampaigns.includes(v)) setSelectedCampaigns((prev) => [...prev, v]); }}>
-                <SelectTrigger className="h-5 w-16 text-2xs border-dashed"><SelectValue placeholder="+ Add" /></SelectTrigger>
+                <SelectTrigger className="h-6 w-16 shrink-0 text-2xs border-dashed"><SelectValue placeholder="+ Add" /></SelectTrigger>
                 <SelectContent>{dayPartingCampaigns.map((c) => <SelectItem key={c.id} value={c.id} className="text-xs">{c.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>

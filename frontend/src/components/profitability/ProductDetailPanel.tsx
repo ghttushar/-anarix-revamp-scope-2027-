@@ -239,3 +239,12 @@ export function ProductDetailPanel({ product, isOpen, onClose }: ProductDetailPa
     </div>
   );
 }
+
+/** Page + right panel side by side, each scrolling on its own while the panel is open: the row cancels the page
+ *  padding and fills the viewport, the page column scrolls (with the padding back), the panel keeps its own scroll. */
+export function splitScroll(panelOpen: boolean) {
+  return {
+    row: panelOpen ? "-m-6 flex h-[calc(100%+3rem)] min-w-0 overflow-hidden" : "flex flex-1 h-full min-h-0 min-w-0",
+    page: panelOpen ? "flex-1 min-w-0 space-y-6 overflow-y-auto p-6" : "flex-1 min-w-0 space-y-6",
+  };
+}

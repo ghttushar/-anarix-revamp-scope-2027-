@@ -10,7 +10,7 @@ import { ProfitabilityPeriodBoard } from "@/components/profitability/Profitabili
 import { ProductsPnLTable } from "@/components/profitability/ProductsPnLTable";
 import { COGSEditModal } from "@/components/profitability/COGSEditModal";
 import { BulkCogsUploadModal } from "@/components/profitability/BulkCogsUploadModal";
-import { ProductDetailPanel } from "@/components/profitability/ProductDetailPanel";
+import { ProductDetailPanel, splitScroll } from "@/components/profitability/ProductDetailPanel";
 import { ProductTrendsModal } from "@/components/profitability/ProductTrendsModal";
 import { PeriodBreakdownPanel } from "@/components/profitability/PeriodBreakdownPanel";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
@@ -150,8 +150,8 @@ export default function ProfitabilityDashboard() {
 
   return (
     <AppLayout>
-      <div className="flex flex-1 h-full min-h-0 min-w-0">
-        <div className="flex-1 min-w-0 space-y-6 p-0">
+      <div className={splitScroll(!!(showProductDetail || showBreakdown)).row}>
+        <div data-split-page className={splitScroll(!!(showProductDetail || showBreakdown)).page}>
           <PageHeader
             title="Profitability"
             accent="Dashboard"
