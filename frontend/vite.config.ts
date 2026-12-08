@@ -1,7 +1,21 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import fs from "fs";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
+
+/**
+ * Writes 404.html as a copy of index.html. Vercel serves 404.html for any path it has no file for, so a refresh on a
+ * deep link (/settings/accounts) still boots the app and the router takes over, whichever vercel.json Vercel reads.
+ */
+const spaFallback = () => ({
+  name: "spa-404-fallback",
+  apply: "build" as const,
+  writeBundle(opts: { dir?: string }) {
+    const dir = opts.dir ?? path.resolve(__dirname, "../dist");
+    fs.copyFileSync(path.join(dir, "index.html"), path.join(dir, "404.html"));
+  },
+});
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -13,7 +27,7 @@ export default defineConfig(({ mode }) => ({
       overlay: false,
     },
   },
-  plugins: [react(), mcpPlugin()],
+  plugins: [react(), mcpPlugin(), spaFallback()],
   build: {
     outDir: path.resolve(__dirname, "../dist"),
     emptyOutDir: true,
