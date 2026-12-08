@@ -8,6 +8,7 @@ import { AanInput } from "@/components/aan/AanInput";
 import { AanArtifactViewer } from "@/components/aan/AanArtifactViewer";
 import { AanPresenceProvider } from "@/components/aan/AanPresenceContext";
 import { AanPresencePortal } from "@/components/aan/AanPresencePortal";
+import { StateGate } from "@/components/states/StateGate";
 
 export default function AanWorkspacePage() {
   const { viewingArtifact, closeArtifactView, openWorkspace, setMode } = useAan();
@@ -28,6 +29,8 @@ export default function AanWorkspacePage() {
         <SidebarProvider defaultOpen={false} className="!min-h-0 h-full w-auto shrink-0 [&_[data-sidebar=sidebar]]:!bg-background">
           <AppSidebar />
         </SidebarProvider>
+        <div className="relative flex min-w-0 flex-1 flex-col overflow-auto">
+        <StateGate fullBleed>
         <div className="flex-1 flex min-w-0 overflow-hidden">
           <AanWorkspaceSidebar />
           {/* full-page Aan swaps the shell colours: the left rails sit on the page grey, the chat on the white */}
@@ -38,6 +41,8 @@ export default function AanWorkspacePage() {
           {showArtifactPanel && viewingArtifact && (
             <AanArtifactViewer artifact={viewingArtifact} onClose={closeArtifactView} />
           )}
+        </div>
+        </StateGate>
         </div>
         <AanPresencePortal />
       </div>

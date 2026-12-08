@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useMemo, ReactNode } from "react";
 import { useActivePanel } from "@/contexts/ActivePanelContext";
+import { readEffectivePageMock } from "@/lib/mockStates";
 
 export type AanMode = "closed" | "copilot" | "split" | "workspace";
 export type ConversationType = "general" | "report" | "audit" | "creative" | "rule" | "agent";
@@ -145,6 +146,20 @@ const initialConversations: Conversation[] = [
   },
 ];
 
+/** While data is still loading: agree, echo the ask, and promise to pick it up the moment the data lands. */
+const LOADING_OPENERS = ["Yes, we can absolutely do that.", "Love it, consider it queued.", "Great call. On it, with one tiny catch.", "Can do!"];
+const LOADING_CLOSERS = [
+  "Your data is still loading, so give it a beat and I'll pick this straight up the moment it lands.",
+  "I just need your numbers to finish loading first. I'll start the second they're in.",
+  "The data's still on its way over. Keep exploring; I'll get going as soon as it arrives.",
+];
+const loadingResponder: AanResponder = (text) => {
+  const ask = text.trim().replace(/[?.!]+$/, "");
+  const echo = ask.length > 90 ? `${ask.slice(0, 87)}…` : ask;
+  const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)];
+  return `${pick(LOADING_OPENERS)} I'll take care of “${echo}” for you. ${pick(LOADING_CLOSERS)}`;
+};
+
 export function AanProvider({ children }: { children: ReactNode }) {
   const { aiPanel, setAiPanel, closeAiPanel } = useActivePanel();
 
@@ -183,6 +198,8 @@ export function AanProvider({ children }: { children: ReactNode }) {
     return () => { respondersRef.current = respondersRef.current.filter((r) => r.id !== id); };
   }, []);
   const getResponder = useCallback(() => {
+    // Loading mock state: Aan answers every ask with a friendly "yes, once the data lands".
+    if (readEffectivePageMock() === "loading") return loadingResponder;
     const list = respondersRef.current;
     return list.length ? list[list.length - 1].handler : null;
   }, []);

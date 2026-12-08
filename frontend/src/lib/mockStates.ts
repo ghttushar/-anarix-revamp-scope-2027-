@@ -8,7 +8,7 @@ export type PageMock = "loading" | "empty";
 const KEY = "anarix-page-mock";
 const EVENT = "anarix-page-mock-changed";
 
-function read(): PageMock | null {
+export function readPageMock(): PageMock | null {
   try {
     const v = localStorage.getItem(KEY);
     return v === "loading" || v === "empty" ? v : null;
@@ -35,5 +35,40 @@ function subscribe(cb: () => void) {
 }
 
 export function usePageMock(): PageMock | null {
-  return useSyncExternalStore(subscribe, read, () => null);
+  return useSyncExternalStore(subscribe, readPageMock, () => null);
+}
+
+/*
+  Boot loading: every full page load (a refresh, a first visit) plays the loading state for a moment, then the data
+  "lands" and rises in. It isn't stored, so the Developer switch above stays as the user left it.
+*/
+export const BOOT_MS = 2400;
+let booting = typeof window !== "undefined";
+let bootTimer = 0;
+const endBoot = () => {
+  if (!booting) return;
+  booting = false;
+  window.dispatchEvent(new Event(EVENT));
+};
+// safety net: never longer than this, even if no page ever mounts
+if (booting) window.setTimeout(endBoot, 10000);
+
+/** Called when the content area first mounts: the boot plays for BOOT_MS from the moment the page is on screen. */
+export function startBoot() {
+  if (!booting || bootTimer) return;
+  bootTimer = window.setTimeout(endBoot, BOOT_MS);
+}
+
+/** True while the boot-time loading is still playing. */
+export function isBooting() {
+  return booting;
+}
+
+/** What the pages should actually show: the stored mock, or "loading" during the boot. */
+export function readEffectivePageMock(): PageMock | null {
+  return readPageMock() ?? (booting ? "loading" : null);
+}
+
+export function useEffectivePageMock(): PageMock | null {
+  return useSyncExternalStore(subscribe, readEffectivePageMock, () => null);
 }

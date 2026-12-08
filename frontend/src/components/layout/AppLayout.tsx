@@ -4,17 +4,8 @@ import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
 import { AanInboxPanel } from "@/components/aan/autonomous/AanInboxPanel";
 import { useActivePanel } from "@/contexts/ActivePanelContext";
-import { useTrial } from "@/contexts/TrialContext";
-import { useBillingFlow } from "@/contexts/BillingFlowContext";
-import { DataSyncingState } from "@/components/billing/DataSyncingState";
-import { TrialExpiredState } from "@/components/billing/TrialExpiredState";
-import { useMaintenance } from "@/contexts/MaintenanceContext";
-import { useLocation } from "react-router-dom";
-import UnderMaintenance from "@/pages/system/UnderMaintenance";
-import { usePageMock } from "@/lib/mockStates";
-import { MetricSkeleton, ChartSkeleton, TableSkeleton } from "@/components/ui/loading-skeletons";
-import { EmptyState } from "@/components/kit/EmptyState";
 import { cn } from "@/lib/utils";
+import { StateGate } from "@/components/states/StateGate";
 
 
 const AanCopilotPanel = lazy(() => import("@/components/aan/AanCopilotPanel").then(m => ({ default: m.AanCopilotPanel })));
@@ -23,19 +14,6 @@ function LayoutInner({ children, fullBleed = false, showWhenLapsed = false }: { 
   const { dataPanel, aiPanel, hasAnyPanel, closeDataPanel } = useActivePanel();
 
   const { open, setOpen } = useSidebar();
-  const { trial } = useTrial();
-  const { billingFlowEnabled } = useBillingFlow();
-  const { maintenanceMode } = useMaintenance();
-  // Preferences is where these mock states are switched off, so no state may ever cover it.
-  const onPreferences = useLocation().pathname.startsWith("/settings/appearance");
-  const blockable = !showWhenLapsed && !onPreferences;
-  const showMaintenance = maintenanceMode && !onPreferences;
-  const pageMock = usePageMock();
-  const showLoading = pageMock === "loading" && !onPreferences;
-  const showEmpty = pageMock === "empty" && !onPreferences;
-  const showSyncOverlay = billingFlowEnabled && trial === "syncing" && blockable;
-  const showExpiredOverlay = billingFlowEnabled && trial === "expired" && blockable;
-
   const autoCollapsedRef = useRef(false);
   const prevHasPanelRef = useRef(hasAnyPanel);
 
@@ -111,23 +89,7 @@ function LayoutInner({ children, fullBleed = false, showWhenLapsed = false }: { 
           )}
           onClick={handleMainClick}
         >
-          {showMaintenance ? (
-            <div className={cn("h-full", !fullBleed && "-m-6 h-[calc(100%+3rem)]")}><UnderMaintenance embedded /></div>
-          ) : showSyncOverlay ? (
-            <DataSyncingState />
-          ) : showExpiredOverlay ? (
-            <TrialExpiredState />
-          ) : showLoading ? (
-            <div className="space-y-4" aria-busy="true" aria-label="Loading">
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <MetricSkeleton key={i} />)}</div>
-              <ChartSkeleton />
-              <TableSkeleton rows={6} />
-            </div>
-          ) : showEmpty ? (
-            <div className="flex h-full items-center justify-center rounded-xl border border-border bg-card"><EmptyState /></div>
-          ) : (
-            children
-          )}
+          <StateGate fullBleed={fullBleed} lapsedOk={showWhenLapsed}>{children}</StateGate>
         </main>
         {showAnyPanel && (
           <div

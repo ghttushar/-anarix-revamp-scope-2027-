@@ -18,6 +18,8 @@ interface AanMascotProps {
   className?: string;
   /** Render eyes as static dots with no motion. Forces tier ≥ compact eye visibility and disables all animation. */
   staticEyes?: boolean;
+  /** With staticEyes: draw the eyes closed (a little lid line), for a napping Aan. "peek" opens one eye. */
+  sleeping?: boolean | "peek";
 }
 
 const CORAL = {
@@ -50,6 +52,7 @@ export function AanMascot({
   layoutId,
   className,
   staticEyes = false,
+  sleeping = false,
 }: AanMascotProps) {
   const reduceMotion = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
@@ -407,6 +410,7 @@ export function AanMascot({
                 {[-1, 1].map((dir) => {
                   const gx = Math.max(-eyeTravel, Math.min(eyeTravel, eyeGaze.x));
                   const gy = Math.max(-eyeTravel, Math.min(eyeTravel, eyeGaze.y));
+                  const shut = sleeping === true || (sleeping === "peek" && dir === -1);
                   return staticEyes ? (
                     <div
                       key={`eye-${dir}`}
@@ -414,11 +418,11 @@ export function AanMascot({
                         position: "absolute",
                         left: `calc(50% + ${dir * eyeOffsetX}px)`,
                         top: `calc(50% + ${eyeY}px)`,
-                        width: eyeSize,
-                        height: eyeSize,
-                        marginLeft: -eyeSize / 2,
-                        marginTop: -eyeSize / 2,
-                        borderRadius: "50%",
+                        width: shut ? eyeSize * 1.3 : eyeSize,
+                        height: shut ? Math.max(1.5, eyeSize * 0.32) : eyeSize,
+                        marginLeft: shut ? -eyeSize * 0.65 : -eyeSize / 2,
+                        marginTop: shut ? 0 : -eyeSize / 2,
+                        borderRadius: shut ? 999 : "50%",
                         background: "#1a0608",
                       }}
                     />

@@ -35,31 +35,31 @@ export function BillingFlowControls() {
       <div className="divide-y divide-border rounded-lg border border-border">
         <MockStateRow
           title="Data syncing"
-          hint="The first-sync screen a new store sees while its data comes in."
+          hint="Every page is blocked by the first-sync screen until it's switched off."
           checked={trial === "syncing"}
           onChange={(on) => holdState(on ? "syncing" : null)}
         />
         <MockStateRow
           title="Plan expired"
-          hint="The trial / plan has lapsed; pages show the expired screen."
+          hint="Every page shows the renew screen, whatever is picked in the nav."
           checked={trial === "expired"}
           onChange={(on) => holdState(on ? "expired" : null)}
         />
         <MockStateRow
           title="Maintenance mode"
-          hint="Pages show the under-maintenance screen."
+          hint="Every page shows the tune-up screen; Aan invites you to a round of tic-tac-toe."
           checked={maintenanceMode}
           onChange={(on) => setMaintenanceMode(on)}
         />
         <MockStateRow
           title="Loading state"
-          hint="Pages show their loading skeletons."
+          hint="Keeps the loading state on (it also plays briefly on every refresh). Pages work, Aan chats, a toast stays up."
           checked={pageMock === "loading"}
           onChange={(on) => setPageMock(on ? "loading" : null)}
         />
         <MockStateRow
           title="Empty state"
-          hint="Pages show the empty state, as if there were no data yet."
+          hint="No account connected: pages work, data areas ask you to connect an account."
           checked={pageMock === "empty"}
           onChange={(on) => setPageMock(on ? "empty" : null)}
         />
