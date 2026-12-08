@@ -157,7 +157,7 @@ export default function ProfitabilityDashboard() {
           <IntegrationsBanner />
           {/* The cards bring their own dates (Periods), so the page bar has no date range: just which periods and the compare. */}
           <AppTaskbar showRunButton onRun={() => mockRequest()}>
-            <BarChip label="Periods" value={periodSet} onChange={(v) => setPeriodSet(v as PeriodSetId)} options={PERIOD_SETS} heading="Cards to show" align="start" />
+            <BarChip label="Periods" value={periodSet} onChange={(v) => setPeriodSet(v as PeriodSetId)} options={PERIOD_SETS} heading="Cards to show" align="start" menuWidth={420} />
             <BarChip
               label="Compare"
               icon={<GitCompareArrows />}

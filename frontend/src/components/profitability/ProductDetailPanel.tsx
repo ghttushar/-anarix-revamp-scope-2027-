@@ -244,7 +244,7 @@ export function ProductDetailPanel({ product, isOpen, onClose }: ProductDetailPa
  *  padding and fills the viewport, the page column scrolls (with the padding back), the panel keeps its own scroll. */
 export function splitScroll(panelOpen: boolean) {
   return {
-    row: panelOpen ? "-m-6 flex h-[calc(100%+3rem)] min-w-0 overflow-hidden" : "flex flex-1 h-full min-h-0 min-w-0",
-    page: panelOpen ? "flex-1 min-w-0 space-y-6 overflow-y-auto p-6" : "flex-1 min-w-0 space-y-6",
+    row: panelOpen ? "-mx-6 -mt-6 -mb-24 flex h-[calc(100%+7.5rem)] min-w-0 overflow-hidden" : "flex flex-1 min-h-full min-w-0",
+    page: panelOpen ? "flex-1 min-w-0 space-y-6 overflow-y-auto p-6 pb-24" : "flex-1 min-w-0 space-y-6",
   };
 }

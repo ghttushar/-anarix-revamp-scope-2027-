@@ -128,11 +128,21 @@ export function UploadMorph({ phase, percent, files, current = 1, secondsLeft, d
             {/* measuring box (a ref on the presence child itself trips framer-motion's popLayout) */}
             <div ref={zoneRef} aria-hidden className="pointer-events-none absolute inset-0" />
             <DotField active={!!drag || !!hover} point={drag ?? hover} />
-            <span className="relative mb-1 flex h-8 w-8 items-center justify-center rounded-full bg-card text-foreground shadow-sm ring-1 ring-border">
-              <AnxUpload className="h-4 w-4" />
-            </span>
-            <p className="relative text-sm font-medium text-foreground">{drag ? "Release to upload" : "Drop files to upload"}</p>
-            <p className="relative text-xs text-muted-foreground">or click to browse, {hint}</p>
+            <div className="relative flex flex-col items-center gap-1">
+              {/* a soft, blurred card-coloured plate so the swelling dots never cover the text */}
+              <span
+                aria-hidden
+                className={cn(
+                  "pointer-events-none absolute -inset-x-5 -inset-y-3 rounded-full bg-card blur-md transition-opacity duration-300",
+                  drag || hover ? "opacity-90" : "opacity-60",
+                )}
+              />
+              <span className="relative mb-1 flex h-8 w-8 items-center justify-center rounded-full bg-card text-foreground shadow-sm ring-1 ring-border">
+                <AnxUpload className="h-4 w-4" />
+              </span>
+              <p className="relative text-sm font-medium text-foreground">{drag ? "Release to upload" : "Drop files to upload"}</p>
+              <p className="relative text-xs text-muted-foreground">or click to browse, {hint}</p>
+            </div>
             {/* the file chip that follows the pointer while dragging */}
             <AnimatePresence>
               {drag && (

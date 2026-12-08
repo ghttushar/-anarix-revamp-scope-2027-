@@ -12,7 +12,7 @@ import { getCountryFlagIcon } from "@legacy/utils";
 import { useCountUp } from "@/hooks/useCountUp";
 import { ui } from "@/lib/motion";
 import {
-  compareWindow, formatSpan, periodsFor, summaryFor, trendFor, type CompareMode, type Period, type PeriodSetId,
+  compareWindow, formatSpan, periodsFor, summaryFor, trendFor, type CompareMode, type Period, type PeriodSetId, type TrendUnit,
 } from "@/lib/profitability/periods";
 
 /** Each card has its own mood (profit-kit.css): a dot, and when selected a side bar and ring. */
@@ -42,6 +42,8 @@ interface Row {
 }
 
 const FORECAST_MULTIPLIER = 1.67;
+/** The chart's frequency picks how each period's days are bucketed. */
+const UNIT: Record<Frequency, TrendUnit> = { daily: "day", weekly: "week", monthly: "month", yearly: "year" };
 const FORECAST_CONFIDENCE = 78;
 
 function projected(s: ProfitabilitySummary): ProfitabilitySummary {
@@ -147,7 +149,7 @@ function PeriodRow({
           {row.forecast && <Sparkles className={cn("h-3 w-3", selected ? "text-primary" : "text-muted-foreground")} />}
           <span className={cn("truncate", selected && "text-primary")}>{period.label}</span>
         </span>
-        <span className="col-span-2 flex min-w-0 items-center justify-start gap-2 px-3 [&>button]:-ml-1.5" onClick={(e) => e.stopPropagation()}>
+        <span className={cn("col-span-2 flex min-w-0 items-center gap-2 px-3 [&>button]:-ml-1.5", row.forecast ? "justify-center" : "justify-start")} onClick={(e) => e.stopPropagation()}>
           {period.custom ? (
             <DateRangePicker
               value={{ from: period.from, to: period.to }}
@@ -172,7 +174,7 @@ function PeriodRow({
               {row.forecast ? <Sparkles className="h-3 w-3 shrink-0 opacity-80" /> : <CalendarIcon className="h-3 w-3 shrink-0 opacity-80" />}
               <span className="truncate">{row.range}</span>
               {row.forecast && (
-                <span className="shrink truncate font-normal text-muted-foreground" title={`${FORECAST_MULTIPLIER}x the run rate so far`}>· {FORECAST_CONFIDENCE}% confidence</span>
+                <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-px text-2xs font-medium text-primary" title={`${FORECAST_CONFIDENCE}% confidence · ${FORECAST_MULTIPLIER}x the run rate so far`}>{FORECAST_CONFIDENCE}%</span>
               )}
             </span>
           )}
@@ -313,7 +315,7 @@ function PeriodBreakdown({ row, onClose, formatCurrency }: { row: Row; onClose: 
 
   return (
     <div className="pf-rise flex h-full min-h-[320px] flex-col overflow-hidden rounded-lg border border-border bg-card">
-      <div className={cn(row.tone, "pf-bar flex h-11 shrink-0 items-center gap-2 border-b border-border px-3 text-foreground")}>
+      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-3 text-foreground">
         <img src={getCountryFlagIcon("US")} alt="" className="h-4 w-6 rounded-[2px] object-cover" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">Where every dollar went</span>
@@ -336,11 +338,11 @@ function PeriodBreakdown({ row, onClose, formatCurrency }: { row: Row; onClose: 
 
       <div className="pf-stagger min-h-0 flex-1 overflow-auto">
         {groups.map((g) => (
-          <div key={g.key} className={cn(g.tone, "border-b border-border/60")}>
+          <div key={g.key} className="border-b border-border/60">
             <button
               type="button"
               onClick={() => g.children && toggle(g.key)}
-              className={cn("pf-bar flex w-full items-center gap-2 px-3 py-2 text-left transition-colors", g.children ? "hover:bg-hover" : "cursor-default")}
+              className={cn("flex w-full items-center gap-2 px-3 py-2 text-left transition-colors", g.children ? "hover:bg-hover" : "cursor-default")}
             >
               <span className="w-3.5 shrink-0 text-muted-foreground">
                 {g.children && <ChevronRight className={cn("h-3.5 w-3.5 transition-transform duration-200", open[g.key] && "rotate-90")} />}
@@ -364,7 +366,7 @@ function PeriodBreakdown({ row, onClose, formatCurrency }: { row: Row; onClose: 
         ))}
       </div>
 
-      <div className="shrink-0 border-t border-border bg-selected px-3 py-2">
+      <div className="shrink-0 border-t border-border bg-muted px-3 py-2">
         <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">What's left</p>
         {calculated.map((c, i) => (
           <div key={c.key} className="flex items-center gap-2 border-t border-border/60 py-1 text-xs first:border-t-0">
@@ -415,9 +417,9 @@ export function ProfitabilityPeriodBoard({ periodSet, compare, customRange, onCu
         tone: TONES[i % TONES.length],
         range: formatSpan(p.from, p.to, today),
         summary: summaryFor(p.from, p.to, p.label, today),
-        trend: trendFor(p.from, p.to, today),
+        trend: trendFor(p.from, p.to, today, false, UNIT[chartFrequency]),
         // A running period is compared up to the same time of day (today so far vs yesterday until now).
-        previous: w ? { summary: summaryFor(w.from, w.to, "Compared", today, p.partial), trend: trendFor(w.from, w.to, today, p.partial), range: formatSpan(w.from, w.to, today) + (p.partial && isSameDay(p.to, today) ? ` · to ${format(today, "h a")}` : "") } : undefined,
+        previous: w ? { summary: summaryFor(w.from, w.to, "Compared", today, p.partial), trend: trendFor(w.from, w.to, today, p.partial, UNIT[chartFrequency]), range: formatSpan(w.from, w.to, today) + (p.partial && isSameDay(p.to, today) ? ` · to ${format(today, "h a")}` : "") } : undefined,
       };
     });
     // The standard set ends with this month's forecast (nothing to compare it with yet).
@@ -426,14 +428,14 @@ export function ProfitabilityPeriodBoard({ periodSet, compare, customRange, onCu
       built.push({
         period: { key: "forecast", label: "Forecast", from: month.period.from, to: endOfMonth(today), unit: "month" },
         tone: "pf-tone-lilac",
-        range: `Projected to ${format(endOfMonth(today), "MMM dd, yyyy")}`,
+        range: `Projected to ${format(endOfMonth(today), "MMM d")}`,
         summary: projected(month.summary),
         trend: month.trend.map((d) => ({ ...d, orders: d.orders * FORECAST_MULTIPLIER, units: d.units * FORECAST_MULTIPLIER })),
         forecast: true,
       });
     }
     return built;
-  }, [periodSet, compare, picked, customRange]);
+  }, [periodSet, compare, picked, customRange, chartFrequency]);
 
   const selectedRow = rows.find((r) => r.period.key === selected) ?? rows[0];
   const expandedRow = expanded ? rows.find((r) => r.period.key === expanded) : null;

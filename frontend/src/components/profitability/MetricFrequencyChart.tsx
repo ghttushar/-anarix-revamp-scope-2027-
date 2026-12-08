@@ -45,7 +45,7 @@ const colorOf = (m: MetricKey) => PF_COLORS[m];
 /** Series draw in one after another. */
 const drawIn = (i: number) => ({ isAnimationActive: true, animationDuration: 900, animationBegin: i * 140, animationEasing: "ease-out" as const });
 
-export type Frequency = "daily" | "weekly" | "monthly";
+export type Frequency = "daily" | "weekly" | "monthly" | "yearly";
 
 const MAX_METRICS = 4;
 
@@ -53,6 +53,7 @@ const FREQUENCY_OPTIONS = [
   { value: "daily", label: "Daily" },
   { value: "weekly", label: "Weekly" },
   { value: "monthly", label: "Monthly" },
+  { value: "yearly", label: "Yearly" },
 ];
 
 function getValue(s: ProfitabilitySummary, key: MetricKey): number {
@@ -85,10 +86,9 @@ export function MetricFrequencyChart({
   const showCurrent = !previous || periods.current;
   const showPrevious = !!previous && periods.previous;
 
-  // Re-bucket the trend points based on frequency.
-  // Source data has weekly-ish points. We approximate buckets by group size.
-  const groupSize = frequency === "daily" ? 1 : frequency === "weekly" ? 1 : 4;
-  const xLabel = frequency === "daily" ? "Day" : frequency === "weekly" ? "Week" : "Month";
+  // The trend arrives already bucketed by the chosen frequency (see trendFor's unit), one point per bucket.
+  const groupSize = 1;
+  const xLabel = frequency === "daily" ? "Day" : frequency === "weekly" ? "Week" : frequency === "monthly" ? "Month" : "Year";
 
   // Synthesize per-metric series by scaling the trend's order distribution
   // against the summary's actual metric total.
@@ -100,9 +100,7 @@ export function MetricFrequencyChart({
     for (let i = 0; i < trendData.length; i += groupSize) {
       const slice = trendData.slice(i, i + groupSize);
       const weight = slice.reduce((sum, p) => sum + (p.orders || 0), 0);
-      const label = frequency === "monthly"
-        ? `${xLabel} ${buckets.length + 1}`
-        : (slice[0]?.week ?? `${xLabel} ${buckets.length + 1}`);
+      const label = slice[0]?.week ?? `${xLabel} ${buckets.length + 1}`;
       buckets.push({ label, weight });
     }
 

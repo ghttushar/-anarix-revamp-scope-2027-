@@ -424,7 +424,8 @@ export function AanInput({ compact = false }: { compact?: boolean } = {}) {
               rows={1}
               disabled={isLoading}
             />
-            <div className="absolute right-2 bottom-2">
+            {/* centred on the single-line field (44px), pinned to the bottom when the field grows */}
+            <div className="absolute bottom-1 right-1">
               {isLoading ? (
                 <Button size="icon" variant="destructive" onClick={handleStop} className="h-8 w-8 rounded-lg" title="Stop generation">
                   <Square className="h-3.5 w-3.5" />

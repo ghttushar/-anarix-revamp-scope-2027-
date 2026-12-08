@@ -251,7 +251,10 @@ export function summaryFor(from: Date, to: Date, label: string, today = new Date
 }
 
 /** The chart's points for a range: hours for one day, days up to two months, then weeks, then months. */
-export function trendFor(from: Date, to: Date, today = new Date(), cutLast = false): TrendDataPoint[] {
+/** How the chart buckets a period's days. "auto" picks days, weeks or months from the period's length. */
+export type TrendUnit = "auto" | "day" | "week" | "month" | "year";
+
+export function trendFor(from: Date, to: Date, today = new Date(), cutLast = false, unit: TrendUnit = "auto"): TrendDataPoint[] {
   const t = sumDays(from, to, today, cutLast);
   if (t.days.length <= 1) {
     const hours = ["12 AM", "3 AM", "6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM"];
@@ -260,7 +263,20 @@ export function trendFor(from: Date, to: Date, today = new Date(), cutLast = fal
     return hours.map((h, i) => ({ week: h, orders: Math.max(0, t.orders * curve[i] * (0.85 + noise(seed + i) * 0.3)), units: t.units * curve[i] }));
   }
   const n = t.days.length;
-  const size = n <= 62 ? 1 : n <= 190 ? 7 : 30;
+  if (unit === "month" || unit === "year") {
+    // calendar buckets: every month (or year) the period touches
+    const fmtKey = unit === "month" ? "yyyy-MM" : "yyyy";
+    const byKey = new Map<string, TrendDataPoint>();
+    t.days.forEach((d, i) => {
+      const k = format(t.dates[i], fmtKey);
+      const p = byKey.get(k) ?? { week: format(t.dates[i], unit === "month" ? "MMM yy" : "yyyy"), orders: 0, units: 0 };
+      p.orders += d.orders;
+      p.units += d.units;
+      byKey.set(k, p);
+    });
+    return Array.from(byKey.values());
+  }
+  const size = unit === "day" ? 1 : unit === "week" ? 7 : n <= 62 ? 1 : n <= 190 ? 7 : 30;
   const points: TrendDataPoint[] = [];
   for (let i = 0; i < n; i += size) {
     const slice = t.days.slice(i, i + size);

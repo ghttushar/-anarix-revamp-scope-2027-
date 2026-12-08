@@ -59,6 +59,8 @@ interface BaseProps<V extends string> {
   className?: string;
   /** Shown at the top of the menu, e.g. "Up to 4 metrics". */
   heading?: string;
+  /** Widens the menu for long option labels (default caps it at 280px). */
+  menuWidth?: number;
 }
 
 interface SingleProps<V extends string> extends BaseProps<V> {
@@ -83,7 +85,7 @@ export type BarChipProps<V extends string = string> = SingleProps<V> | MultiProp
 
 /** A dropdown chip: the only way a bar shows a setting. Single select by default, or `multiple` with an optional max. */
 export function BarChip<V extends string = string>(props: BarChipProps<V>) {
-  const { label, icon, options, align = "start", disabled, className, heading } = props;
+  const { label, icon, options, align = "start", disabled, className, heading, menuWidth } = props;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const searchable = options.length > 8;
@@ -124,7 +126,7 @@ export function BarChip<V extends string = string>(props: BarChipProps<V>) {
       <PopoverTrigger asChild disabled={disabled}>
         <BarChipTrigger label={label} icon={icon} value={face} className={className} disabled={disabled} />
       </PopoverTrigger>
-      <PopoverContent align={align} className="w-auto min-w-[180px] max-w-[280px] p-1">
+      <PopoverContent align={align} className="w-auto min-w-[180px] max-w-[280px] p-1" style={menuWidth ? { maxWidth: menuWidth, minWidth: Math.min(menuWidth, 320) } : undefined}>
         {headingText && (
           <p className="px-2 pb-1 pt-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">{headingText}</p>
         )}

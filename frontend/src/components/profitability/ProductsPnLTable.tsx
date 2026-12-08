@@ -184,7 +184,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
           <Table>
             <TableHeader>
               <TableRow className="bg-card hover:bg-card">
-                <SortableTableHead field="name" {...sp} isFixed className="sticky left-0 z-20 bg-card min-w-[280px] border-r border-border">Product / Category</SortableTableHead>
+                <SortableTableHead field="name" {...sp} isFixed className="sticky left-0 z-20 bg-card w-[360px] min-w-[360px] max-w-[360px] border-r border-border">Product / Category</SortableTableHead>
                 {cols.map((col) => (
                   <SortableTableHead key={col.id} field={col.id} {...sp} className={cn("text-right", pc(col.id, true), headTone(col.id))} style={ps(col.id)} align="right">{col.label}</SortableTableHead>
                 ))}
@@ -208,7 +208,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                       }}
                     >
                       <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors border-r border-border/20">
-                        <div className="flex items-center gap-3">
+                        <div className="flex w-[328px] items-center gap-3">
                           <button
                             type="button"
                             data-cat-toggle
@@ -254,20 +254,13 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                       <TableRow key={product.id} className="bg-card hover:bg-hover group">
                         <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors border-r border-border/20">
                           {/* Indented to the parent's name, with a tree line down from the centre of the parent's picture. */}
-                          <div className="relative flex items-center gap-3 pl-20">
+                          <div className="relative flex w-[328px] items-center gap-3 pl-20">
                             <TreeLine last={ci === cat.items.length - 1} />
-                            <ProductThumb src={product.image} className="h-7 w-7 rounded" info={{ name: product.name, sku: product.sku, itemId: product.itemId, price: product.price }} />
-                            <div className="flex flex-col min-w-0">
-                              <span className="text-xs font-medium text-foreground line-clamp-1">{product.name}</span>
-                              <div className="flex items-center gap-1.5 text-2xs text-muted-foreground">
-                                <span>ASIN: {product.itemId}</span>
-                                <span>·</span>
-                                <span>SKU: {product.sku}</span>
-                                <span>·</span>
-                                <span>Price: {formatCurrency(product.price)}</span>
-                                <span>·</span>
-                                <span>COG: {formatCurrency(product.cogs)}</span>
-                              </div>
+                            <ProductThumb src={product.image} className="h-7 w-7 shrink-0 rounded" info={{ name: product.name, sku: product.sku, itemId: product.itemId, price: product.price }} />
+                            <div className="flex min-w-0 flex-1 flex-col">
+                              <span className="truncate text-xs font-medium text-foreground" title={product.name}>{product.name}</span>
+                              <span className="truncate text-2xs text-muted-foreground">ASIN: {product.itemId} · SKU: {product.sku}</span>
+                              <span className="truncate text-2xs text-muted-foreground">Price: {formatCurrency(product.price)} · COG: {formatCurrency(product.cogs)}</span>
                               <div className="flex items-center gap-2 mt-0.5">
                                 {onCogsClick && (
                                   <button onClick={(e) => { e.stopPropagation(); onCogsClick(product); }} className="text-2xs text-primary hover:underline flex items-center gap-0.5 cursor-pointer">
@@ -361,7 +354,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
         <Table>
           <TableHeader>
             <TableRow className="bg-card hover:bg-card">
-              <SortableTableHead field="orderId" {...sp} isFixed className="sticky left-0 z-20 bg-card min-w-[300px] border-r border-border">Order Details</SortableTableHead>
+              <SortableTableHead field="orderId" {...sp} isFixed className="sticky left-0 z-20 bg-card w-[320px] min-w-[320px] max-w-[320px] border-r border-border">Order Details</SortableTableHead>
               {cols.map((col) => (
                 <SortableTableHead key={col.id} field={col.id} {...sp} className={cn("text-right", pc(col.id, true), headTone(col.id))} style={ps(col.id)} align="right">{col.label}</SortableTableHead>
               ))}
@@ -385,7 +378,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                     }}
                   >
                     <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors border-r border-border/20">
-                      <div className="flex items-center gap-3">
+                      <div className="flex w-[288px] items-center gap-3">
                         <button
                           type="button"
                           data-row-toggle
@@ -430,7 +423,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                   {isExpanded && order.products.map((product, idx) => (
                     <TableRow key={`${order.id}-${product.id}-${idx}`} className="bg-card hover:bg-hover">
                       <TableCell className="sticky left-0 z-10 bg-card border-r border-border/20">
-                        <div className="relative flex items-center gap-3 pl-12">
+                        <div className="relative flex w-[288px] items-center gap-3 pl-12">
                           {/* Orders have no picture: the line drops from the chevron and the items sit past the order id. */}
                           <TreeLine last={idx === order.products.length - 1} order />
                           <ProductThumb src={product.image} className="h-7 w-7 rounded" info={{ name: product.name, sku: product.sku, itemId: product.itemId, price: product.price }} />

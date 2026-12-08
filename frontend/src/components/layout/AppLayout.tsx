@@ -85,7 +85,7 @@ function LayoutInner({ children, fullBleed = false, showWhenLapsed = false }: { 
           ref={mainRef}
           className={cn(
             "flex-1 overflow-auto bg-background min-h-0 min-w-0",
-            !fullBleed && "p-6"
+            !fullBleed && "p-6 pb-24"
           )}
           onClick={handleMainClick}
         >
