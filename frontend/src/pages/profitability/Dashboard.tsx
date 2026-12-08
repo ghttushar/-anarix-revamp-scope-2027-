@@ -163,7 +163,6 @@ export default function ProfitabilityDashboard() {
               icon={<GitCompareArrows />}
               value={compare}
               onChange={(v) => setCompare(v as CompareMode)}
-              heading="Compare each card with"
               align="start"
               options={COMPARE_MODES.map((m) => ({
                 value: m.value,

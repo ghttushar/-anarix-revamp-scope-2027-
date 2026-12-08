@@ -134,7 +134,7 @@ export function ProductTrendsModal({ product: openedWith, isOpen, onClose }: Pro
                   <button
                     type="button"
                     aria-label={`Product: ${product.name}. Change product`}
-                    className="-mx-1.5 flex max-w-[560px] items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-sm font-medium text-foreground transition-colors hover:bg-primary/10 data-[state=open]:bg-primary/10"
+                    className="-mx-1.5 flex max-w-[560px] items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-sm font-medium text-foreground transition-colors bg-primary/10 hover:bg-primary/15 data-[state=open]:bg-primary/15"
                   >
                     <span className="line-clamp-1">{product.name}</span>
                     <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-primary" />

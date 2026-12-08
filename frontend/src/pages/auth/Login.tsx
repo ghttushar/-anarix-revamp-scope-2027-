@@ -6,13 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useSession } from "@/contexts/SessionContext";
 import { useAccounts } from "@/contexts/AccountContext";
+import { useMarketplace } from "@/contexts/MarketplaceContext";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Login() {
   const navigate = useNavigate();
-  const { signIn } = useSession();
-  const { isOnboarding, hasAccounts } = useAccounts();
+  const { signIn, signInDemo } = useSession();
+  const { isOnboarding, hasAccounts, addAccount, completeOnboarding } = useAccounts();
+  const { setMarketplace } = useMarketplace();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -21,6 +23,17 @@ export default function Login() {
     email: (x) => (!x ? "Enter your work email" : EMAIL.test(x) ? null : "Use a full email, like name@brand.com"),
     password: (x) => (x ? null : "Enter your password"),
   });
+
+  /** Prototype shortcut: sign in as the demo user, skip sign-up and onboarding, and land on the dashboard. */
+  const skipOnboarding = () => {
+    signInDemo();
+    if (!hasAccounts) {
+      addAccount({ marketplace: "walmart", kind: "seller", accountType: "seller", merchantName: "Demo Store", merchantId: "DEMO123", region: "US", status: "connected", lastSync: new Date().toISOString() });
+      setMarketplace("walmart");
+    }
+    completeOnboarding();
+    navigate("/profitability/dashboard", { replace: true });
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,6 +77,12 @@ export default function Login() {
         <Link to="/signup" className="font-medium text-primary hover:underline">
           Create an account
         </Link>
+      </p>
+      {/* prototype-only: straight to the app as the demo user */}
+      <p className="mt-3 text-center">
+        <button type="button" onClick={skipOnboarding} className="text-2xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+          Skip onboarding
+        </button>
       </p>
     </AuthShell>
   );

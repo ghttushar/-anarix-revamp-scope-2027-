@@ -34,6 +34,8 @@ interface Session {
 interface SessionContextType extends Session {
   signedIn: boolean;
   signIn: (email: string, password: string) => Promise<void>;
+  /** Prototype shortcut (the login screen's "Skip onboarding"): signs in as the demo user with the demo workspace. */
+  signInDemo: () => void;
   signUp: (user: SessionUser, password: string) => Promise<void>;
   verify: (code: string) => Promise<void>;
   resend: () => Promise<void>;
@@ -112,12 +114,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await mockRequest(undefined, 800);
   }, []);
 
+  const signInDemo = useCallback(() => setSession((s) => ({ ...DEMO, workspace: s.workspace ?? DEMO.workspace })), []);
   const signOut = useCallback(() => setSession((s) => ({ ...s, user: null, pending: null })), []);
   const setWorkspace = useCallback((workspace: Workspace) => setSession((s) => ({ ...s, workspace })), []);
 
   return (
     <SessionContext.Provider
-      value={{ ...session, signedIn: !!session.user, signIn, signUp, verify, resend, requestReset, resetPassword, signOut, setWorkspace }}
+      value={{ ...session, signedIn: !!session.user, signIn, signInDemo, signUp, verify, resend, requestReset, resetPassword, signOut, setWorkspace }}
     >
       {children}
     </SessionContext.Provider>
