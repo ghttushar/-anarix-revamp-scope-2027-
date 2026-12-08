@@ -1,14 +1,15 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { MarketplaceProvider } from "@/contexts/MarketplaceContext";
 import { FilterProvider } from "@/contexts/FilterContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { LeaveGuardProvider } from "@/hooks/useLeaveGuard";
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import { AccountProvider, useAccounts } from "@/contexts/AccountContext";
+import { SessionProvider, useSession } from "@/contexts/SessionContext";
 import { IntegrationsProvider } from "@/contexts/IntegrationsContext";
 import { VisualEffectsProvider } from "@/contexts/VisualEffectsContext";
 import { BillingFlowProvider } from "@/contexts/BillingFlowContext";
@@ -25,7 +26,10 @@ import Signals from "./pages/signals/Signals";
 
 // Auth & Onboarding
 import Login from "./pages/auth/Login";
-import ConnectAccounts from "./pages/onboarding/ConnectAccounts";
+import Signup from "./pages/auth/Signup";
+import VerifyEmail from "./pages/auth/VerifyEmail";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import Onboarding from "./pages/onboarding/Onboarding";
 
 // Advertising
 import CampaignManager from "./pages/advertising/CampaignManager";
@@ -93,8 +97,7 @@ import PanelIndex, {
 // Settings
 import Preferences from "./pages/settings/Preferences";
 import Accounts from "./pages/settings/Accounts";
-import ConnectAmazon from "./pages/settings/ConnectAmazon";
-import ConnectWalmart from "./pages/settings/ConnectWalmart";
+import ConnectMarketplace from "./pages/settings/ConnectMarketplace";
 import SettingsTeam from "./pages/settings/Team";
 import Integrations from "./pages/settings/Integrations";
 import Billing from "./pages/settings/Billing";
@@ -107,35 +110,46 @@ import CancelPlan from "./pages/settings/CancelPlan";
 
 const queryClient = new QueryClient();
 
+/** The welcome toasts play once, right after onboarding adds the first accounts (not on every load). */
 function WelcomeToasts() {
   const { hasAccounts } = useAccounts();
+  const had = useRef(hasAccounts);
 
   useEffect(() => {
-    if (hasAccounts) {
-      const timer1 = setTimeout(() => {
-        toast.success("Welcome to Anarix! Your data is syncing...");
-      }, 2000);
-
-      const timer2 = setTimeout(() => {
-        toast.info("💡 Tip: Press ⌘K to open the command palette", {
-          duration: 5000,
-        });
-      }, 8000);
-
-      return () => {
-        clearTimeout(timer1);
-        clearTimeout(timer2);
-      };
+    if (had.current || !hasAccounts) {
+      had.current = hasAccounts;
+      return;
     }
+    had.current = true;
+    const timer1 = setTimeout(() => {
+      toast.success("Welcome to Anarix! Your data is syncing...");
+    }, 2000);
+    const timer2 = setTimeout(() => {
+      toast.info("💡 Tip: Press ⌘K to open the command palette", { duration: 5000 });
+    }, 8000);
+    return () => {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+    };
   }, [hasAccounts]);
 
   return null;
 }
 
+/** Screens that work signed out; everything else sends you to /login. */
+const PUBLIC = ["/login", "/signup", "/verify-email", "/forgot-password", "/maintenance", "/kit", "/lab"];
+
+function SessionGate() {
+  const { signedIn } = useSession();
+  const { pathname } = useLocation();
+  if (!signedIn && !PUBLIC.some((p) => pathname === p || pathname.startsWith(p + "/"))) return <Navigate to="/login" replace />;
+  return <AppRoutes />;
+}
+
 /** Maintenance mode no longer takes over the whole window: AppLayout shows it in the content area, so the sidebar,
  *  the profile menu and Preferences (where it is turned off) always stay reachable. */
 function MaintenanceGate() {
-  return <AppRoutes />;
+  return <SessionGate />;
 }
 
 function AppRoutes() {
@@ -147,7 +161,7 @@ function AppRoutes() {
         path="/"
         element={
           isOnboarding && !hasAccounts ? (
-            <Navigate to="/login" replace />
+            <Navigate to="/onboarding" replace />
           ) : (
             <Navigate to="/profitability/dashboard" replace />
           )
@@ -157,7 +171,11 @@ function AppRoutes() {
       {/* Auth & Onboarding */}
       <Route path="/maintenance" element={<UnderMaintenance />} />
       <Route path="/login" element={<Login />} />
-      <Route path="/onboarding/connect" element={<ConnectAccounts />} />
+      <Route path="/signup" element={<Signup />} />
+      <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/onboarding" element={<Onboarding />} />
+      <Route path="/onboarding/connect" element={<Navigate to="/onboarding" replace />} />
 
       {/* Sandbox */}
       <Route path="/glance" element={<Glance />} />
@@ -248,8 +266,7 @@ function AppRoutes() {
       <Route path="/settings/appearance" element={<Preferences />} />
       <Route path="/settings/accounts" element={<Accounts />} />
       <Route path="/settings/integrations" element={<Integrations />} />
-      <Route path="/settings/accounts/connect/amazon" element={<ConnectAmazon />} />
-      <Route path="/settings/accounts/connect/walmart" element={<ConnectWalmart />} />
+      <Route path="/settings/accounts/connect/:marketplace" element={<ConnectMarketplace />} />
       <Route path="/settings/team" element={<SettingsTeam />} />
       <Route path="/settings/billing/change-plan" element={<ChangePlan mode="change" />} />
       <Route path="/settings/billing/downgrade" element={<ChangePlan mode="downgrade" />} />
@@ -268,6 +285,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
         <CurrencyProvider>
+        <SessionProvider>
         <AccountProvider>
           <IntegrationsProvider>
           <MarketplaceProvider defaultMarketplace="walmart">
@@ -304,6 +322,7 @@ const App = () => (
           </MarketplaceProvider>
           </IntegrationsProvider>
         </AccountProvider>
+        </SessionProvider>
         </CurrencyProvider>
     </ThemeProvider>
   </QueryClientProvider>

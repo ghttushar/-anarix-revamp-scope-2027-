@@ -27,6 +27,7 @@ import {
   DropdownMenuSeparator, DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import { AnarixLogo } from "@/components/branding/AnarixLogo";
+import { useSession } from "@/contexts/SessionContext";
 
 import { AanWord } from "@/components/aan/AanWord";
 interface NavItem {
@@ -114,6 +115,13 @@ export function AppSidebar() {
   const collapsed = state === "collapsed";
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, signOut } = useSession();
+  const fullName = user ? `${user.firstName} ${user.lastName}`.trim() : "Guest";
+  const initials = user ? `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase() || "?" : "?";
+  const logout = () => {
+    signOut();
+    navigate("/login", { replace: true });
+  };
   const currentPath = location.pathname;
   // (the Aan pill navigates to /aan via react-router; "Ask Aan" is only the minimized Aan)
   // theme toggle moved to Floating Action Island
@@ -357,9 +365,9 @@ export function AppSidebar() {
                 <DropdownMenuTrigger asChild>
                   <button className="flex flex-1 items-center gap-2 rounded-md px-1.5 py-1.5 text-sm hover:bg-sidebar-accent transition-colors min-w-0">
                     <Avatar className="h-7 w-7 shrink-0">
-                      <AvatarFallback className="bg-primary/10 text-primary text-2xs font-semibold">JD</AvatarFallback>
+                      <AvatarFallback className="bg-primary/10 text-primary text-2xs font-semibold">{initials}</AvatarFallback>
                     </Avatar>
-                    <span className="text-sm font-medium text-foreground truncate">John Doe</span>
+                    <span className="text-sm font-medium text-foreground truncate">{fullName}</span>
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent side="top" align="start" className="w-[220px]">
@@ -386,7 +394,7 @@ export function AppSidebar() {
                     <User className="h-4 w-4" /><span>Profile</span>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem className="flex items-center gap-2 cursor-pointer text-destructive">
+                  <DropdownMenuItem className="flex items-center gap-2 cursor-pointer text-destructive" onClick={logout}>
                     <LogOut className="h-4 w-4" /><span>Logout</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -398,14 +406,14 @@ export function AppSidebar() {
                 <DropdownMenuTrigger asChild>
                   <button className="flex items-center justify-center rounded-md p-1.5 hover:bg-sidebar-accent transition-colors">
                     <Avatar className="h-7 w-7">
-                      <AvatarFallback className="bg-primary/10 text-primary text-2xs font-semibold">JD</AvatarFallback>
+                      <AvatarFallback className="bg-primary/10 text-primary text-2xs font-semibold">{initials}</AvatarFallback>
                     </Avatar>
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent side="right" align="end" className="w-[220px]">
                   <div className="px-2 py-1.5">
-                    <p className="text-sm font-medium">John Doe</p>
-                    <p className="text-xs text-muted-foreground">john@anarix.com</p>
+                    <p className="text-sm font-medium">{fullName}</p>
+                    <p className="text-xs text-muted-foreground">{user?.email}</p>
                   </div>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem className="flex items-center gap-2 cursor-pointer" onClick={() => navigate("/settings/appearance")}>
@@ -431,7 +439,7 @@ export function AppSidebar() {
                     <User className="h-4 w-4" /><span>Profile</span>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem className="flex items-center gap-2 cursor-pointer text-destructive">
+                  <DropdownMenuItem className="flex items-center gap-2 cursor-pointer text-destructive" onClick={logout}>
                     <LogOut className="h-4 w-4" /><span>Logout</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>

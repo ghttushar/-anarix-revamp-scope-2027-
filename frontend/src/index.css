@@ -360,8 +360,10 @@
   }
 }
 
-/* Modern Custom Scrollbars (not on the pages ported from anarix-ui, see legacy/scope.css) */
-*:where(:not(.np-scope, .np-scope *)) {
+/* One scrollbar everywhere, ported anarix-ui pages and tables included: the main page's thin bar, border-coloured
+   thumb on a clear track. Zero specificity, so the hide utilities (.scrollbar-hide, .no-scrollbar) still win. Chrome
+   ignores ::-webkit-scrollbar rules while scrollbar-color is set, so older per-box webkit styles drop out too. */
+:where(*) {
   scrollbar-width: thin;
   scrollbar-color: hsl(var(--border) / var(--sb-a)) transparent;
 }
@@ -1589,11 +1591,10 @@ body:has([data-dragging]), body:has([data-dragging]) * { cursor: var(--cur-grabb
 [data-radix-popper-content-wrapper] > [role="tooltip"], .k-tooltip { border-radius: 8px; }
 
 
-/* Table scrollbars (the one above the table and the one below it): a visible thumb on a faint track, so the top bar
-   between the toolbar and the column heads is easy to find and grab. */
+/* Table scrollbars (the one above the table and the one below it): the same bar as the main page. */
 .pulse-scroll {
   scrollbar-width: thin;
-  scrollbar-color: hsl(var(--muted-foreground) / calc(0.45 * var(--sb-a))) hsl(var(--muted) / calc(0.6 * var(--sb-a)));
+  scrollbar-color: hsl(var(--border) / var(--sb-a)) transparent;
 }
 
 /* Fixed-height tables: rows scroll inside the box, heads stick to its top, totals stick to its bottom with the sideways

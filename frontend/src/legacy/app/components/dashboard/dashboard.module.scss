@@ -3629,7 +3629,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
   .floating,
   .floating * {
     scrollbar-width: thin;
-    scrollbar-color: $scroll-thumb transparent;
+    scrollbar-color: hsl(var(--border) / var(--sb-a)) transparent;
   }
 }
 

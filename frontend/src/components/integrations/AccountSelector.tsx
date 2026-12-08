@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useAccounts, ConnectedAccount } from "@/contexts/AccountContext";
+import { useAccounts, ConnectedAccount, kindOf, KIND_LABEL } from "@/contexts/AccountContext";
 
 const MARKETPLACES: { key: ConnectedAccount["marketplace"]; label: string }[] = [
   { key: "amazon", label: "Amazon" },
@@ -91,7 +91,7 @@ export function AccountSelector({ selected, onChange }: Props) {
                         <div className="min-w-0 flex-1">
                           <p className="text-sm text-foreground truncate">{a.merchantName}</p>
                           <p className="text-xs text-muted-foreground">
-                            {a.region} · {a.accountType} · {a.merchantId}
+                            {a.region} · {KIND_LABEL[kindOf(a)].name} · {a.merchantId}
                           </p>
                         </div>
                       </label>

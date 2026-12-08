@@ -3,6 +3,9 @@ import { Switch } from "@/components/ui/switch";
 import { useTrial } from "@/contexts/TrialContext";
 import { useMaintenance } from "@/contexts/MaintenanceContext";
 import { setPageMock, usePageMock } from "@/lib/mockStates";
+import { Button } from "@/components/ui/button";
+import { resetSessionStorage } from "@/contexts/SessionContext";
+import { ONBOARDING_DRAFT_KEY } from "@/components/onboarding/OnboardingFlow";
 
 /** One mock state: a label, what it shows, and an on/off switch. */
 export function MockStateRow({ title, hint, checked, onChange }: { title: string; hint: ReactNode; checked: boolean; onChange: (on: boolean) => void }) {
@@ -64,6 +67,25 @@ export function BillingFlowControls() {
           onChange={(on) => setPageMock(on ? "empty" : null)}
         />
       </div>
+      <div className="flex items-center gap-4 rounded-lg border border-border px-3 py-2.5">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-medium text-foreground">Restart onboarding</p>
+          <p className="text-2xs text-muted-foreground">Signs out, removes every connected account and starts again at sign-up.</p>
+        </div>
+        <Button size="xs" variant="outline" onClick={restartOnboarding}>
+          Restart
+        </Button>
+      </div>
     </section>
   );
+}
+
+/** Back to the very start: no session, no accounts, no saved onboarding draft. A full reload resets every context. */
+function restartOnboarding() {
+  resetSessionStorage();
+  ["anarix_accounts", "anarix_onboarding_complete", "anarix_current_account", "anarix_current_store", ONBOARDING_DRAFT_KEY].forEach((k) => localStorage.removeItem(k));
+  Object.keys(localStorage)
+    .filter((k) => k.startsWith(ONBOARDING_DRAFT_KEY + ":"))
+    .forEach((k) => localStorage.removeItem(k));
+  window.location.assign("/signup");
 }

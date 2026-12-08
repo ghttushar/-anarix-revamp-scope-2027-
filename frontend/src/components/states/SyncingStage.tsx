@@ -163,7 +163,7 @@ export function SyncingStage() {
           refresh needed. We'll swing the doors open for you.
         </>
       }
-      footnote={pct >= 97 ? "Almost there. The last 3% is always a little shy." : "Usually a few minutes. Good time for a coffee."}
+      footnote={pct >= 97 ? "Almost there. The last 3% is always a little shy." : "First numbers in about 1–2 hours, full history within a day. Amazon shares the last 60 days of ads."}
     >
       <StageTrack pct={pct} />
       <dl className="mt-4 grid grid-cols-3 gap-6">

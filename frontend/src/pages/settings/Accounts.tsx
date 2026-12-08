@@ -1,241 +1,216 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Store, MoreVertical, RefreshCw, Unplug, ExternalLink } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { MoreHorizontal, Plus, RefreshCw, RotateCcw, Unplug } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { HoldButton } from "@/components/motion/HoldButton";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
-import { useAccounts, ConnectedAccount } from "@/contexts/AccountContext";
+import { MarketplaceMark } from "@/components/layout/MarketplaceMark";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { HoldButton } from "@/components/motion/HoldButton";
+import { EmptyState } from "@/components/kit";
+import { AccountTree, type TreeAccount } from "@/components/onboarding/AccountTree";
+import { ConsentSheet } from "@/components/onboarding/ConsentSheet";
+import { Notes } from "@/components/onboarding/AmazonConnect";
+import { useAccounts, kindOf, storesOf, type ConnLink, type ConnectedAccount } from "@/contexts/AccountContext";
+import type { FoundCountry } from "@/lib/onboarding/mockDiscovery";
+import { mockRequest } from "@/lib/mockApi";
 import { toast } from "@/lib/toast";
-// Walmart logo
-const WalmartLogo = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="currentColor">
-    <path d="M12 2L14.5 8.5L21 9.5L16 14L17.5 21L12 17.5L6.5 21L8 14L3 9.5L9.5 8.5L12 2Z" />
-  </svg>
-);
 
-function AccountCard({ account, onSync, onRemove }: { 
-  account: ConnectedAccount; 
-  onSync: () => void;
-  onRemove: () => void;
-}) {
-  const isAmazon = account.marketplace === "amazon";
-  
-  return (
-    <div className="rounded-xl border border-border bg-card overflow-hidden">
-      {/* Header */}
-      <div className="p-5 border-b border-border">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className={cn(
-              "h-12 w-12 rounded-xl flex items-center justify-center shrink-0",
-              isAmazon ? "bg-orange-100 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400" : "bg-blue-100 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400"
-            )}>
-              {isAmazon ? (
-                <Store className="h-6 w-6" />
-              ) : (
-                <WalmartLogo className="h-6 w-6" />
-              )}
-            </div>
-            <div className="min-w-0">
-              <h3 className="font-medium text-foreground">{account.merchantName}</h3>
-              <p className="text-sm text-muted-foreground">
-                {account.marketplace === "amazon" ? "Amazon" : "Walmart"} • {account.accountType === "seller" ? "Seller" : "Vendor"}
-              </p>
-              <div className="flex items-center gap-2 mt-2">
-                <Badge variant="outline" className="text-xs">
-                  {account.region}
-                </Badge>
-                <div className="flex items-center gap-1">
-                  <div className={cn(
-                    "h-1.5 w-1.5 rounded-full",
-                    account.status === "connected" ? "bg-success" : 
-                    account.status === "syncing" ? "bg-warning animate-pulse" : "bg-destructive"
-                  )} />
-                  <span className="text-xs text-muted-foreground capitalize">{account.status}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="shrink-0" title="More options">
-                <MoreVertical className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={onSync}>
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Sync Now
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <ExternalLink className="h-4 w-4 mr-2" />
-                View in {account.marketplace === "amazon" ? "Seller Central" : "Walmart"}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="p-5 space-y-4">
-        {/* Bid Automation */}
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium">Bid Automation</p>
-            <p className="text-xs text-muted-foreground">AI-powered bid optimization</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Switch checked={account.bidAutomation === "ai"} />
-            <Badge variant={account.bidAutomation === "ai" ? "default" : "secondary"} className="text-xs">
-              {account.bidAutomation?.toUpperCase() || "OFF"}
-            </Badge>
-          </div>
-        </div>
-
-        {/* Data Sync */}
-        <div>
-          <p className="text-sm font-medium mb-2">Data Sync</p>
-          <div className="grid grid-cols-2 gap-3 text-sm">
-            <div>
-              <p className="text-xs text-muted-foreground">Advertising ID</p>
-              <p className="font-mono text-xs">{account.merchantId}</p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Last Sync</p>
-              <p className="text-xs">
-                {account.lastSync 
-                  ? new Date(account.lastSync).toLocaleString() 
-                  : "Never"
-                }
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Footer: disconnecting is a hold, not a dialog. */}
-      <div className="flex justify-end border-t border-border px-5 py-3">
-        <HoldButton size="xs" onConfirm={onRemove} aria-label={`Hold to disconnect ${account.merchantName}`}>
-          <Unplug className="h-3.5 w-3.5" />
-          Disconnect
-        </HoldButton>
-      </div>
-    </div>
-  );
+/** A saved account as the shared tree's shape (one row per store / country). */
+function toTree(acc: ConnectedAccount): TreeAccount | null {
+  if (acc.marketplace !== "amazon" && acc.marketplace !== "walmart") return null;
+  return {
+    key: acc.id,
+    marketplace: acc.marketplace,
+    kind: kindOf(acc),
+    region: acc.region,
+    name: acc.merchantName,
+    merchantId: acc.merchantId,
+    linkedKey: acc.linkedAccountId,
+    countries: storesOf(acc).map((s) => ({
+      id: s.id,
+      code: s.region,
+      storeName: s.name,
+      ads: s.ads ?? { status: "connected", access: "editor" },
+      catalog: s.catalog ?? { status: "connected" },
+    })),
+  };
 }
 
+type Fix = { acc: TreeAccount; c: FoundCountry; what: "ads" | "catalog" };
 
-const breadcrumbItems = [
-  { label: "Settings", href: "/settings/accounts" },
-  { label: "Accounts" },
-];
+/**
+ * Settings › Accounts, on the same hierarchy as onboarding: Marketplace › Account (Seller / Vendor / Supplier, region)
+ * › Country rows with their Ads and Catalog connections. Gaps get an inline fix; adding an account runs the
+ * onboarding connect steps.
+ */
 export default function Accounts() {
   const navigate = useNavigate();
-  const { accounts, removeAccount, updateAccount } = useAccounts();
-  const [showMarketplaceModal, setShowMarketplaceModal] = useState(false);
+  const { accounts, removeAccount, updateAccount, updateStore } = useAccounts();
+  const [fix, setFix] = useState<Fix | null>(null);
+  const [disconnect, setDisconnect] = useState<TreeAccount | null>(null);
+  const [syncing, setSyncing] = useState<string | null>(null);
+  const tree = accounts.map(toTree).filter(Boolean) as TreeAccount[];
+  const stores = tree.reduce((n, a) => n + a.countries.length, 0);
+  const attention = tree.reduce((n, a) => n + a.countries.filter((c) => c.ads.status !== "connected" || c.catalog.status !== "connected" || c.ads.access === "viewer").length, 0);
 
-  const handleSelectMarketplace = (marketplace: "amazon" | "walmart") => {
-    setShowMarketplaceModal(false);
-    navigate(`/settings/accounts/connect/${marketplace}`);
+  const sync = async (acc: TreeAccount) => {
+    setSyncing(acc.key);
+    updateAccount(acc.key, { status: "syncing" });
+    try {
+      await mockRequest(undefined, 1600);
+      updateAccount(acc.key, { status: "connected", lastSync: new Date().toISOString() });
+      toast.success(`${acc.name} synced`, { description: "Data is up to date as of just now." });
+    } catch {
+      updateAccount(acc.key, { status: "error" });
+      toast.error("Sync didn't finish", { description: "Try again, or reconnect the account if it keeps failing." });
+    } finally {
+      setSyncing(null);
+    }
   };
 
-  const handleSync = (id: string) => {
-    updateAccount(id, { status: "syncing" });
-    toast.info("Syncing account data…", { description: "This takes a few seconds." });
-    
-    // Simulate sync
-    setTimeout(() => {
-      updateAccount(id, { 
-        status: "connected",
-        lastSync: new Date().toISOString()
-      });
-      toast.success("Account synced", { description: "Data is up to date as of just now." });
-    }, 2000);
+  const applyFix = (f: Fix) => {
+    const link: ConnLink = { status: "connected", id: f.what === "ads" ? f.c.ads.id ?? String(Date.now()).slice(-12) : f.c.catalog.id ?? f.acc.merchantId, access: "editor" };
+    if (f.c.id) updateStore(f.acc.key, f.c.id, { [f.what]: link });
+    toast.success(`${f.c.storeName}: ${f.what === "ads" ? "ads" : "catalog"} connected`);
   };
 
-  const handleRemove = (id: string) => {
-    removeAccount(id);
-    toast.success("Account disconnected", { description: "Its data stops syncing. Reconnect any time from Accounts." });
-  };
+  const add = (mp: "amazon" | "walmart") => navigate(`/settings/accounts/connect/${mp}`);
 
   return (
     <AppLayout>
-      <div className="space-y-6">
+      <div className="space-y-5">
         <AppTaskbar />
-
-        {/* Account cards grid */}
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {accounts.map((account) => (
-            <AccountCard
-              key={account.id}
-              account={account}
-              onSync={() => handleSync(account.id)}
-              onRemove={() => handleRemove(account.id)}
-            />
-          ))}
-
-          {/* Add Account card */}
-          <button
-            onClick={() => setShowMarketplaceModal(true)}
-            className={cn(
-              "rounded-xl border-2 border-dashed border-border bg-card/50",
-              "flex flex-col items-center justify-center gap-3 min-h-[240px]",
-              "text-muted-foreground hover:text-foreground hover:border-primary/50 hover:bg-card",
-              "transition-all duration-200"
-            )}
-          >
-            <div className="h-14 w-14 rounded-full bg-muted flex items-center justify-center">
-              <Plus className="h-7 w-7" />
-            </div>
-            <span className="font-medium">Add Account</span>
-          </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-sm font-medium text-foreground">Connected accounts</h2>
+            <p className="text-2xs text-muted-foreground">
+              {tree.length} {tree.length === 1 ? "account" : "accounts"} · {stores} {stores === 1 ? "store" : "stores"}
+              {attention > 0 && <> · {attention} need a look</>}
+            </p>
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="xs">
+                <Plus className="h-3.5 w-3.5" /> Add account
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-60">
+              {(["amazon", "walmart"] as const).map((mp) => (
+                <DropdownMenuItem key={mp} onClick={() => add(mp)} className="gap-2.5 text-xs">
+                  <MarketplaceMark marketplace={mp} size={14} />
+                  <span className="flex-1">{mp === "amazon" ? "Amazon" : "Walmart"}</span>
+                  <span className="text-2xs text-muted-foreground">{mp === "amazon" ? "Seller · Vendor · Ads" : "Marketplace · Connect"}</span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
+
+        {tree.length === 0 ? (
+          <div className="rounded-xl border border-border bg-card py-10">
+            <EmptyState
+              title="No accounts connected"
+              tip="Connect Amazon or Walmart to see sales, ads and profit here."
+              action={{ label: "Connect Amazon", onClick: () => add("amazon") }}
+              secondary={{ label: "Connect Walmart", onClick: () => add("walmart") }}
+            />
+          </div>
+        ) : (
+          <AccountTree
+            accounts={tree}
+            accountActions={(acc) => (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${acc.name}`} loading={syncing === acc.key}>
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52">
+                  <DropdownMenuItem className="gap-2 text-xs" onClick={() => sync(acc)}>
+                    <RefreshCw className="h-3.5 w-3.5" /> Sync now
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="gap-2 text-xs" onClick={() => add(acc.marketplace)}>
+                    <RotateCcw className="h-3.5 w-3.5" /> Reconnect or add a region
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="gap-2 text-xs text-destructive focus:text-destructive" onClick={() => setDisconnect(acc)}>
+                    <Unplug className="h-3.5 w-3.5" /> Disconnect…
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+            rowActions={(acc, c) => {
+              const needs: Fix["what"] | null =
+                c.catalog.status === "missing" || c.catalog.status === "error" ? "catalog" : c.ads.status === "missing" || c.ads.status === "error" ? "ads" : null;
+              if (!needs) return <span className="w-[110px]" />;
+              const walmartAds = acc.marketplace === "walmart" && needs === "ads";
+              return (
+                <Button size="xs" variant="outline" className="w-[110px]" onClick={() => (walmartAds ? add("walmart") : setFix({ acc, c, what: needs }))}>
+                  Connect {needs === "ads" ? "ads" : "catalog"}
+                </Button>
+              );
+            }}
+            rowFooter={(_, c) => <Notes notes={[c.ads.note, c.catalog.note]} />}
+          />
+        )}
       </div>
 
-      {/* Marketplace Selection Modal */}
-      <Dialog open={showMarketplaceModal} onOpenChange={setShowMarketplaceModal}>
-        <DialogContent className="sm:max-w-md">
+      {fix && (
+        <ConsentSheet
+          open
+          onOpenChange={(o) => !o && setFix(null)}
+          provider={{
+            marketplace: fix.acc.marketplace,
+            product: fix.what === "ads" ? "Amazon Ads" : fix.acc.marketplace === "walmart" ? "Walmart Marketplace" : fix.acc.kind === "vendor" ? "Vendor Central" : "Seller Central",
+            host:
+              fix.what === "ads"
+                ? "advertising.amazon.com"
+                : fix.acc.marketplace === "walmart"
+                  ? "login.account.wal-mart.com"
+                  : fix.acc.kind === "vendor"
+                    ? "vendorcentral.amazon.com"
+                    : "sellercentral.amazon.com",
+            scopeLabel: `${fix.acc.name} · ${fix.c.code}`,
+            permissions:
+              fix.what === "ads"
+                ? ["Read campaign and search-term reports", "Change bids, budgets and status (Editor access)"]
+                : fix.acc.kind === "vendor"
+                  ? ["Retail sales, traffic and inventory reports", "Purchase orders and net PPM", "Read-only: Anarix never changes your vendor account"]
+                  : ["Orders, sales and fees", "Inventory and catalog listings", "Read-only: Anarix never changes listings"],
+          }}
+          run={() => mockRequest(fix, 1100)}
+          onDone={applyFix}
+        />
+      )}
+
+      <Dialog open={!!disconnect} onOpenChange={(o) => !o && setDisconnect(null)}>
+        <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Choose Marketplace</DialogTitle>
+            <DialogTitle className="text-base">Disconnect {disconnect?.name}?</DialogTitle>
+            <DialogDescription className="text-xs">
+              Its {disconnect?.countries.length} {disconnect?.countries.length === 1 ? "store stops" : "stores stop"} syncing. Data already synced stays; reconnect any time.
+            </DialogDescription>
           </DialogHeader>
-          
-          <div className="grid grid-cols-2 gap-4 py-4">
-            <button
-              onClick={() => handleSelectMarketplace("amazon")}
-              className={cn(
-                "flex flex-col items-center gap-4 p-6 rounded-xl border border-border",
-                "hover:border-primary hover:bg-primary/[0.08] transition-all duration-200"
-              )}
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" size="sm" onClick={() => setDisconnect(null)}>
+              Keep it
+            </Button>
+            <HoldButton
+              size="sm"
+              onConfirm={() => {
+                if (!disconnect) return;
+                removeAccount(disconnect.key);
+                toast.success(`${disconnect.name} disconnected`, { description: "Its data stops syncing. Reconnect any time from Accounts." });
+                setDisconnect(null);
+              }}
             >
-              <div className="h-16 w-16 rounded-2xl bg-orange-100 dark:bg-orange-500/15 flex items-center justify-center">
-                <Store className="h-8 w-8 text-orange-600 dark:text-orange-400" />
-              </div>
-              <span className="font-medium text-foreground">Amazon</span>
-            </button>
-            
-            <button
-              onClick={() => handleSelectMarketplace("walmart")}
-              className={cn(
-                "flex flex-col items-center gap-4 p-6 rounded-xl border border-border",
-                "hover:border-primary hover:bg-primary/[0.08] transition-all duration-200"
-              )}
-            >
-              <div className="h-16 w-16 rounded-2xl bg-blue-100 dark:bg-blue-500/15 flex items-center justify-center">
-                <WalmartLogo className="h-8 w-8 text-blue-600 dark:text-blue-400" />
-              </div>
-              <span className="font-medium text-foreground">Walmart</span>
-            </button>
+              Hold to disconnect
+            </HoldButton>
           </div>
         </DialogContent>
       </Dialog>
-
-</AppLayout>
+    </AppLayout>
   );
 }

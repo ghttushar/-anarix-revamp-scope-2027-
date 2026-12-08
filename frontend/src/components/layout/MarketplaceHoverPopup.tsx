@@ -50,9 +50,9 @@ export function MarketplaceHoverPopup({
   if (!isVisible || !triggerRect) return null;
 
   const connectUrl = marketplace === "amazon"
-    ? "/settings/connect-amazon"
+    ? "/settings/accounts/connect/amazon"
     : marketplace === "walmart"
-    ? "/settings/connect-walmart"
+    ? "/settings/accounts/connect/walmart"
     : "/settings/accounts";
 
   return createPortal(

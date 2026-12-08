@@ -141,7 +141,8 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
   const accountName = currentAccount?.merchantName || "No Account";
   const storeName = currentStore?.name || accountName;
   const accountStatus = currentStore?.status || currentAccount?.status || "connected";
-  const syncedAt = currentAccount?.lastSync ? new Date(currentAccount.lastSync) : new Date();
+  const parsedSync = currentAccount?.lastSync ? new Date(currentAccount.lastSync) : null;
+  const syncedAt = parsedSync && !isNaN(parsedSync.getTime()) ? parsedSync : new Date();
 
   const renderMarketplaceLogo = () => {
     if (marketplaceLogo) return <img src={marketplaceLogo} alt={marketplace} className="h-3.5 w-auto object-contain" />;

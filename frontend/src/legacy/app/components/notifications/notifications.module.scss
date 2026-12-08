@@ -341,7 +341,7 @@ $warn-tint: var(--nt-warn-tint);
   overscroll-behavior: contain;
   background: var(--nt-card);
   scrollbar-width: thin;
-  scrollbar-color: var(--nt-scroll) transparent;
+  scrollbar-color: hsl(var(--border) / var(--sb-a)) transparent;
 
   &::-webkit-scrollbar {
     width: 8px;

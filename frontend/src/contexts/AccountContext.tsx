@@ -1,47 +1,103 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
-/** A store (sub-account) inside a marketplace account. */
+/*
+  The account hierarchy, as the marketplaces model it:
+
+    workspace (SessionContext)
+    └─ marketplace: amazon | walmart (…)
+       └─ account: one Seller (3P) / Vendor (1P) / Supplier (1P) authorization, per region (Amazon NA / EU / FE)
+          ├─ ads      the advertising connection (Amazon Ads profile / Walmart Connect advertiser)
+          ├─ catalog  the sales & catalog connection (SP-API / Walmart Marketplace / Supplier One)
+          └─ stores:  one per country the account sells in (US, CA, UK…); each has its own ads + catalog link
+                      (the page bar's store switcher and Aan's sub-account switcher list these)
+
+  A brand selling both 1P and 3P ("hybrid") has two accounts joined by `linkedAccountId`.
+*/
+
+export type ConnStatus = "connected" | "syncing" | "error" | "missing" | "pending";
+
+/** One data connection (ads or catalog) on an account or a country. */
+export interface ConnLink {
+  status: ConnStatus;
+  /** Ads profile / advertiser ID, or the catalog partner / seller ID. */
+  id?: string;
+  /** Ads only: view-only access can't change bids or budgets. */
+  access?: "editor" | "viewer";
+  /** Why it's missing or broken, phrased as the fix. */
+  note?: string;
+}
+
+export type AccountKind = "seller" | "vendor" | "supplier";
+export type AccountRegion = "NA" | "EU" | "FE" | "US" | "CA" | "MX";
+
+/** A store: one country of a marketplace account. */
 export interface AccountStore {
   id: string;
   name: string;
+  /** The country code (US, CA, UK…). */
   region: string;
   status: "connected" | "syncing" | "error";
+  ads?: ConnLink;
+  catalog?: ConnLink;
 }
 
-/**
- * The account hierarchy: one Anarix profile holds every marketplace; each marketplace has many accounts (the nav's
- * sub-menu); each account has many stores (the page bar's store switcher).
- */
 export interface ConnectedAccount {
   id: string;
   marketplace: "amazon" | "walmart" | "shopify" | "tiktok";
-  accountType: "seller" | "vendor" | "ads" | "connect" | "marketplace";
+  /** Older saved accounts only; new ones use `kind` plus the ads / catalog links. */
+  accountType?: "seller" | "vendor" | "ads" | "connect" | "marketplace";
+  kind?: AccountKind;
   merchantName: string;
+  /** Seller ID / vendor code / partner ID. */
   merchantId: string;
+  /** Amazon: NA / EU / FE. Walmart: the country (US / CA / MX). */
   region: string;
   status: "connected" | "syncing" | "error";
   lastSync?: string;
   bidAutomation?: "ai" | "rule" | "off";
-  /** Stores under this account. Older saved accounts have none: they read as one store named after the account. */
+  ads?: ConnLink;
+  catalog?: ConnLink;
+  /** Hybrid brands: the 1P account linked to this 3P one (and back). */
+  linkedAccountId?: string;
   stores?: AccountStore[];
+}
+
+export const KIND_LABEL: Record<AccountKind, { name: string; tag: string }> = {
+  seller: { name: "Seller", tag: "3P" },
+  vendor: { name: "Vendor", tag: "1P" },
+  supplier: { name: "Supplier", tag: "1P" },
+};
+
+/** The account's kind, read from older `accountType` values when it's missing. */
+export function kindOf(acc: ConnectedAccount): AccountKind {
+  if (acc.kind) return acc.kind;
+  if (acc.accountType === "vendor") return acc.marketplace === "walmart" ? "supplier" : "vendor";
+  return "seller";
 }
 
 /** An account's stores, filling in defaults for accounts saved before stores existed (the demo account gets three). */
 export function storesOf(acc: ConnectedAccount): AccountStore[] {
   if (acc.stores?.length) return acc.stores;
+  const ads: ConnLink = { status: acc.status === "error" ? "error" : "connected", access: "editor" };
   if (acc.merchantId === "DEMO123")
     return [
-      { id: `${acc.id}:us`, name: "Demo Store US", region: "US", status: acc.status },
-      { id: `${acc.id}:ca`, name: "Demo Store CA", region: "CA", status: "connected" },
-      { id: `${acc.id}:outlet`, name: "Demo Outlet", region: "US", status: "syncing" },
+      { id: `${acc.id}:us`, name: "Demo Store US", region: "US", status: acc.status, ads, catalog: { status: "connected" } },
+      { id: `${acc.id}:ca`, name: "Demo Store CA", region: "CA", status: "connected", ads, catalog: { status: "connected" } },
+      { id: `${acc.id}:outlet`, name: "Demo Outlet", region: "US", status: "syncing", ads, catalog: { status: "missing", note: "Authorize the catalog to see sales and fees" } },
     ];
-  return [{ id: `${acc.id}:main`, name: acc.merchantName, region: acc.region, status: acc.status }];
+  return [{ id: `${acc.id}:main`, name: acc.merchantName, region: acc.region, status: acc.status, ads: acc.ads ?? ads, catalog: acc.catalog }];
 }
+
+type NewAccount = Omit<ConnectedAccount, "id"> & { id?: string };
 
 interface AccountContextType {
   accounts: ConnectedAccount[];
-  addAccount: (account: Omit<ConnectedAccount, "id">) => void;
+  /** Adds an account and returns it (with its id). */
+  addAccount: (account: NewAccount) => ConnectedAccount;
+  /** Adds several at once (one onboarding run); the first becomes current unless `select` names a store. */
+  addAccounts: (list: NewAccount[], select?: { accountId: string; storeId: string }) => void;
   updateAccount: (id: string, updates: Partial<ConnectedAccount>) => void;
+  updateStore: (accountId: string, storeId: string, updates: Partial<AccountStore>) => void;
   removeAccount: (id: string) => void;
   clearAccounts: () => void;
   hasAccounts: boolean;
@@ -70,59 +126,92 @@ const ONBOARDING_KEY = "anarix_onboarding_complete";
 const CURRENT_ACCOUNT_KEY = "anarix_current_account";
 const CURRENT_STORE_KEY = "anarix_current_store";
 
+export const newAccountId = () => `acc_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
+
+/** Older saved accounts get a kind so every screen can read them the same way. */
+function normalize(acc: ConnectedAccount): ConnectedAccount {
+  return acc.kind ? acc : { ...acc, kind: kindOf(acc) };
+}
+
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [accounts, setAccounts] = useState<ConnectedAccount[]>(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored ? JSON.parse(stored) : [];
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      return stored ? (JSON.parse(stored) as ConnectedAccount[]).map(normalize) : [];
+    } catch {
+      return [];
+    }
   });
 
-  const [isOnboarding, setIsOnboarding] = useState(() => {
-    const completed = localStorage.getItem(ONBOARDING_KEY);
-    return !completed;
-  });
+  const [isOnboarding, setIsOnboarding] = useState(() => !localStorage.getItem(ONBOARDING_KEY));
 
-  const [currentAccountId, setCurrentAccountId] = useState<string | null>(() => {
-    return localStorage.getItem(CURRENT_ACCOUNT_KEY);
-  });
+  const [currentAccountId, setCurrentAccountId] = useState<string | null>(() => localStorage.getItem(CURRENT_ACCOUNT_KEY));
 
   const [currentStoreId, setCurrentStoreId] = useState<string | null>(() => localStorage.getItem(CURRENT_STORE_KEY));
   useEffect(() => {
     if (currentStoreId) localStorage.setItem(CURRENT_STORE_KEY, currentStoreId);
   }, [currentStoreId]);
 
-  // Persist accounts to localStorage
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
   }, [accounts]);
 
-  // Persist current account
   useEffect(() => {
-    if (currentAccountId) {
-      localStorage.setItem(CURRENT_ACCOUNT_KEY, currentAccountId);
-    }
+    if (currentAccountId) localStorage.setItem(CURRENT_ACCOUNT_KEY, currentAccountId);
   }, [currentAccountId]);
 
-  const addAccount = (account: Omit<ConnectedAccount, "id">) => {
-    const newAccount: ConnectedAccount = {
-      ...account,
-      id: `acc_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-    };
-    setAccounts((prev) => [...prev, newAccount]);
-    
-    // Set as current if first account
-    if (accounts.length === 0) {
-      setCurrentAccountId(newAccount.id);
+  const addAccount = (account: NewAccount) => {
+    const created = normalize({ ...account, id: account.id ?? newAccountId() } as ConnectedAccount);
+    setAccounts((prev) => {
+      if (prev.length === 0) setCurrentAccountId(created.id);
+      return [...prev, created];
+    });
+    return created;
+  };
+
+  const addAccounts = (list: NewAccount[], select?: { accountId: string; storeId: string }) => {
+    // reconnecting an account that's already here updates it in place (same id) instead of adding a twin
+    const same = (x: ConnectedAccount, y: ConnectedAccount) =>
+      x.marketplace === y.marketplace && kindOf(x) === kindOf(y) && x.region === y.region && x.merchantId === y.merchantId;
+    const remap = new Map<string, string>();
+    const created = list.map((a) => {
+      const acc = normalize({ ...a, id: a.id ?? newAccountId() } as ConnectedAccount);
+      const twin = accounts.find((x) => same(x, acc));
+      if (!twin) return acc;
+      remap.set(acc.id, twin.id);
+      // keep links this reconnect didn't redo (e.g. Walmart Connect ads when only the Marketplace sign-in ran again)
+      const keep = (next?: ConnLink, prev?: ConnLink) => (next && next.status !== "missing" ? next : prev ?? next);
+      const old = storesOf(twin);
+      const stores = acc.stores?.map((s) => {
+        const was = old.find((o) => o.region === s.region);
+        return { ...s, id: s.id.replace(acc.id, twin.id), ads: keep(s.ads, was?.ads), catalog: keep(s.catalog, was?.catalog) };
+      });
+      return { ...acc, id: twin.id, stores, ads: keep(acc.ads, twin.ads), catalog: keep(acc.catalog, twin.catalog) };
+    });
+    if (!created.length) return;
+    setAccounts((prev) => [...prev.filter((x) => !created.some((c) => c.id === x.id)), ...created]);
+    if (select) {
+      const id = remap.get(select.accountId);
+      setCurrentAccountId(id ?? select.accountId);
+      setCurrentStoreId(id ? select.storeId.replace(select.accountId, id) : select.storeId);
+    } else {
+      setCurrentAccountId(created[0].id);
+      setCurrentStoreId(storesOf(created[0])[0]?.id ?? null);
     }
   };
 
   const updateAccount = (id: string, updates: Partial<ConnectedAccount>) => {
+    setAccounts((prev) => prev.map((acc) => (acc.id === id ? { ...acc, ...updates } : acc)));
+  };
+
+  const updateStore = (accountId: string, storeId: string, updates: Partial<AccountStore>) => {
     setAccounts((prev) =>
-      prev.map((acc) => (acc.id === id ? { ...acc, ...updates } : acc))
+      prev.map((acc) => (acc.id === accountId ? { ...acc, stores: storesOf(acc).map((st) => (st.id === storeId ? { ...st, ...updates } : st)) } : acc)),
     );
   };
 
   const removeAccount = (id: string) => {
-    setAccounts((prev) => prev.filter((acc) => acc.id !== id));
+    setAccounts((prev) => prev.filter((acc) => acc.id !== id).map((acc) => (acc.linkedAccountId === id ? { ...acc, linkedAccountId: undefined } : acc)));
     if (currentAccountId === id) {
       setCurrentAccountId(accounts.find((a) => a.id !== id)?.id || null);
     }
@@ -160,7 +249,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       value={{
         accounts,
         addAccount,
+        addAccounts,
         updateAccount,
+        updateStore,
         removeAccount,
         clearAccounts,
         hasAccounts,

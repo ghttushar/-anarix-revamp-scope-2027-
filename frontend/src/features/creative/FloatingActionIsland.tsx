@@ -32,7 +32,7 @@ interface ActionItem {
   alwaysShowLabel?: boolean;
 }
 
-const hiddenRoutes = ["/login", "/onboarding", "/settings", "/advertising/campaign-creator", "/advertising/rules/create", "/advertising/rules/new"];
+const hiddenRoutes = ["/login", "/signup", "/verify-email", "/forgot-password", "/onboarding", "/settings", "/advertising/campaign-creator", "/advertising/rules/create", "/advertising/rules/new"];
 
 export function FloatingActionIsland() {
   const isTabletView = false;

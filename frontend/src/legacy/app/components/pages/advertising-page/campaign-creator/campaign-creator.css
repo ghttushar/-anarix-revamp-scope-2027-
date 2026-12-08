@@ -1207,7 +1207,7 @@ button.ccd-option-row:focus-visible { outline: 2px solid var(--ccd-brand); outli
   .ccd-workspace--fit .ccd-step-structure { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .ccd-workspace--fit .ccd-step-heading { flex: none; margin-bottom: 14px; }
   .ccd-workspace--fit .ccd-structure-workspace { flex: 1; min-height: 0; align-items: stretch; }
-  .ccd-workspace--fit .ccd-structure-library { height: 100%; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: hsl(var(--border)) transparent; }
+  .ccd-workspace--fit .ccd-structure-library { height: 100%; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: hsl(var(--border) / var(--sb-a)) transparent; }
   .ccd-workspace--fit .ccd-structure-studio { height: 100%; min-height: 0; }
   .ccd-workspace--fit .ccd-structure-card__body { min-height: 0; overflow: auto; scrollbar-width: thin; }
   /* A little tighter, so the left column usually fits without scrolling at all. */

@@ -41,7 +41,9 @@ export function StateGate({ children, fullBleed = false, lapsedOk = false }: { c
   // the boot clock starts when the first data region is veiled (DataVeil); this is the fallback for pages without one
   useEffect(() => { const t = window.setTimeout(startBoot, 1500); return () => window.clearTimeout(t); }, []);
 
-  const syncing = !exempt && !lapsedOk && billingFlowEnabled && trial === "syncing";
+  // accounts stay reachable while data syncs, so gaps found at onboarding can be fixed straight away
+  const onAccounts = useLocation().pathname.startsWith("/settings/accounts");
+  const syncing = !exempt && !onAccounts && !lapsedOk && billingFlowEnabled && trial === "syncing";
   const expired = !exempt && !lapsedOk && billingFlowEnabled && trial === "expired";
   const maintenance = !exempt && maintenanceMode;
   const blocking = syncing || expired || maintenance;
@@ -63,7 +65,7 @@ export function StateGate({ children, fullBleed = false, lapsedOk = false }: { c
   }, [loadingOn]);
   useEffect(() => () => { if (wasLoading.current) toast.dismiss(LOADING_TOAST); }, []);
 
-  const pad = !fullBleed ? "-m-6 min-h-[calc(100%+3rem)] p-6" : "min-h-full p-6";
+  const pad = !fullBleed ? "-mx-6 -mt-6 -mb-24 min-h-[calc(100%+7.5rem)] p-6" : "min-h-full p-6";
 
   if (blocking)
     return (

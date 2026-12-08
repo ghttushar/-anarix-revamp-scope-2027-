@@ -85,7 +85,7 @@ $thin-scrollbar-width: 4px;
 
 @mixin thin-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+  scrollbar-color: hsl(var(--border) / var(--sb-a)) transparent;
 
   &::-webkit-scrollbar {
     width: $thin-scrollbar-width;

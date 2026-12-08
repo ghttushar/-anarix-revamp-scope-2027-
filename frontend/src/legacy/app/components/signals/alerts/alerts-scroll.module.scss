@@ -1,6 +1,6 @@
 .sleekScroll {
   scrollbar-width: thin;
-  scrollbar-color: hsl(var(--primary) / 0.28) transparent;
+  scrollbar-color: hsl(var(--border) / var(--sb-a)) transparent;
 
   &::-webkit-scrollbar {
     width: 6px;
