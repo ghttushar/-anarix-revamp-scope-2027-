@@ -1,94 +1,111 @@
 import { useState } from "react";
-import { TableEmpty } from "@/components/kit/EmptyState";
-import { exportVisibleTable } from "@/lib/exportCsv";
-import { AppLayout } from "@/components/layout/AppLayout";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { useNavigate } from "react-router-dom";
+import { AmcPage } from "@/components/amc/AmcPage";
+import { AmcStatus } from "@/components/amc/AmcStatus";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
-import { useSearchPicks } from "@/lib/useSearchPicks";
+import { TableEmpty } from "@/components/kit/EmptyState";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { SortableTableHead } from "@/components/tables/SortableTableHead";
 import { useTableSortPin } from "@/components/tables/sortRows";
-import { mockExecutedQueries } from "@/data/mockAMC";
-import { Loader2 } from "lucide-react";
-import { toast } from "@/lib/toast";
-import { AppTaskbar } from "@/components/layout/AppTaskbar";
+import { TablePagination } from "@/components/tables/TablePagination";
+import { AnxInfo, AnxTrends } from "@/components/icons";
+import { usePersistentState } from "@/hooks/usePersistentState";
+import { amcQueryDefs, type AmcExecution } from "@/data/mockAMC";
+import { useAmc } from "@/lib/amc/store";
+import { amcDateRange, amcDateTime, amcIsDone } from "@/lib/amc/format";
 
-const statusColors: Record<string, string> = {
-  completed: "bg-success/10 text-success",
-  failed: "bg-destructive/10 text-destructive",
-  running: "bg-primary/10 text-primary",
+const CATEGORY: Record<AmcExecution["executionCategory"], { label: string; tip: string }> = {
+  AD_HOC: { label: "Ad hoc", tip: "Run once, by hand" },
+  SCHEDULED: { label: "Scheduled", tip: "Run by a schedule" },
 };
+const queryTitle = (workflowId: string) => amcQueryDefs.find((q) => q.workflowId === workflowId)?.title ?? workflowId;
 
-
-const breadcrumbItems = [
-  { label: "AMC", href: "/amc/executed" },
-  { label: "Executed Queries" },
-];
+/** AMC › Executed Queries: every run on this instance. A name re-opens the run's settings; View report opens the results. */
 export default function AMCExecutedQueries() {
-  const [searchQuery, setSearchQuery] = useState("");
+  const amc = useAmc();
+  const navigate = useNavigate();
+  const [search, setSearch] = usePersistentState("amc:executed:search", "");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const t = useTableSortPin(["query", "dateRange", "creationTime", "executionCategory", "status"], { field: "creationTime", direction: "desc" });
 
-  const t = useTableSortPin(["queryName", "status", "executionTime", "resultsCount", "executedAt"]);
-  const picks = useSearchPicks(mockExecutedQueries, (eq) => ({ id: eq.id, name: eq.queryName, meta: [{ label: "Run", value: eq.executedAt }, { value: eq.status }] }), "runs");
-  const matches = picks.apply(mockExecutedQueries);
-  const filtered = t.sort(matches, (r, f) => {
-    if (f !== "executionTime") return (r as unknown as Record<string, unknown>)[f];
-    const m = /(?:(\d+)m)?\s*(?:(\d+)s)?/.exec(r.executionTime);
-    return m && (m[1] || m[2]) ? Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0) : null;
-  });
+  const rows = amc.executions.filter((e) => e.instanceId === amc.instanceId && (!search.trim() || e.executionName.toLowerCase().includes(search.trim().toLowerCase())));
+  const sorted = t.sort(rows, (r, f) => (f === "query" ? queryTitle(r.workflowId) : f === "dateRange" ? r.timeWindowStart : (r as unknown as Record<string, unknown>)[f]));
+  const paged = sorted.slice((page - 1) * pageSize, page * pageSize);
 
   return (
-    <AppLayout>
-      <div className="space-y-6">
-        <PageHeader title="Executed Queries" subtitle="Every query you've run, and what came back" />
-        <AppTaskbar />
-
-        <div className="space-y-2">
-          <DataTableToolbar
-            picker={picks.picker}
-            searchValue={searchQuery}
-            onSearchChange={setSearchQuery}
-            searchPlaceholder="Search executed queries..."
-            onDownload={() => exportVisibleTable(null, "executed-queries.csv", "queries")}
-          />
-          <div data-table-frame className="rounded-lg border border-border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-card hover:bg-card">
-                <SortableTableHead field="queryName" {...t.sp} {...t.pin("queryName", undefined, true)}>Query Name</SortableTableHead>
-                <SortableTableHead field="status" {...t.sp} {...t.pin("status", undefined, true)}>Status</SortableTableHead>
-                <SortableTableHead field="executionTime" {...t.sp} {...t.pin("executionTime", undefined, true)}>Execution Time</SortableTableHead>
-                <SortableTableHead field="resultsCount" {...t.sp} {...t.pin("resultsCount", undefined, true)}>Results</SortableTableHead>
-                <SortableTableHead field="executedAt" {...t.sp} {...t.pin("executedAt", undefined, true)}>Executed At</SortableTableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map(eq => (
-                <TableRow key={eq.id} className="group">
-                  <TableCell {...t.pin("queryName", "font-medium")}>{eq.queryName}</TableCell>
-                  <TableCell {...t.pin("status")}>
-                    <Badge className={statusColors[eq.status]}>
-                      {eq.status === "running" && <Loader2 className="h-3 w-3 mr-1 animate-spin" />}
-                      {eq.status}
-                    </Badge>
+    <AmcPage layout="fill">
+      <DataTableToolbar searchValue={search} onSearchChange={(v) => { setSearch(v); setPage(1); }} searchPlaceholder="Search by execution name" />
+      <div data-table-frame data-table-fill className="flex min-h-[360px] flex-1 flex-col rounded-lg border border-border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-card hover:bg-card">
+              <SortableTableHead field="executionName" {...t.sp} isFixed className="sticky left-0 z-10 min-w-[200px] bg-card">Execution name</SortableTableHead>
+              <SortableTableHead field="query" {...t.sp} {...t.pin("query", undefined, true)}>Query name</SortableTableHead>
+              <SortableTableHead field="dateRange" {...t.sp} {...t.pin("dateRange", undefined, true)}>Date range</SortableTableHead>
+              <SortableTableHead field="creationTime" {...t.sp} {...t.pin("creationTime", undefined, true)}>Submitted</SortableTableHead>
+              <SortableTableHead field="executionCategory" {...t.sp} {...t.pin("executionCategory", undefined, true)}>Category</SortableTableHead>
+              <SortableTableHead field="status" {...t.sp} {...t.pin("status", undefined, true)}>Status</SortableTableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {paged.map((e) => {
+              const done = amcIsDone(e.status);
+              return (
+                <TableRow key={e.executionId} className="group hover:bg-hover">
+                  <TableCell className="sticky left-0 z-10 bg-card transition-colors group-hover:bg-hover">
+                    <button
+                      type="button"
+                      className="text-left font-medium text-foreground hover:text-primary hover:underline"
+                      title="Run again with these settings"
+                      onClick={() => navigate(`/amc/query-execution/${e.instanceId}/${e.workflowId}?executionId=${e.executionId}&executionType=Once`)}
+                    >
+                      {e.executionName}
+                    </button>
                   </TableCell>
-                  <TableCell {...t.pin("executionTime", "text-muted-foreground")}>{eq.executionTime}</TableCell>
-                  <TableCell {...t.pin("resultsCount")}>{eq.resultsCount > 0 ? eq.resultsCount.toLocaleString() : "—"}</TableCell>
-                  <TableCell {...t.pin("executedAt", "text-muted-foreground")}>{eq.executedAt}</TableCell>
+                  <TableCell {...t.pin("query", "text-foreground")}>{queryTitle(e.workflowId)}</TableCell>
+                  <TableCell {...t.pin("dateRange", "tabular-nums text-muted-foreground")}>{amcDateRange(e.timeWindowStart, e.timeWindowEnd)}</TableCell>
+                  <TableCell {...t.pin("creationTime", "tabular-nums text-muted-foreground")}>{amcDateTime(e.creationTime)}</TableCell>
+                  <TableCell {...t.pin("executionCategory", "text-muted-foreground")}>
+                    <span className="inline-flex items-center gap-1">
+                      {CATEGORY[e.executionCategory].label}
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button type="button" className="text-faint hover:text-muted-foreground" aria-label={CATEGORY[e.executionCategory].tip}><AnxInfo className="h-3 w-3" /></button>
+                        </TooltipTrigger>
+                        <TooltipContent>{CATEGORY[e.executionCategory].tip}</TooltipContent>
+                      </Tooltip>
+                    </span>
+                  </TableCell>
+                  <TableCell {...t.pin("status")}><AmcStatus status={e.status} reason={e.statusReason} /></TableCell>
+                  <TableCell className="text-right">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span className="inline-flex">
+                          <Button size="xs" variant="outline" className="gap-1.5" disabled={!done} onClick={() => navigate(`/amc/executed/report/${e.executionId}`)}>
+                            <AnxTrends /> View report
+                          </Button>
+                        </span>
+                      </TooltipTrigger>
+                      {!done && <TooltipContent>The report opens once the run has succeeded</TooltipContent>}
+                    </Tooltip>
+                  </TableCell>
                 </TableRow>
+              );
+            })}
+            {rows.length === 0 &&
+              (search ? (
+                <TableEmpty colSpan={7} kind="no-results" query={search} action={{ label: "Clear search", onClick: () => setSearch("") }} />
+              ) : (
+                <TableEmpty colSpan={7} title="No queries run yet" tip="Run a query from Queries and it shows up here." action={{ label: "Go to queries", onClick: () => navigate("/amc/queries") }} />
               ))}
-              {filtered.length === 0 && (
-                (searchQuery ? (
-                  <TableEmpty colSpan={5} kind="no-results" query={searchQuery} action={{ label: "Clear search", onClick: () => setSearchQuery("") }} />
-                ) : (
-                  <TableEmpty colSpan={5} title="No queries run yet" tip="Run a saved query from Queries and its results show up here." />
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
-        </div>
+          </TableBody>
+        </Table>
+        <TablePagination page={page} pageSize={pageSize} totalItems={rows.length} onPageChange={setPage} onPageSizeChange={(s) => { setPageSize(s); setPage(1); }} />
       </div>
-</AppLayout>
+    </AmcPage>
   );
 }

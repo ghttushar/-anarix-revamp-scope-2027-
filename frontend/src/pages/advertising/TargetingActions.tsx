@@ -36,20 +36,14 @@ import { mockRequest } from "@/lib/mockApi";
 import { MultiSearchPicker } from "@/components/bars";
 import { isPicked } from "@/lib/adPickerItems";
 
-type AmazonTab = "product-action" | "keyword-action" | "keyword-negation" | "product-negation" | "history" | "archive";
-type WalmartTab = "keyword-action" | "history" | "archive";
+type TargetingTab = "keyword-action" | "product-action" | "keyword-negation" | "product-negation" | "history" | "archive";
 
-const AMAZON_TABS = [
-  { value: "product-action", label: "Product Action" },
+/** The same six tabs on every marketplace, Amazon and Walmart alike. */
+const TABS: { value: TargetingTab; label: string }[] = [
   { value: "keyword-action", label: "Keyword Action" },
+  { value: "product-action", label: "Product Action" },
   { value: "keyword-negation", label: "Keyword Negation" },
   { value: "product-negation", label: "Product Negation" },
-  { value: "history", label: "History" },
-  { value: "archive", label: "Archive" },
-];
-
-const WALMART_TABS = [
-  { value: "keyword-action", label: "Keyword Action" },
   { value: "history", label: "History" },
   { value: "archive", label: "Archive" },
 ];
@@ -84,10 +78,8 @@ export default function TargetingActions() {
   const [actionType, setActionType] = useState("auto-manual");
   const [priority, setPriority] = useState("high");
   const { isWalmart } = useMarketplace();
-  const tabs = isWalmart ? WALMART_TABS : AMAZON_TABS;
-  const defaultTab = (isWalmart ? "keyword-action" : "product-action") as AmazonTab | WalmartTab;
 
-  const [activeTab, setActiveTab] = useState<AmazonTab | WalmartTab>(defaultTab);
+  const [activeTab, setActiveTab] = useState<TargetingTab>("keyword-action");
   // The page bar's multi-select search, kept per tab (empty = everything shows).
   const [pickedByTab, setPickedByTab] = useState<Record<string, string[]>>({});
   const picked = pickedByTab[activeTab] ?? [];
@@ -112,11 +104,11 @@ export default function TargetingActions() {
   );
   const [selectedRowIds, setSelectedRowIds] = useState<Set<string>>(new Set());
 
-  // Switch tab when marketplace switches
+  // a new marketplace starts back on the first tab with nothing selected
   useMemo(() => {
-    setActiveTab(defaultTab);
+    setActiveTab("keyword-action");
     setSelectedRowIds(new Set());
-  }, [defaultTab]);
+  }, [isWalmart]);
 
   const inTab = (action: (typeof mockTargetingActions)[number]) => {
     const isArchived = archivedIds.has(action.id);
@@ -259,7 +251,7 @@ export default function TargetingActions() {
           }
         />
 
-        <UnderlineTabs tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as any)} />
+        <UnderlineTabs tabs={TABS} value={activeTab} onChange={(v) => setActiveTab(v as TargetingTab)} />
 
         <DataTableToolbar
           searchValue=""
@@ -435,7 +427,7 @@ export default function TargetingActions() {
                   picked.length > 0 ? (
                     <TableEmpty colSpan={20} kind="filtered" title="None of the kept search terms are on this tab" tip="Clear the search in the page bar to see them all." action={{ label: "Clear search", onClick: () => setPicked([]) }} />
                   ) : activeTab === "archive" ? (
-                    <TableEmpty colSpan={20} title="Nothing archived" tip="Search terms you archive land here, and you can restore them any time." action={{ label: "Back to actions", onClick: () => setActiveTab(defaultTab) }} />
+                    <TableEmpty colSpan={20} title="Nothing archived" tip="Search terms you archive land here, and you can restore them any time." action={{ label: "Back to actions", onClick: () => setActiveTab("keyword-action") }} />
                   ) : activeTab === "history" ? (
                     <TableEmpty colSpan={20} title="No history yet" tip="Every keyword you add from a search term is logged here." />
                   ) : (

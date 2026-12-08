@@ -58,6 +58,7 @@ import CatalogProducts from "./pages/catalog/Products";
 
 // Business Intelligence
 import BrandSOV from "./pages/bi/BrandSOV";
+import BrandAnalytics from "./pages/bi/BrandAnalytics";
 import KeywordTracker from "./pages/bi/KeywordTracker";
 import KeywordSOV from "./pages/bi/KeywordSOV";
 import ProductSOV from "./pages/bi/ProductSOV";
@@ -69,6 +70,9 @@ import AMCSchedules from "./pages/amc/Schedules";
 import AMCAudiences from "./pages/amc/Audiences";
 import AMCCreatedAudiences from "./pages/amc/CreatedAudiences";
 import AMCInstances from "./pages/amc/Instances";
+import AMCQueryExecution from "./pages/amc/QueryExecution";
+import AMCReport from "./pages/amc/Report";
+import AMCAudienceCreation from "./pages/amc/AudienceCreation";
 
 // Day Parting
 import HourlyData from "./pages/dayparting/HourlyData";
@@ -219,6 +223,7 @@ function AppRoutes() {
 
       {/* Business Intelligence */}
       <Route path="/bi/brand-sov" element={<BrandSOV />} />
+      <Route path="/bi/brand-sov/:brand" element={<BrandAnalytics />} />
       <Route path="/bi/keyword-tracker" element={<KeywordTracker />} />
       <Route path="/bi/keyword-sov" element={<KeywordSOV />} />
       <Route path="/bi/product-sov" element={<ProductSOV />} />
@@ -230,6 +235,10 @@ function AppRoutes() {
       <Route path="/amc/audiences" element={<AMCAudiences />} />
       <Route path="/amc/created-audiences" element={<AMCCreatedAudiences />} />
       <Route path="/amc/instances" element={<AMCInstances />} />
+      <Route path="/amc" element={<Navigate to="/amc/queries" replace />} />
+      <Route path="/amc/query-execution/:instanceId/:workflowId" element={<AMCQueryExecution />} />
+      <Route path="/amc/executed/report/:executionId" element={<AMCReport />} />
+      <Route path="/amc/create-audience/:queryId" element={<AMCAudienceCreation />} />
 
       {/* Day Parting */}
       <Route path="/dayparting" element={<HourlyData />} />

@@ -88,7 +88,7 @@ Title · context ⓘ                                   [settings…] [chart type
 ```
 
 - **Title:** `title`, with `context` for the period or "Showing N items", and an optional `info`.
-- **Right side:** everything after the title is compact (h-7) and right-aligned.
+- **Right side:** everything after the title is right-aligned, at the same control size as the other bars.
   - `controls`: this chart's settings as `BarChip`s (metrics, multi, max 4; frequency; compare).
   - `chartTypes`: the chart type as a dropdown chip (line, bar, area, scatter).
   - Expand: always last.

@@ -24,16 +24,16 @@ interface CampaignBulkActionsProps {
 }
 
 /* The old design's budget adjustments (advertising.enums Adjustments). */
-const ADJUSTMENTS = [
+export const ADJUSTMENTS = [
   { id: "set", label: "Set to value" },
   { id: "inc-value", label: "Increase by value" },
   { id: "dec-value", label: "Decrease by value" },
   { id: "inc-pct", label: "Increase by %" },
   { id: "dec-pct", label: "Decrease by %" },
 ] as const;
-type Adjustment = (typeof ADJUSTMENTS)[number]["id"];
+export type Adjustment = (typeof ADJUSTMENTS)[number]["id"];
 
-const adjust = (current: number, how: Adjustment, n: number) => {
+export const adjust = (current: number, how: Adjustment, n: number) => {
   const next =
     how === "set" ? n
     : how === "inc-value" ? current + n

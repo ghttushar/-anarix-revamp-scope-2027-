@@ -4,6 +4,7 @@ import { toast } from "@/lib/toast";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { UploadMorph, type UploadPhase } from "@/components/motion/UploadMorph";
 import { cn } from "@/lib/utils";
 
@@ -51,6 +52,15 @@ export function formatFileSize(bytes: number) {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+/** Prototype only (the footer's Simulate menu): how the next upload ends. "auto" runs the dialog's own processing. */
+type Simulate = "auto" | "success" | "conflicts" | "fail";
+const SIMULATE_LABEL: Record<Simulate, string> = {
+  auto: "As usual",
+  success: "Success, every row applied",
+  conflicts: "Applied with conflicts",
+  fail: "Upload fails",
+};
 
 const makeId = () => `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
@@ -119,6 +129,7 @@ export function UploadFlowDialog({
   const [items, setItems] = useState<UploadItem[]>(seed);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [run, setRun] = useState<{ phase: UploadPhase; ids: string[]; names: string[]; percent: number } | null>(null);
+  const [simulate, setSimulate] = useState<Simulate>("auto");
   const timer = useRef<number>();
   const stop = () => {
     window.clearInterval(timer.current);
@@ -135,6 +146,7 @@ export function UploadFlowDialog({
     setRun(null);
     setItems(seed);
     setExpanded(new Set());
+    setSimulate("auto");
     onOpenChange(false);
   };
 
@@ -171,7 +183,29 @@ export function UploadFlowDialog({
 
   const finish = async (ids: string[]) => {
     const snapshot = items.filter((i) => ids.includes(i.id));
-    const results = await Promise.all(snapshot.map(async (it) => [it.id, await (process ? process(it) : { applied: it.rows ?? 0 })] as const));
+    if (simulate === "fail") {
+      setItems((prev) =>
+        prev.map((it) => (ids.includes(it.id) ? { ...it, status: "failed", errors: ["The upload didn't go through: the server couldn't read this file. Nothing was changed; try again."] } : it)),
+      );
+      setRun(null);
+      toast.error("Upload failed", { description: "Nothing was changed. Try again." });
+      return;
+    }
+    const outcome = async (it: UploadItem): Promise<UploadResult> => {
+      const rows = it.rows ?? 0;
+      if (simulate === "success") return { applied: rows };
+      if (simulate === "conflicts") {
+        const own = process ? await process(it) : undefined;
+        if (own?.conflicts?.rows.length) return own;
+        const n = Math.max(1, Math.min(3, Math.round(rows * 0.1)));
+        return {
+          applied: Math.max(rows - n, 0),
+          conflicts: { columns: ["Row", "Reason"], rows: Array.from({ length: n }, (_, i) => [String(i + 2), "Value doesn't match the template's format"]) },
+        };
+      }
+      return process ? process(it) : { applied: rows };
+    };
+    const results = await Promise.all(snapshot.map(async (it) => [it.id, await outcome(it)] as const));
     const byId = new Map(results);
     setItems((prev) =>
       prev.map((it) => {
@@ -278,9 +312,10 @@ export function UploadFlowDialog({
             </p>
           )}
 
-          {items.length > 0 && (
+          {/* While files upload, the progress panel above is their only view; their cards come back with the result. */}
+          {items.some((i) => !(busy && run?.ids.includes(i.id))) && (
             <div className="space-y-2" data-upload-files>
-              {items.map((item) => {
+              {items.filter((i) => !(busy && run?.ids.includes(i.id))).map((item) => {
                 const meta = STATUS_META[item.status];
                 const running = item.status === "validating" || item.status === "uploading" || item.status === "processing";
                 const open = expanded.has(item.id);
@@ -394,7 +429,24 @@ export function UploadFlowDialog({
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-border px-6 py-3">
-          {readyCount > 0 && <span className="mr-auto text-xs text-muted-foreground">{plural(readyCount, "file")} ready to upload</span>}
+          {/* prototype-only, like onboarding's: pick how the next upload ends */}
+          <DropdownMenu>
+            <DropdownMenuTrigger className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-2xs text-muted-foreground hover:bg-hover hover:text-foreground" disabled={busy}>
+              {simulate === "auto" ? "Simulate" : `Simulating: ${SIMULATE_LABEL[simulate].toLowerCase()}`} <ChevronDown className="h-3 w-3" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-60">
+              <DropdownMenuLabel className="text-2xs">Prototype: how should the next upload end?</DropdownMenuLabel>
+              <DropdownMenuRadioGroup value={simulate} onValueChange={(v) => setSimulate(v as Simulate)}>
+                {(Object.keys(SIMULATE_LABEL) as Simulate[]).map((k) => (
+                  <DropdownMenuRadioItem key={k} value={k} className="text-xs">
+                    {SIMULATE_LABEL[k]}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <span className="mr-auto" />
+          {readyCount > 0 && <span className="text-xs text-muted-foreground">{plural(readyCount, "file")} ready to upload</span>}
           <Button variant="text" size="sm" onClick={close} disabled={busy}>
             {run?.phase === "done" ? "Close" : "Cancel"}
           </Button>

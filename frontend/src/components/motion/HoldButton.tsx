@@ -14,8 +14,9 @@ interface Props {
   /**
    * "danger" (default): hold to delete / archive / remove / disconnect — a red outline that fills, then bursts.
    * "primary": hold to save — the normal solid primary button with a small ring beside the label that fills.
+   * "quiet": hold to save something you can still change, like a draft — an outline button with the same ring.
    */
-  tone?: "danger" | "primary";
+  tone?: "danger" | "primary" | "quiet";
   /** "button" (default) or "icon" (icon-only, danger only). */
   variant?: "button" | "icon";
   /** Matches Button sizes. Danger defaults to h-7, primary to "sm". */
@@ -40,6 +41,7 @@ const SIZE = {
  * the action runs. Let go early and it drains back — nothing happens.
  * - Delete / Archive / Remove / Disconnect of saved things: `tone="danger"` (red outline that fills, then bursts).
  * - Save: `tone="primary"` (solid primary button; a ring beside the label fills).
+ * - Save draft (not a final action): `tone="quiet"` (outline button, same ring).
  */
 export function HoldButton({
   children,
@@ -63,7 +65,8 @@ export function HoldButton({
   const start = useRef(0);
   const holding = useRef(false);
   const alive = useRef(true);
-  const primary = tone === "primary";
+  // primary and quiet are both saves (ring + Saving… / Saved); only their look differs
+  const primary = tone !== "danger";
 
   useEffect(() => {
     alive.current = true;
@@ -161,7 +164,10 @@ export function HoldButton({
           className={cn(
             "relative isolate inline-flex shrink-0 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-45",
             primary
-              ? cn("k-primary bg-primary text-primary-foreground hover:brightness-95", SIZE[size ?? "sm"])
+              ? cn(
+                  tone === "quiet" ? "border border-control-border bg-card text-foreground hover:bg-hover" : "k-primary bg-primary text-primary-foreground hover:brightness-95",
+                  SIZE[size ?? "sm"],
+                )
               : cn(
                   "overflow-visible text-destructive",
                   variant === "icon" ? "h-7 w-7 hover:bg-destructive/10" : cn("border border-destructive/30 hover:bg-destructive/5", size ? SIZE[size] : "h-7 px-2.5"),

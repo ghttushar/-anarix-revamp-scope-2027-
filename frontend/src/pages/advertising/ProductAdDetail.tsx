@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { mockRequest } from "@/lib/mockApi";
-import { exportVisibleTable } from "@/lib/exportCsv";
+import { AdLevelTable, useAdTableToolbar } from "@/hooks/useAdTableToolbar";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -11,7 +11,6 @@ import { MultiSearchPicker } from "@/components/bars";
 import { adPickerItems, AD_LEVEL_NOUN, type AdLevel } from "@/lib/adPickerItems";
 import { InlineKPIStrip } from "@/components/advertising/InlineKPIStrip";
 import { PerformanceChart } from "@/components/charts/PerformanceChart";
-import { SearchTermsTable } from "@/components/tables/SearchTermsTable";
 import { AddProductsDialog } from "@/components/advertising/AddProductsDialog";
 import { mockCampaigns, mockChartData, mockKPIData } from "@/data/mockCampaigns";
 import { mockAdGroups } from "@/data/mockAdGroups";
@@ -37,8 +36,16 @@ export default function ProductAdDetail() {
   const picked = pickedByTab[level] ?? [];
   const setPicked = (ids: string[]) => setPickedByTab((prev) => ({ ...prev, [level]: ids }));
   const [showImpact, setShowImpact] = useState(false);
-  const [showDeltas, setShowDeltas] = usePersistentState(`${viewKey}:showDeltas`, false);
-  const [activeFilters, setActiveFilters] = usePersistentState<any[]>(`${viewKey}:activeFilters`, []);
+  // The same toolbar as Campaign Manager's Search Terms tab: Edit, Delta, Sort, Filter, Columns, Export.
+  const table = useAdTableToolbar({
+    storageKey: viewKey,
+    tab: level,
+    pickedIds: picked,
+    searchQuery,
+    onSearchChange: setSearchQuery,
+    exportName: "product-ad-detail",
+    primaryAction: { label: "Add product ad", write: true, onClick: () => setAddProductsOpen(true) },
+  });
 
 
   const campaign = mockCampaigns.find((c) => c.id === campaignId);
@@ -112,22 +119,9 @@ export default function ProductAdDetail() {
             <PerformanceChart data={mockChartData} showImpact={showImpact} onShowImpactChange={setShowImpact} />
           </div>
 
-          <DataTableToolbar
-            searchValue={searchQuery}
-            onSearchChange={setSearchQuery}
-            searchPlaceholder="Search search terms..."
-            hideSearch
-            onDownload={() => exportVisibleTable(null, "product-ad-detail.csv", "targets")}
-            showDeltas={showDeltas}
-            onShowDeltasChange={setShowDeltas}
-            activeFilters={activeFilters}
-            onFiltersChange={setActiveFilters}
-            filterFields={["Search Term", "Impressions", "Clicks", "CTR", "Spend", "Sales", "ACOS", "ROAS"]}
-            primaryAction={{ label: "Add product ad", onClick: () => setAddProductsOpen(true) }}
-          />
+          <DataTableToolbar {...table.toolbarProps} />
 
-
-          <SearchTermsTable pickedIds={picked} showDeltas={showDeltas} />
+          <AdLevelTable tab={level} props={table.tableProps} />
         </div>
 
         <AddProductsDialog open={addProductsOpen} onOpenChange={setAddProductsOpen} target={adGroup?.name} />

@@ -41,6 +41,10 @@ interface CampaignTableProps {
   /** Edit-mode selection. */
   selectedIds?: Set<string>;
   onSelectionChange?: (ids: Set<string>) => void;
+  /** Sort, shared with the toolbar's Sort menu (header clicks and the menu move the same state). */
+  sortField?: string | null;
+  sortDirection?: "asc" | "desc";
+  onSortChange?: (field: string | null, direction: "asc" | "desc") => void;
 }
 
 type SortDirection = "asc" | "desc";
@@ -70,14 +74,21 @@ export function CampaignTable({
   selectedIds,
   editedIds,
   onSelectionChange,
+  sortField: sortFieldProp,
+  sortDirection: sortDirectionProp,
+  onSortChange,
 }: CampaignTableProps) {
   const { formatCurrency } = useCurrency();
   const show = (col: string) => !hiddenColumns?.has(col);
   const filteredCampaigns = campaigns.filter((c) => isPicked(pickedIds, c.id) && (!rowFilter || rowFilter(c)) && (
     c.name.toLowerCase().includes(searchQuery.toLowerCase())
   ));
-  const [sortField, setSortField] = useState<string | null>(null);
-  const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
+  // Sort: controlled by the page (shared with the toolbar) when given, else local.
+  const [localSort, setLocalSort] = useState<{ field: string | null; dir: SortDirection }>({ field: null, dir: "asc" });
+  const controlledSort = onSortChange !== undefined;
+  const sortField = controlledSort ? sortFieldProp ?? null : localSort.field;
+  const sortDirection: SortDirection = controlledSort ? sortDirectionProp ?? "asc" : localSort.dir;
+  const setSort = (field: string | null, dir: SortDirection) => (controlledSort ? onSortChange!(field, dir) : setLocalSort({ field, dir }));
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(PINNABLE);
@@ -86,9 +97,9 @@ export function CampaignTable({
 
   const handleSort = (field: string) => {
     if (sortField === field) {
-      if (sortDirection === "desc") { setSortField(null); setSortDirection("asc"); }
-      else setSortDirection("desc");
-    } else { setSortField(field); setSortDirection("asc"); }
+      if (sortDirection === "desc") setSort(null, "asc");
+      else setSort(field, "desc");
+    } else setSort(field, "asc");
   };
 
   const sortedCampaigns = sortRows(filteredCampaigns, sortField, sortDirection);

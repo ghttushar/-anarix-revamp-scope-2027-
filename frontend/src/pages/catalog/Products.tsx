@@ -67,7 +67,7 @@ export default function CatalogProducts() {
 
   return (
     <AppLayout>
-      <div className="space-y-6">
+      <div className="flex h-full min-h-0 flex-col space-y-6">
         <PageHeader
           title="Products Catalog"
           subtitle="Every product, its price, its cost and what's left in stock"

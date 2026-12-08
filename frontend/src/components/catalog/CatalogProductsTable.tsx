@@ -83,9 +83,10 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
 
   const sp = { sortField, sortDirection, onSort: handleSort, pinnedColumns, onPinToggle: handlePinToggle };
 
+  // the frame fills the page down to its bottom edge (the line above the profile), like Targeting Actions
   return (
-    <div data-table-frame className="rounded-lg border border-border bg-card">
-      <div className="overflow-x-auto">
+    <div data-table-frame className="flex min-h-[360px] flex-1 flex-col rounded-lg border border-border bg-card">
+      <div data-table-fill className="flex min-h-0 flex-1 flex-col overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow className="bg-card hover:bg-card">

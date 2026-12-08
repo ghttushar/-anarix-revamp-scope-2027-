@@ -15,7 +15,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { itemMotion } from "@/components/kit/AnimatedList";
 import { EmptyState } from "@/components/kit/EmptyState";
 import { DisabledReason, useRequirementFocus } from "@/components/kit/DisabledReason";
-import { StepIndicator } from "@/components/kit/StepIndicator";
 import { removeWithUndo } from "@/lib/undo";
 import { mockRequest } from "@/lib/mockApi";
 
@@ -27,7 +26,7 @@ interface RuleCampaignSelectorProps {
   isEdit?: boolean;
 }
 
-export function RuleCampaignSelector({ onBack, onSaveDraft: _onSaveDraft, onApplyRule, ruleName, isEdit = false }: RuleCampaignSelectorProps) {
+export function RuleCampaignSelector({ onBack, onSaveDraft, onApplyRule, ruleName, isEdit = false }: RuleCampaignSelectorProps) {
   const [leftSearch, setLeftSearch] = useState("");
   const [rightSearch, setRightSearch] = useState("");
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
@@ -116,10 +115,9 @@ export function RuleCampaignSelector({ onBack, onSaveDraft: _onSaveDraft, onAppl
   );
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-1 flex-col gap-4">
       {/* Header bar (Back lives in the footer, as in the Campaign Creator) */}
-      <div className="flex items-center justify-between gap-4">
-        <StepIndicator current={2} total={2} label="Choose campaigns" className="w-56" />
+      <div className="flex items-center justify-end gap-4">
         <span className="text-xs text-muted-foreground">
           Applying rule: <span className="font-medium text-foreground">{ruleName || "Untitled Rule"}</span>
         </span>
@@ -307,6 +305,8 @@ export function RuleCampaignSelector({ onBack, onSaveDraft: _onSaveDraft, onAppl
       <StepFooter
         onBack={onBack}
         backLabel="Back to rule"
+        step={{ current: 2, total: 2, label: "Choose campaigns" }}
+        draft={isEdit ? undefined : { onSave: onSaveDraft }}
         onNext={onApplyRule}
         nextDisabled={addedIds.size === 0}
         reason="Add at least one campaign to apply this rule"

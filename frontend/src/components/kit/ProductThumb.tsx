@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export interface ProductThumbInfo {
   name: string;
   sku?: string;
-  /** Marketplace id: ASIN on Amazon, Item ID elsewhere. */
+  /** Marketplace id, labelled Item ID on every marketplace. */
   itemId?: string;
   price?: number;
   inventory?: number;
@@ -56,13 +56,13 @@ function stockTone(n: number) {
 }
 
 /** A table's product image. Click (or Enter) opens a popup with the bigger picture and the product's facts:
- *  the name (blue, opens the marketplace listing), SKU, ASIN / Item ID, price, inventory, status, rating. */
+ *  the name (blue, opens the marketplace listing), SKU, Item ID, price, inventory, status, rating. */
 export function ProductThumb({ src, info, className }: { src: string; info: ProductThumbInfo; className?: string }) {
   const { marketplace } = useMarketplace();
   const { formatCurrency } = useCurrency();
   const [copied, setCopied] = useState<string | null>(null);
   const p = resolve(info);
-  const idLabel = marketplace === "amazon" ? "ASIN" : "Item ID";
+  const idLabel = "Item ID";
   const stock = stockTone(p.inventory);
   const copy = (v: string) => {
     navigator.clipboard?.writeText(v);

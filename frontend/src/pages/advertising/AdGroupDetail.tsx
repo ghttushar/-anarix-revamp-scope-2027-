@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { mockRequest } from "@/lib/mockApi";
-import { exportVisibleTable } from "@/lib/exportCsv";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { AddProductsDialog } from "@/components/advertising/AddProductsDialog";
-import { AdGroupSettingsPanel } from "@/components/advertising/AdGroupSettingsPanel";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
@@ -15,9 +13,8 @@ import { adPickerItems, AD_LEVEL_NOUN, type AdLevel } from "@/lib/adPickerItems"
 import { InlineKPIStrip } from "@/components/advertising/InlineKPIStrip";
 import { PerformanceChart } from "@/components/charts/PerformanceChart";
 import { AdGroupInfoCard } from "@/components/advertising/AdGroupInfoCard";
-import { ProductAdsTable } from "@/components/tables/ProductAdsTable";
-import { KeywordTargetingTable } from "@/components/tables/KeywordTargetingTable";
-import { SearchTermsTable } from "@/components/tables/SearchTermsTable";
+import type { AdGroup } from "@/types/advertising";
+import { AdLevelTable, useAdTableToolbar } from "@/hooks/useAdTableToolbar";
 import { mockCampaigns, mockChartData, mockKPIData } from "@/data/mockCampaigns";
 import { mockAdGroups } from "@/data/mockAdGroups";
 import { Button } from "@/components/ui/button";
@@ -47,10 +44,21 @@ export default function AdGroupDetail() {
   const picked = pickedByTab[level] ?? [];
   const setPicked = (ids: string[]) => setPickedByTab((prev) => ({ ...prev, [level]: ids }));
   const [showImpact, setShowImpact] = useState(false);
-  const [showDeltas, setShowDeltas] = usePersistentState(`${viewKey}:showDeltas`, false);
+  // The same toolbar as Campaign Manager: Edit, Delta, Sort, Filter, Columns, Export, per tab.
+  const table = useAdTableToolbar({
+    storageKey: viewKey,
+    tab: level,
+    pickedIds: picked,
+    searchQuery,
+    onSearchChange: setSearchQuery,
+    exportName: "ad-group-detail",
+    primaryAction: activeTab === "product-ads" ? { label: "Add product ad", write: true, onClick: () => setAddProductsOpen(true) } : undefined,
+  });
 
   const campaign = mockCampaigns.find((c) => c.id === campaignId);
-  const adGroup = mockAdGroups.find((ag) => ag.id === adGroupId);
+  const [adGroupEdits, setAdGroupEdits] = useState<Partial<AdGroup>>({});
+  const foundAdGroup = mockAdGroups.find((ag) => ag.id === adGroupId);
+  const adGroup = foundAdGroup ? { ...foundAdGroup, ...adGroupEdits } : undefined;
   const campaignName = campaign?.name || `Campaign ${campaignId}`;
   const adGroupName = adGroup?.name || `Ad Group ${adGroupId}`;
   const adTypeLabel = adType === "All" ? "SP" : adType;
@@ -63,14 +71,10 @@ export default function AdGroupDetail() {
     accentColor: index === 0 ? "primary" : index === 1 ? "success" : index === 2 ? "accent" : index === 3 ? "warning" : "destructive",
   }));
 
-  const renderTable = () => {
-    switch (activeTab) {
-      case "product-ads": return <ProductAdsTable pickedIds={picked} showAddButton showDeltas={showDeltas} onRowClick={(pa) => navigate(`/advertising/campaigns/${campaignId}/${adGroupId}/${pa.id}`)} />;
-      case "keywords": return <KeywordTargetingTable pickedIds={picked} showDeltas={showDeltas} />;
-      case "search-terms": return <SearchTermsTable pickedIds={picked} showDeltas={showDeltas} />;
-      default: return null;
-    }
-  };
+  // Product ads open their own page (through the leave guard while edits are unsaved).
+  const onRowClick = activeTab === "product-ads"
+    ? (row: { id: string }) => table.guard(() => navigate(`/advertising/campaigns/${campaignId}/${adGroupId}/${row.id}`))
+    : undefined;
 
   return (
     <AppLayout>
@@ -98,7 +102,7 @@ export default function AdGroupDetail() {
           />
           <UnderlineTabs tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as TabValue)} />
 
-          {adGroup && <AdGroupInfoCard adGroup={adGroup} />}
+          {adGroup && <AdGroupInfoCard adGroup={adGroup} onUpdate={(u) => setAdGroupEdits((e) => ({ ...e, ...u }))} />}
 
           <div className="space-y-3">
             <InlineKPIStrip items={kpiItems} />
@@ -106,21 +110,12 @@ export default function AdGroupDetail() {
           </div>
 
 
-          <DataTableToolbar
-            searchValue={searchQuery}
-            onSearchChange={setSearchQuery}
-            searchPlaceholder={`Search ${activeTab.replace("-", " ")}...`}
-            hideSearch
-            onDownload={() => exportVisibleTable(null, "ad-group-detail.csv", "product ads")}
-            showDeltas={showDeltas}
-            onShowDeltasChange={setShowDeltas}
-            primaryAction={activeTab === "product-ads" ? { label: "Add product ad", onClick: () => setAddProductsOpen(true) } : undefined}
-          />
+          <DataTableToolbar {...table.toolbarProps} />
 
-          {renderTable()}
+          <AdLevelTable key={activeTab} tab={level} props={table.tableProps} onRowClick={onRowClick} />
+
         </div>
 
-        {adGroup && <AdGroupSettingsPanel adGroup={adGroup} />}
         <AddProductsDialog open={addProductsOpen} onOpenChange={setAddProductsOpen} target={adGroupName} />
       </div>
 </AppLayout>

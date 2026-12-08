@@ -7,7 +7,6 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ProductSearchPicker, BarApplied, BarChipTrigger, SearchField } from "@/components/bars";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
-import { useMarketplace } from "@/contexts/MarketplaceContext";
 import { PnLParameterTable } from "@/components/profitability/PnLParameterTable";
 import { ProductsPnLTable } from "@/components/profitability/ProductsPnLTable";
 import { ProductDetailPanel, splitScroll } from "@/components/profitability/ProductDetailPanel";
@@ -22,6 +21,8 @@ import { pnlData, profitabilityOrders, profitabilityProducts } from "@/data/mock
 import { PnLRow, ProfitabilityProduct } from "@/types/profitability";
 import { toast } from "@/lib/toast";
 import { useActivePanel } from "@/contexts/ActivePanelContext";
+import { useFilter } from "@/contexts/FilterContext";
+import { endOfMonth, format, isSameMonth, startOfMonth, subDays, subMonths } from "date-fns";
 
 const COLUMN_DEFS = [
   { id: "units", label: "Units", visible: true },
@@ -53,17 +54,28 @@ const breadcrumbItems = [
 
 type Frequency = "Daily" | "Weekly" | "Monthly";
 
-const frequencyPeriods: Record<Frequency, string[]> = {
-  Daily: ["Day-01", "Day-02", "Day-03", "Day-04"],
-  Weekly: ["Week-05", "Week-04", "Week-02", "Week-01"],
-  Monthly: ["Jan", "Feb", "Mar", "Apr"],
-};
+/**
+ * The table's four columns as dates, newest first, ending on the page's date range: days ("Dec 8"), weeks
+ * ("Dec 2 – 8", "Nov 25 – Dec 1") or months ("Nov 1 – 30").
+ */
+function periodLabels(frequency: Frequency, end: Date): string[] {
+  const span = (a: Date, b: Date) =>
+    isSameMonth(a, b) ? `${format(a, "MMM d")} – ${format(b, "d")}` : `${format(a, "MMM d")} – ${format(b, "MMM d")}`;
+  return [0, 1, 2, 3].map((i) => {
+    if (frequency === "Daily") return format(subDays(end, i), "MMM d");
+    if (frequency === "Weekly") {
+      const to = subDays(end, i * 7);
+      return span(subDays(to, 6), to);
+    }
+    const m = subMonths(end, i + 1);
+    return span(startOfMonth(m), endOfMonth(m));
+  });
+}
 
 const WEEK_KEYS = ["Week-05", "Week-04", "Week-02", "Week-01"];
 
-// Recursively project a PnLRow so its weeklyValues are keyed by the active frequency labels.
-function projectRow(row: PnLRow, frequency: Frequency): PnLRow {
-  const periods = frequencyPeriods[frequency];
+// Recursively project a PnLRow so its weeklyValues are keyed by the active period labels.
+function projectRow(row: PnLRow, frequency: Frequency, periods: string[]): PnLRow {
   const projected: Record<string, number | null> = {};
   periods.forEach((label, idx) => {
     const sourceKey = WEEK_KEYS[idx % WEEK_KEYS.length];
@@ -78,7 +90,7 @@ function projectRow(row: PnLRow, frequency: Frequency): PnLRow {
   return {
     ...row,
     weeklyValues: projected,
-    children: row.children?.map((c) => projectRow(c, frequency)),
+    children: row.children?.map((c) => projectRow(c, frequency, periods)),
   };
 }
 
@@ -97,10 +109,14 @@ export default function ProfitLoss() {
   const [productPickerOpen, setProductPickerOpen] = useState(false);
   const [productSearch, setProductSearch] = useState("");
 
-  const periods = frequencyPeriods[pnlFrequency];
+  const { dateRange } = useFilter();
+  const rangeEnd = dateRange?.to ?? dateRange?.from ?? new Date();
+  const endKey = format(rangeEnd, "yyyy-MM-dd");
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the day, not the Date object
+  const periods = useMemo(() => periodLabels(pnlFrequency, rangeEnd), [pnlFrequency, endKey]);
   const projectedPnlData = useMemo(
-    () => pnlData.map((row) => projectRow(row, pnlFrequency)),
-    [pnlFrequency]
+    () => pnlData.map((row) => projectRow(row, pnlFrequency, periods)),
+    [pnlFrequency, periods]
   );
 
   const filteredOrders = useMemo(() => {
@@ -126,7 +142,6 @@ export default function ProfitLoss() {
   );
 
   // The page bar's product search (the same multi-select as Trends): every product with its ID, SKU and price.
-  const { isAmazon } = useMarketplace();
   const pnlPickerItems = useMemo(
     () => profitabilityProducts.map((p) => ({ id: p.id, name: p.name, image: p.image, code: p.itemId, sku: p.sku, price: p.price })),
     []
@@ -187,7 +202,6 @@ export default function ProfitLoss() {
                     removeWithUndo({ label: `${before.length} products cleared`, remove: () => setSelectedProductIds([]), restore: () => setSelectedProductIds(before), restoredLabel: "Products restored" });
                   } else setSelectedProductIds(ids);
                 }}
-                codeLabel={isAmazon ? "ASIN" : "Item ID"}
               />
             }
           />

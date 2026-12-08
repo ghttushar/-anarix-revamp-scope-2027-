@@ -1,89 +1,75 @@
 import { useState } from "react";
-import { TableEmpty } from "@/components/kit/EmptyState";
-import { exportVisibleTable } from "@/lib/exportCsv";
-import { AppLayout } from "@/components/layout/AppLayout";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { useNavigate } from "react-router-dom";
+import { AmcPage } from "@/components/amc/AmcPage";
+import { AmcStatus } from "@/components/amc/AmcStatus";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
-import { useSearchPicks } from "@/lib/useSearchPicks";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
+import { TableEmpty } from "@/components/kit/EmptyState";
+import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { SortableTableHead } from "@/components/tables/SortableTableHead";
 import { useTableSortPin } from "@/components/tables/sortRows";
-import { mockCreatedAudiences } from "@/data/mockAMC";
-import { toast } from "@/lib/toast";
-import { AppTaskbar } from "@/components/layout/AppTaskbar";
+import { TablePagination } from "@/components/tables/TablePagination";
+import { usePersistentState } from "@/hooks/usePersistentState";
+import { amcQueryDefs } from "@/data/mockAMC";
+import { useAmc } from "@/lib/amc/store";
+import { amcDateRange, amcDateTime } from "@/lib/amc/format";
 
-const statusColors: Record<string, string> = {
-  active: "bg-success/10 text-success",
-  paused: "bg-muted text-muted-foreground",
-};
+const queryTitle = (id: string) => amcQueryDefs.find((q) => q.id === id)?.title ?? "—";
+const sizeFmt = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 
-const typeColors: Record<string, string> = {
-  lookalike: "bg-primary/10 text-primary",
-  retargeting: "bg-warning/10 text-warning",
-  custom: "bg-accent/20 text-accent-foreground",
-};
-
-
-const breadcrumbItems = [
-  { label: "AMC", href: "/amc/created-audiences" },
-  { label: "Created Audiences" },
-];
+/** AMC › Created Audiences: the audiences built on this instance, how big they are, and when they last refreshed. */
 export default function AMCCreatedAudiences() {
-  const [searchQuery, setSearchQuery] = useState("");
+  const amc = useAmc();
+  const navigate = useNavigate();
+  const [search, setSearch] = usePersistentState("amc:created-audiences:search", "");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const t = useTableSortPin(["audienceExecutionName", "dateRange", "creationTime", "audienceCount", "audienceExecutionStatus", "updatedAt"], { field: "creationTime", direction: "desc" });
 
-  const t = useTableSortPin(["name", "type", "size", "lastUpdated", "status"]);
-  const picks = useSearchPicks(mockCreatedAudiences, (ca) => ({ id: ca.id, name: ca.name, meta: [{ label: "Type", value: ca.type }, { value: ca.status }] }), "audiences");
-  const matches = picks.apply(mockCreatedAudiences);
-  const filtered = t.sort(matches);
+  const s = search.trim().toLowerCase();
+  const rows = amc.audiences.filter((a) => a.instanceId === amc.instanceId && (!s || a.audienceExecutionName.toLowerCase().includes(s)));
+  const sorted = t.sort(rows, (r, f) => (f === "query" ? queryTitle(r.queryId) : f === "dateRange" ? r.timeWindowStart : (r as unknown as Record<string, unknown>)[f]));
+  const paged = sorted.slice((page - 1) * pageSize, page * pageSize);
 
   return (
-    <AppLayout>
-      <div className="space-y-6">
-        <PageHeader title="Created Audiences" subtitle="Audiences ready to reach in your DSP campaigns" />
-        <AppTaskbar />
-
-        <div className="space-y-2">
-          <DataTableToolbar
-            picker={picks.picker}
-            searchValue={searchQuery}
-            onSearchChange={setSearchQuery}
-            searchPlaceholder="Search audiences..."
-            onDownload={() => exportVisibleTable(null, "created-audiences.csv", "audiences")}
-          />
-          <div data-table-frame className="rounded-lg border border-border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-card hover:bg-card">
-                <SortableTableHead field="name" {...t.sp} {...t.pin("name", undefined, true)}>Audience Name</SortableTableHead>
-                <SortableTableHead field="type" {...t.sp} {...t.pin("type", undefined, true)}>Type</SortableTableHead>
-                <SortableTableHead field="size" {...t.sp} {...t.pin("size", undefined, true)}>Size</SortableTableHead>
-                <SortableTableHead field="lastUpdated" {...t.sp} {...t.pin("lastUpdated", undefined, true)}>Last Updated</SortableTableHead>
-                <SortableTableHead field="status" {...t.sp} {...t.pin("status", undefined, true)}>Status</SortableTableHead>
+    <AmcPage layout="fill">
+      <DataTableToolbar searchValue={search} onSearchChange={(v) => { setSearch(v); setPage(1); }} searchPlaceholder="Search by audience name" />
+      <div data-table-frame data-table-fill className="flex min-h-[360px] flex-1 flex-col rounded-lg border border-border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-card hover:bg-card">
+              <SortableTableHead field="query" {...t.sp} isFixed className="sticky left-0 z-10 min-w-[220px] bg-card">Audience query</SortableTableHead>
+              <SortableTableHead field="audienceExecutionName" {...t.sp} {...t.pin("audienceExecutionName", "min-w-[200px]", true)}>Audience name</SortableTableHead>
+              <SortableTableHead field="dateRange" {...t.sp} {...t.pin("dateRange", "min-w-[220px]", true)}>Date range</SortableTableHead>
+              <SortableTableHead field="creationTime" {...t.sp} {...t.pin("creationTime", "min-w-[160px]", true)}>Submitted</SortableTableHead>
+              <SortableTableHead field="audienceCount" {...t.sp} {...t.pin("audienceCount", "text-right", true)} align="right">Audience size</SortableTableHead>
+              <SortableTableHead field="audienceExecutionStatus" {...t.sp} {...t.pin("audienceExecutionStatus", undefined, true)}>Status</SortableTableHead>
+              <SortableTableHead field="updatedAt" {...t.sp} {...t.pin("updatedAt", "min-w-[160px]", true)}>Last refreshed</SortableTableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {paged.map((a) => (
+              <TableRow key={a.id} className="group hover:bg-hover">
+                <TableCell className="sticky left-0 z-10 bg-card font-medium text-foreground transition-colors group-hover:bg-hover">{queryTitle(a.queryId)}</TableCell>
+                <TableCell {...t.pin("audienceExecutionName", "text-foreground")}>{a.audienceExecutionName}</TableCell>
+                <TableCell {...t.pin("dateRange", "tabular-nums text-muted-foreground")}>{amcDateRange(a.timeWindowStart, a.timeWindowEnd)}</TableCell>
+                <TableCell {...t.pin("creationTime", "tabular-nums text-muted-foreground")}>{amcDateTime(a.creationTime)}</TableCell>
+                <TableCell {...t.pin("audienceCount", "text-right tabular-nums text-foreground")} title={a.audienceCount ? a.audienceCount.toLocaleString() : "Not counted yet"}>
+                  {a.audienceCount ? `~${sizeFmt.format(a.audienceCount)}` : "~"}
+                </TableCell>
+                <TableCell {...t.pin("audienceExecutionStatus")}><AmcStatus status={a.audienceExecutionStatus} /></TableCell>
+                <TableCell {...t.pin("updatedAt", "tabular-nums text-muted-foreground")}>{amcDateTime(a.updatedAt)}</TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map(ca => (
-                <TableRow key={ca.id} className="group">
-                  <TableCell {...t.pin("name", "font-medium")}>{ca.name}</TableCell>
-                  <TableCell {...t.pin("type")}><Badge className={typeColors[ca.type]}>{ca.type}</Badge></TableCell>
-                  <TableCell {...t.pin("size")}>{ca.size.toLocaleString()}</TableCell>
-                  <TableCell {...t.pin("lastUpdated", "text-muted-foreground")}>{ca.lastUpdated}</TableCell>
-                  <TableCell {...t.pin("status")}><Badge className={statusColors[ca.status]}>{ca.status}</Badge></TableCell>
-                </TableRow>
+            ))}
+            {rows.length === 0 &&
+              (search ? (
+                <TableEmpty colSpan={7} kind="no-results" query={search} action={{ label: "Clear search", onClick: () => setSearch("") }} />
+              ) : (
+                <TableEmpty colSpan={7} title="No audiences created yet" tip="Create one from an audience query and it shows up here." action={{ label: "Go to audiences", onClick: () => navigate("/amc/audiences") }} />
               ))}
-              {filtered.length === 0 && (
-                (searchQuery ? (
-                  <TableEmpty colSpan={5} kind="no-results" query={searchQuery} action={{ label: "Clear search", onClick: () => setSearchQuery("") }} />
-                ) : (
-                  <TableEmpty colSpan={5} title="No audiences created yet" tip="Run a query and save its results as an audience — it lands here." />
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
-        </div>
+          </TableBody>
+        </Table>
+        <TablePagination page={page} pageSize={pageSize} totalItems={rows.length} onPageChange={setPage} onPageSizeChange={(n) => { setPageSize(n); setPage(1); }} />
       </div>
-</AppLayout>
+    </AmcPage>
   );
 }

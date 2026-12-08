@@ -6,7 +6,6 @@ import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { BarChipTrigger, BarFilters, SearchField, ProductSearchPicker } from "@/components/bars";
-import { useMarketplace } from "@/contexts/MarketplaceContext";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { ScatterPlotChart } from "@/components/profitability/ScatterPlotChart";
 import { ProductTrendsModal } from "@/components/profitability/ProductTrendsModal";
@@ -126,7 +125,6 @@ export default function ProfitabilityTrends() {
 
 
   // The page bar's product search: every product, with its ID, SKU and price.
-  const { isAmazon } = useMarketplace();
   const pickerItems = useMemo(
     () => profitabilityProducts.map((p) => ({ id: p.id, name: p.name, image: p.image, code: p.itemId, sku: p.sku, price: p.price })),
     []
@@ -176,7 +174,6 @@ export default function ProfitabilityTrends() {
               products={pickerItems}
               selected={selectedIds}
               onChange={(ids) => (ids.length === 0 && selectedIds.length > 1 ? clearSelection() : setSelectedIds(ids))}
-              codeLabel={isAmazon ? "ASIN" : "Item ID"}
             />
           }
         >

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { mockRequest } from "@/lib/mockApi";
-import { exportVisibleTable } from "@/lib/exportCsv";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -13,10 +12,7 @@ import { adPickerItems, AD_LEVEL_NOUN, type AdLevel } from "@/lib/adPickerItems"
 import { InlineKPIStrip } from "@/components/advertising/InlineKPIStrip";
 import { PerformanceChart } from "@/components/charts/PerformanceChart";
 import { CampaignInfoCard } from "@/components/advertising/CampaignInfoCard";
-import { AdGroupsTable } from "@/components/tables/AdGroupsTable";
-import { ProductAdsTable } from "@/components/tables/ProductAdsTable";
-import { KeywordTargetingTable } from "@/components/tables/KeywordTargetingTable";
-import { SearchTermsTable } from "@/components/tables/SearchTermsTable";
+import { AdLevelTable, useAdTableToolbar } from "@/hooks/useAdTableToolbar";
 import { mockCampaigns, mockChartData, mockKPIData } from "@/data/mockCampaigns";
 import { Button } from "@/components/ui/button";
 import { Play } from "lucide-react";
@@ -50,7 +46,15 @@ export default function CampaignDetail() {
   const picked = pickedByTab[level] ?? [];
   const setPicked = (ids: string[]) => setPickedByTab((prev) => ({ ...prev, [level]: ids }));
   const [showImpact, setShowImpact] = useState(false);
-  const [showDeltas, setShowDeltas] = usePersistentState(`${viewKey}:showDeltas`, false);
+  // The same toolbar as Campaign Manager: Edit, Delta, Sort, Filter, Columns, Export, per tab.
+  const table = useAdTableToolbar({
+    storageKey: viewKey,
+    tab: level,
+    pickedIds: picked,
+    searchQuery,
+    onSearchChange: setSearchQuery,
+    exportName: "campaign-detail",
+  });
 
   const [edits, setEdits] = useState<Partial<Campaign>>({});
   const found = mockCampaigns.find((c) => c.id === campaignId);
@@ -66,15 +70,11 @@ export default function CampaignDetail() {
     accentColor: index === 0 ? "primary" : index === 1 ? "success" : index === 2 ? "accent" : index === 3 ? "warning" : "destructive",
   }));
 
-  const renderTable = () => {
-    switch (activeTab) {
-      case "ad-groups": return <AdGroupsTable pickedIds={picked} showDeltas={showDeltas} onRowClick={(ag) => navigate(`/advertising/campaigns/${campaignId}/${ag.id}`)} />;
-      case "product-ads": return <ProductAdsTable pickedIds={picked} showAddButton showDeltas={showDeltas} onRowClick={(pa) => navigate(`/advertising/campaigns/${campaignId}/${pa.adGroupId}/${pa.id}`)} />;
-      case "keywords": return <KeywordTargetingTable pickedIds={picked} showDeltas={showDeltas} />;
-      case "search-terms": return <SearchTermsTable pickedIds={picked} showDeltas={showDeltas} />;
-      default: return null;
-    }
-  };
+  // Ad groups and product ads open their own page (through the leave guard while edits are unsaved).
+  const onRowClick =
+    activeTab === "ad-groups" ? (row: { id: string }) => table.guard(() => navigate(`/advertising/campaigns/${campaignId}/${row.id}`))
+    : activeTab === "product-ads" ? (row: { id: string; adGroupId?: string }) => table.guard(() => navigate(`/advertising/campaigns/${campaignId}/${row.adGroupId}/${row.id}`))
+    : undefined;
 
   return (
     <AppLayout>
@@ -106,17 +106,10 @@ export default function CampaignDetail() {
           </div>
 
 
-          <DataTableToolbar
-            searchValue={searchQuery}
-            onSearchChange={setSearchQuery}
-            searchPlaceholder={`Search ${activeTab.replace("-", " ")}...`}
-            hideSearch
-            onDownload={() => exportVisibleTable(null, "campaign-detail.csv", "ad groups")}
-            showDeltas={showDeltas}
-            onShowDeltasChange={setShowDeltas}
-          />
+          <DataTableToolbar {...table.toolbarProps} />
 
-          {renderTable()}
+          <AdLevelTable key={activeTab} tab={level} props={table.tableProps} onRowClick={onRowClick} />
+
         </div>
 
       </div>

@@ -1,84 +1,50 @@
 import { useState } from "react";
+import { AmcPage } from "@/components/amc/AmcPage";
+import { AmcStatus } from "@/components/amc/AmcStatus";
 import { TableEmpty } from "@/components/kit/EmptyState";
-import { exportVisibleTable } from "@/lib/exportCsv";
-import { AppLayout } from "@/components/layout/AppLayout";
-import { PageHeader } from "@/components/layout/PageHeader";
-import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
-import { useSearchPicks } from "@/lib/useSearchPicks";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { SortableTableHead } from "@/components/tables/SortableTableHead";
 import { useTableSortPin } from "@/components/tables/sortRows";
-import { mockInstances } from "@/data/mockAMC";
-import { toast } from "@/lib/toast";
-import { AppTaskbar } from "@/components/layout/AppTaskbar";
+import { TablePagination } from "@/components/tables/TablePagination";
+import { amcInstances } from "@/data/mockAMC";
+import { amcDateTime } from "@/lib/amc/format";
 
-const statusColors: Record<string, string> = {
-  active: "bg-success/10 text-success",
-  inactive: "bg-muted text-muted-foreground",
-  provisioning: "bg-warning/10 text-warning",
-};
-
-
-const breadcrumbItems = [
-  { label: "AMC", href: "/amc/instances" },
-  { label: "Instances" },
-];
+/** AMC › Instances: every AMC instance on your accounts. */
 export default function AMCInstances() {
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const t = useTableSortPin(["instanceId", "advertiserName", "region", "createdAt", "status"]);
-  const picks = useSearchPicks(mockInstances, (i) => ({ id: i.id, name: i.advertiserName, meta: [{ label: "ID", value: i.instanceId }, { value: i.region }] }), "instances");
-  const matches = picks.apply(mockInstances);
-  const filtered = t.sort(matches);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const t = useTableSortPin(["customerCanonicalName", "instanceId", "creationDatetime", "creationStatus"]);
+  const sorted = t.sort(amcInstances);
+  const paged = sorted.slice((page - 1) * pageSize, page * pageSize);
 
   return (
-    <AppLayout>
-      <div className="space-y-6">
-        <PageHeader title="AMC Instances" subtitle="Your Amazon Marketing Cloud workspaces, connected and ready" />
-        <AppTaskbar />
-
-        <div className="space-y-2">
-          <DataTableToolbar
-            picker={picks.picker}
-            searchValue={searchQuery}
-            onSearchChange={setSearchQuery}
-            searchPlaceholder="Search instances..."
-            onDownload={() => exportVisibleTable(null, "instances.csv", "instances")}
-          />
-          <div data-table-frame className="rounded-lg border border-border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-card hover:bg-card">
-                <SortableTableHead field="instanceId" {...t.sp} {...t.pin("instanceId", undefined, true)}>Instance ID</SortableTableHead>
-                <SortableTableHead field="advertiserName" {...t.sp} {...t.pin("advertiserName", undefined, true)}>Advertiser</SortableTableHead>
-                <SortableTableHead field="region" {...t.sp} {...t.pin("region", undefined, true)}>Region</SortableTableHead>
-                <SortableTableHead field="createdAt" {...t.sp} {...t.pin("createdAt", undefined, true)}>Created</SortableTableHead>
-                <SortableTableHead field="status" {...t.sp} {...t.pin("status", undefined, true)}>Status</SortableTableHead>
+    <AmcPage layout="fill">
+      <div data-table-frame data-table-fill className="flex min-h-[360px] flex-1 flex-col rounded-lg border border-border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-card hover:bg-card">
+              <SortableTableHead field="instanceName" {...t.sp} isFixed className="sticky left-0 z-10 min-w-[220px] bg-card">Instance name</SortableTableHead>
+              <SortableTableHead field="customerCanonicalName" {...t.sp} {...t.pin("customerCanonicalName", "min-w-[180px]", true)}>Account name</SortableTableHead>
+              <SortableTableHead field="instanceId" {...t.sp} {...t.pin("instanceId", undefined, true)}>Instance ID</SortableTableHead>
+              <SortableTableHead field="creationDatetime" {...t.sp} {...t.pin("creationDatetime", "min-w-[160px]", true)}>Created</SortableTableHead>
+              <SortableTableHead field="creationStatus" {...t.sp} {...t.pin("creationStatus", undefined, true)}>Status</SortableTableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {paged.map((i) => (
+              <TableRow key={i.instanceId} className="group hover:bg-hover">
+                <TableCell className="sticky left-0 z-10 bg-card font-medium text-foreground transition-colors group-hover:bg-hover">{i.instanceName}</TableCell>
+                <TableCell {...t.pin("customerCanonicalName", "text-foreground")}>{i.customerCanonicalName}</TableCell>
+                <TableCell {...t.pin("instanceId", "font-mono text-xs text-muted-foreground")}>{i.instanceId}</TableCell>
+                <TableCell {...t.pin("creationDatetime", "tabular-nums text-muted-foreground")}>{amcDateTime(i.creationDatetime)}</TableCell>
+                <TableCell {...t.pin("creationStatus")}><AmcStatus status={i.creationStatus} /></TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map(i => (
-                <TableRow key={i.id} className="group">
-                  <TableCell {...t.pin("instanceId", "font-mono text-sm")}>{i.instanceId}</TableCell>
-                  <TableCell {...t.pin("advertiserName", "font-medium")}>{i.advertiserName}</TableCell>
-                  <TableCell {...t.pin("region", "text-muted-foreground")}>{i.region}</TableCell>
-                  <TableCell {...t.pin("createdAt", "text-muted-foreground")}>{i.createdAt}</TableCell>
-                  <TableCell {...t.pin("status")}><Badge className={statusColors[i.status]}>{i.status}</Badge></TableCell>
-                </TableRow>
-              ))}
-              {filtered.length === 0 && (
-                (searchQuery ? (
-                  <TableEmpty colSpan={5} kind="no-results" query={searchQuery} action={{ label: "Clear search", onClick: () => setSearchQuery("") }} />
-                ) : (
-                  <TableEmpty colSpan={5} title="No AMC instances connected" tip="Connect an instance under Settings › Accounts to start querying." />
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
-        </div>
+            ))}
+            {amcInstances.length === 0 && <TableEmpty colSpan={5} title="No AMC instances yet" tip="Request an instance and it shows up here once Amazon has set it up." />}
+          </TableBody>
+        </Table>
+        <TablePagination page={page} pageSize={pageSize} totalItems={amcInstances.length} onPageChange={setPage} onPageSizeChange={(n) => { setPageSize(n); setPage(1); }} />
       </div>
-</AppLayout>
+    </AmcPage>
   );
 }

@@ -66,13 +66,8 @@ export function PnLParameterTable({ data, weeks, showDeltas = false }: PnLParame
 
   const allExpandableIds = collectExpandableIds(data);
 
-  const [expandedRows, setExpandedRows] = useState<Set<string>>(() => {
-    const initial = new Set<string>();
-    data.forEach((row) => {
-      if (row.isExpanded) initial.add(row.id);
-    });
-    return initial;
-  });
+  // every line item starts collapsed; the header's Expand all opens them in one go
+  const [expandedRows, setExpandedRows] = useState<Set<string>>(() => new Set());
 
   const toggleRow = (id: string) => {
     setExpandedRows((prev) => {

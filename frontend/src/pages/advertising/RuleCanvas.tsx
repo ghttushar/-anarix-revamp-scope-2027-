@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { mockRequest } from "@/lib/mockApi";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
-import { DisabledReason } from "@/components/kit/DisabledReason";
-import { StepIndicator } from "@/components/kit/StepIndicator";
+import { StepFooter } from "@/components/kit";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
@@ -17,7 +16,6 @@ import {
   type BlockKey, type DryRun, type RuleDraft,
 } from "@/data/ruleDraft";
 import { cn } from "@/lib/utils";
-import { HoldButton } from "@/components/motion/HoldButton";
 import { BackButton } from "@/components/kit/BackButton";
 import { AskAanButton } from "@/components/aan/AskAanButton";
 import { useAan, useAanResponder } from "@/components/aan/AanContext";
@@ -172,27 +170,18 @@ export default function RuleCanvas() {
               </button>
             )}
             <span className="rounded-full bg-muted px-2 py-0.5 text-2xs font-medium text-muted-foreground">Draft</span>
-            <StepIndicator current={step === "build" ? 1 : 2} total={2} label={step === "build" ? "Build the rule" : "Choose campaigns"} className="ml-2 w-48" />
             <div className="ml-auto flex items-center gap-1.5">
               <AskAanButton onClick={() => askAan()} className="mr-1" />
-              {step === "build" ? (
-                <>
-                  <DisabledReason id="canvas-why" reason={empty ? "Describe the rule to Aan, or click a block to start" : !ready ? continueWhy : null} className="mr-1" />
-                  <Button variant="ghost" size="xs" className="gap-1.5" onClick={runPreview} disabled={!ready}>
-                    <Eye className="h-3.5 w-3.5" /> Preview impact
-                  </Button>
-                  <HoldButton tone="primary" size="xs" disabled={empty} aria-describedby={empty ? "canvas-why" : undefined} doneLabel="Draft saved" onConfirm={() => mockRequest().then(saveDraft)}>Save draft</HoldButton>
-                  <Button size="xs" className="gap-1.5" onClick={() => setStep("campaigns")} disabled={!ready} aria-describedby={ready ? undefined : "canvas-why"}>
-                    Continue <ArrowRight className="h-3.5 w-3.5" />
-                  </Button>
-                </>
-              ) : (
-                <HoldButton tone="primary" size="xs" doneLabel="Draft saved" onConfirm={() => mockRequest().then(saveDraft)}>Save draft</HoldButton>
+              {step === "build" && (
+                <Button variant="ghost" size="xs" className="gap-1.5" onClick={runPreview} disabled={!ready}>
+                  <Eye className="h-3.5 w-3.5" /> Preview impact
+                </Button>
               )}
             </div>
           </div>
 
           {step === "build" ? (
+            <>
             <div className="relative min-h-0 flex-1 overflow-auto bg-background" style={{ backgroundImage: DOTS }} data-rule-canvas>
               <div className="flex min-h-full flex-col px-6 py-8">
                 {/* the rule in one line */}
@@ -214,9 +203,22 @@ export default function RuleCanvas() {
                 )}
               </div>
             </div>
+            <div className="px-6 pb-[64px]">
+              <StepFooter
+                onBack={() => guard(() => navigate("/advertising/rules/agents"))}
+                backLabel="Rules"
+                step={{ current: 1, total: 2, label: "Build the rule" }}
+                draft={{ onSave: () => mockRequest().then(saveDraft), disabled: empty }}
+                onNext={() => setStep("campaigns")}
+                nextLabel="Choose campaigns"
+                nextDisabled={!ready}
+                reason={empty ? "Describe the rule to Aan, or click a block to start" : continueWhy}
+              />
+            </div>
+          </>
           ) : (
-            <div className="min-h-0 flex-1 overflow-auto bg-background p-6">
-              <RuleCampaignSelector onBack={() => setStep("build")} onSaveDraft={saveDraft} onApplyRule={activate} ruleName={draft.name} />
+            <div className="flex min-h-0 flex-1 flex-col overflow-auto bg-background p-6 pb-[64px]">
+              <RuleCampaignSelector onBack={() => setStep("build")} onSaveDraft={() => mockRequest().then(saveDraft)} onApplyRule={activate} ruleName={draft.name} />
             </div>
           )}
         </section>

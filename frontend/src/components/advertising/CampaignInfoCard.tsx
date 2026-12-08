@@ -1,10 +1,12 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { addDays, format, isValid, parseISO } from "date-fns";
 import { HoldButton } from "@/components/motion/HoldButton";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Pencil } from "lucide-react";
 import { StatusBadge } from "@/components/status/StatusBadge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,9 +26,9 @@ interface CampaignInfoCardProps {
 }
 
 const BIDDING: { value: BiddingStrategy; label: string; text: string }[] = [
-  { value: "Dynamic Down", label: "Down only", text: "Lowers your bids in real time when a sale is less likely." },
-  { value: "Dynamic Up/Down", label: "Up and down", text: "Raises bids (up to 100%) when a sale is more likely, and lowers them when it's less likely." },
-  { value: "Fixed", label: "Fixed", text: "Uses your exact bid and manual adjustments, never changed by likelihood of a sale." },
+  { value: "Dynamic Down", label: "Down only", text: "Lowers bids when a sale is less likely" },
+  { value: "Dynamic Up/Down", label: "Up and down", text: "Raises bids up to 100% when a sale is likelier, lowers them when not" },
+  { value: "Fixed", label: "Fixed", text: "Always your exact bid, never adjusted" },
 ];
 
 const PLACEMENTS = [
@@ -57,10 +59,10 @@ const draftOf = (c: Campaign, placements: Record<PlacementKey, string>): Draft =
 });
 
 /** A quiet field label. The explanation lives in a tooltip on the label itself, so there's no row of ⓘ icons. */
-function Label({ children, tip, htmlFor }: { children: ReactNode; tip?: string; htmlFor?: string }) {
-  const text = <label htmlFor={htmlFor} className={cn("text-2xs font-medium text-muted-foreground", tip && "cursor-help")}>{children}</label>;
+export function Label({ children, tip, htmlFor, aside }: { children: ReactNode; tip?: string; htmlFor?: string; aside?: ReactNode }) {
+  const text = <label htmlFor={htmlFor} className={cn("shrink-0 whitespace-nowrap text-2xs font-medium text-muted-foreground", tip && "cursor-help")}>{children}</label>;
   return (
-    <span className="mb-1 flex items-center">
+    <span className="mb-1 flex h-4 items-center justify-between gap-2">
       {tip ? (
         <Tooltip>
           <TooltipTrigger asChild>{text}</TooltipTrigger>
@@ -69,7 +71,20 @@ function Label({ children, tip, htmlFor }: { children: ReactNode; tip?: string; 
       ) : (
         text
       )}
+      {aside}
     </span>
+  );
+}
+
+/**
+ * One group of the edit form (Campaign, Schedule, Budget & bidding, Placement bids). Groups are told apart by the
+ * lines between them, not headings; the title only names the region for screen readers.
+ */
+export function Group({ title, className, children }: { title: string; className?: string; children: ReactNode }) {
+  return (
+    <section aria-label={title} className={cn("min-w-0 px-4 py-3.5", className)}>
+      {children}
+    </section>
   );
 }
 
@@ -113,6 +128,9 @@ export function CampaignInfoCard({ campaign, onUpdate }: CampaignInfoCardProps) 
   };
   const show = (e: string | null) => (tried ? e : null);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => ({ ...d, [k]: v }));
+  // no end date = an empty end date; the last date picked comes back when the box is unticked
+  const noEndDate = !draft.endDate;
+  const lastEndDate = useRef(campaign.endDate ?? "");
 
   const save = async () => {
     setTried(true);
@@ -234,115 +252,159 @@ export function CampaignInfoCard({ campaign, onUpdate }: CampaignInfoCardProps) 
             exit={{ height: 0, opacity: 0 }}
             transition={reduce ? { duration: 0 } : { height: ui(0.32), opacity: ui(0.24, 0.06) }}
           >
-            <div className="space-y-4 border-t border-border px-4 pb-4 pt-3">
-              {/* Row 1: name, status, dates, budget */}
-              <div className="grid grid-cols-2 gap-x-3 gap-y-3 md:grid-cols-4 xl:grid-cols-[minmax(220px,2fr)_repeat(4,minmax(130px,1fr))]">
-                <div className="col-span-2 md:col-span-4 xl:col-span-1">
-                  <Label htmlFor="cs-name" tip="The name you see in Campaign Manager and on Amazon.">Name</Label>
-                  <Input id="cs-name" value={draft.name} onChange={(e) => set("name", e.target.value)} className="h-8 text-sm" aria-invalid={!!show(errors.name)} />
-                  {err(show(errors.name))}
-                </div>
-                <div>
-                  <Label tip="Paused campaigns stop serving ads; archived ones can't be turned back on.">Status</Label>
-                  <Select value={draft.status} onValueChange={(v) => set("status", v as CampaignStatus)}>
-                    <SelectTrigger className="h-8 text-sm" aria-label="Status">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="live">Enabled</SelectItem>
-                      <SelectItem value="paused">Paused</SelectItem>
-                      <SelectItem value="archived">Archived</SelectItem>
-                      {/* A system status (completed, out of budget…) still shows as the current value, but can't be picked. */}
-                      {!["live", "paused", "archived"].includes(base.status) && (
-                        <SelectItem value={base.status} disabled>
-                          {base.status.charAt(0).toUpperCase() + base.status.slice(1).replace(/[-_]/g, " ")}
-                        </SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label tip={started ? "The campaign has started, so its start date is fixed." : "When the campaign starts serving ads."}>Start date</Label>
-                  {started ? (
-                    <p className="flex h-8 items-center text-sm tabular-nums text-muted-foreground">{draft.startDate}</p>
-                  ) : (
-                    <DateField value={draft.startDate} onChange={(v) => set("startDate", v)} className="h-8 w-full" />
-                  )}
-                </div>
-                <div>
-                  <Label tip="Leave empty to run with no end date.">End date</Label>
-                  <DateField value={draft.endDate} onChange={(v) => set("endDate", v)} className="h-8 w-full" placeholder="No end date" clearable />
-                  {err(show(errors.endDate))}
-                </div>
-                <div>
-                  <Label htmlFor="cs-budget" tip="The most this campaign spends per day, at least $1.00.">Daily budget</Label>
-                  <div className="relative">
-                    <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">$</span>
-                    <Input
-                      id="cs-budget"
-                      type="number"
-                      inputMode="decimal"
-                      min="1"
-                      step="0.01"
-                      value={draft.dailyBudget}
-                      onChange={(e) => set("dailyBudget", e.target.value)}
-                      className="h-8 pl-6 text-sm tabular-nums"
-                      aria-invalid={!!show(errors.budget)}
-                    />
+            {/* Four groups, two per row: what it is, when it runs, what it spends, where it bids more. */}
+            <div className="grid border-t border-border lg:grid-cols-2 lg:divide-x lg:divide-border">
+              <Group title="Campaign">
+                <div className="grid grid-cols-[minmax(0,1fr)_160px] gap-3">
+                  <div className="min-w-0">
+                    <Label htmlFor="cs-name" tip="The name you see in Campaign Manager and on Amazon.">Name</Label>
+                    <Input id="cs-name" value={draft.name} onChange={(e) => set("name", e.target.value)} className="h-8 text-sm" aria-invalid={!!show(errors.name)} />
+                    {err(show(errors.name))}
                   </div>
-                  {err(show(errors.budget))}
+                  <div>
+                    <Label tip="Paused campaigns stop serving ads; archived ones can't be turned back on.">Status</Label>
+                    <Select value={draft.status} onValueChange={(v) => set("status", v as CampaignStatus)}>
+                      <SelectTrigger className="h-8 text-sm" aria-label="Status">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="live">Enabled</SelectItem>
+                        <SelectItem value="paused">Paused</SelectItem>
+                        <SelectItem value="archived">Archived</SelectItem>
+                        {/* A system status (completed, out of budget…) still shows as the current value, but can't be picked. */}
+                        {!["live", "paused", "archived"].includes(base.status) && (
+                          <SelectItem value={base.status} disabled>
+                            {base.status.charAt(0).toUpperCase() + base.status.slice(1).replace(/[-_]/g, " ")}
+                          </SelectItem>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
-              </div>
+              </Group>
 
-              {/* Row 2: bidding strategy (one joined control, the chosen one explained underneath) + placement bids */}
-              <div className="grid gap-x-6 gap-y-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-                <fieldset className="min-w-0">
-                  <legend className="contents">
-                    <Label tip="How Amazon may adjust your bids in each auction.">Bidding strategy</Label>
-                  </legend>
-                  <RadioGroup
-                    value={draft.biddingStrategy}
-                    onValueChange={(v) => set("biddingStrategy", v as BiddingStrategy)}
-                    className="grid grid-cols-3 gap-0 overflow-hidden rounded-md border border-border"
-                  >
-                    {BIDDING.map((b, i) => {
-                      const on = draft.biddingStrategy === b.value;
-                      return (
-                        <label
-                          key={b.value}
-                          className={cn(
-                            "flex h-8 cursor-pointer items-center justify-center gap-2 px-3 text-xs transition-colors duration-200",
-                            i > 0 && "border-l border-border",
-                            on ? "bg-selected font-medium text-primary" : "text-muted-foreground hover:bg-hover hover:text-foreground",
-                          )}
-                        >
-                          <RadioGroupItem value={b.value} className="sr-only" />
-                          {b.label}
+              <Group title="Schedule">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label tip={started ? "The campaign has started, so its start date is fixed." : "When the campaign starts serving ads."}>Start date</Label>
+                    <DateField value={draft.startDate} onChange={(v) => set("startDate", v)} className="h-8 w-full" disabled={started} />
+                  </div>
+                  <div>
+                    <Label
+                      tip="Tick No end date to keep the campaign running until you stop it."
+                      aside={
+                        <label className="flex cursor-pointer items-center gap-1.5 text-2xs text-muted-foreground hover:text-foreground">
+                          <Checkbox
+                            checked={noEndDate}
+                            onCheckedChange={(on) => {
+                              if (on) {
+                                if (draft.endDate) lastEndDate.current = draft.endDate;
+                                set("endDate", "");
+                              } else {
+                                // back to the last date picked, or 30 days from the start
+                                const from = draft.startDate ? parseISO(draft.startDate) : new Date();
+                                set("endDate", lastEndDate.current || format(addDays(isValid(from) ? from : new Date(), 30), "yyyy-MM-dd"));
+                              }
+                            }}
+                            className="h-3.5 w-3.5"
+                          />
+                          No end date
                         </label>
-                      );
-                    })}
-                  </RadioGroup>
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.p
-                      key={strategy?.value}
-                      className="mt-1.5 text-2xs leading-snug text-muted-foreground"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={reduce ? { duration: 0 } : ui(0.14)}
+                      }
                     >
-                      {strategy?.text}
-                    </motion.p>
-                  </AnimatePresence>
-                </fieldset>
+                      End date
+                    </Label>
+                    <DateField
+                      value={draft.endDate}
+                      onChange={(v) => {
+                        if (v) lastEndDate.current = v;
+                        set("endDate", v);
+                      }}
+                      className="h-8 w-full"
+                      placeholder="Runs until you stop it"
+                      disabled={noEndDate}
+                    />
+                    {err(show(errors.endDate))}
+                  </div>
+                </div>
+              </Group>
 
-                <fieldset className="min-w-0">
-                  <legend className="contents">
-                    <Label tip="Placement bids replaced Bid+. On top of your bidding strategy, raise bids for a placement by up to 900%.">Placement bids</Label>
-                  </legend>
-                  <div className="grid grid-cols-3 gap-2">
-                    {PLACEMENTS.map((p) => (
-                      <div key={p.key} className="relative">
+              <Group title="Budget & bidding" className="border-t border-border">
+                <div className="grid grid-cols-[160px_minmax(0,1fr)] gap-3">
+                  <div>
+                    <Label htmlFor="cs-budget" tip="The most this campaign spends per day, at least $1.00.">Daily budget</Label>
+                    <div className="relative">
+                      <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">$</span>
+                      <Input
+                        id="cs-budget"
+                        type="number"
+                        inputMode="decimal"
+                        min="1"
+                        step="0.01"
+                        value={draft.dailyBudget}
+                        onChange={(e) => set("dailyBudget", e.target.value)}
+                        className="h-8 pl-6 text-sm tabular-nums"
+                        aria-invalid={!!show(errors.budget)}
+                      />
+                    </div>
+                    {err(show(errors.budget))}
+                  </div>
+                  <fieldset className="min-w-0">
+                    <legend className="contents">
+                      {/* what the chosen strategy does sits on the label line, so switching never changes the card's height */}
+                      <Label
+                        tip="How Amazon may adjust your bids in each auction."
+                        aside={
+                          <AnimatePresence mode="wait" initial={false}>
+                            <motion.span
+                              key={strategy?.value}
+                              className="min-w-0 truncate text-2xs text-muted-foreground"
+                              title={strategy?.text}
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={reduce ? { duration: 0 } : ui(0.14)}
+                            >
+                              {strategy?.text}
+                            </motion.span>
+                          </AnimatePresence>
+                        }
+                      >
+                        Bidding strategy
+                      </Label>
+                    </legend>
+                    <RadioGroup
+                      value={draft.biddingStrategy}
+                      onValueChange={(v) => set("biddingStrategy", v as BiddingStrategy)}
+                      className="grid grid-cols-3 gap-0 overflow-hidden rounded-md border border-border"
+                    >
+                      {BIDDING.map((b, i) => {
+                        const on = draft.biddingStrategy === b.value;
+                        return (
+                          <label
+                            key={b.value}
+                            className={cn(
+                              "flex h-8 cursor-pointer items-center justify-center gap-2 px-3 text-xs transition-colors duration-200",
+                              i > 0 && "border-l border-border",
+                              on ? "bg-selected font-medium text-primary" : "text-muted-foreground hover:bg-hover hover:text-foreground",
+                            )}
+                          >
+                            <RadioGroupItem value={b.value} className="sr-only" />
+                            {b.label}
+                          </label>
+                        );
+                      })}
+                    </RadioGroup>
+                  </fieldset>
+                </div>
+              </Group>
+
+              <Group title="Placement bids" className="border-t border-border">
+                <div className="grid grid-cols-3 gap-3">
+                  {PLACEMENTS.map((p) => (
+                    <div key={p.key} className="min-w-0">
+                      <Label htmlFor={`cs-pl-${p.key}`} tip={`Raise bids on ${p.label.toLowerCase()} by up to 900%, on top of your bidding strategy.`}>{p.label}</Label>
+                      <div className="relative">
                         <Input
                           id={`cs-pl-${p.key}`}
                           type="number"
@@ -352,16 +414,15 @@ export function CampaignInfoCard({ campaign, onUpdate }: CampaignInfoCardProps) 
                           aria-label={`${p.label} bid increase, percent`}
                           value={draft.placements[p.key]}
                           onChange={(e) => set("placements", { ...draft.placements, [p.key]: e.target.value })}
-                          className="h-8 pr-6 text-sm tabular-nums"
+                          className="h-8 pr-7 text-sm tabular-nums"
                         />
                         <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
-                        <label htmlFor={`cs-pl-${p.key}`} className="mt-1.5 block truncate text-2xs text-muted-foreground">{p.label}</label>
                       </div>
-                    ))}
-                  </div>
-                  {err(show(errors.placements))}
-                </fieldset>
-              </div>
+                    </div>
+                  ))}
+                </div>
+                {err(show(errors.placements))}
+              </Group>
             </div>
           </motion.div>
         )}

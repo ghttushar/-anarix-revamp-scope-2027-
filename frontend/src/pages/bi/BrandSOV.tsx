@@ -1,79 +1,131 @@
-import { useState } from "react";
-import { mockRequest } from "@/lib/mockApi";
-import { exportVisibleTable } from "@/lib/exportCsv";
+import { useMemo, useRef, useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
-import { SOVChart } from "@/components/bi/SOVChart";
-import { SOVKPIStrip } from "@/components/bi/SOVKPIStrip";
-import { BrandCoverageTable } from "@/components/bi/BrandCoverageTable";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MultiSearchPicker } from "@/components/bars";
-import { useSearchPicks } from "@/lib/useSearchPicks";
-import { Play } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { brands, sovTrendData, sovMetrics, trackedKeywords } from "@/data/mockBrandSOV";
+import { ChartCard } from "@/components/charts/ChartCard";
+import { BarChip } from "@/components/bars";
+import { SovMetricStrip } from "@/components/bi/SovMetricStrip";
+import { SovSeriesChart, type SovSeries } from "@/components/bi/SovSeriesChart";
+import { BrandCoverageTable } from "@/components/bi/BrandCoverageTable";
+import { frequencyLabel, useSovSettings } from "@/components/bi/useSovSettings";
+import { useFilter } from "@/contexts/FilterContext";
+import { SERIES_COLORS, MAX_CHART_SERIES } from "@/lib/constants/metrics";
+import { exportCsv } from "@/lib/exportCsv";
+import { brandMetrics, brandSovRows, brandSovSeries, previousRangeText } from "@/data/mockBI";
 
-// The page-bar keyword search picks from the tracked keywords.
-const keywordItems = trackedKeywords.map((k) => ({ id: k.id, name: k.keyword, meta: [{ label: "Region", value: k.region }] }));
-import { toast } from "@/lib/toast";
-const breadcrumbItems = [
-  { label: "Business Intelligence", href: "/bi/brand-sov" },
-  { label: "Brand SOV" },
-];
+export const brandPageHref = (brand: string) => `/bi/brand-sov/${encodeURIComponent(brand)}`;
+
+const pct = (v: number) => `${v.toFixed(1)}%`;
+
 export default function BrandSOV() {
-  // Multi-select keyword search; starts on "memory foam mattress" like the old single keyword did.
-  const [keywordIds, setKeywordIds] = useState<string[]>(() => trackedKeywords.filter((k) => k.keyword === "memory foam mattress").map((k) => k.id));
-  const [dateRange, setDateRange] = useState("today");
-  const [position, setPosition] = useState("all");
-  const [frequency, setFrequency] = useState("hourly");
-  // Brand Coverage search is multi-select: tick brands to keep them (nothing ticked = all).
-  const brandPicks = useSearchPicks(brands, (b) => ({ id: b.id, name: b.name, meta: [{ label: "Products", value: String(b.productCount) }] }), "brands");
-  const [showDeltas, setShowDeltas] = useState(false);
+  const s = useSovSettings();
+  const { dateRange } = useFilter();
+  const [picked, setPicked] = useState<string[]>([]);
+  const [compared, setCompared] = useState<string | null>(null);
+  const chartRef = useRef<HTMLDivElement>(null);
+
+  const rows = useMemo(() => brandSovRows(s.keyword, s.position), [s.keyword, s.position]);
+  const metrics = useMemo(() => brandMetrics(s.brand, s.keyword, s.position), [s.brand, s.keyword, s.position]);
+  // The chart's brands: yours and the top three by default, at most four (the app's chart limit).
+  const defaultBrands = useMemo(() => [s.brand, ...rows.map((r) => r.brand).filter((b) => b !== s.brand)].slice(0, MAX_CHART_SERIES), [rows, s.brand]);
+  const [chartBrands, setChartBrands] = useState<string[] | null>(null);
+  const shown = (chartBrands ?? defaultBrands).filter((b) => rows.some((r) => r.brand === b) || b === s.brand);
+  const colorOf = (b: string) => SERIES_COLORS[Math.max(0, rows.findIndex((r) => r.brand === b)) % SERIES_COLORS.length];
+
+  // Comparing a brand draws its organic, sponsored and total SOV beside your brand's total.
+  const series: SovSeries[] = compared
+    ? [
+        { key: s.brand, label: `${s.brand} · total`, color: SERIES_COLORS[0] },
+        { key: `${compared}__organic`, label: `${compared} · organic`, color: SERIES_COLORS[1], dashed: true },
+        { key: `${compared}__sponsored`, label: `${compared} · sponsored`, color: SERIES_COLORS[2], dashed: true },
+        { key: compared, label: `${compared} · total`, color: SERIES_COLORS[3] },
+      ]
+    : shown.map((b) => ({ key: b, label: b, color: colorOf(b) }));
+  const data = useMemo(
+    () => brandSovSeries(s.keyword, s.position, s.frequency, dateRange.to, compared ? [s.brand, compared] : shown),
+    [s.keyword, s.position, s.frequency, dateRange.to, compared, s.brand, shown.join("|")],
+  );
+
+  const tableRows = picked.length ? rows.filter((r) => picked.includes(r.brand) || r.brand === s.brand) : rows;
+
+  const compare = (brand: string) => {
+    setCompared((c) => (c === brand ? null : brand));
+    chartRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const download = () =>
+    exportCsv(
+      `brand-sov_${s.keyword.replace(/\s+/g, "-")}.csv`,
+      ["Rank", "Brand", "Products", "Appearance (%)", "Organic SOV (%)", "Sponsored SOV (%)", "Total SOV (%)"],
+      tableRows.map((r) => [r.rank, r.brand, r.productCount, r.appearance, r.organicSov, r.sponsoredSov, r.totalSov]),
+      "brands",
+    );
 
   return (
     <AppLayout>
       <div className="space-y-6">
-        <PageHeader
-          title="Brand Share of Voice"
-          subtitle="How often shoppers see your brand — and who's beside you"
-        />
+        <PageHeader title="Brand Share of Voice" subtitle="How often shoppers see your brand, and who's beside you" />
+        <AppTaskbar showDateRange filters={[s.filters.keyword, s.filters.position, s.filters.frequency, s.filters.brand]} />
 
-        <AppTaskbar
-          showDateRange
-          filters={[
-            { key: "position", label: "Position", value: position, onChange: setPosition, options: [
-              { value: "all", label: "All" },
-              { value: "1", label: "Position 1" },
-              { value: "1-3", label: "Top 3" },
-              { value: "1-10", label: "Top 10" },
-            ] },
-            { key: "frequency", label: "Frequency", value: frequency, onChange: setFrequency, options: [
-              { value: "hourly", label: "Hourly" },
-              { value: "daily", label: "Daily" },
-              { value: "weekly", label: "Weekly" },
-            ] },
-          ]}
-          searchSlot={<MultiSearchPicker items={keywordItems} selected={keywordIds} onChange={setKeywordIds} noun="keywords" placeholder="Search keywords…" />}
-        />
+        <SovMetricStrip metrics={metrics} vs={previousRangeText(dateRange.from, dateRange.to)} />
 
-        <SOVKPIStrip metrics={sovMetrics} />
-        <SOVChart data={sovTrendData} title="Share of Voice Trend" subtitle={`Jan 31 (${frequency})`} />
+        <div ref={chartRef} className="scroll-mt-20">
+          <ChartCard
+            title="Share of voice"
+            context={`${s.keyword} · ${frequencyLabel(s.frequency)}`}
+            info="Total SOV per brand on this keyword's search page over time."
+            controls={
+              <>
+                {!compared && (
+                  <BarChip
+                    multiple
+                    label="Brands"
+                    value={shown}
+                    onChange={(v) => setChartBrands(v)}
+                    options={rows.map((r) => ({ value: r.brand, label: r.brand, color: colorOf(r.brand) }))}
+                    min={1}
+                    max={MAX_CHART_SERIES}
+                    align="end"
+                  />
+                )}
+                <BarChip
+                  label="Compare"
+                  value={compared ?? "none"}
+                  onChange={(v) => setCompared(v === "none" ? null : v)}
+                  options={[{ value: "none", label: "No comparison" }, ...rows.filter((r) => r.brand !== s.brand).map((r) => ({ value: r.brand, label: r.brand }))]}
+                  align="end"
+                />
+              </>
+            }
+            legend={series.map((x) => ({ key: x.key, label: x.label, color: x.color }))}
+          >
+            {({ height }) => <SovSeriesChart data={data} series={series} height={height} format={pct} />}
+          </ChartCard>
+        </div>
 
         <div>
-          <h2 className="text-base font-semibold mb-4">Brand Coverage</h2>
           <DataTableToolbar
             searchValue=""
             onSearchChange={() => {}}
-            picker={brandPicks.picker}
-            onDownload={() => exportVisibleTable(null, "brand-sov.csv", "rows")}
-            showDeltas={showDeltas}
-            onShowDeltasChange={setShowDeltas}
+            picker={{
+              items: rows.map((r) => ({ id: r.brand, name: r.brand, meta: [{ label: "Total SOV", value: pct(r.totalSov) }] })),
+              selected: picked,
+              onChange: setPicked,
+              noun: "brands",
+            }}
+            onDownload={download}
           />
-          <BrandCoverageTable brands={brandPicks.apply(brands)} showDeltas={showDeltas} onViewTrend={(brandId) => console.log("View trend for brand:", brandId)} />
+          <BrandCoverageTable
+            rows={tableRows}
+            yourBrand={s.brand}
+            compared={compared}
+            onCompare={compare}
+            brandHref={brandPageHref}
+            onClearFilter={() => setPicked([])}
+          />
         </div>
       </div>
-</AppLayout>
+    </AppLayout>
   );
 }

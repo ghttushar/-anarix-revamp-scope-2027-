@@ -1,20 +1,8 @@
 import { useMemo, useRef, useState, useEffect } from "react";
-import {
-  BarChart, Bar, LineChart, Line,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
-} from "recharts";
 import { ScatterDataPoint } from "@/types/profitability";
-import {
-  Maximize2, Minimize2, ZoomIn, ZoomOut, RotateCcw, Download,
-  BarChart3, Activity, Target,
-} from "lucide-react";
+import { ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 import { ChartCard } from "@/components/charts/ChartCard";
-import { AXIS, CURSOR_BAND, CURSOR_LINE, ChartTooltip, GRID, VALUE_AXIS, compactCurrency, lineSeries } from "@/components/charts/theme";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { toast } from "@/lib/toast";
 import { useAan } from "@/components/aan/AanContext";
 import { buildClusters, tierColor, tierOf, ClusterItem } from "./scatterCluster";
@@ -26,14 +14,6 @@ interface ScatterPlotChartProps {
   onPointToggle?: (id: string) => void;
   onPointDetail?: (id: string) => void;
 }
-
-type ChartView = "scatter" | "bar" | "line";
-
-const viewIcons: Record<ChartView, React.ComponentType<{ className?: string }>> = {
-  scatter: Target,
-  bar: BarChart3,
-  line: Activity,
-};
 
 interface Hover {
   cluster: ClusterItem;
@@ -463,97 +443,32 @@ function niceStep(span: number, target: number) {
   return nice * pow;
 }
 
-/** Quadrants in the Profitability moods: winners mint, grow lilac, optimize peach, review rose. */
-const quadrantColors = {
-  winners: "hsl(162, 52%, 38%)",
-  grow: "hsl(229, 65%, 57%)",
-  optimize: "hsl(33, 80%, 52%)",
-  review: "hsl(350, 58%, 56%)",
-};
-const quadrantLabels = {
-  winners: { title: "Winners" },
-  grow: { title: "Grow" },
-  optimize: { title: "Optimize" },
-  review: { title: "Review" },
-};
-
+/** Trends: products by profit margin vs ad spend. Always a scatter; there is no chart-type switch. */
 export function ScatterPlotChart({ data, selectedIds, onPointToggle, onPointDetail }: ScatterPlotChartProps) {
-  const [chartView, setChartView] = useState<ChartView>("scatter");
-
-  const quadrantAggregates = Object.keys(quadrantLabels).map((q) => {
-    const items = data.filter((d) => d.quadrant === q);
-    return {
-      key: q,
-      quadrant: quadrantLabels[q as keyof typeof quadrantLabels].title,
-      count: items.length,
-      avgMargin: items.length ? items.reduce((s, d) => s + d.profitMargin, 0) / items.length : 0,
-      totalSales: items.reduce((s, d) => s + d.totalSales, 0),
-      fill: quadrantColors[q as keyof typeof quadrantColors],
-    };
-  });
-
-  const renderBar = (height: number, hidden: string[]) => (
-    <ResponsiveContainer width="100%" height={height}>
-      <BarChart data={quadrantAggregates.filter((q) => !hidden.includes(q.key))} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
-        <CartesianGrid {...GRID} />
-        <XAxis {...AXIS} dataKey="quadrant" />
-        <YAxis {...VALUE_AXIS} tickFormatter={compactCurrency} />
-        <Tooltip cursor={CURSOR_BAND} content={<ChartTooltip nameOf={() => "Total sales"} valueOf={(_, v) => `$${v.toLocaleString()}`} />} />
-        <Bar dataKey="totalSales" radius={[4, 4, 0, 0]} maxBarSize={56}>
-          {quadrantAggregates.filter((q) => !hidden.includes(q.key)).map((item) => <Cell key={item.quadrant} fill={item.fill} />)}
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
-  );
-
-  const renderLine = (height: number) => (
-    <ResponsiveContainer width="100%" height={height}>
-      <LineChart data={[...data].sort((a, b) => a.profitMargin - b.profitMargin)} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
-        <CartesianGrid {...GRID} />
-        <XAxis {...AXIS} dataKey="profitMargin" tickFormatter={(v) => `${v.toFixed(0)}%`} minTickGap={16} />
-        <YAxis {...VALUE_AXIS} tickFormatter={compactCurrency} />
-        <Tooltip
-          cursor={CURSOR_LINE}
-          content={<ChartTooltip nameOf={() => "Total sales"} valueOf={(_, v) => `$${v.toLocaleString()}`} labelOf={(l) => `Margin ${Number(l).toFixed(1)}%`} />}
-        />
-        <Line dataKey="totalSales" {...lineSeries("hsl(var(--primary))")} />
-      </LineChart>
-    </ResponsiveContainer>
-  );
-
-  const ViewIcon = viewIcons[chartView];
-
-  const renderChart = (h: number, hidden: string[]) =>
-    chartView === "bar" ? renderBar(h, hidden)
-    : chartView === "line" ? renderLine(h)
-    : <ScatterCanvas data={data.filter((d) => !hidden.includes(tierOf(d.profitMargin)))} selectedIds={selectedIds} onPointToggle={onPointToggle} onPointDetail={onPointDetail} height={h} />;
-
   const tierLegend = [
     { tier: "loss" as const, label: "Loss (<0%)" },
     { tier: "mid" as const, label: "Mid (0–30%)" },
     { tier: "winner" as const, label: "Winner (≥30%)" },
   ];
 
-  const legendItems =
-    chartView === "scatter"
-      ? tierLegend.map((t) => ({ key: t.tier, label: t.label, color: tierColor[t.tier] }))
-      : chartView === "bar"
-        ? Object.entries(quadrantLabels).map(([key, value]) => ({ key, label: value.title, color: quadrantColors[key as keyof typeof quadrantColors] }))
-        : [];
-
   return (
     <ChartCard
       title="Where each product lands"
       className="pf-rise"
-      context={chartView === "scatter" ? "Profit margin vs ad spend" : "Aggregated by quadrant"}
+      context="Profit margin vs ad spend"
       info="Click a cluster to zoom in; click a dot for the product's details."
-      chartType={chartView}
-      onChartTypeChange={(t) => setChartView(t as ChartView)}
-      chartTypes={["line", "bar", "scatter"]}
       height="lg"
-      legend={legendItems}
+      legend={tierLegend.map((t) => ({ key: t.tier, label: t.label, color: tierColor[t.tier] }))}
     >
-      {({ expanded, hidden }) => renderChart(expanded ? (typeof window !== "undefined" ? Math.min(700, window.innerHeight * 0.62) : 560) : 400, hidden)}
+      {({ expanded, hidden }) => (
+        <ScatterCanvas
+          data={data.filter((d) => !hidden.includes(tierOf(d.profitMargin)))}
+          selectedIds={selectedIds}
+          onPointToggle={onPointToggle}
+          onPointDetail={onPointDetail}
+          height={expanded ? (typeof window !== "undefined" ? Math.min(700, window.innerHeight * 0.62) : 560) : 400}
+        />
+      )}
     </ChartCard>
   );
 }

@@ -136,7 +136,6 @@ export function OnboardingFlow({ mode = "onboard", preset }: { mode?: "onboard" 
       <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-[1080px] items-center gap-6 px-6">
           <AnarixLogo className="h-6 w-auto" />
-          <StepIndicator current={idx + 1} total={steps.length} label={STEP_LABEL[step]} className="ml-auto w-[260px]" />
           <div className="ml-auto flex items-center gap-1">
             {mode === "onboard" ? (
               <>
@@ -198,13 +197,17 @@ export function OnboardingFlow({ mode = "onboard", preset }: { mode?: "onboard" 
 
       {/* footer */}
       <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[760px] items-center gap-3 px-6">
-          {idx > 0 && (
-            <Button variant="ghost" onClick={() => go(idx - 1)}>
-              <ArrowLeft className="h-4 w-4" /> Back
-            </Button>
-          )}
-          <div className="ml-auto flex items-center gap-3">
+        {/* Back · step counter (centred, the same spot as every flow footer) · Next */}
+        <div className="mx-auto grid h-16 max-w-[960px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-6">
+          <div>
+            {idx > 0 && (
+              <Button variant="ghost" onClick={() => go(idx - 1)}>
+                <ArrowLeft className="h-4 w-4" /> Back
+              </Button>
+            )}
+          </div>
+          <StepIndicator current={idx + 1} total={steps.length} label={STEP_LABEL[step]} className="w-[240px]" />
+          <div className="flex items-center justify-end gap-3">
             <DisabledReason id="onb-why" reason={blocked} />
             <Button onClick={next} disabled={!!blocked} loading={finishing} aria-describedby={blocked ? "onb-why" : undefined}>
               {nextLabel} {step !== "review" && <ArrowRight className="h-4 w-4" />}

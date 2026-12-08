@@ -10,7 +10,7 @@ export function StepIndicator({ current, total, label, className }: { current: n
   const reduce = useReducedMotion();
   const pct = Math.min(100, Math.max(0, (current / total) * 100));
   return (
-    <div className={cn("flex min-w-[140px] flex-col gap-1", className)} data-step-indicator>
+    <div className={cn("flex w-52 flex-col gap-1", className)} data-step-indicator>
       <p className="text-2xs text-muted-foreground">
         <span className="font-medium text-foreground">
           Step {current} of {total}

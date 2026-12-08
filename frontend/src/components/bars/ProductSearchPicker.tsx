@@ -5,18 +5,18 @@ export interface PickerProduct {
   id: string;
   name: string;
   image?: string;
-  /** ASIN on Amazon, Item ID on Walmart. */
+  /** What the product code is called (one label on every marketplace). */
   code: string;
   sku: string;
   price: number;
 }
 
-/** The product flavour of MultiSearchPicker: finds by ASIN / Item ID, name or SKU, with each product's thumbnail. */
+/** The product flavour of MultiSearchPicker: finds by Item ID, name or SKU, with each product's thumbnail. */
 export function ProductSearchPicker({
   products,
   selected,
   onChange,
-  codeLabel = "ASIN",
+  codeLabel = "Item ID",
   placeholder,
 }: {
   products: PickerProduct[];

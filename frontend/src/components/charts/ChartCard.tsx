@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  *
  *   Title · context ⓘ                                [settings…] [chart type ▾]  ⤢
  *
- * The title on the left; everything else is compact and right-aligned: this chart's settings as chips (metrics,
+ * The title on the left; everything else is right-aligned: this chart's settings as chips (metrics,
  * frequency, compare…), then the chart type as a dropdown, then Expand, always last. The legend is centred under the
  * plot. Charts draw with the shared theme in ./theme.tsx.
  */
@@ -70,7 +70,7 @@ export function ChartBar({ title, hideTitle, context, info, controls, chartType,
           </Tooltip>
         )}
       </div>
-      <BarDensity value="compact">
+      <BarDensity value="default">
         <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-1">
           {controls}
           {kinds.length > 1 && chartType && onChartTypeChange && Current && (

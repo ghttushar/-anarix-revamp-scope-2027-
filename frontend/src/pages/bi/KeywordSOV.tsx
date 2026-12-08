@@ -1,117 +1,106 @@
-import { useState } from "react";
-import { TableEmpty } from "@/components/kit/EmptyState";
-import { exportVisibleTable } from "@/lib/exportCsv";
+import { useMemo, useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { SOVChart } from "@/components/bi/SOVChart";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { TrendingUp, TrendingDown, Minus } from "lucide-react";
-import { keywordSOVData, sovTrendData } from "@/data/mockBrandSOV";
+import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
-import { cn } from "@/lib/utils";
-import { useSearchPicks } from "@/lib/useSearchPicks";
-import { toast } from "@/lib/toast";
+import { ChartCard } from "@/components/charts/ChartCard";
+import { TableEmpty } from "@/components/kit/EmptyState";
+import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { SortableTableHead } from "@/components/tables/SortableTableHead";
 import { useTableSortPin } from "@/components/tables/sortRows";
-import { AppTaskbar } from "@/components/layout/AppTaskbar";
-import { DeltaBadge } from "@/components/ui/delta-badge";
-import { getDelta } from "@/lib/utils/deltaGenerator";
+import { SovSeriesChart } from "@/components/bi/SovSeriesChart";
+import { frequencyLabel, useSovSettings } from "@/components/bi/useSovSettings";
+import { useFilter } from "@/contexts/FilterContext";
+import { SERIES_COLORS } from "@/lib/constants/metrics";
+import { exportCsv } from "@/lib/exportCsv";
+import { keywordSovRows, keywordSovSeries, periodLabels } from "@/data/mockBI";
 
-const NumCell = ({ formatted, id, metric, show }: { formatted: string; id: string; metric: string; show: boolean }) => (
-  <div className="flex flex-col items-end">
-    <span>{formatted}</span>
-    {show && <DeltaBadge value={getDelta(id, metric)} />}
-  </div>
-);
-
-const breadcrumbItems = [
-  { label: "Business Intelligence", href: "/bi/keyword-sov" },
-  { label: "Keyword SOV" },
+const pct = (v: number) => `${v.toFixed(1)}%`;
+const SERIES = [
+  { key: "organic", label: "Organic SOV", color: SERIES_COLORS[1] },
+  { key: "sponsored", label: "Sponsored SOV", color: SERIES_COLORS[0] },
 ];
+
 export default function KeywordSOV() {
-  // The search is multi-select: tick keywords to keep them (nothing ticked = all).
-  const picks = useSearchPicks(keywordSOVData, (k) => ({ id: k.id, name: k.keyword, meta: [{ label: "Volume", value: k.searchVolume.toLocaleString() }] }), "keywords");
-  const [showDeltas, setShowDeltas] = useState(false);
+  const s = useSovSettings();
+  const { dateRange } = useFilter();
+  const [picked, setPicked] = useState<string[]>([]);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
+  const t = useTableSortPin(["keyword"]);
 
-  const filteredKeywords = picks.apply(keywordSOVData);
+  const labels = useMemo(() => periodLabels(s.miFrequency, dateRange.to), [s.miFrequency, dateRange.to]);
+  const rows = useMemo(() => keywordSovRows(s.brand, s.keywords, s.miFrequency, dateRange.to), [s.brand, s.keywords, s.miFrequency, dateRange.to]);
+  const data = useMemo(() => keywordSovSeries(rows, labels), [rows, labels]);
 
-  const t = useTableSortPin(["keyword", "searchVolume", "organicSOV", "sponsoredSOV", "totalSOV", "trendValue"]);
-  const paginatedKeywords = t.sort(filteredKeywords).slice((page - 1) * pageSize, page * pageSize);
+  const tableRows = picked.length ? rows.filter((r) => picked.includes(r.keyword)) : rows;
+  // Default order: by keyword, then oldest period first (as the old table read).
+  const ordered = t.sortField ? t.sort(tableRows) : [...tableRows].sort((a, b) => a.keyword.localeCompare(b.keyword) || labels.indexOf(a.label) - labels.indexOf(b.label));
+  const visible = ordered.slice((page - 1) * pageSize, page * pageSize);
 
-  const getTrendIcon = (trend: "up" | "down" | "stable") => {
-    switch (trend) {
-      case "up": return <TrendingUp className="h-4 w-4 text-success" />;
-      case "down": return <TrendingDown className="h-4 w-4 text-destructive" />;
-      default: return <Minus className="h-4 w-4 text-muted-foreground" />;
-    }
-  };
+  const download = () =>
+    exportCsv(
+      `${s.brand}_keyword-sov-data.csv`,
+      ["Keyword", "Date", "Products (unique)", "Appearance (%)", "Organic SOV (%)", "Sponsored SOV (%)", "Total SOV (%)"],
+      ordered.map((r) => [r.keyword, r.label, r.productCount, r.appearance, r.organicSov, r.sponsoredSov, r.totalSov]),
+      "rows",
+    );
 
   return (
     <AppLayout>
       <div className="space-y-6">
-        <PageHeader
-          title="Keyword Share of Voice"
-          subtitle="Where you show up for the searches that matter"
-        />
-        <AppTaskbar />
+        <PageHeader title="Keyword Share of Voice" subtitle="Where you show up for the searches that matter" />
+        <AppTaskbar showDateRange filters={[s.filters.keywords, s.filters.miFrequency, s.filters.brand]} />
 
-        <SOVChart data={sovTrendData} title="Keyword SOV Trend" subtitle="Hourly breakdown" />
+        <ChartCard
+          title="Share of voice"
+          context={`${s.brand} · ${s.keywords.length === 1 ? s.keywords[0] : `${s.keywords.length} keywords`} · ${frequencyLabel(s.miFrequency)}`}
+          info="Your brand's organic and sponsored share of the search page, averaged over the chosen keywords."
+          legend={SERIES}
+        >
+          {({ height }) => <SovSeriesChart data={data} series={SERIES} kind="bar" stacked height={height} format={pct} />}
+        </ChartCard>
 
-        <div className="space-y-2">
+        <div>
           <DataTableToolbar
             searchValue=""
             onSearchChange={() => {}}
-            picker={picks.picker}
-            onDownload={() => exportVisibleTable(null, "keyword-sov.csv", "rows")}
-            showDeltas={showDeltas}
-            onShowDeltasChange={setShowDeltas}
+            picker={{ items: s.keywords.map((k) => ({ id: k, name: k })), selected: picked, onChange: setPicked, noun: "keywords" }}
+            onDownload={download}
           />
           <div data-table-frame className="rounded-lg border border-border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-card hover:bg-card">
-                <SortableTableHead field="keyword" {...t.sp} {...t.pin("keyword", undefined, true)}>Keyword</SortableTableHead>
-                <SortableTableHead field="searchVolume" {...t.sp} align="right" {...t.pin("searchVolume", "text-right", true)}>Search Volume</SortableTableHead>
-                <SortableTableHead field="organicSOV" {...t.sp} align="right" {...t.pin("organicSOV", "text-right", true)}>Organic SOV</SortableTableHead>
-                <SortableTableHead field="sponsoredSOV" {...t.sp} align="right" {...t.pin("sponsoredSOV", "text-right", true)}>Sponsored SOV</SortableTableHead>
-                <SortableTableHead field="totalSOV" {...t.sp} align="right" {...t.pin("totalSOV", "text-right", true)}>Total SOV</SortableTableHead>
-                <SortableTableHead field="trendValue" {...t.sp} align="center" {...t.pin("trendValue", "text-center", true)}>Trend</SortableTableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {paginatedKeywords.map((kw) => (
-                <TableRow key={kw.id} className="group">
-                  <TableCell {...t.pin("keyword", "font-medium")}>{kw.keyword}</TableCell>
-                  <TableCell {...t.pin("searchVolume", "text-right")}><NumCell formatted={kw.searchVolume.toLocaleString()} id={kw.id} metric="searchVolume" show={showDeltas} /></TableCell>
-                  <TableCell {...t.pin("organicSOV", "text-right")}><NumCell formatted={`${kw.organicSOV.toFixed(1)}%`} id={kw.id} metric="organicSOV" show={showDeltas} /></TableCell>
-                  <TableCell {...t.pin("sponsoredSOV", "text-right")}><NumCell formatted={`${kw.sponsoredSOV.toFixed(1)}%`} id={kw.id} metric="sponsoredSOV" show={showDeltas} /></TableCell>
-                  <TableCell {...t.pin("totalSOV", "text-right font-medium")}><NumCell formatted={`${kw.totalSOV.toFixed(1)}%`} id={kw.id} metric="totalSOV" show={showDeltas} /></TableCell>
-                  <TableCell {...t.pin("trendValue", "text-center")}>
-                    <div className="flex items-center justify-center gap-1">
-                      {getTrendIcon(kw.trend)}
-                      <span className={cn("text-sm", kw.trend === "up" && "text-success", kw.trend === "down" && "text-destructive", kw.trend === "stable" && "text-muted-foreground")}>
-                        {kw.trendValue > 0 ? "+" : ""}{kw.trendValue.toFixed(1)}%
-                      </span>
-                    </div>
-                  </TableCell>
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-card hover:bg-card">
+                  <SortableTableHead field="keyword" {...t.sp} {...t.pin("keyword", "min-w-[220px]", true)}>Keyword</SortableTableHead>
+                  <SortableTableHead field="label" {...t.sp}>Date</SortableTableHead>
+                  <SortableTableHead field="productCount" {...t.sp} align="right" className="text-right">Products</SortableTableHead>
+                  <SortableTableHead field="appearance" {...t.sp} align="right" className="text-right">Appearance</SortableTableHead>
+                  <SortableTableHead field="organicSov" {...t.sp} align="right" className="text-right">Organic SOV</SortableTableHead>
+                  <SortableTableHead field="sponsoredSov" {...t.sp} align="right" className="text-right">Sponsored SOV</SortableTableHead>
+                  <SortableTableHead field="totalSov" {...t.sp} align="right" className="text-right">Total SOV</SortableTableHead>
                 </TableRow>
-              ))}
-              {filteredKeywords.length === 0 && (
-                (picks.selected.length ? (
-                  <TableEmpty colSpan={6} kind="no-results" action={{ label: "Clear search", onClick: () => picks.setSelected([]) }} />
-                ) : (
-                  <TableEmpty colSpan={6} title="No keywords tracked yet" tip="Add keywords in Keyword Tracker to see their share of voice here." />
-                ))
-              )}
-            </TableBody>
-          </Table>
-          <TablePagination page={page} pageSize={pageSize} totalItems={filteredKeywords.length} onPageChange={setPage} onPageSizeChange={setPageSize} />
-        </div>
+              </TableHeader>
+              <TableBody>
+                {visible.map((r) => (
+                  <TableRow key={r.id} className="group">
+                    <TableCell {...t.pin("keyword", "font-medium")}>{r.keyword}</TableCell>
+                    <TableCell className="whitespace-nowrap text-muted-foreground tabular-nums">{r.label}</TableCell>
+                    <TableCell className="text-right tabular-nums">{r.productCount}</TableCell>
+                    <TableCell className="text-right tabular-nums">{pct(r.appearance)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{pct(r.organicSov)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{pct(r.sponsoredSov)}</TableCell>
+                    <TableCell className="text-right font-medium tabular-nums">{pct(r.totalSov)}</TableCell>
+                  </TableRow>
+                ))}
+                {tableRows.length === 0 && <TableEmpty colSpan={7} kind="no-results" action={{ label: "Show all keywords", onClick: () => setPicked([]) }} />}
+              </TableBody>
+            </Table>
+            <TablePagination page={page} pageSize={pageSize} totalItems={tableRows.length} onPageChange={setPage} onPageSizeChange={setPageSize} />
+          </div>
         </div>
       </div>
-</AppLayout>
+    </AppLayout>
   );
 }

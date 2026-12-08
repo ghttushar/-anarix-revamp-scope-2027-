@@ -1,8 +1,8 @@
 import { createContext, useContext, type ReactNode } from "react";
 
 /**
- * How big a bar's controls are. Page bars and toolbars use the default (h-8); the chart bar is compact (h-7, smaller
- * text) so it stays quiet next to the chart.
+ * How big a bar's controls are. Every bar (page bar, toolbar, chart bar) uses the default; compact (h-7, smaller
+ * text) is for tight spots only.
  */
 export type Density = "default" | "compact";
 

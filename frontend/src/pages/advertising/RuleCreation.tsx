@@ -4,14 +4,12 @@ import { mockRequest } from "@/lib/mockApi";
 import { removeWithUndo, insertAt } from "@/lib/undo";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { useRequirementFocus } from "@/components/kit/DisabledReason";
-import { StepIndicator } from "@/components/kit/StepIndicator";
 import { itemMotion } from "@/components/kit/AnimatedList";
 import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate, useParams } from "react-router-dom";
 import { StepFooter } from "@/components/kit";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -173,7 +171,7 @@ export default function RuleCreation() {
 
   return (
     <AppLayout>
-      <div className="space-y-6">
+      <div className="flex min-h-full flex-col gap-6">
         <PageHeader
           title={isEdit ? "Edit Rule" : "Create Rule"}
           subtitle={
@@ -183,18 +181,7 @@ export default function RuleCreation() {
               ? `Based on: ${template.name}`
               : "Define conditions, actions, and apply to campaigns"
           }
-          actions={
-            step === "builder" && !isEdit ? (
-              <div className="flex items-center gap-4">
-                <StepIndicator current={1} total={2} label="Build the rule" className="w-52" />
-                <HoldButton tone="primary" size="sm" doneLabel="Draft saved" onConfirm={handleSaveDraft}>
-                  Save draft
-                </HoldButton>
-              </div>
-            ) : undefined
-          }
         />
-        <AppTaskbar />
 
         {step === "builder" ? (
           <>
@@ -319,6 +306,8 @@ export default function RuleCreation() {
             <StepFooter
               onBack={() => guard(() => (window.history.length > 1 ? navigate(-1) : navigate("/advertising/rules/applied")))}
               onNext={() => setStep("campaigns")}
+              step={{ current: 1, total: 2, label: "Build the rule" }}
+              draft={isEdit ? undefined : { onSave: handleSaveDraft }}
               nextLabel={isEdit ? "Update campaigns" : "Choose campaigns"}
               nextDisabled={!ruleName.trim()}
               reason="Name the rule to continue"

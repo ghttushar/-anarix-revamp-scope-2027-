@@ -84,8 +84,10 @@ function LayoutInner({ children, fullBleed = false, showWhenLapsed = false }: { 
         <main
           ref={mainRef}
           className={cn(
-            "flex-1 overflow-auto bg-background min-h-0 min-w-0",
-            !fullBleed && "p-6 pb-24"
+            // the scrollbar's space is always kept, so nothing shifts when a page grows long enough to scroll
+            "flex-1 overflow-auto bg-background min-h-0 min-w-0 [scrollbar-gutter:stable]",
+            // the page ends level with the line above the profile in the left nav (its footer is 64px)
+            !fullBleed && "p-6 pb-[64px]"
           )}
           onClick={handleMainClick}
         >

@@ -149,7 +149,7 @@ function PeriodRow({
           {row.forecast && <Sparkles className={cn("h-3 w-3", selected ? "text-primary" : "text-muted-foreground")} />}
           <span className={cn("truncate", selected && "text-primary")}>{period.label}</span>
         </span>
-        <span className={cn("col-span-2 flex min-w-0 items-center gap-2 px-3 [&>button]:-ml-1.5", row.forecast ? "justify-center" : "justify-start")} onClick={(e) => e.stopPropagation()}>
+        <span className={cn("col-span-2 flex min-w-0 items-center gap-2 px-3 [&>button]:-ml-1.5 justify-start")} onClick={(e) => e.stopPropagation()}>
           {period.custom ? (
             <DateRangePicker
               value={{ from: period.from, to: period.to }}

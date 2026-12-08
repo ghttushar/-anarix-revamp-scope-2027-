@@ -32,7 +32,7 @@ interface ActionItem {
   alwaysShowLabel?: boolean;
 }
 
-const hiddenRoutes = ["/login", "/signup", "/verify-email", "/forgot-password", "/onboarding", "/settings", "/advertising/campaign-creator", "/advertising/rules/create", "/advertising/rules/new"];
+const hiddenRoutes = ["/login", "/signup", "/verify-email", "/forgot-password", "/onboarding", "/settings", "/advertising/campaign-creator", "/advertising/rules/new"];
 
 export function FloatingActionIsland() {
   const isTabletView = false;
@@ -154,7 +154,8 @@ export function FloatingActionIsland() {
 
   const style: React.CSSProperties = position
     ? { left: `${position.x}px`, top: `${position.y}px`, transform: "translateX(-50%)" }
-    : { left: "50%", bottom: "24px", transform: "translateX(-50%)" };
+    // a flow's step footer raises --island-bottom so the island floats just above it, clear of the step counter
+    : { left: "50%", bottom: "var(--island-bottom, 24px)", transform: "translateX(-50%)" };
 
   return (
     <>
