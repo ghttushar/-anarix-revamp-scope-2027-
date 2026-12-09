@@ -1,10 +1,5 @@
-import { useState } from "react";
-import { X, ChevronDown } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { ProfitabilitySummary } from "@/types/profitability";
-import { Button } from "@/components/ui/button";
-import { FloatingPanel } from "@/components/kit/FloatingPanel";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { BreakdownPanel, BreakdownShare as Share, type BreakdownGroup, type BreakdownLine } from "@/components/kit/BreakdownPanel";
 import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface PeriodBreakdownPanelProps {
@@ -13,142 +8,82 @@ interface PeriodBreakdownPanelProps {
   onClose: () => void;
 }
 
-const formatPercent = (value: number) => `${value.toFixed(1)}%`;
+const pct = (value: number) => `${value.toFixed(1)}%`;
 
-type Row = {
-  label: string;
-  value: string;
-  share?: number; // % of revenue base
-  highlight?: boolean;
-};
-
-type Section = {
-  id: string;
-  title: string;
-  rows: Row[];
-  defaultOpen?: boolean;
-};
-
+/** A period's View More as an in-screen popup: the same "Where every dollar went" breakdown as the dashboard. */
 export function PeriodBreakdownPanel({ summary, isOpen, onClose }: PeriodBreakdownPanelProps) {
-  const { formatCurrency } = useCurrency();
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
-    individual: true,
-    total: true,
-    sales: true,
-    costs: true,
-    calculated: true,
-  });
+  const { formatCurrency: fmt } = useCurrency();
 
   if (!isOpen) return null;
 
   const b = summary.breakdown;
-  const revenue = summary.gmv || 1; // base for % share
-  const safeUnits = Math.max(summary.units, 1);
+  const base = summary.gmv || 1;
+  const units = Math.max(summary.units, 1);
+  const share = (v: number) => <Share value={(v / base) * 100} />;
+  const n = (v: number) => v.toLocaleString();
+  const fees = Math.max(0, b.totalExpenses - summary.adCost - b.cogs);
 
-  // Per-unit (individual-level) economics
-  const individualRows: Row[] = [
-    { label: "GMV / unit", value: formatCurrency(summary.gmv / safeUnits) },
-    { label: "Auth Sales / unit", value: formatCurrency(summary.authSales / safeUnits) },
-    { label: "Ad Cost / unit", value: formatCurrency(summary.adCost / safeUnits), share: (summary.adCost / revenue) * 100 },
-    { label: "COGS / unit", value: formatCurrency(b.cogs / safeUnits), share: (b.cogs / revenue) * 100 },
-    { label: "Expenses / unit", value: formatCurrency(b.totalExpenses / safeUnits), share: (b.totalExpenses / revenue) * 100 },
-    { label: "Net Profit / unit", value: formatCurrency(summary.netProfit / safeUnits), highlight: true },
+  const groups: BreakdownGroup[] = [
+    {
+      key: "sales", label: "Sales", value: fmt(summary.gmv),
+      children: [
+        { key: "organic", label: "Organic", value: fmt(b.organic), extra: share(b.organic) },
+        { key: "sp", label: "Sponsored Products", value: fmt(b.sponsoredProducts), extra: share(b.sponsoredProducts) },
+        { key: "sb", label: "Sponsored Brands", value: fmt(b.sponsoredBrands), extra: share(b.sponsoredBrands) },
+        { key: "sv", label: "Sponsored Video", value: fmt(b.sponsoredVideo), extra: share(b.sponsoredVideo) },
+      ],
+    },
+    {
+      key: "orders", label: "Orders", value: n(summary.orders),
+      children: [
+        { key: "auth", label: "Auth Sales", value: fmt(summary.authSales), extra: share(summary.authSales) },
+        { key: "returns", label: "Returns", value: n(summary.returns) },
+        { key: "cancelled", label: "Cancelled", value: n(summary.cancelled) },
+      ],
+    },
+    { key: "units", label: "Total Units", value: n(summary.units) },
+    { key: "cogs", label: "COGS", value: fmt(b.cogs), extra: share(b.cogs) },
+    {
+      key: "expenses", label: "Total Expenses", value: fmt(b.totalExpenses), extra: share(b.totalExpenses),
+      children: [
+        { key: "ad", label: "Ad Cost", value: fmt(summary.adCost), extra: share(summary.adCost) },
+        { key: "cogs2", label: "COGS", value: fmt(b.cogs), extra: share(b.cogs) },
+        { key: "fees", label: "Fees & other", value: fmt(fees), extra: share(fees) },
+      ],
+    },
+    {
+      key: "perUnit", label: "Per unit", value: fmt(summary.netProfit / units),
+      children: [
+        { key: "gmvU", label: "GMV / unit", value: fmt(summary.gmv / units) },
+        { key: "authU", label: "Auth Sales / unit", value: fmt(summary.authSales / units) },
+        { key: "adU", label: "Ad Cost / unit", value: fmt(summary.adCost / units) },
+        { key: "cogsU", label: "COGS / unit", value: fmt(b.cogs / units) },
+        { key: "expU", label: "Expenses / unit", value: fmt(b.totalExpenses / units) },
+      ],
+    },
   ];
 
-  // Total (aggregate) metrics
-  const totalRows: Row[] = [
-    { label: "Total GMV", value: formatCurrency(summary.gmv) },
-    { label: "Auth Sales", value: formatCurrency(summary.authSales), share: (summary.authSales / revenue) * 100 },
-    { label: "Total Orders", value: summary.orders.toLocaleString() },
-    { label: "Total Units", value: summary.units.toLocaleString() },
-    { label: "Returns", value: summary.returns.toLocaleString() },
-    { label: "Cancelled", value: summary.cancelled.toLocaleString() },
-    { label: "Estimated Payout", value: formatCurrency(summary.estPayout) },
-    { label: "Net Profit", value: formatCurrency(summary.netProfit), highlight: true },
+  const footer: BreakdownLine[] = [
+    { key: "net", label: "Net Profit", value: fmt(summary.netProfit), tone: summary.netProfit < 0 ? "negative" : "positive" },
+    { key: "payout", label: "Estimated Payout", value: fmt(summary.estPayout) },
+    { key: "margin", label: "Profit Margin", value: pct((summary.netProfit / base) * 100) },
+    { key: "tacos", label: "TACOS", value: pct(b.tacos) },
+    { key: "roas", label: "ROAS", value: `${b.roas.toFixed(2)}x` },
+    { key: "refund", label: "Refund Rate", value: pct((summary.returns / units) * 100) },
+    { key: "cancel", label: "Cancel Rate", value: pct((summary.cancelled / units) * 100) },
   ];
-
-  const salesRows: Row[] = [
-    { label: "Organic", value: formatCurrency(b.organic), share: (b.organic / revenue) * 100 },
-    { label: "Sponsored Products", value: formatCurrency(b.sponsoredProducts), share: (b.sponsoredProducts / revenue) * 100 },
-    { label: "Sponsored Brands", value: formatCurrency(b.sponsoredBrands), share: (b.sponsoredBrands / revenue) * 100 },
-    { label: "Sponsored Video", value: formatCurrency(b.sponsoredVideo), share: (b.sponsoredVideo / revenue) * 100 },
-  ];
-
-  const costRows: Row[] = [
-    { label: "COGS", value: formatCurrency(b.cogs), share: (b.cogs / revenue) * 100 },
-    { label: "Ad Spend", value: formatCurrency(summary.adCost), share: (summary.adCost / revenue) * 100 },
-    { label: "Total Expenses", value: formatCurrency(b.totalExpenses), share: (b.totalExpenses / revenue) * 100 },
-  ];
-
-  const calculatedRows: Row[] = [
-    { label: "Profit Margin", value: formatPercent((summary.netProfit / revenue) * 100), highlight: true },
-    { label: "TACOS", value: formatPercent(b.tacos) },
-    { label: "ROAS", value: `${b.roas.toFixed(2)}x` },
-    { label: "Refund Rate", value: formatPercent((summary.returns / safeUnits) * 100) },
-    { label: "Cancel Rate", value: formatPercent((summary.cancelled / safeUnits) * 100) },
-  ];
-
-  const sections: Section[] = [
-    { id: "individual", title: "Individual-Level Metrics", rows: individualRows, defaultOpen: true },
-    { id: "total", title: "Total Metrics", rows: totalRows, defaultOpen: true },
-    { id: "sales", title: "Sales Breakdown", rows: salesRows },
-    { id: "costs", title: "Costs", rows: costRows },
-    { id: "calculated", title: "Calculated Metrics", rows: calculatedRows },
-  ];
-
-  const toggle = (id: string) => setOpenSections((p) => ({ ...p, [id]: !p[id] }));
 
   return (
-    <FloatingPanel
+    <BreakdownPanel
       name="periodBreakdown"
       label={`${summary.dateLabel} breakdown`}
       anchorKey={summary.dateLabel}
       onClose={onClose}
-      width={400}
-      maxHeight={600}
-      title={`${summary.dateLabel} Breakdown`}
-      subtitle={summary.dateRange}
-    >
-        <div className="space-y-3 p-4">
-          {sections.map((section) => {
-            const open = openSections[section.id] ?? !!section.defaultOpen;
-            return (
-              <Collapsible key={section.id} open={open} onOpenChange={() => toggle(section.id)}>
-                <CollapsibleTrigger className={cn("flex w-full items-center justify-between rounded-md border border-border px-3 py-2 hover:bg-hover transition-colors", section.id === "total" ? "bg-muted" : "bg-muted/40")}>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-foreground">
-                    {section.title}
-                  </span>
-                  <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")} />
-                </CollapsibleTrigger>
-                <CollapsibleContent className={cn("pt-2", section.id === "total" && "mt-2 rounded-md bg-muted px-2 pb-2")}>
-                  <div className="space-y-1">
-                    {section.rows.map((row) => (
-                      <div
-                        key={row.label}
-                        className={cn(
-                          "flex items-center justify-between rounded-md px-3 py-2",
-                          row.highlight ? "bg-primary/[0.08] border border-primary/20" : "bg-muted/40"
-                        )}
-                      >
-                        <span className="text-sm text-muted-foreground">{row.label}</span>
-                        <div className="flex items-baseline gap-2">
-                          <span className={cn("text-sm font-medium", row.highlight ? "text-primary" : "text-foreground")}>
-                            {row.value}
-                          </span>
-                          {row.share !== undefined && isFinite(row.share) && (
-                            <span className="text-2xs text-muted-foreground tabular-nums w-12 text-right">
-                              {row.share.toFixed(1)}%
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CollapsibleContent>
-              </Collapsible>
-            );
-          })}
-        </div>
-    </FloatingPanel>
+      title="Where every dollar went"
+      subtitle={`${summary.dateLabel} · ${summary.dateRange}`}
+      defaultOpen={["sales"]}
+      groups={groups}
+      footer={footer}
+    />
   );
 }

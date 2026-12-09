@@ -2,6 +2,14 @@ import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar, X } from "lucide-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableEmpty } from "@/components/kit/EmptyState";
+
+/**
+ * Each pane scrolls itself (the three stay in step), so the shared table's own scroll box is opened up: it grows to
+ * its rows and its heads stick to the pane's top instead.
+ */
+const PANE_SCROLL = "overflow-auto [&>[data-table-scroll]]:!max-h-none [&>[data-table-scroll]]:!overflow-visible";
 
 interface Period {
   start: string;
@@ -86,29 +94,28 @@ export function SplitScreenComparison({
               <span className="font-medium">{leftPeriod.label || `${leftPeriod.start} - ${leftPeriod.end}`}</span>
             </div>
           </div>
-          <div 
+          <div
             ref={leftScrollRef}
-            className="overflow-auto h-[calc(100%-57px)]"
+            data-table-frame
+            className={cn(PANE_SCROLL, "h-[calc(100%-57px)]")}
             onScroll={() => handleScroll("left")}
           >
-            <table className="w-full">
-              <thead className="sticky top-0 bg-card border-b border-border">
-                <tr>
-                  <th className="text-left px-6 py-3 text-sm font-medium text-muted-foreground">Metric</th>
-                  <th className="text-right px-6 py-3 text-sm font-medium text-muted-foreground">Value</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table variant="secondary">
+              <TableHeader>
+                <TableRow className="bg-card hover:bg-card">
+                  <TableHead className="pl-6">Metric</TableHead>
+                  <TableHead className="pr-6 text-right">Value</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody empty={<TableEmpty colSpan={2} title="No metrics to compare" />}>
                 {data.map((row, i) => (
-                  <tr key={i} className="border-b border-border">
-                    <td className="px-6 py-4 text-sm">{row.metric}</td>
-                    <td className="px-6 py-4 text-sm text-right font-medium tabular-nums">
-                      {formatValue(row.leftValue, row.format)}
-                    </td>
-                  </tr>
+                  <TableRow key={i}>
+                    <TableCell className="pl-6">{row.metric}</TableCell>
+                    <TableCell className="pr-6 text-right font-medium">{formatValue(row.leftValue, row.format)}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
 
@@ -119,14 +126,16 @@ export function SplitScreenComparison({
               Difference
             </span>
           </div>
-          <div className="flex-1 overflow-auto">
-            <table className="w-full">
-              <thead className="sticky top-0 bg-muted/30 border-b border-border">
-                <tr>
-                  <th className="py-3">&nbsp;</th>
-                </tr>
-              </thead>
-              <tbody>
+          <div data-table-frame className={cn(PANE_SCROLL, "flex-1")}>
+            <Table variant="secondary">
+              <TableHeader>
+                <TableRow className="bg-card hover:bg-card">
+                  <TableHead className="text-center">
+                    <span className="sr-only">Change</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody empty={null}>
                 {data.map((row, i) => {
                   const diff = row.rightValue - row.leftValue;
                   const percentDiff = row.leftValue !== 0 
@@ -136,8 +145,8 @@ export function SplitScreenComparison({
                   const isNegative = diff < 0;
 
                   return (
-                    <tr key={i} className="border-b border-border">
-                      <td className="px-2 py-4 text-center">
+                    <TableRow key={i}>
+                      <TableCell className="text-center">
                         <span className={cn(
                           "text-xs font-medium tabular-nums",
                           isPositive && "text-success",
@@ -146,12 +155,12 @@ export function SplitScreenComparison({
                           {isPositive && "+"}
                           {percentDiff.toFixed(1)}%
                         </span>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
 
@@ -163,39 +172,36 @@ export function SplitScreenComparison({
               <span className="font-medium">{rightPeriod.label || `${rightPeriod.start} - ${rightPeriod.end}`}</span>
             </div>
           </div>
-          <div 
+          <div
             ref={rightScrollRef}
-            className="overflow-auto h-[calc(100%-57px)]"
+            data-table-frame
+            className={cn(PANE_SCROLL, "h-[calc(100%-57px)]")}
             onScroll={() => handleScroll("right")}
           >
-            <table className="w-full">
-              <thead className="sticky top-0 bg-card border-b border-border">
-                <tr>
-                  <th className="text-left px-6 py-3 text-sm font-medium text-muted-foreground">Metric</th>
-                  <th className="text-right px-6 py-3 text-sm font-medium text-muted-foreground">Value</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table variant="secondary">
+              <TableHeader>
+                <TableRow className="bg-card hover:bg-card">
+                  <TableHead className="pl-6">Metric</TableHead>
+                  <TableHead className="pr-6 text-right">Value</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody empty={<TableEmpty colSpan={2} title="No metrics to compare" />}>
                 {data.map((row, i) => {
                   const diff = row.rightValue - row.leftValue;
                   const isPositive = diff > 0;
                   const isNegative = diff < 0;
 
                   return (
-                    <tr key={i} className="border-b border-border">
-                      <td className="px-6 py-4 text-sm">{row.metric}</td>
-                      <td className={cn(
-                        "px-6 py-4 text-sm text-right font-medium tabular-nums",
-                        isPositive && "text-success",
-                        isNegative && "text-destructive"
-                      )}>
+                    <TableRow key={i}>
+                      <TableCell className="pl-6">{row.metric}</TableCell>
+                      <TableCell className={cn("pr-6 text-right font-medium", isPositive && "text-success", isNegative && "text-destructive")}>
                         {formatValue(row.rightValue, row.format)}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
       </div>

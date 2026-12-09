@@ -31,7 +31,7 @@ export function DryRunPanel({ result, onClose, onContinue }: { result: DryRun; o
         </div>
       </div>
       <div className="max-h-[220px] overflow-auto">
-        <Table>
+        <Table variant="secondary">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead>Example</TableHead>

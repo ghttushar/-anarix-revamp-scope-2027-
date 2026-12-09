@@ -357,7 +357,7 @@ export function AppSidebar() {
         </div>
 
         {/* Footer: Theme + Profile in single row */}
-        <div className="shrink-0 border-t border-border/30 px-2 py-2">
+        <div data-sidebar-foot className="shrink-0 border-t border-border/30 px-2 py-2">
           {!collapsed ? (
             <div className="flex items-center gap-2">
               {/* Profile dropdown */}

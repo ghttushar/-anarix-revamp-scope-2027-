@@ -324,10 +324,11 @@ export function createTotalsDock(table: HTMLTableElement) {
     const dockH = dock.offsetHeight || 64;
     const dockTop = window.innerHeight - dockH;
     tr.style.visibility = "";
-    const real = tr.getBoundingClientRect();
+    // the cells are what stick to the scroll box's bottom (the <tr> itself keeps its natural place), so measure one
+    const real = (tr.cells[0] ?? tr).getBoundingClientRect();
     const head = table.tHead?.getBoundingClientRect();
-    // on while the real totals are below the dock and some of the table is above it
-    const on = box.width > 0 && real.top > dockTop + 1 && (head ? head.bottom < dockTop - 24 : box.top < dockTop - 24);
+    // on while the real totals are below the dock and you're into the table (a couple of rows above the dock)
+    const on = box.width > 0 && real.top > dockTop + 1 && (head ? head.bottom < dockTop - 96 : box.top < dockTop - 128);
     dock.classList.toggle("is-on", on);
     tr.style.visibility = on ? "hidden" : "";
     dock.style.left = `${box.left + scroller.clientLeft}px`;
@@ -377,6 +378,8 @@ export function createTotalsDock(table: HTMLTableElement) {
     const body = document.createElement("tbody");
     const copy = tr.cloneNode(true) as HTMLTableRowElement;
     copy.removeAttribute("style");
+    const h = tr.getBoundingClientRect().height;
+    if (h) copy.style.height = `${h}px`;
     for (const c of Array.from(copy.cells)) {
       c.style.left = "";
       c.style.transform = "";

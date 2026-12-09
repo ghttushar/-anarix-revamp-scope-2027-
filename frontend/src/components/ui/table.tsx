@@ -3,7 +3,7 @@ import { SearchX } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { metricHeadClass } from "@/lib/metricTone";
-import { layoutPinnedOrder, layoutStickyColumns, setupResizableColumns } from "./table-columns";
+import { createTotalsDock, layoutPinnedOrder, layoutStickyColumns, setupResizableColumns } from "./table-columns";
 
 /**
  * The app's one table style: "Pulse".
@@ -14,8 +14,74 @@ import { layoutPinnedOrder, layoutStickyColumns, setupResizableColumns } from ".
  *    (CSS in index.css under `.pulse-table`; layered as a background-image so opaque sticky cells stay opaque)
  */
 
-const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
-  ({ className, ...props }, ref) => {
+/**
+ * Four tables, one design:
+ *  - primary   every page's main table: one fixed height (blank rows fill it), column resize / pin, metric colours,
+ *              crosshair hover, totals.
+ *  - compact   the primary look with the space cut: tighter rows and heads, no column resize / pin. Natural height,
+ *              unless its frame says `data-table-fit` (a picker page's twin tables): then it runs to the page's line
+ *              like a primary table, blank rows and all.
+ *  - secondary a supporting table (a popup, two tables side by side, Campaign Creator's add-products): head fill and
+ *              row hover, plain heads (no metric colours), no column tools, natural height.
+ *  - plain     a bare list of items (Signals' affected ASINs): no fills, no colours, no tools, just hairlines.
+ */
+/**
+ * Primary tables end on the shell's line: scrolled to the end, the line above the table footer (pagination) sits level
+ * with the line above the profile at the foot of the sidebar, and the page can't scroll past it.
+ *  - a table that starts high fills down to that line (no page scroll needed);
+ *  - a table that starts low (below charts) gets a screen's worth of rows, ending on that line once scrolled down.
+ * The bottom-most table also sets its frame's bottom margin so the page ends exactly there. Blank rows (TableBody) fill
+ * whatever the rows don't.
+ */
+const MIN_BOX = 320;
+const LOW_TOP = 120; // where a low table's box starts once scrolled to the end: under the sticky page bar
+/** Whether a table's scroll box runs to the page's line: primary tables, and compact ones in a `data-table-fit` frame. */
+function fitsPage(box: Element): boolean {
+  const v = box.getAttribute("data-variant");
+  if (box.closest("[data-floating-panel], [role=dialog]")) return false;
+  return v === "primary" || (v === "compact" && !!box.closest("[data-table-fit]"));
+}
+function sizeBox(box: HTMLElement) {
+  const frame = (box.closest("[data-table-frame]") as HTMLElement | null) ?? box.parentElement!;
+  if (!fitsPage(box)) {
+    if (box.style.height) box.style.height = "";
+    return;
+  }
+  const scroller = box.closest("main") as HTMLElement | null;
+  const view = scroller ? scroller.clientHeight : window.innerHeight;
+  const viewTop = scroller ? scroller.getBoundingClientRect().top : 0;
+  const scrolled = scroller ? scroller.scrollTop : window.scrollY;
+  const foot = document.querySelector<HTMLElement>("[data-sidebar-foot]");
+  const footTop = foot?.getBoundingClientRect().top ?? 0;
+  const line = footTop > viewTop + 200 ? footTop - viewTop : view - 72; // the profile line, within the scroller's view
+  const b = box.getBoundingClientRect();
+  const below = Math.max(0, frame.getBoundingClientRect().bottom - b.bottom); // pagination etc. under the rows
+  const top = b.top - viewTop + scrolled; // where the box starts on the page
+  const h = Math.round(line - top >= MIN_BOX ? line - top : Math.max(MIN_BOX, line - LOW_TOP));
+  if (box.style.height !== `${h}px`) box.style.height = `${h}px`;
+  // The page ends right under the bottom-most table: what follows its frame is sized so that, scrolled to the end,
+  // the footer's top line lands on the profile line.
+  if (!scroller) return;
+  // Margins collapse with the layout around them, so instead of predicting, measure where the footer line would land
+  // with the page scrolled to its end and correct by the difference (a few passes settle it).
+  for (let i = 0; i < 4; i++) {
+    const current = parseFloat(frame.style.marginBottom) || 0;
+    const frameEnd = frame.getBoundingClientRect().bottom - viewTop + scroller.scrollTop; // frame bottom on the page
+    if (scroller.scrollHeight - frameEnd - current > 160) return; // not the last thing on the page
+    const overflow = scroller.scrollHeight - view; // how far the page scrolls
+    const atEnd = frameEnd - Math.max(0, overflow) - below; // the footer line at the end of the scroll
+    const error = Math.round(atEnd - line);
+    if (Math.abs(error) < 1 || (overflow <= 0 && error < 0 && current === 0)) return;
+    frame.style.marginBottom = `${current + (overflow > 0 || error > 0 ? error : 0)}px`;
+  }
+}
+
+export type TableVariant = "primary" | "compact" | "secondary" | "plain";
+const TableVariantContext = React.createContext<TableVariant>("primary");
+export const useTableVariant = () => React.useContext(TableVariantContext);
+
+const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement> & { variant?: TableVariant }>(
+  ({ className, variant = "primary", ...props }, ref) => {
     const innerRef = React.useRef<HTMLTableElement | null>(null);
     const setRef = (node: HTMLTableElement | null) => {
       innerRef.current = node;
@@ -26,16 +92,38 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
     const relayout = React.useCallback(() => {
       const table = innerRef.current;
       if (!table) return;
+      if (table.parentElement) sizeBox(table.parentElement);
       layoutStickyColumns(table);
       const scroller = table.parentElement;
       layoutPinnedOrder(table, scroller?.scrollLeft ?? 0);
     }, []);
+    // The totals dock (primary tables): while the table is only partly on screen (half chart, half table), a copy of
+    // its totals row sits along the bottom of the screen and the rows slide under it; once the real totals row
+    // scrolls into view the copy hands back to it. table-columns.ts createTotalsDock.
+    const dock = React.useRef<ReturnType<typeof createTotalsDock> | null>(null);
+    React.useEffect(() => {
+      const table = innerRef.current;
+      if (!table || variant !== "primary") return;
+      const d = createTotalsDock(table);
+      dock.current = d;
+      d.rebuild();
+      const place = () => d.place();
+      window.addEventListener("scroll", place, true);
+      window.addEventListener("resize", place);
+      return () => {
+        window.removeEventListener("scroll", place, true);
+        window.removeEventListener("resize", place);
+        d.destroy();
+        dock.current = null;
+      };
+    }, [variant]);
     // Re-measure after every render (rows, pinning, edit mode) and whenever the table resizes.
     React.useLayoutEffect(() => {
       const table = innerRef.current;
       if (!table) return;
-      setupResizableColumns(table, relayout);
+      if (variant === "primary") setupResizableColumns(table, relayout);
       relayout();
+      dock.current?.rebuild();
     });
     React.useEffect(() => {
       const table = innerRef.current;
@@ -46,19 +134,23 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
         scroller.toggleAttribute("data-scrolled-x", scroller.scrollLeft > 0);
       };
       scroller.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", relayout);
       const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(relayout) : null;
       ro?.observe(table);
       return () => {
         scroller.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", relayout);
         ro?.disconnect();
       };
     }, [relayout]);
     // One scroll box of a fixed height: more rows scroll inside it instead of growing the page. The column heads
     // stick to its top and the totals row to its bottom, with the sideways scrollbar right under the totals.
     return (
-      <div className="pulse-scroll relative w-full overflow-auto" data-table-scroll>
-        <table ref={setRef} className={cn("pulse-table w-full caption-bottom border-collapse text-xs", className)} {...props} />
-      </div>
+      <TableVariantContext.Provider value={variant}>
+        <div className="pulse-scroll relative w-full overflow-auto" data-table-scroll data-variant={variant}>
+          <table ref={setRef} data-variant={variant} className={cn("pulse-table w-full caption-bottom border-collapse text-xs", className)} {...props} />
+        </div>
+      </TableVariantContext.Provider>
     );
   },
 );
@@ -77,10 +169,83 @@ interface TableBodyProps extends React.HTMLAttributes<HTMLTableSectionElement> {
   empty?: React.ReactNode;
 }
 
+const ROW_H = 48;
+
+/**
+ * Every table is the same height app-wide: its scroll box has one fixed height (index.css), and when the rows don't
+ * fill it the body adds blank rows (same height and hairline as a real row) down to the bottom, so a short table
+ * still reads as a table rather than a stub. An empty state stretches to fill instead. Tables in an in-screen popup
+ * keep their natural height.
+ */
+/** A blank row's cells copy a real row's: same classes (pinned first column, its fill and edge shadow, column tints and
+ *  dividers) and sticky style, so the empty rows scroll and shade exactly like the rows above them. */
+type FillCol = { className: string; style: string; colSpan: number };
+type Fill = { rows: number; last: number; h: number; cols: FillCol[] };
+const NO_FILL: Fill = { rows: 0, last: ROW_H, h: ROW_H, cols: [] };
+
+function readFillCols(tbody: HTMLTableSectionElement): FillCol[] {
+  const head = tbody.closest("table")?.tHead?.rows[0];
+  const width = head ? Array.from(head.cells).reduce((a, c) => a + c.colSpan, 0) : 0;
+  // the template: the first real row that spans every column cell by cell (group rows with colSpans don't qualify)
+  const rows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>(":scope > tr:not([data-filler]):not([data-empty-row])"));
+  const tpl = rows.find((r) => r.cells.length === width) ?? rows.find((r) => Array.from(r.cells).reduce((a, c) => a + c.colSpan, 0) === width);
+  if (!tpl) return [];
+  return Array.from(tpl.cells).map((c) => ({
+    className: c.className.replace(/\bgroup-hover:\S+/g, ""),
+    style: c.style.position === "sticky" ? "position:sticky" : "",
+    colSpan: c.colSpan,
+  }));
+}
+
+function useFillRows(body: React.RefObject<HTMLTableSectionElement>, deps: unknown[]) {
+  const [fill, setFill] = React.useState<Fill>(NO_FILL);
+  const measure = React.useCallback(() => {
+    const tbody = body.current;
+    const box = tbody?.closest<HTMLElement>("[data-table-scroll]");
+    const table = tbody?.closest("table");
+    if (!tbody || !box || !table || !fitsPage(box)) return setFill((f) => (f.rows ? NO_FILL : f));
+    // primary rows are one height; a compact table's blank rows match its own rows
+    const tpl = tbody.querySelector<HTMLElement>(":scope > tr:not([data-filler]):not([data-empty-row])");
+    const rowH = box.getAttribute("data-variant") === "primary" ? ROW_H : tpl?.offsetHeight || 36;
+    const fillers = [...tbody.querySelectorAll<HTMLElement>(":scope > tr[data-filler]")].reduce((a, r) => a + r.offsetHeight, 0);
+    const empty = tbody.querySelector<HTMLElement>(":scope > tr[data-empty-row] > td");
+    const free = box.clientHeight - (table.offsetHeight - fillers - (empty ? empty.offsetHeight : 0));
+    if (empty) {
+      empty.style.height = `${Math.max(free, 0)}px`;
+      return setFill((f) => (f.rows ? NO_FILL : f));
+    }
+    // whole rows; the last one takes the leftover pixels so the rows end exactly at the box's bottom (no sliver row)
+    const rows = free >= rowH ? Math.floor(free / rowH) : 0;
+    const last = rows ? rowH + (free - rows * rowH) : rowH;
+    const cols = rows ? readFillCols(tbody) : [];
+    setFill((f) =>
+      f.rows === rows && f.h === rowH && Math.abs(f.last - last) < 1 && JSON.stringify(f.cols) === JSON.stringify(cols) ? f : { rows, last, h: rowH, cols },
+    );
+  }, [body]);
+  React.useLayoutEffect(measure, deps); // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => {
+    const box = body.current?.closest("[data-table-scroll]");
+    const table = body.current?.closest("table");
+    if (!box || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(box);
+    if (table) ro.observe(table);
+    return () => ro.disconnect();
+  }, [body, measure]);
+  return fill;
+}
+
 const TableBody = React.forwardRef<HTMLTableSectionElement, TableBodyProps>(({ className, children, empty, ...props }, ref) => {
   const none = React.Children.toArray(children).length === 0;
+  const inner = React.useRef<HTMLTableSectionElement | null>(null);
+  const setRef = (node: HTMLTableSectionElement | null) => {
+    inner.current = node;
+    if (typeof ref === "function") ref(node);
+    else if (ref) ref.current = node;
+  };
+  const fill = useFillRows(inner, [children, empty]);
   return (
-    <tbody ref={ref} className={cn("[&_tr:last-child]:border-0", className)} {...props}>
+    <tbody ref={setRef} className={cn("[&_tr:last-child]:border-0", className)} {...props}>
       {none && empty !== null
         ? empty ?? (
             <tr data-empty-row>
@@ -94,6 +259,22 @@ const TableBody = React.forwardRef<HTMLTableSectionElement, TableBodyProps>(({ c
             </tr>
           )
         : children}
+      {Array.from({ length: fill.rows }, (_, i) => (
+        <tr key={`filler-${i}`} data-filler aria-hidden className="pointer-events-none border-b border-border/60">
+          {fill.cols.length ? (
+            fill.cols.map((c, j) => (
+              <td
+                key={j}
+                colSpan={c.colSpan}
+                className={c.className}
+                style={{ height: i === fill.rows - 1 ? fill.last : fill.h, ...(c.style ? { position: "sticky" as const } : null) }}
+              />
+            ))
+          ) : (
+            <td colSpan={100} style={{ height: i === fill.rows - 1 ? fill.last : fill.h }} />
+          )}
+        </tr>
+      ))}
     </tbody>
   );
 });
@@ -140,18 +321,22 @@ const TableTotalsRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttribute
 TableTotalsRow.displayName = "TableTotalsRow";
 
 const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<HTMLTableCellElement>>(
-  ({ className, ...props }, ref) => (
+  ({ className, ...props }, ref) => {
+    const variant = useTableVariant();
+    const coloured = variant === "primary" || variant === "compact";
+    return (
     <th
       ref={ref}
       className={cn(
         "h-10 px-2 py-2 first:pl-3 last:pr-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap [&:has([role=checkbox])]:pr-2",
         // a metric column wears its mood as a 2px line on top (lib/metricTone), unless the table set one itself
-        !className?.includes("pf-head") && metricHeadClass(props.children),
+        coloured && !className?.includes("pf-head") && metricHeadClass(props.children),
         className,
       )}
       {...props}
     />
-  ),
+    );
+  },
 );
 TableHead.displayName = "TableHead";
 

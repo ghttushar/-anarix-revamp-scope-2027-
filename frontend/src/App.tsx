@@ -40,6 +40,7 @@ import ImpactAdGroupDetail from "./pages/advertising/ImpactAdGroupDetail";
 import TargetingActions from "./pages/advertising/TargetingActions";
 import AdvCampaignDetail from "./pages/advertising/CampaignDetail";
 import AdGroupDetail from "./pages/advertising/AdGroupDetail";
+import AddProducts from "./pages/advertising/AddProducts";
 import ProductAdDetail from "./pages/advertising/ProductAdDetail";
 import RuleAgents from "./pages/advertising/RuleAgents";
 import RuleCreation from "./pages/advertising/RuleCreation";
@@ -205,11 +206,13 @@ function AppRoutes() {
       <Route path="/advertising/campaign-creator/*" element={<CampaignCreator />} />
       <Route path="/advertising/campaigns/:campaignId" element={<AdvCampaignDetail />} />
       <Route path="/advertising/campaigns/:campaignId/:adGroupId" element={<AdGroupDetail />} />
+      <Route path="/advertising/campaigns/:campaignId/:adGroupId/add-products" element={<AddProducts />} />
       <Route path="/advertising/campaigns/:campaignId/:adGroupId/:productAdId" element={<ProductAdDetail />} />
       <Route path="/advertising/impact" element={<ImpactAnalysis />} />
       <Route path="/advertising/impact/campaigns/:campaignId" element={<ImpactCampaignDetail />} />
       <Route path="/advertising/impact/campaigns/:campaignId/:adGroupId" element={<ImpactAdGroupDetail />} />
       <Route path="/advertising/targeting" element={<TargetingActions />} />
+      <Route path="/advertising/targeting/add-products" element={<AddProducts />} />
       <Route path="/advertising/rules/agents" element={<RuleAgents />} />
       <Route path="/advertising/rules/applied" element={<AppliedRules />} />
       <Route path="/advertising/rules/history" element={<RulesHistory />} />

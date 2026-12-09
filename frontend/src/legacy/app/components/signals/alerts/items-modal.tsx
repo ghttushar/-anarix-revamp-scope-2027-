@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { ColumnDef, PaginationState, RowSelectionState } from '@tanstack/react-table';
 import type { AlertItem } from '@legacy/constants/signals/prototype-data';
-import { CustomTableWrapper } from '@legacy/app/components/shared/custom-table-wrapper/custom-table-wrapper';
 import ImgComponent from '@legacy/app/components/common/img-component/img-component';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TablePagination } from '@/components/tables/TablePagination';
+import { TableEmpty } from '@/components/kit/EmptyState';
+import { Checkbox } from '@/components/ui/checkbox';
 import { deriveSku } from './items-util';
 import { CloseIcon, DownloadIcon } from './icons';
 import motion from './motion.module.scss';
-import tableCompact from './items-table-compact.module.scss';
 import { SearchField } from '@/components/bars';
 import { Button } from '@/components/ui/button';
 
@@ -42,76 +43,18 @@ function downloadItemsCsv(items: AlertItem[]) {
   URL.revokeObjectURL(url);
 }
 
-const COLUMNS: ColumnDef<AlertItem>[] = [
-  {
-    id: 'image',
-    header: 'IMAGE',
-    size: 70,
-    cell: () => (
-      <ImgComponent
-        imageURL=""
-        alt="Product"
-        isProduct
-        customStyles={{ width: 22, height: 22, objectFit: 'contain', borderRadius: 5 }}
-      />
-    ),
-  },
-  {
-    accessorKey: 'name',
-    id: 'productName',
-    header: 'PRODUCT NAME',
-    size: 340,
-  },
-  {
-    id: 'sku',
-    header: 'SKU',
-    size: 130,
-    cell: (props) => deriveSku(props.row.original.name, props.row.original.sku),
-  },
-  {
-    accessorKey: 'sku',
-    id: 'asin',
-    header: 'ASIN NUMBER',
-    size: 140,
-  },
-  {
-    accessorKey: 'impact',
-    id: 'impact',
-    header: 'IMPACT',
-    size: 120,
-    cell: (props) => {
-      const item = props.row.original;
-      return <span style={{ color: item.color, fontWeight: 600 }}>{item.impact}</span>;
-    },
-  },
-];
-
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 
 export function ItemsModal({ items, itemCount, breakdown, onClose, mode = 'view', actionLabel, onConfirm, statusFor, title }: Props) {
   const selecting = mode === 'select';
-  const [rowSelection, setRowSelection] = useState<RowSelectionState>(() => (selecting ? Object.fromEntries(items.map((it) => [it.sku, true])) : {}));
+  const [rowSelection, setRowSelection] = useState<Record<string, boolean>>(() => (selecting ? Object.fromEntries(items.map((it) => [it.sku, true])) : {}));
   const picked = Object.keys(rowSelection).filter((k) => rowSelection[k]);
-  const columns = useMemo<ColumnDef<AlertItem>[]>(() => (statusFor ? [...COLUMNS, {
-    id: 'status',
-    header: 'STATUS',
-    size: 170,
-    cell: (props) => {
-      const label = statusFor(props.row.original);
-      const pending = label === 'Pending';
-      return (
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, font: '500 11.5px/1.3 Noto Sans,sans-serif', color: pending ? 'hsl(var(--warning))' : label === 'Dismissed' ? 'hsl(var(--text-faint))' : 'hsl(var(--success))' }}>
-          <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'currentColor', flex: 'none' }} />
-          {label}
-        </span>
-      );
-    },
-  }] : COLUMNS), [statusFor]);
   const stillAffected = statusFor ? items.filter((it) => statusFor(it) === 'Pending').length : null;
   const [search, setSearch] = useState('');
   const [op, setOp] = useState<'>' | '<'>('>');
   const [threshold, setThreshold] = useState('');
-  const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const filtered = useMemo(() => {
     return items.filter((it) => {
@@ -126,8 +69,11 @@ export function ItemsModal({ items, itemCount, breakdown, onClose, mode = 'view'
     });
   }, [items, search, op, threshold]);
 
+  const shown = filtered.slice((page - 1) * pageSize, page * pageSize);
+  const cols = 5 + (selecting ? 1 : 0) + (statusFor ? 1 : 0);
+
   useEffect(() => {
-    setPagination((p) => ({ ...p, pageIndex: 0 }));
+    setPage(1);
   }, [search, op, threshold]);
 
   return (
@@ -162,24 +108,59 @@ export function ItemsModal({ items, itemCount, breakdown, onClose, mode = 'view'
           </span>
         </div>
         <div style={{ flex: 1, minHeight: 0, padding: '0 22px 20px' }}>
-          <CustomTableWrapper
-            data={filtered}
-            columns={columns}
-            getRowId={(row) => row.sku}
-            enableRowSelection={selecting}
-            rowSelection={selecting ? rowSelection : undefined}
-            setRowSelection={selecting ? setRowSelection : undefined}
-            width="100%"
-            height={selecting ? '400px' : '440px'}
-            fixedHeight
-            pagination={pagination}
-            setPagination={setPagination}
-            pageSizes={[10, 25, 50]}
-            customStyles={{
-              thead: { tr: { th: { className: tableCompact.thCompact, wrapper: tableCompact.cellWrapperCompact } } },
-              tbody: { tr: { td: { wrapper: tableCompact.cellWrapperCompact, tdDiv: tableCompact.tdDivCompact } } },
-            }}
-          />
+          {/* The plain table: a bare list of items, no fills, colours or column tools. */}
+          <div data-table-frame className="rounded-lg border border-border bg-card">
+            <div style={{ maxHeight: selecting ? 400 : 440, overflow: 'auto' }}>
+              <Table variant="plain">
+                <TableHeader>
+                  <TableRow>
+                    {selecting && (
+                      <TableHead className="w-10">
+                        <Checkbox
+                          aria-label="Select all shown"
+                          checked={shown.length > 0 && shown.every((it) => rowSelection[it.sku]) ? true : shown.some((it) => rowSelection[it.sku]) ? 'indeterminate' : false}
+                          onCheckedChange={(v) => setRowSelection((r) => ({ ...r, ...Object.fromEntries(filtered.map((it) => [it.sku, !!v])) }))}
+                        />
+                      </TableHead>
+                    )}
+                    <TableHead className="w-12">Image</TableHead>
+                    <TableHead>Product name</TableHead>
+                    <TableHead>SKU</TableHead>
+                    <TableHead>ASIN number</TableHead>
+                    <TableHead className="text-right">Impact</TableHead>
+                    {statusFor && <TableHead>Status</TableHead>}
+                  </TableRow>
+                </TableHeader>
+                <TableBody empty={<TableEmpty colSpan={cols} kind="no-results" query={search} action={{ label: 'Clear search', onClick: () => { setSearch(''); setThreshold(''); } }} />}>
+                  {shown.map((it) => {
+                    const label = statusFor?.(it);
+                    return (
+                      <TableRow key={it.sku} data-state={selecting && rowSelection[it.sku] ? 'selected' : undefined}>
+                        {selecting && (
+                          <TableCell>
+                            <Checkbox aria-label={`Select ${it.name}`} checked={!!rowSelection[it.sku]} onCheckedChange={(v) => setRowSelection((r) => ({ ...r, [it.sku]: !!v }))} />
+                          </TableCell>
+                        )}
+                        <TableCell>
+                          <ImgComponent imageURL="" alt="Product" isProduct customStyles={{ width: 22, height: 22, objectFit: 'contain', borderRadius: 5 }} />
+                        </TableCell>
+                        <TableCell>
+                          <span className="block max-w-[340px] truncate text-foreground" title={it.name}>{it.name}</span>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">{deriveSku(it.name, it.sku)}</TableCell>
+                        <TableCell className="text-muted-foreground">{it.sku}</TableCell>
+                        <TableCell className="text-right font-medium text-foreground">{it.impact}</TableCell>
+                        {statusFor && (
+                          <TableCell className={label === 'Pending' ? 'text-warning' : label === 'Dismissed' ? 'text-faint' : 'text-success'}>{label}</TableCell>
+                        )}
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+            <TablePagination page={page} pageSize={pageSize} totalItems={filtered.length} onPageChange={setPage} onPageSizeChange={setPageSize} />
+          </div>
         </div>
         {selecting && (
           <div style={{ padding: '12px 22px', borderTop: '1px solid hsl(var(--border))', background: 'hsl(var(--muted) / 0.5)', display: 'flex', alignItems: 'center', gap: 10, flex: 'none' }}>

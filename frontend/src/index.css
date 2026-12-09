@@ -350,6 +350,7 @@
     --hover: 232 18% 17%;                /* faint periwinkle on the grey dark theme */
     --selected: 232 28% 22%;
     --sidebar-accent: 232 18% 17%;
+    --muted: 240 12% 17%;                /* header / totals / What's left fill: a clear step above the card (12%), like light mode */
     --control: 240 12% 12%;
     --control-border: 240 12% 22%;
     --border: 240 12% 18%;
@@ -1151,46 +1152,46 @@ html[data-view="mobile"] [data-island] {
 
 /* Crosshair hover: the hovered cell's column lights up along with its row; the sorted column is tinted.
    Drawn as a background-image so cells with an opaque background (sticky columns) stay opaque. */
-.pulse-table:has(tbody td:nth-child(1):hover) :is(tbody td:nth-child(1), thead tr:first-child > th:nth-child(1)),
-.pulse-table:has(tbody td:nth-child(2):hover) :is(tbody td:nth-child(2), thead tr:first-child > th:nth-child(2)),
-.pulse-table:has(tbody td:nth-child(3):hover) :is(tbody td:nth-child(3), thead tr:first-child > th:nth-child(3)),
-.pulse-table:has(tbody td:nth-child(4):hover) :is(tbody td:nth-child(4), thead tr:first-child > th:nth-child(4)),
-.pulse-table:has(tbody td:nth-child(5):hover) :is(tbody td:nth-child(5), thead tr:first-child > th:nth-child(5)),
-.pulse-table:has(tbody td:nth-child(6):hover) :is(tbody td:nth-child(6), thead tr:first-child > th:nth-child(6)),
-.pulse-table:has(tbody td:nth-child(7):hover) :is(tbody td:nth-child(7), thead tr:first-child > th:nth-child(7)),
-.pulse-table:has(tbody td:nth-child(8):hover) :is(tbody td:nth-child(8), thead tr:first-child > th:nth-child(8)),
-.pulse-table:has(tbody td:nth-child(9):hover) :is(tbody td:nth-child(9), thead tr:first-child > th:nth-child(9)),
-.pulse-table:has(tbody td:nth-child(10):hover) :is(tbody td:nth-child(10), thead tr:first-child > th:nth-child(10)),
-.pulse-table:has(tbody td:nth-child(11):hover) :is(tbody td:nth-child(11), thead tr:first-child > th:nth-child(11)),
-.pulse-table:has(tbody td:nth-child(12):hover) :is(tbody td:nth-child(12), thead tr:first-child > th:nth-child(12)),
-.pulse-table:has(tbody td:nth-child(13):hover) :is(tbody td:nth-child(13), thead tr:first-child > th:nth-child(13)),
-.pulse-table:has(tbody td:nth-child(14):hover) :is(tbody td:nth-child(14), thead tr:first-child > th:nth-child(14)),
-.pulse-table:has(tbody td:nth-child(15):hover) :is(tbody td:nth-child(15), thead tr:first-child > th:nth-child(15)),
-.pulse-table:has(tbody td:nth-child(16):hover) :is(tbody td:nth-child(16), thead tr:first-child > th:nth-child(16)),
-.pulse-table:has(tbody td:nth-child(17):hover) :is(tbody td:nth-child(17), thead tr:first-child > th:nth-child(17)),
-.pulse-table:has(tbody td:nth-child(18):hover) :is(tbody td:nth-child(18), thead tr:first-child > th:nth-child(18)),
-.pulse-table:has(tbody td:nth-child(19):hover) :is(tbody td:nth-child(19), thead tr:first-child > th:nth-child(19)),
-.pulse-table:has(tbody td:nth-child(20):hover) :is(tbody td:nth-child(20), thead tr:first-child > th:nth-child(20)),
-.pulse-table:has(tbody td:nth-child(21):hover) :is(tbody td:nth-child(21), thead tr:first-child > th:nth-child(21)),
-.pulse-table:has(tbody td:nth-child(22):hover) :is(tbody td:nth-child(22), thead tr:first-child > th:nth-child(22)),
-.pulse-table:has(tbody td:nth-child(23):hover) :is(tbody td:nth-child(23), thead tr:first-child > th:nth-child(23)),
-.pulse-table:has(tbody td:nth-child(24):hover) :is(tbody td:nth-child(24), thead tr:first-child > th:nth-child(24)),
-.pulse-table:has(tbody td:nth-child(25):hover) :is(tbody td:nth-child(25), thead tr:first-child > th:nth-child(25)),
-.pulse-table:has(tbody td:nth-child(26):hover) :is(tbody td:nth-child(26), thead tr:first-child > th:nth-child(26)),
-.pulse-table:has(tbody td:nth-child(27):hover) :is(tbody td:nth-child(27), thead tr:first-child > th:nth-child(27)),
-.pulse-table:has(tbody td:nth-child(28):hover) :is(tbody td:nth-child(28), thead tr:first-child > th:nth-child(28)),
-.pulse-table:has(tbody td:nth-child(29):hover) :is(tbody td:nth-child(29), thead tr:first-child > th:nth-child(29)),
-.pulse-table:has(tbody td:nth-child(30):hover) :is(tbody td:nth-child(30), thead tr:first-child > th:nth-child(30)),
-.pulse-table:has(tbody td:nth-child(31):hover) :is(tbody td:nth-child(31), thead tr:first-child > th:nth-child(31)),
-.pulse-table:has(tbody td:nth-child(32):hover) :is(tbody td:nth-child(32), thead tr:first-child > th:nth-child(32)),
-.pulse-table:has(tbody td:nth-child(33):hover) :is(tbody td:nth-child(33), thead tr:first-child > th:nth-child(33)),
-.pulse-table:has(tbody td:nth-child(34):hover) :is(tbody td:nth-child(34), thead tr:first-child > th:nth-child(34)),
-.pulse-table:has(tbody td:nth-child(35):hover) :is(tbody td:nth-child(35), thead tr:first-child > th:nth-child(35)),
-.pulse-table:has(tbody td:nth-child(36):hover) :is(tbody td:nth-child(36), thead tr:first-child > th:nth-child(36)),
-.pulse-table:has(tbody td:nth-child(37):hover) :is(tbody td:nth-child(37), thead tr:first-child > th:nth-child(37)),
-.pulse-table:has(tbody td:nth-child(38):hover) :is(tbody td:nth-child(38), thead tr:first-child > th:nth-child(38)),
-.pulse-table:has(tbody td:nth-child(39):hover) :is(tbody td:nth-child(39), thead tr:first-child > th:nth-child(39)),
-.pulse-table:has(tbody td:nth-child(40):hover) :is(tbody td:nth-child(40), thead tr:first-child > th:nth-child(40)) { background-image: linear-gradient(hsl(var(--primary) / 0.045), hsl(var(--primary) / 0.045)); }
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(1):hover) :is(tbody td:nth-child(1), thead tr:first-child > th:nth-child(1)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(2):hover) :is(tbody td:nth-child(2), thead tr:first-child > th:nth-child(2)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(3):hover) :is(tbody td:nth-child(3), thead tr:first-child > th:nth-child(3)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(4):hover) :is(tbody td:nth-child(4), thead tr:first-child > th:nth-child(4)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(5):hover) :is(tbody td:nth-child(5), thead tr:first-child > th:nth-child(5)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(6):hover) :is(tbody td:nth-child(6), thead tr:first-child > th:nth-child(6)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(7):hover) :is(tbody td:nth-child(7), thead tr:first-child > th:nth-child(7)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(8):hover) :is(tbody td:nth-child(8), thead tr:first-child > th:nth-child(8)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(9):hover) :is(tbody td:nth-child(9), thead tr:first-child > th:nth-child(9)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(10):hover) :is(tbody td:nth-child(10), thead tr:first-child > th:nth-child(10)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(11):hover) :is(tbody td:nth-child(11), thead tr:first-child > th:nth-child(11)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(12):hover) :is(tbody td:nth-child(12), thead tr:first-child > th:nth-child(12)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(13):hover) :is(tbody td:nth-child(13), thead tr:first-child > th:nth-child(13)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(14):hover) :is(tbody td:nth-child(14), thead tr:first-child > th:nth-child(14)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(15):hover) :is(tbody td:nth-child(15), thead tr:first-child > th:nth-child(15)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(16):hover) :is(tbody td:nth-child(16), thead tr:first-child > th:nth-child(16)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(17):hover) :is(tbody td:nth-child(17), thead tr:first-child > th:nth-child(17)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(18):hover) :is(tbody td:nth-child(18), thead tr:first-child > th:nth-child(18)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(19):hover) :is(tbody td:nth-child(19), thead tr:first-child > th:nth-child(19)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(20):hover) :is(tbody td:nth-child(20), thead tr:first-child > th:nth-child(20)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(21):hover) :is(tbody td:nth-child(21), thead tr:first-child > th:nth-child(21)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(22):hover) :is(tbody td:nth-child(22), thead tr:first-child > th:nth-child(22)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(23):hover) :is(tbody td:nth-child(23), thead tr:first-child > th:nth-child(23)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(24):hover) :is(tbody td:nth-child(24), thead tr:first-child > th:nth-child(24)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(25):hover) :is(tbody td:nth-child(25), thead tr:first-child > th:nth-child(25)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(26):hover) :is(tbody td:nth-child(26), thead tr:first-child > th:nth-child(26)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(27):hover) :is(tbody td:nth-child(27), thead tr:first-child > th:nth-child(27)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(28):hover) :is(tbody td:nth-child(28), thead tr:first-child > th:nth-child(28)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(29):hover) :is(tbody td:nth-child(29), thead tr:first-child > th:nth-child(29)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(30):hover) :is(tbody td:nth-child(30), thead tr:first-child > th:nth-child(30)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(31):hover) :is(tbody td:nth-child(31), thead tr:first-child > th:nth-child(31)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(32):hover) :is(tbody td:nth-child(32), thead tr:first-child > th:nth-child(32)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(33):hover) :is(tbody td:nth-child(33), thead tr:first-child > th:nth-child(33)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(34):hover) :is(tbody td:nth-child(34), thead tr:first-child > th:nth-child(34)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(35):hover) :is(tbody td:nth-child(35), thead tr:first-child > th:nth-child(35)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(36):hover) :is(tbody td:nth-child(36), thead tr:first-child > th:nth-child(36)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(37):hover) :is(tbody td:nth-child(37), thead tr:first-child > th:nth-child(37)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(38):hover) :is(tbody td:nth-child(38), thead tr:first-child > th:nth-child(38)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(39):hover) :is(tbody td:nth-child(39), thead tr:first-child > th:nth-child(39)),
+.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(40):hover) :is(tbody td:nth-child(40), thead tr:first-child > th:nth-child(40)) { background-image: linear-gradient(hsl(var(--primary) / 0.045), hsl(var(--primary) / 0.045)); }
 .pulse-table:has(thead tr:first-child > th:nth-child(1)[aria-sort]) :is(tbody td:nth-child(1), thead tr:first-child > th:nth-child(1)),
 .pulse-table:has(thead tr:first-child > th:nth-child(2)[aria-sort]) :is(tbody td:nth-child(2), thead tr:first-child > th:nth-child(2)),
 .pulse-table:has(thead tr:first-child > th:nth-child(3)[aria-sort]) :is(tbody td:nth-child(3), thead tr:first-child > th:nth-child(3)),
@@ -1337,7 +1338,7 @@ html.theme-switching *::after { transition: none !important; }
 [data-totals-dock].is-on { opacity: 1; transform: none; pointer-events: auto; }
 [data-totals-dock] > table { border-collapse: collapse; }
 /* the Campaign Creator footer's height: 72px, values centred */
-[data-totals-dock] td { height: 72px; padding-top: 0 !important; padding-bottom: 0 !important; vertical-align: middle !important; background: hsl(var(--muted)); font-weight: 600; box-shadow: none !important; }
+[data-totals-dock] td { background: hsl(var(--muted)); font-weight: 600; box-shadow: none !important; }
 @media (prefers-reduced-motion: reduce) { [data-totals-dock] { transition: opacity 120ms linear; transform: none; } }
 
 /* ==== Table columns (components/ui/table-columns.ts) ==== */
@@ -1601,6 +1602,12 @@ body:has([data-dragging]), body:has([data-dragging]) * { cursor: var(--cur-grabb
 /* Fixed-height tables: rows scroll inside the box, heads stick to its top, totals stick to its bottom with the sideways
    scrollbar directly under them (the "totals bar"). */
 .pulse-scroll[data-table-scroll] { max-height: min(560px, calc(100vh - 180px)); overscroll-behavior: contain; }
+/* One table height app-wide: the box is always this tall; TableBody fills spare room with blank rows. Popup tables
+   keep their natural height. */
+/* Primary tables: the box's height is set from script (ui/table.tsx sizeBox) to reach the screen's bottom; this is the
+   first-paint fallback. No max-height cap. */
+.pulse-scroll[data-table-scroll][data-variant="primary"]:not([data-floating-panel] *) { height: calc(100vh - 240px); max-height: none; flex-shrink: 0; }
+.pulse-table > tbody > tr[data-filler]:last-child { border-bottom: 0; }
 .pulse-scroll[data-table-scroll] > table > thead > tr:first-child > th { position: sticky; top: 0; z-index: 12; background-color: hsl(var(--card)); }
 /* Pinned columns (inline sticky left) sit above the scrolling header / totals cells (12), below the first column (14). */
 .pulse-scroll[data-table-scroll] > table > thead > tr:first-child > th[style*="sticky"],
@@ -1612,9 +1619,10 @@ body:has([data-dragging]), body:has([data-dragging]) * { cursor: var(--cur-grabb
 /* The page you're on, in the left nav, has no hover action: no hover tint (AppSidebar) and no pointer cursor. */
 :is([data-sidebar] a, a[data-sidebar])[aria-current="page"] { cursor: var(--cur-default) !important; }
 
-/* A table that fills the rest of the page (Targeting Actions): its frame is flex-1, so the scroll box takes the
-   frame's height instead of the usual 560px cap. */
-[data-table-fill] > [data-table-scroll] { max-height: none; flex: 1 1 0; min-height: 0; }
+/* Tables that used to stretch to the rest of the page (Targeting Actions, AMC, Catalog, Keyword Tracker) now keep the
+   one app-wide table height like every other table: the frame hugs the box instead of growing. */
+[data-table-fill], [data-table-frame]:has(> [data-table-fill]) { flex: none !important; min-height: 0 !important; }
+[data-table-fill] > [data-table-scroll] { flex: none; }
 
 /* Page bar: the options (date range, ad type, frequency, page filters) as one segmented control. The group carries the
    outline; segments are flush, split by hairlines; the first (the date) is tinted. */
@@ -1732,3 +1740,36 @@ table thead tr > th {
    alike page to page. (A td height is a minimum: a taller cell still grows its row.) */
 .pulse-table > tbody > tr:not([data-empty-row]) > td { height: 48px; }
 .pulse-table > tfoot > tr[data-totals] > td { height: 48px; }
+
+/* One fill for a table's head and its totals: the "What's left" colour (bg-muted), light and dark. */
+.pulse-table > thead > tr > th,
+.pulse-scroll[data-table-scroll] > table > thead > tr:first-child > th { background-color: hsl(var(--muted)) !important; }
+.pulse-table > thead > tr { background-color: hsl(var(--muted)); }
+
+/* ==== Table variants (components/ui/table.tsx): one design, four jobs ==== */
+/* Compact: the primary look with the space cut. */
+.pulse-table[data-variant="compact"] > thead > tr > th { height: 28px; padding-top: 2px; padding-bottom: 2px; font-size: 11px; }
+.pulse-table[data-variant="compact"] > tbody > tr:not([data-empty-row]) > td { height: 36px; padding-top: 4px; padding-bottom: 4px; }
+.pulse-table[data-variant="compact"] > tfoot > tr[data-totals] > td { height: 36px; padding-top: 6px !important; padding-bottom: 6px !important; }
+/* Secondary: a supporting table. Head fill and row hover, plain heads, no column highlight. */
+.pulse-table[data-variant="secondary"] > thead > tr > th { height: 32px; padding-top: 4px; padding-bottom: 4px; box-shadow: none !important; }
+.pulse-table[data-variant="secondary"] > tbody > tr:not([data-empty-row]) > td { height: 40px; padding-top: 6px; padding-bottom: 6px; }
+.pulse-table[data-variant="secondary"] > tfoot > tr[data-totals] > td { height: 40px; }
+/* Plain: a bare list. No fills, no hover, no colours; hairlines only. */
+.pulse-table[data-variant="plain"] > thead > tr > th,
+.pulse-scroll[data-table-scroll] > table[data-variant="plain"] > thead > tr:first-child > th { background-color: hsl(var(--card)) !important; height: 30px; padding-top: 4px; padding-bottom: 4px; box-shadow: inset 0 -1px 0 hsl(var(--border)) !important; font-weight: 500; }
+.pulse-table[data-variant="plain"] > thead { background: transparent; }
+.pulse-table[data-variant="plain"] > thead > tr { background-color: transparent; }
+.pulse-table[data-variant="plain"] > tbody > tr:not([data-empty-row]) > td { height: 36px; padding-top: 4px; padding-bottom: 4px; background-image: none !important; }
+.pulse-table[data-variant="plain"] > tbody > tr:hover { background-color: transparent !important; }
+.pulse-table[data-variant="plain"] > tbody > tr > td { box-shadow: none !important; }
+
+/* Developer › Surface shadows off: the page's own surfaces go flat (tables, charts, KPI and section cards, light and
+   dark). Menus, popovers, dialogs, toasts and the action island are portaled outside <main> and keep their shadows. */
+html[data-surface-shadows="off"] { --k-shadow-card: none; }
+html[data-surface-shadows="off"] main :is(.bg-card, .bg-surface, [data-table-frame], [data-chart-card], [data-kpi-chart], [data-app-taskbar]):not(button, input, [data-edit-mode]) { box-shadow: none !important; }
+
+/* The shell's main scrollbar while the page is scrolling: its active (pressed) look. idleScrollbars.ts sets
+   data-scrolling on <html> during a scroll of <main>. */
+html[data-scrolling] main { scrollbar-color: hsl(var(--muted-foreground) / 0.7) transparent; }
+html[data-scrolling] main::-webkit-scrollbar-thumb { background: hsl(var(--muted-foreground) / 0.7); }

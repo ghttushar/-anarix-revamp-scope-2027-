@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { exportVisibleTable } from "@/lib/exportCsv";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -7,7 +8,6 @@ import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { AddKeywordTargetModal } from "@/components/advertising/AddKeywordTargetModal";
-import { AddProductsDialog } from "@/components/advertising/AddProductsDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -76,6 +76,7 @@ const NumCell = ({ formatted, id, metric, show, className }: { formatted: string
 );
 
 export default function TargetingActions() {
+  const navigate = useNavigate();
   const [actionType, setActionType] = useState("auto-manual");
   const [priority, setPriority] = useState("high");
   const { isWalmart } = useMarketplace();
@@ -88,7 +89,6 @@ export default function TargetingActions() {
   const [bidAction, setBidAction] = useState("increase_pct");
   const [bidValue, setBidValue] = useState("");
   const [addKeywordsOpen, setAddKeywordsOpen] = useState(false);
-  const [addProductsOpen, setAddProductsOpen] = useState(false);
   const productTab = activeTab === "product-action";
   // The main button per tab: product actions add products, negation tabs negate, History and Archive have none.
   const negateNoun = activeTab === "keyword-negation" ? "keyword" : activeTab === "product-negation" ? "product" : null;
@@ -322,7 +322,7 @@ export default function TargetingActions() {
             write: true,
             disabled: !hasSelection,
             hint: hasSelection ? undefined : negateNoun ? `Select a search term to negate it as a ${negateNoun}` : productTab ? "Select a search term to add products for it" : "Select a search term to add it as a keyword",
-            onClick: () => (negateNoun ? handleNegate() : productTab ? setAddProductsOpen(true) : setAddKeywordsOpen(true)),
+            onClick: () => (negateNoun ? handleNegate() : productTab ? navigate("/advertising/targeting/add-products") : setAddKeywordsOpen(true)),
           } : undefined}
         />
 
@@ -449,7 +449,6 @@ export default function TargetingActions() {
         </div>
       </div>
 
-      <AddProductsDialog open={addProductsOpen} onOpenChange={setAddProductsOpen} />
       <AddKeywordTargetModal isOpen={addKeywordsOpen} onClose={() => setAddKeywordsOpen(false)} onAdd={handleAddKeywords} />
     </AppLayout>
   );

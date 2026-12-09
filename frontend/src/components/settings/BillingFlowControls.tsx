@@ -6,6 +6,7 @@ import { setPageMock, usePageMock } from "@/lib/mockStates";
 import { Button } from "@/components/ui/button";
 import { resetSessionStorage } from "@/contexts/SessionContext";
 import { ONBOARDING_DRAFT_KEY } from "@/components/onboarding/OnboardingFlow";
+import { setSurfaceShadows, useSurfaceShadows } from "@/lib/surfaceShadows";
 
 /** One mock state: a label, what it shows, and an on/off switch. */
 export function MockStateRow({ title, hint, checked, onChange }: { title: string; hint: ReactNode; checked: boolean; onChange: (on: boolean) => void }) {
@@ -100,4 +101,25 @@ function restartOnboarding() {
     .filter((k) => k.startsWith(ONBOARDING_DRAFT_KEY + ":"))
     .forEach((k) => localStorage.removeItem(k));
   window.location.assign("/signup");
+}
+
+/** Developer tab: how the page's own surfaces look (not a mock state, so it lives apart from them). */
+export function DisplayControls() {
+  const shadows = useSurfaceShadows();
+  return (
+    <section className="space-y-3 rounded-xl border border-border bg-card p-4">
+      <div>
+        <h3 className="text-sm font-medium text-foreground">Display</h3>
+        <p className="text-xs text-muted-foreground">Applies in light and dark mode, on this browser.</p>
+      </div>
+      <div className="divide-y divide-border rounded-lg border border-border">
+        <MockStateRow
+          title="Surface shadows"
+          hint="Shadows under tables, charts, KPI and section cards on the page. Menus, popups, dialogs and toasts always keep theirs."
+          checked={shadows}
+          onChange={setSurfaceShadows}
+        />
+      </div>
+    </section>
+  );
 }

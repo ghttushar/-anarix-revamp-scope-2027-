@@ -261,7 +261,7 @@ export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {
                   action={hasFilters ? <Button size="xs" variant="outline" onClick={clearFilters}>Clear filters</Button> : undefined}
                 />
               ) : (
-                <Table>
+                <Table variant="secondary">
                   <TableHeader className="sticky top-0 z-10">
                     <TableRow>
                       <SortableTableHead field="name" {...sp} isFixed className="min-w-[240px]">Entity</SortableTableHead>

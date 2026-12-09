@@ -8,7 +8,7 @@ import { Globe, Keyboard } from "lucide-react";
 import { ShortcutEditor } from "@/features/shortcuts/ShortcutEditor";
 import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { DeveloperMockControls } from "@/components/settings/DeveloperMockControls";
-import { BillingFlowControls } from "@/components/settings/BillingFlowControls";
+import { BillingFlowControls, DisplayControls } from "@/components/settings/BillingFlowControls";
 import { AutomationSettings } from "@/components/settings/AutomationSettings";
 import { usePersistentState } from "@/hooks/usePersistentState";
 
@@ -46,6 +46,7 @@ export default function Preferences() {
 
         {tab === "developer" && (
           <div className="space-y-4">
+            <DisplayControls />
             <BillingFlowControls />
             <DeveloperMockControls />
           </div>

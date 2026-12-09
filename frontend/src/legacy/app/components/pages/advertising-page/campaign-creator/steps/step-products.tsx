@@ -6,158 +6,46 @@ import GroupLayer, { type GroupLayerHandle } from './group-layer';
 import { createGroup, groupIndex, groupNameIdeas, moveProducts, suggestGroupName } from '../product-groups';
 import { type CcDraft, type CcProduct, type ProductGroup } from '../campaign-creator.types';
 import {
-  BAD, BORDER, BRAND, BRAND_LINE, BRAND_TINT, Checkbox, ChevronRightIcon, FONT, GOOD, HAIR, RowCheck,
-  StepHeading, SURFACE_MUTED, TextButton, TEXT_FAINT, TEXT_MUTED, TEXT_PRIMARY,
+  BAD, BORDER, ChevronRightIcon, FONT, GOOD,
+  StepHeading, TEXT_MUTED, TEXT_PRIMARY,
 } from '../campaign-creator-ui';
-import { SearchField } from '@/components/bars';
-import { Panel } from '../ccd-design';
+import { DataTableToolbar } from '@/components/advertising/DataTableToolbar';
+import { BarIconButton } from '@/components/bars/BarIconButton';
+import { HoldButton } from '@/components/motion/HoldButton';
+import { Layers, Sparkles, Trash2 } from 'lucide-react';
+import { matchesFilters as passesRules, type FilterGetters, type FilterRule } from '@/lib/tableFilters';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableEmpty } from '@/components/kit/EmptyState';
 import DateRangeSelect, { DEFAULT_RANGE, daysIn, type DateRange } from './date-range';
-
-type StatusFilter = 'all' | 'eligible' | 'ineligible';
-type InventoryFilter = 'all' | 'in-stock' | 'low-stock' | 'out-of-stock';
-type CampaignFilter = 'all' | 'has-campaign' | 'no-campaign';
 
 const LOW_STOCK_BELOW = 200;
 
-const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
-  { value: 'all', label: 'All' }, { value: 'eligible', label: 'Eligible' }, { value: 'ineligible', label: 'Ineligible' },
-];
-const INVENTORY_OPTIONS: { value: InventoryFilter; label: string }[] = [
-  { value: 'all', label: 'All' }, { value: 'in-stock', label: 'In stock' },
-  { value: 'low-stock', label: `Low stock (<${LOW_STOCK_BELOW})` }, { value: 'out-of-stock', label: 'Out of stock' },
-];
-const CAMPAIGN_OPTIONS: { value: CampaignFilter; label: string }[] = [
-  { value: 'all', label: 'All' }, { value: 'has-campaign', label: 'Has campaign' }, { value: 'no-campaign', label: 'No campaign' },
-];
+// ── Filters: the table toolbar's Filter editor (field · operator · value), one set per table ──────────────
 
-// ── Filters (one set per panel) ───────────────────────────────────────────────────────────────
-
-interface Filters { status: StatusFilter; inventory: InventoryFilter; campaign: CampaignFilter }
-const NO_FILTERS: Filters = { status: 'all', inventory: 'all', campaign: 'all' };
-
-function matchesFilters(p: Pick<CcProduct, 'eligible' | 'inventory' | 'hasExistingCampaign'>, f: Filters): boolean {
-  if (f.status === 'eligible' && !p.eligible) return false;
-  if (f.status === 'ineligible' && p.eligible) return false;
-  if (f.inventory === 'in-stock' && p.inventory < LOW_STOCK_BELOW) return false;
-  if (f.inventory === 'low-stock' && !(p.inventory > 0 && p.inventory < LOW_STOCK_BELOW)) return false;
-  if (f.inventory === 'out-of-stock' && p.inventory !== 0) return false;
-  if (f.campaign === 'has-campaign' && !p.hasExistingCampaign) return false;
-  if (f.campaign === 'no-campaign' && p.hasExistingCampaign) return false;
-  return true;
-}
-
-function activeChips(f: Filters): { key: keyof Filters; label: string }[] {
-  const chips: { key: keyof Filters; label: string }[] = [];
-  if (f.status !== 'all') chips.push({ key: 'status', label: `Status: ${STATUS_OPTIONS.find((o) => o.value === f.status)?.label}` });
-  if (f.inventory !== 'all') chips.push({ key: 'inventory', label: `Inventory: ${INVENTORY_OPTIONS.find((o) => o.value === f.inventory)?.label}` });
-  if (f.campaign !== 'all') chips.push({ key: 'campaign', label: `Campaign: ${CAMPAIGN_OPTIONS.find((o) => o.value === f.campaign)?.label}` });
-  return chips;
-}
-
-function FilterGroup<T extends string>({ label, value, options, onChange }: {
-  label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void;
-}) {
-  return (
-    <div role="radiogroup" aria-label={label}>
-      <div style={{ font: `500 12px/1 ${FONT}`, color: TEXT_MUTED, marginBottom: 8 }}>{label}</div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-        {options.map((o) => {
-          const on = value === o.value;
-          return (
-            <button
-              key={o.value} type="button" role="radio" aria-checked={on} className="ccd-btn ccd-pick" onClick={() => onChange(o.value)}
-              style={{ padding: '6px 11px', borderRadius: 999, cursor: 'pointer', border: `1.5px solid ${on ? BRAND : BORDER}`, background: on ? BRAND_TINT : 'hsl(var(--card))', color: on ? BRAND : TEXT_PRIMARY, font: `500 12.5px/1.2 ${FONT}` }}
-            >{o.label}</button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-// ── Small icons and buttons ───────────────────────────────────────────────────────────────────
+const stockOf = (inventory: number) => (inventory === 0 ? 'Out of stock' : inventory < LOW_STOCK_BELOW ? 'Low stock' : 'In stock');
+const PRODUCT_FILTERS: FilterGetters<CcProduct> = {
+  Status: (p) => (p.eligible ? 'Eligible' : 'Ineligible'),
+  Stock: (p) => stockOf(p.inventory),
+  Inventory: (p) => p.inventory,
+  'Existing campaign': (p) => (p.hasExistingCampaign ? 'Yes' : 'No'),
+  Sales: (p) => p.sales,
+  'Ad spend': (p) => p.adSpend,
+  'Ad sales': (p) => p.adSales,
+  ACOS: (p) => p.acos,
+};
+const FILTER_FIELDS = Object.keys(PRODUCT_FILTERS);
+const SEARCH_HINT = 'Search by title, ASIN or SKU';
 
 const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
-const FunnelIcon = () => <svg width={13} height={13} viewBox="0 0 16 16" aria-hidden {...stroke}><path d="M2 3h12l-4.6 5.4V13l-2.8-1.4V8.4z" /></svg>;
-const TrashIcon = () => <svg width={13} height={13} viewBox="0 0 16 16" aria-hidden {...stroke}><path d="M2.5 4.2h11M6 4.2V2.6h4v1.6M4 4.2l.6 9h6.8l.6-9M6.6 7v4M9.4 7v4" /></svg>;
 const BoxIcon = () => <svg width={20} height={20} viewBox="0 0 16 16" aria-hidden {...stroke}><path d="M8 1.6l5.6 2.8v6.2L8 13.4 2.4 10.6V4.4zM2.6 4.5L8 7.3l5.4-2.8M8 7.3v6" /></svg>;
 
-function ToolButton({ children, onClick, disabled, primary, active, expanded, haspopup }: {
-  children: React.ReactNode; onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void; disabled?: boolean; primary?: boolean; active?: boolean; expanded?: boolean; haspopup?: boolean;
-}) {
-  const on = primary && !disabled;
+/** A table's title over its card: "All Products 16". */
+function TableTitle({ title, count }: { title: string; count: number }) {
   return (
-    <button
-      type="button" className={on ? 'ccd-btn ccd-tool-primary' : 'ccd-btn ccd-ghost'} onClick={onClick} disabled={disabled} aria-expanded={expanded} aria-haspopup={haspopup ? 'dialog' : undefined}
-      style={{
-        display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 12px', borderRadius: 8, whiteSpace: 'nowrap',
-        cursor: disabled ? 'not-allowed' : 'pointer', font: `500 12.5px/1.2 ${FONT}`,
-        border: `1px solid ${on ? BRAND : active ? BRAND_LINE : BORDER}`, background: on ? BRAND : active ? BRAND_TINT : 'hsl(var(--card))',
-        color: on ? 'hsl(var(--card))' : disabled ? TEXT_FAINT : active ? BRAND : TEXT_PRIMARY, opacity: disabled ? 0.65 : 1,
-      }}
-    >{children}</button>
-  );
-}
-
-function FilterButton({ filters, onChange }: { filters: Filters; onChange: (f: Filters) => void }) {
-  const [open, setOpen] = useState(false);
-  const count = activeChips(filters).length;
-  return (
-    <div style={{ position: 'relative' }}>
-      <ToolButton onClick={() => setOpen((v) => !v)} active={count > 0} expanded={open} haspopup>
-        <FunnelIcon /> Filter
-        {count > 0 && <span className="ccd-num" style={{ minWidth: 16, padding: '1px 5px', borderRadius: 999, background: BRAND, color: '#ffffff', font: `600 10.5px/1.3 ${FONT}`, textAlign: 'center' }}>{count}</span>}
-      </ToolButton>
-      {open && (
-        <>
-          <div style={{ position: 'fixed', inset: 0, zIndex: 20 }} onMouseDown={() => setOpen(false)} />
-          <div
-            role="dialog" aria-label="Filter products" className="ccd-enter"
-            style={{ position: 'absolute', top: 'calc(100% + 8px)', right: 0, zIndex: 21, width: 330, padding: 16, display: 'flex', flexDirection: 'column', gap: 18, background: 'hsl(var(--card))', border: `1px solid ${BORDER}`, borderRadius: 12, boxShadow: '0 14px 32px rgba(20, 22, 33, .14)' }}
-          >
-            <FilterGroup label="Status" value={filters.status} options={STATUS_OPTIONS} onChange={(status) => onChange({ ...filters, status })} />
-            <FilterGroup label="Inventory" value={filters.inventory} options={INVENTORY_OPTIONS} onChange={(inventory) => onChange({ ...filters, inventory })} />
-            <FilterGroup label="Existing campaign" value={filters.campaign} options={CAMPAIGN_OPTIONS} onChange={(campaign) => onChange({ ...filters, campaign })} />
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 12, borderTop: `1px solid ${HAIR}` }}>
-              <TextButton onClick={() => onChange(NO_FILTERS)} tone={count ? BRAND : TEXT_FAINT}>Clear filters</TextButton>
-              <TextButton onClick={() => setOpen(false)}>Done</TextButton>
-            </div>
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
-
-/** The search for a panel. Compact, it sits in the toolbar beside Filter at the height of the tool buttons. */
-function SearchBox({ value, onChange, label, compact }: { value: string; onChange: (v: string) => void; label: string; compact?: boolean }) {
-  return (
-    <div style={compact ? { display: 'flex', flex: '0 1 220px', minWidth: 140 } : { display: 'flex', marginBottom: 18 }}>
-      <SearchField size="fill" value={value} onChange={onChange} placeholder="Search ASIN/Title" ariaLabel={label} />
-    </div>
-  );
-}
-
-/** The row under a panel's title: search and Filter on the left, the panel's main action on the right. */
-function Toolbar({ children, action }: { children: React.ReactNode; action: React.ReactNode }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-      {children}
-      <span style={{ flex: 1 }} />
-      {action}
-    </div>
-  );
-}
-
-function PanelHead({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12, flexWrap: 'wrap' }}>
-      <h2 style={{ margin: 0, font: `600 15px/1.3 ${FONT}`, color: TEXT_PRIMARY }}>
-        {title} <span className="ccd-num">({count.toLocaleString()})</span>
-      </h2>
-      {/* Controls sit at the right edge, also when they wrap under the title. */}
-      <div style={{ display: 'flex', flex: '1 1 auto', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>{children}</div>
-    </div>
+    <h2 className="mb-2 flex items-baseline gap-1.5 text-sm font-semibold text-foreground">
+      {title} <span className="text-xs font-medium tabular-nums text-muted-foreground">{count.toLocaleString()}</span>
+    </h2>
   );
 }
 
@@ -174,14 +62,16 @@ const RECOMMENDED_GROUPS: { name: string; match: RegExp }[] = [
 
 // ── Table pieces ──────────────────────────────────────────────────────────────────────────────
 
-const TH: React.CSSProperties = {
-  textAlign: 'left', padding: '12px 12px', font: `600 13px/1 ${FONT}`, color: TEXT_PRIMARY,
-  background: 'hsl(var(--card))', borderBottom: `1px solid ${BORDER}`, whiteSpace: 'nowrap',
-  // Each header cell sticks to the top on its own (a sticky row alone does not hold in every browser).
-  position: 'sticky', top: 0, zIndex: 1,
-};
-const TD: React.CSSProperties = { padding: '10px 12px', borderBottom: `1px solid ${HAIR}`, verticalAlign: 'middle' };
-const CHECK_COL: React.CSSProperties = { width: 46, padding: '10px 0 10px 14px' };
+/** A row's tick: the shared checkbox. Its click stays its own, so it doesn't also fire the row's click. */
+function SelectCheck({ checked, disabled, label, onToggle }: { checked: boolean; disabled?: boolean; label: string; onToggle: () => void }) {
+  return <Checkbox checked={checked} disabled={disabled} aria-label={label} onClick={(e) => e.stopPropagation()} onCheckedChange={() => onToggle()} />;
+}
+
+/** The two columns that stay in view while the rest scroll sideways (`sticky`: the shared table stacks their left offsets). */
+const STICKY_CELL = 'sticky z-10 bg-card group-hover:bg-hover';
+/** A variation row's sticky cells: opaque, with the row's muted wash layered over the card fill. */
+const CHILD_STICKY_CELL = 'sticky z-10 bg-card bg-[linear-gradient(hsl(var(--muted)/0.5),hsl(var(--muted)/0.5))] group-hover:bg-hover group-hover:bg-none';
+const NUM_CELL = 'ccd-num text-right text-muted-foreground';
 
 /** Name on the first line; "SKU | ASIN | status" beneath it. Ineligible products say why. */
 function ProductCell({ title, color, sku, asin, reason, eligible = true, indent, hideStatus }: {
@@ -201,19 +91,23 @@ function ProductCell({ title, color, sku, asin, reason, eligible = true, indent,
   );
 }
 
-const NUM: React.CSSProperties = { ...TD, textAlign: 'right', color: TEXT_MUTED, whiteSpace: 'nowrap', paddingLeft: 4, paddingRight: 14 };
-const NUM_TH: React.CSSProperties = { ...TH, textAlign: 'right', paddingLeft: 4, paddingRight: 14, fontWeight: 500, color: TEXT_MUTED };
-
 /** Ten columns: the two on the left stay in view while the rest scroll sideways. */
 const COLUMNS = [46, 300, 96, 96, 96, 96, 84, 104, 84, 76, 84];
 const TABLE_MIN = COLUMNS.reduce((a, b) => a + b, 0);
 /** The Added Products table has a Group column after Product. */
 const ADDED_COLUMNS = [COLUMNS[0], COLUMNS[1], 190, ...COLUMNS.slice(2)];
 const ADDED_MIN = ADDED_COLUMNS.reduce((a, b) => a + b, 0);
-const STICKY_CHECK: React.CSSProperties = { position: 'sticky', left: 0, zIndex: 2 };
-const STICKY_PRODUCT: React.CSSProperties = { position: 'sticky', left: COLUMNS[0], zIndex: 2, borderRight: `1px solid ${HAIR}` };
-const STICKY_HEAD_CHECK: React.CSSProperties = { position: 'sticky', top: 0, left: 0, zIndex: 3 };
-const STICKY_HEAD_PRODUCT: React.CSSProperties = { position: 'sticky', top: 0, left: COLUMNS[0], zIndex: 3, borderRight: `1px solid ${HAIR}` };
+/** A column's width, set on its head (the table lays out fixed, so the heads' widths hold). */
+const col = (w: number): React.CSSProperties => ({ width: w, minWidth: w });
+/**
+ * The frame (with the toolbar over it, one card) is a fit frame: the compact table's scroll box runs to the page's line
+ * like a primary table and blank rows fill it. No totals, no pagination.
+ * `!border-collapse` on the table: Campaign Creator's root CSS separates table borders, which would drop the row lines.
+ */
+const FRAME = 'overflow-hidden rounded-lg border border-border bg-card [&>[data-table-scroll]]:!max-h-none';
+const TABLE_CLASS = '!border-collapse table-fixed';
+/** The metric heads, in order, after Product (and Group); widths from COLUMNS. */
+const METRIC_HEADS = ['Inventory', 'Sales', 'Ad spend', 'Ad sales', 'ACOS', 'Impressions', 'Clicks', 'CTR', 'Orders'];
 
 function seedOf(text: string): number {
   let h = 0;
@@ -250,16 +144,16 @@ const AddedRow = memo(function AddedRow({ product: p, group, checked, factor, on
   onToggle: (id: string) => void; onOpenGroup: (anchor: DOMRect, product: CcProduct) => void;
 }) {
   return (
-    <tr className="ccd-row">
-      <td className="ccd-sticky" style={{ ...TD, ...CHECK_COL, ...STICKY_CHECK, background: 'hsl(var(--card))' }}>
-        <RowCheck checked={checked} label={`Select ${p.title}`} onToggle={() => onToggle(p.id)} />
-      </td>
-      <td className="ccd-sticky" style={{ ...TD, ...STICKY_PRODUCT, overflow: 'hidden', background: 'hsl(var(--card))' }}>
+    <TableRow className="group">
+      <TableCell className={STICKY_CELL}>
+        <SelectCheck checked={checked} label={`Select ${p.title}`} onToggle={() => onToggle(p.id)} />
+      </TableCell>
+      <TableCell className={`${STICKY_CELL} overflow-hidden`}>
         <ProductCell title={p.title} color={p.thumbnailColor} sku={p.sku} asin={p.asin} eligible={p.eligible} reason={p.ineligibleReason} indent={Boolean(p.parentTitle)} />
-      </td>
-      {!plain && <td style={TD}><GroupCell product={p} group={group} onOpen={onOpenGroup} /></td>}
+      </TableCell>
+      {!plain && <TableCell><GroupCell product={p} group={group} onOpen={onOpenGroup} /></TableCell>}
       <Metrics inventory={p.inventory} sales={p.sales} adSpend={p.adSpend} adSales={p.adSales} acos={p.acos} seed={p.asin} factor={factor} />
-    </tr>
+    </TableRow>
   );
 });
 
@@ -268,20 +162,18 @@ function Metrics({ inventory, sales, adSpend, adSales, acos, seed, all = true, f
   const d = derive(seed, adSpend, adSales, factor);
   return (
     <>
-      <td className="ccd-num" style={{ ...NUM, color: inventory === 0 ? BAD : inventory < LOW_STOCK_BELOW ? 'hsl(var(--warning))' : TEXT_MUTED }}>{inventory.toLocaleString()}</td>
-      {all && <td className="ccd-num" style={NUM}>{compactMoney(sales * factor)}</td>}
-      {all && <td className="ccd-num" style={NUM}>{compactMoney(adSpend * factor)}</td>}
-      {all && <td className="ccd-num" style={NUM}>{compactMoney(adSales * factor)}</td>}
-      <td className="ccd-num" style={{ ...NUM, color: acosColor }}>{acos > 0 ? `${acos.toFixed(1)}%` : '—'}</td>
-      <td className="ccd-num" style={NUM}>{compactCount(d.impressions)}</td>
-      <td className="ccd-num" style={NUM}>{compactCount(d.clicks)}</td>
-      <td className="ccd-num" style={NUM}>{d.ctr.toFixed(2)}%</td>
-      <td className="ccd-num" style={NUM}>{compactCount(d.orders)}</td>
+      <TableCell className={NUM_CELL} style={{ color: inventory === 0 ? BAD : inventory < LOW_STOCK_BELOW ? 'hsl(var(--warning))' : TEXT_MUTED }}>{inventory.toLocaleString()}</TableCell>
+      {all && <TableCell className={NUM_CELL}>{compactMoney(sales * factor)}</TableCell>}
+      {all && <TableCell className={NUM_CELL}>{compactMoney(adSpend * factor)}</TableCell>}
+      {all && <TableCell className={NUM_CELL}>{compactMoney(adSales * factor)}</TableCell>}
+      <TableCell className={NUM_CELL} style={{ color: acosColor }}>{acos > 0 ? `${acos.toFixed(1)}%` : '—'}</TableCell>
+      <TableCell className={NUM_CELL}>{compactCount(d.impressions)}</TableCell>
+      <TableCell className={NUM_CELL}>{compactCount(d.clicks)}</TableCell>
+      <TableCell className={NUM_CELL}>{d.ctr.toFixed(2)}%</TableCell>
+      <TableCell className={NUM_CELL}>{compactCount(d.orders)}</TableCell>
     </>
   );
 }
-
-const PANEL_TABLE: React.CSSProperties = { border: `1px solid ${BORDER}`, borderRadius: 10, overflow: 'auto', background: 'hsl(var(--card))' };
 
 // ── Step ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -290,14 +182,16 @@ const PANEL_TABLE: React.CSSProperties = { border: `1px solid ${BORDER}`, border
  * `plain` drops everything about groups (for adding product ads to an existing ad group from Campaign Manager):
  * the left action becomes "Add selections" and there is no Group column, Groups menu or recommended groups.
  */
-export default function StepProducts({ draft, products, selectedProducts, onChange, plain = false, tableHeight = 460 }: {
+export default function StepProducts({ draft, products, selectedProducts, onChange, plain = false, heading }: {
   draft: CcDraft; products: CcProduct[]; selectedProducts: CcProduct[]; onChange: (patch: Partial<CcDraft>) => void;
-  plain?: boolean; tableHeight?: number;
+  plain?: boolean;
+  /** Replaces the step heading (the Add products page has its own page heading): gets the date range control to place. */
+  heading?: (dateRange: React.ReactNode) => React.ReactNode;
 }) {
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [filters, setFilters] = useState<FilterRule[]>([]);
   const [addedSearch, setAddedSearch] = useState('');
-  const [addedFilters, setAddedFilters] = useState<Filters>(NO_FILTERS);
+  const [addedFilters, setAddedFilters] = useState<FilterRule[]>([]);
   // One range for both tables. The sample figures are per 30 days, so other ranges scale from that.
   const [range, setRange] = useState<DateRange>(DEFAULT_RANGE);
   // The picker and the manager live in their own layer, so opening them does not redraw the table.
@@ -345,7 +239,7 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return products.filter((p) => {
-      if (!matchesFilters(p, filters)) return false;
+      if (!passesRules(p, filters, PRODUCT_FILTERS)) return false;
       if (!q) return true;
       const own = `${p.title} ${p.asin} ${p.sku}`.toLowerCase().includes(q);
       return own || (p.children ?? []).some((k) => `${k.title} ${k.asin} ${k.sku}`.toLowerCase().includes(q));
@@ -354,7 +248,7 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
 
   const shownAdded = useMemo(() => {
     const q = addedSearch.trim().toLowerCase();
-    return selectedProducts.filter((p) => matchesFilters(p, addedFilters) && (!viewingGroup || groupByProduct.get(p.id)?.id === viewingGroup.id) && (!q || `${p.title} ${p.asin} ${p.sku}`.toLowerCase().includes(q)));
+    return selectedProducts.filter((p) => passesRules(p, addedFilters, PRODUCT_FILTERS) && (!viewingGroup || groupByProduct.get(p.id)?.id === viewingGroup.id) && (!q || `${p.title} ${p.asin} ${p.sku}`.toLowerCase().includes(q)));
   }, [selectedProducts, addedSearch, addedFilters, viewingGroup, groupByProduct]);
 
   // Everything in the left list a user can still add: eligible rows, plus the variations of expanded parents, not already added.
@@ -455,61 +349,73 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
 
   const allAddedStaged = shownAdded.length > 0 && shownAdded.every((p) => stagedRemove.has(p.id));
 
+  // The left toolbar's primary button: the group picker opens from it.
+  const leftRef = useRef<HTMLDivElement>(null);
+  const primaryRect = () => leftRef.current?.querySelector('[data-tb-primary]')?.getBoundingClientRect() ?? new DOMRect(0, 0, 0, 0);
+  const leftDirty = search.trim() !== '' || filters.length > 0;
+
   return (
     <div>
-      {plain
-        ? <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}><DateRangeSelect value={range} onChange={setRange} /></div>
-        : <StepHeading title="Choose products to promote" aside={<DateRangeSelect value={range} onChange={setRange} />} />}
+      {heading ? heading(<DateRangeSelect value={range} onChange={setRange} />) : <StepHeading title="Choose products to promote" aside={<DateRangeSelect value={range} onChange={setRange} />} />}
 
       <div className="ccd-product-stage">
       <div className="ccd-product-grid">
-        {/* All products */}
-        <Panel pad={14} className="ccd-product-panel">
-          {/* Same two rows as Added Products: title with its list button, then search, Filter and the main action. */}
-          <PanelHead title="All Products" count={listedCount}>
-            {!plain && <ToolButton disabled={suggestions.length === 0} onClick={(e) => layerRef.current?.openRecommendations(e.currentTarget.getBoundingClientRect())} haspopup>
-              Recommended groups <span className="ccd-gcount ccd-num">{suggestions.length.toLocaleString()}</span>
-            </ToolButton>}
-          </PanelHead>
-          <Toolbar
-            action={plain ? (
-              <ToolButton primary disabled={staged.size === 0} onClick={addStaged}>
-                Add selections{staged.size > 0 ? ` (${staged.size})` : ''}
-              </ToolButton>
-            ) : (
-              <ToolButton primary disabled={staged.size === 0} haspopup onClick={(e) => addStagedToGroup(e.currentTarget.getBoundingClientRect())}>
-                Add to a group{staged.size > 0 ? ` (${staged.size})` : ''}
-              </ToolButton>
+        {/* All products: title, then the shared table toolbar and the compact table as one card. */}
+        <div ref={leftRef} className="min-w-0">
+          <TableTitle title="All Products" count={listedCount} />
+          <DataTableToolbar
+            searchValue={search}
+            onSearchChange={setSearch}
+            searchPlaceholder={SEARCH_HINT}
+            filterFields={FILTER_FIELDS}
+            activeFilters={filters}
+            onFiltersChange={setFilters}
+            primaryAction={plain ? {
+              label: `Add selections${staged.size > 0 ? ` (${staged.size})` : ''}`,
+              onClick: addStaged,
+              disabled: staged.size === 0,
+              hint: 'Tick products to add them',
+              write: true,
+            } : {
+              label: `Add to a group${staged.size > 0 ? ` (${staged.size})` : ''}`,
+              onClick: () => addStagedToGroup(primaryRect()),
+              disabled: staged.size === 0,
+              hint: 'Tick products to add them',
+              write: true,
+            }}
+            tools={!plain && (
+              <BarIconButton
+                icon={Sparkles} label="Recommended groups" name="Suggested" badge={suggestions.length || undefined}
+                hint="Ready-made groups of your products" disabled={suggestions.length === 0}
+                onClick={(e) => layerRef.current?.openRecommendations(e.currentTarget.getBoundingClientRect())}
+              />
             )}
-          >
-            <SearchBox compact value={search} onChange={setSearch} label="Search all products" />
-            <FilterButton filters={filters} onChange={setFilters} />
-          </Toolbar>
-
-          <div className="ccd-scroll" style={{ ...PANEL_TABLE, height: tableHeight }}>
-            <table style={{ width: '100%', minWidth: TABLE_MIN, tableLayout: 'fixed', borderCollapse: 'separate', borderSpacing: 0, font: `400 13px/1.4 ${FONT}` }}>
-              <colgroup>{COLUMNS.map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
-              <thead>
-                <tr>
-                  <th style={{ ...TH, ...CHECK_COL, ...STICKY_HEAD_CHECK }}>
-                    <RowCheck
+          />
+          <div data-table-frame data-table-fit className={FRAME}>
+            <Table variant="compact" className={TABLE_CLASS} style={{ minWidth: TABLE_MIN }}>
+              <TableHeader>
+                <TableRow className="bg-card hover:bg-card">
+                  <TableHead className="sticky" style={col(COLUMNS[0])}>
+                    <SelectCheck
                       checked={allStaged} disabled={addableIds.length === 0} label="Select all products on this list"
                       onToggle={() => setStaged(allStaged ? new Set() : new Set(addableIds))}
                     />
-                  </th>
-                  <th style={{ ...TH, ...STICKY_HEAD_PRODUCT }}>Product</th>
-                  <th style={NUM_TH}>Inventory</th>
-                  <th style={NUM_TH}>Sales</th>
-                  <th style={NUM_TH}>Ad spend</th>
-                  <th style={NUM_TH}>Ad sales</th>
-                  <th style={NUM_TH}>ACOS</th>
-                  <th style={NUM_TH}>Impressions</th>
-                  <th style={NUM_TH}>Clicks</th>
-                  <th style={NUM_TH}>CTR</th>
-                  <th style={NUM_TH}>Orders</th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                  <TableHead className="sticky" style={col(COLUMNS[1])}>Product</TableHead>
+                  {METRIC_HEADS.map((h, i) => <TableHead key={h} className="text-right" style={col(COLUMNS[i + 2])}>{h}</TableHead>)}
+                </TableRow>
+              </TableHeader>
+              <TableBody
+                empty={noEligibleAtAll ? (
+                  <TableEmpty colSpan={11} title="No eligible products found" tip="There are currently no products available for Sponsored Products campaign creation." />
+                ) : (
+                  <TableEmpty
+                    colSpan={11} kind={search.trim() ? 'no-results' : 'filtered'}
+                    title={search.trim() ? `No products match “${search.trim()}” with these filters.` : 'No products match these filters.'}
+                    action={leftDirty ? { label: 'Clear search and filters', onClick: () => { setSearch(''); setFilters([]); } } : undefined}
+                  />
+                )}
+              >
                 {!noEligibleAtAll && filtered.map((p) => {
                   const kids = p.children ?? [];
                   const isOpen = kids.length > 0 && expanded.has(p.id);
@@ -517,11 +423,11 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
                   const canAdd = p.eligible && !isAdded;
                   return (
                     <Fragment key={p.id}>
-                      <tr className="ccd-row" onClick={() => canAdd && toggleParent(p)} style={{ cursor: canAdd ? 'pointer' : 'default', opacity: p.eligible && !isAdded ? 1 : 0.6 }}>
-                        <td className="ccd-sticky" style={{ ...TD, ...CHECK_COL, ...STICKY_CHECK, background: 'hsl(var(--card))' }}>
-                          <RowCheck checked={!isAdded && staged.has(p.id)} disabled={!canAdd} label={`Select ${p.title}`} onToggle={() => toggleParent(p)} />
-                        </td>
-                        <td className="ccd-sticky" style={{ ...TD, ...STICKY_PRODUCT, overflow: 'hidden', background: 'hsl(var(--card))' }}>
+                      <TableRow className="group" onClick={() => canAdd && toggleParent(p)} style={{ cursor: canAdd ? 'pointer' : 'default', opacity: p.eligible && !isAdded ? 1 : 0.6 }}>
+                        <TableCell className={STICKY_CELL}>
+                          <SelectCheck checked={!isAdded && staged.has(p.id)} disabled={!canAdd} label={`Select ${p.title}`} onToggle={() => toggleParent(p)} />
+                        </TableCell>
+                        <TableCell className={`${STICKY_CELL} overflow-hidden`}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, overflow: 'hidden' }}>
                             {kids.length > 0 ? (
                               <button
@@ -532,70 +438,37 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
                             ) : <span style={{ width: 22, flex: 'none' }} />}
                             <ProductCell title={p.title} color={p.thumbnailColor} sku={p.sku} asin={p.asin} eligible={p.eligible} reason={p.ineligibleReason} />
                           </div>
-                        </td>
+                        </TableCell>
                         <Metrics inventory={p.inventory} sales={p.sales} adSpend={p.adSpend} adSales={p.adSales} acos={p.acos} seed={p.asin} factor={factor} />
-                      </tr>
+                      </TableRow>
                       {isOpen && kids.map((k) => {
                         const kAdded = added.has(k.id);
                         const kCanAdd = p.eligible && !kAdded;
                         return (
-                          <tr key={k.id} className="ccd-row" onClick={() => kCanAdd && toggleChild(p, k.id)} style={{ cursor: kCanAdd ? 'pointer' : 'default', background: SURFACE_MUTED, opacity: kAdded ? 0.6 : 1 }}>
-                            <td className="ccd-sticky" style={{ ...TD, ...CHECK_COL, ...STICKY_CHECK, background: SURFACE_MUTED }}>
-                              <RowCheck checked={!kAdded && staged.has(k.id)} disabled={!kCanAdd} label={`Select ${k.title}`} onToggle={() => toggleChild(p, k.id)} />
-                            </td>
+                          <TableRow key={k.id} className="group bg-muted/50" onClick={() => kCanAdd && toggleChild(p, k.id)} style={{ cursor: kCanAdd ? 'pointer' : 'default', opacity: kAdded ? 0.6 : 1 }}>
+                            <TableCell className={CHILD_STICKY_CELL}>
+                              <SelectCheck checked={!kAdded && staged.has(k.id)} disabled={!kCanAdd} label={`Select ${k.title}`} onToggle={() => toggleChild(p, k.id)} />
+                            </TableCell>
                             {/* Indented one step under the parent's picture, with a connector from it. */}
-                            <td className="ccd-sticky" style={{ ...TD, ...STICKY_PRODUCT, paddingLeft: 72, overflow: 'hidden', background: SURFACE_MUTED }}>
+                            <TableCell className={`${CHILD_STICKY_CELL} overflow-hidden`} style={{ paddingLeft: 72 }}>
                               <span aria-hidden style={{ position: 'absolute', left: 57, top: 0, bottom: '50%', width: 11, borderLeft: `1.5px solid ${BORDER}`, borderBottom: `1.5px solid ${BORDER}`, borderBottomLeftRadius: 6 }} />
                               <ProductCell title={k.title} color={p.thumbnailColor} sku={k.sku} asin={k.asin} indent />
-                            </td>
+                            </TableCell>
                             <Metrics inventory={k.inventory} sales={Math.round(k.adSales * 3.1)} adSpend={k.adSpend} adSales={k.adSales} acos={k.acos} seed={k.asin} factor={factor} />
-                          </tr>
+                          </TableRow>
                         );
                       })}
                     </Fragment>
                   );
                 })}
-                {noEligibleAtAll && (
-                  <tr>
-                    <td colSpan={11} style={{ padding: '44px 14px', textAlign: 'center' }}>
-                      <div style={{ font: `600 14px/1.4 ${FONT}`, color: TEXT_PRIMARY }}>No eligible products found</div>
-                      <div style={{ margin: '4px auto 0', maxWidth: 340, font: `400 13px/1.55 ${FONT}`, color: TEXT_MUTED }}>There are currently no products available for Sponsored Products campaign creation.</div>
-                    </td>
-                  </tr>
-                )}
-                {!noEligibleAtAll && filtered.length === 0 && (
-                  <tr>
-                    <td colSpan={11} style={{ padding: '40px 14px', textAlign: 'center' }}>
-                      <div style={{ font: `400 13px/1.5 ${FONT}`, color: TEXT_MUTED }}>
-                        {search.trim() ? `No products match “${search.trim()}” with these filters.` : 'No products match these filters.'}
-                      </div>
-                      {(search.trim() || activeChips(filters).length > 0) && <div style={{ marginTop: 8 }}><TextButton onClick={() => { setSearch(''); setFilters(NO_FILTERS); }}>Clear search and filters</TextButton></div>}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
-        </Panel>
+        </div>
 
         {/* Added products */}
-        <Panel pad={14} className="ccd-product-panel ccd-product-panel--selected">
-          <PanelHead title="Added Products" count={selectedProducts.length}>
-            {/* Always there, so both cards keep the same rows; disabled until a group exists. */}
-            {!plain && <ToolButton disabled={draft.productGroups.length === 0} onClick={(e) => layerRef.current?.openManager(e.currentTarget.getBoundingClientRect())} haspopup>
-              Groups <span className="ccd-gcount ccd-num">{draft.productGroups.length.toLocaleString()}</span>
-            </ToolButton>}
-          </PanelHead>
-          <Toolbar
-            action={(
-              <ToolButton disabled={selectedProducts.length === 0} onClick={clearAdded}>
-                <TrashIcon /> {stagedRemove.size > 0 ? `Clear (${stagedRemove.size})` : 'Clear All'}
-              </ToolButton>
-            )}
-          >
-            <SearchBox compact value={addedSearch} onChange={setAddedSearch} label="Search added products" />
-            <FilterButton filters={addedFilters} onChange={setAddedFilters} />
-          </Toolbar>
+        <div className="min-w-0">
+          <TableTitle title="Added Products" count={selectedProducts.length} />
           {viewingGroup && (
             <div className="ccd-gf" role="status">
               Showing the {viewingGroup.productIds.length.toLocaleString()} {viewingGroup.productIds.length === 1 ? 'product' : 'products'} in <strong>{viewingGroup.name}</strong>
@@ -603,49 +476,70 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
             </div>
           )}
           {!plain && draft.productGroups.length === 0 && <GroupHint products={selectedProducts.length} />}
-
-          <div className="ccd-scroll" style={{ ...PANEL_TABLE, height: tableHeight }}>
-            <table style={{ width: '100%', minWidth: plain ? TABLE_MIN : ADDED_MIN, tableLayout: 'fixed', borderCollapse: 'separate', borderSpacing: 0, font: `400 13px/1.4 ${FONT}` }}>
-              <colgroup>{(plain ? COLUMNS : ADDED_COLUMNS).map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
-              <thead>
-                <tr>
-                  <th style={{ ...TH, ...CHECK_COL, ...STICKY_HEAD_CHECK }}>
-                    <RowCheck
+          <DataTableToolbar
+            searchValue={addedSearch}
+            onSearchChange={setAddedSearch}
+            searchPlaceholder={SEARCH_HINT}
+            filterFields={FILTER_FIELDS}
+            activeFilters={addedFilters}
+            onFiltersChange={setAddedFilters}
+            selection={{
+              count: stagedRemove.size,
+              onClear: () => setStagedRemove(new Set()),
+              actions: (
+                <HoldButton variant="icon" className="h-7 w-7" onConfirm={clearAdded} aria-label="Hold to remove the ticked products">
+                  <Trash2 className="h-3.5 w-3.5" />
+                </HoldButton>
+              ),
+            }}
+            tools={(
+              <>
+                {!plain && (
+                  <BarIconButton
+                    icon={Layers} label="Groups" name="Groups" badge={draft.productGroups.length || undefined}
+                    hint="Rename, merge or remove groups" disabled={draft.productGroups.length === 0}
+                    onClick={(e) => layerRef.current?.openManager(e.currentTarget.getBoundingClientRect())}
+                  />
+                )}
+                <BarIconButton
+                  icon={Trash2} label="Remove every added product" name="Clear all" tone="danger"
+                  disabled={selectedProducts.length === 0} onClick={clearAdded}
+                />
+              </>
+            )}
+          />
+          <div data-table-frame data-table-fit className={FRAME}>
+            <Table variant="compact" className={TABLE_CLASS} style={{ minWidth: plain ? TABLE_MIN : ADDED_MIN }}>
+              <TableHeader>
+                <TableRow className="bg-card hover:bg-card">
+                  <TableHead className="sticky" style={col(COLUMNS[0])}>
+                    <SelectCheck
                       checked={allAddedStaged} disabled={shownAdded.length === 0} label="Select all added products"
                       onToggle={() => setStagedRemove(allAddedStaged ? new Set() : new Set(shownAdded.map((p) => p.id)))}
                     />
-                  </th>
-                  <th style={{ ...TH, ...STICKY_HEAD_PRODUCT }}>Product</th>
-                  {!plain && <th style={TH}>Group</th>}
-                  <th style={NUM_TH}>Inventory</th>
-                  <th style={NUM_TH}>Sales</th>
-                  <th style={NUM_TH}>Ad spend</th>
-                  <th style={NUM_TH}>Ad sales</th>
-                  <th style={NUM_TH}>ACOS</th>
-                  <th style={NUM_TH}>Impressions</th>
-                  <th style={NUM_TH}>Clicks</th>
-                  <th style={NUM_TH}>CTR</th>
-                  <th style={NUM_TH}>Orders</th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                  <TableHead className="sticky" style={col(COLUMNS[1])}>Product</TableHead>
+                  {!plain && <TableHead style={col(ADDED_COLUMNS[2])}>Group</TableHead>}
+                  {METRIC_HEADS.map((h, i) => <TableHead key={h} className="text-right" style={col(COLUMNS[i + 2])}>{h}</TableHead>)}
+                </TableRow>
+              </TableHeader>
+              <TableBody
+                empty={selectedProducts.length === 0 ? (
+                  <TableEmpty
+                    colSpan={plain ? 11 : 12} icon={<BoxIcon />} title="There isn't any product added in the list."
+                    tip={plain ? 'Tick products in All Products, then Add selections.' : 'Tick products in All Products, then Add to a group.'}
+                  />
+                ) : (
+                  <TableEmpty colSpan={plain ? 11 : 12} kind="filtered" title="No added products match these filters." />
+                )}
+              >
                 {shownAdded.map((p) => (
                   <AddedRow key={p.id} product={p} group={groupByProduct.get(p.id)} checked={stagedRemove.has(p.id)} factor={factor} onToggle={toggleStagedRemove} onOpenGroup={openGroupPicker} plain={plain} />
                 ))}
-                {shownAdded.length === 0 && (
-                  <tr>
-                    <td colSpan={plain ? 11 : 12} style={{ height: tableHeight - 80, textAlign: 'center', color: TEXT_MUTED }}>
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, font: `400 13px/1.4 ${FONT}` }}>
-                        <span style={{ color: TEXT_FAINT, display: 'flex' }}><BoxIcon /></span>
-                        {selectedProducts.length === 0 ? "There isn't any product added in the list." : 'No added products match these filters.'}
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
-        </Panel>
+        </div>
       </div>
       </div>
 

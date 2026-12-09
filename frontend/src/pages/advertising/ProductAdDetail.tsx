@@ -11,7 +11,6 @@ import { MultiSearchPicker } from "@/components/bars";
 import { adPickerItems, AD_LEVEL_NOUN, type AdLevel } from "@/lib/adPickerItems";
 import { InlineKPIStrip } from "@/components/advertising/InlineKPIStrip";
 import { PerformanceChart } from "@/components/charts/PerformanceChart";
-import { AddProductsDialog } from "@/components/advertising/AddProductsDialog";
 import { mockCampaigns, mockChartData, mockKPIData } from "@/data/mockCampaigns";
 import { mockAdGroups } from "@/data/mockAdGroups";
 import { mockProductAds } from "@/data/mockProductAds";
@@ -27,7 +26,6 @@ export default function ProductAdDetail() {
   const navigate = useNavigate();
   const { adType } = useFilter();
   const { formatCurrency } = useCurrency();
-  const [addProductsOpen, setAddProductsOpen] = useState(false);
   const viewKey = useLocation().pathname; // this view's saved state (§15)
   const [searchQuery, setSearchQuery] = usePersistentState(`${viewKey}:searchQuery`, "");
   // The page bar's multi-select search: what's kept on each tab (empty = everything shows).
@@ -44,7 +42,7 @@ export default function ProductAdDetail() {
     searchQuery,
     onSearchChange: setSearchQuery,
     exportName: "product-ad-detail",
-    primaryAction: { label: "Add product ad", write: true, onClick: () => setAddProductsOpen(true) },
+    primaryAction: { label: "Add product ad", write: true, onClick: () => navigate(`/advertising/campaigns/${campaignId}/${adGroupId}/add-products`) },
   });
 
 
@@ -124,7 +122,6 @@ export default function ProductAdDetail() {
           <AdLevelTable tab={level} props={table.tableProps} />
         </div>
 
-        <AddProductsDialog open={addProductsOpen} onOpenChange={setAddProductsOpen} target={adGroup?.name} />
       </div>
 </AppLayout>
   );

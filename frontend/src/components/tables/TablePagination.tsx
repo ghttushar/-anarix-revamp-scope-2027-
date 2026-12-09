@@ -15,19 +15,10 @@ interface TablePaginationProps {
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
-/** Page buttons to show: first, last, and the current page with a neighbour each side; gaps become "…". */
+/** At most three page buttons: the current page with a neighbour each side (1 2 3 at the start, the last three at the end). */
 function pageList(page: number, total: number): (number | "gap")[] {
-  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
-  const keep = new Set([1, total, page - 1, page, page + 1]);
-  if (page <= 3) [2, 3, 4].forEach((n) => keep.add(n));
-  if (page >= total - 2) [total - 3, total - 2, total - 1].forEach((n) => keep.add(n));
-  const nums = [...keep].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
-  const out: (number | "gap")[] = [];
-  nums.forEach((n, i) => {
-    if (i > 0 && n - nums[i - 1] > 1) out.push("gap");
-    out.push(n);
-  });
-  return out;
+  const start = Math.max(1, Math.min(page - 1, total - 2));
+  return Array.from({ length: Math.min(3, total) }, (_, i) => start + i);
 }
 
 /**

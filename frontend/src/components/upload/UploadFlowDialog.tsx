@@ -401,7 +401,7 @@ export function UploadFlowDialog({
                           </button>
                         </div>
                         <div className="mt-2 overflow-hidden rounded-md border border-border bg-card">
-                          <Table>
+                          <Table variant="secondary">
                             <TableHeader>
                               <TableRow className="hover:bg-transparent">{conflicts.columns.map((c) => <TableHead key={c}>{c}</TableHead>)}</TableRow>
                             </TableHeader>

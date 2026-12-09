@@ -47,6 +47,8 @@ export interface FloatingPanelProps {
   title: ReactNode;
   subtitle?: ReactNode;
   leading?: ReactNode;
+  /** Header buttons before the grip and close (e.g. Expand all). */
+  actions?: ReactNode;
   onClose: () => void;
   /** Changing it re-opens the panel beside the newest click (another row's More). */
   anchorKey?: string | number;
@@ -62,7 +64,7 @@ export interface FloatingPanelProps {
   name?: string;
 }
 
-export function FloatingPanel({ title, subtitle, leading, onClose, anchorKey, width = 420, maxHeight = 560, children, footer, className, label, name }: FloatingPanelProps) {
+export function FloatingPanel({ title, subtitle, leading, actions, onClose, anchorKey, width = 420, maxHeight = 560, children, footer, className, label, name }: FloatingPanelProps) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
@@ -140,6 +142,7 @@ export function FloatingPanel({ title, subtitle, leading, onClose, anchorKey, wi
           <div className="truncate font-heading text-sm font-semibold text-foreground">{title}</div>
           {subtitle && <div className="truncate text-2xs text-muted-foreground">{subtitle}</div>}
         </div>
+        {actions}
         <GripHorizontal aria-hidden className="h-3.5 w-3.5 shrink-0 text-faint" />
         <button
           type="button"

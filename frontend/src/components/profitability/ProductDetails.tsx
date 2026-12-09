@@ -108,7 +108,7 @@ export function ProductDetails({ product, actions, className }: { product: Produ
             </button>
           </HoverCardTrigger>
           <HoverCardPortal>
-          <HoverCardContent align="start" side="bottom" className="w-[440px] p-0" onClick={(e) => e.stopPropagation()}>
+          <HoverCardContent align="start" side="bottom" className="w-[440px] overflow-hidden p-0" style={{ borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }} onClick={(e) => e.stopPropagation()}>
             <StockPanel s={s} w={w} formatCurrency={formatCurrency} />
           </HoverCardContent>
           </HoverCardPortal>

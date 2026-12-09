@@ -2,7 +2,6 @@ import { useState } from "react";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { mockRequest } from "@/lib/mockApi";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import { AddProductsDialog } from "@/components/advertising/AddProductsDialog";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
@@ -34,7 +33,6 @@ export default function AdGroupDetail() {
   const { campaignId, adGroupId } = useParams();
   const navigate = useNavigate();
   const { adType } = useFilter();
-  const [addProductsOpen, setAddProductsOpen] = useState(false);
   const viewKey = useLocation().pathname; // this view's saved state (§15)
   const [activeTab, setActiveTab] = usePersistentState<TabValue>(`${viewKey}:activeTab`, "product-ads");
   const [searchQuery, setSearchQuery] = usePersistentState(`${viewKey}:searchQuery`, "");
@@ -52,7 +50,7 @@ export default function AdGroupDetail() {
     searchQuery,
     onSearchChange: setSearchQuery,
     exportName: "ad-group-detail",
-    primaryAction: activeTab === "product-ads" ? { label: "Add product ad", write: true, onClick: () => setAddProductsOpen(true) } : undefined,
+    primaryAction: activeTab === "product-ads" ? { label: "Add product ad", write: true, onClick: () => navigate(`/advertising/campaigns/${campaignId}/${adGroupId}/add-products`) } : undefined,
   });
 
   const campaign = mockCampaigns.find((c) => c.id === campaignId);
@@ -115,8 +113,6 @@ export default function AdGroupDetail() {
           <AdLevelTable key={activeTab} tab={level} props={table.tableProps} onRowClick={onRowClick} />
 
         </div>
-
-        <AddProductsDialog open={addProductsOpen} onOpenChange={setAddProductsOpen} target={adGroupName} />
       </div>
 </AppLayout>
   );

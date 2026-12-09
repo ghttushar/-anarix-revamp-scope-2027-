@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { BreakdownCard } from "@/components/kit/BreakdownPanel";
 import { addDays, differenceInCalendarDays, endOfMonth, format, isSameDay, startOfMonth, startOfWeek, subDays, subMonths, subWeeks, subYears } from "date-fns";
 import { AnimatePresence, motion } from "framer-motion";
-import { Calendar as CalendarIcon, ChevronRight, ChevronsDown, ChevronsDownUp, ChevronsRight, ChevronsUpDown, Sparkles, X } from "lucide-react";
+import { Calendar as CalendarIcon, ChevronsDown, ChevronsRight, Sparkles } from "lucide-react";
 import { DatePicker, DateRangePicker, type Range } from "@/components/kit/DatePicker";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { cn } from "@/lib/utils";
@@ -271,8 +272,6 @@ function PeriodBreakdown({ row, onClose, formatCurrency }: { row: Row; onClose: 
   const s = row.summary;
   const b = s.breakdown;
   const p = row.previous?.summary;
-  const [open, setOpen] = useState<Record<string, boolean>>({ sales: true });
-  const toggle = (k: string) => setOpen((o) => ({ ...o, [k]: !o[k] }));
   const n = (v: number) => (v ? Math.round(v).toLocaleString() : "-");
   const fees = (x: ProfitabilitySummary) => Math.max(0, x.breakdown.totalExpenses - x.adCost - x.breakdown.cogs);
   const pct = (v: number) => `${v.toFixed(1)}%`;
@@ -313,77 +312,20 @@ function PeriodBreakdown({ row, onClose, formatCurrency }: { row: Row; onClose: 
     { key: "tacos", metric: "tacos", label: "TACOS", get: (x) => x.breakdown.tacos, f: pct },
     { key: "roas", metric: "roas", label: "ROAS", get: (x) => x.breakdown.roas, f: times },
   ];
-  // one master toggle: opens every group that has lines under it, or closes them all once they're all open
-  const expandable = groups.filter((g) => g.children).map((g) => g.key);
-  const allOpen = expandable.every((k) => open[k]);
-  const toggleAll = () => setOpen(Object.fromEntries(expandable.map((k) => [k, !allOpen])));
   const change = (l: Line) =>
     p ? <ChangeChip metric={l.metric} current={l.get(s)} previous={l.get(p)} format={l.f} vs={row.previous!.range} size="xs" /> : null;
+  const line = (l: Line) => ({ key: l.key, label: l.label, value: l.f(l.get(s)), extra: change(l) });
 
   return (
-    <div className="pf-rise flex h-full min-h-[320px] flex-col overflow-hidden rounded-lg border border-border bg-card">
-      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-3 text-foreground">
-        <img src={getCountryFlagIcon("US")} alt="" className="h-4 w-6 rounded-[2px] object-cover" />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold">Where every dollar went</span>
-          <span className="block truncate text-2xs text-muted-foreground">
-            {row.period.label} · {row.range}{row.previous ? ` · vs ${row.previous.range}` : ""}
-          </span>
-        </span>
-        <button
-          type="button"
-          onClick={toggleAll}
-          className="flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
-        >
-          {allOpen ? <ChevronsDownUp className="h-3.5 w-3.5" /> : <ChevronsUpDown className="h-3.5 w-3.5" />}
-          {allOpen ? "Collapse all" : "Expand all"}
-        </button>
-        <button type="button" onClick={onClose} className="rounded p-1 transition-colors hover:bg-primary/10" aria-label="Close breakdown">
-          <X className="h-4 w-4" />
-        </button>
-      </div>
-
-      <div className="pf-stagger min-h-0 flex-1 overflow-auto">
-        {groups.map((g) => (
-          <div key={g.key} className="border-b border-border/60">
-            <button
-              type="button"
-              onClick={() => g.children && toggle(g.key)}
-              className={cn("flex w-full items-center gap-2 px-3 py-2 text-left transition-colors", g.children ? "hover:bg-hover" : "cursor-default")}
-            >
-              <span className="w-3.5 shrink-0 text-muted-foreground">
-                {g.children && <ChevronRight className={cn("h-3.5 w-3.5 transition-transform duration-200", open[g.key] && "rotate-90")} />}
-              </span>
-              <span className="flex-1 text-sm font-medium text-foreground">{g.label}</span>
-              {change(g)}
-              <span className="min-w-[84px] text-right text-sm font-semibold tabular-nums text-foreground">{g.f(g.get(s))}</span>
-            </button>
-            {g.children && open[g.key] && (
-              <div className="pf-stagger pb-1">
-                {g.children.map((c) => (
-                  <div key={c.key} className="flex items-center gap-2 border-t border-border/40 py-1.5 pl-10 pr-3 text-sm first:border-t-0">
-                    <span className="flex-1 text-foreground">{c.label}</span>
-                    {change(c)}
-                    <span className="min-w-[84px] text-right tabular-nums text-foreground">{c.f(c.get(s))}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-
-      <div className="shrink-0 border-t border-border bg-muted px-3 py-2">
-        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">What's left</p>
-        {calculated.map((c, i) => (
-          <div key={c.key} className="flex items-center gap-2 border-t border-border/60 py-1 text-xs first:border-t-0">
-            <span className="flex-1 text-muted-foreground">{c.label}</span>
-            {change(c)}
-            <span className={cn("min-w-[84px] text-right font-semibold tabular-nums", i === 0 ? (s.netProfit < 0 ? "text-destructive" : "text-success") : "text-foreground")}>{c.f(c.get(s))}</span>
-          </div>
-        ))}
-      </div>
-    </div>
+    <BreakdownCard
+      leading={<img src={getCountryFlagIcon("US")} alt="" className="h-4 w-6 rounded-[2px] object-cover" />}
+      title="Where every dollar went"
+      subtitle={`${row.period.label} · ${row.range}${row.previous ? ` · vs ${row.previous.range}` : ""}`}
+      onClose={onClose}
+      defaultOpen={["sales"]}
+      groups={groups.map((g) => ({ ...line(g), children: g.children?.map(line) }))}
+      footer={calculated.map((c, i) => ({ ...line(c), tone: i === 0 ? (s.netProfit < 0 ? ("negative" as const) : ("positive" as const)) : undefined }))}
+    />
   );
 }
 
@@ -429,8 +371,8 @@ export function ProfitabilityPeriodBoard({ periodSet, compare, customRange, onCu
         previous: w ? { summary: summaryFor(w.from, w.to, "Compared", today, p.partial), trend: trendFor(w.from, w.to, today, p.partial), range: formatSpan(w.from, w.to, today) + (p.partial && isSameDay(p.to, today) ? ` · to ${format(today, "h a")}` : "") } : undefined,
       };
     });
-    // The standard set ends with this month's forecast (nothing to compare it with yet).
-    if (periodSet === "standard") {
+    // The standard set ends with this month's forecast; with Compare on it drops out (nothing to compare it with yet).
+    if (periodSet === "standard" && compare === "off") {
       const month = built[2];
       built.push({
         period: { key: "forecast", label: "Forecast", from: month.period.from, to: endOfMonth(today), unit: "month" },

@@ -137,7 +137,7 @@ export function AanArtifactViewer({ artifact, onClose }: AanArtifactViewerProps)
                   Campaign Breakdown
                 </h4>
                 <div className="rounded-md border border-border overflow-hidden">
-                  <Table>
+                  <Table variant="compact">
                     <TableHeader>
                       <TableRow className="bg-card">
                         <SortableTableHead field="name" {...campaignTable.sp} {...campaignTable.pin("name", "font-semibold", true)}>Campaign</SortableTableHead>

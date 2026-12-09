@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { SortableTableHead, sortData, usePinning } from "@/components/tables/SortableTableHead";
+import { getCountryFlagIcon } from "@legacy/utils";
+import { BreakdownPanel, BreakdownShare } from "@/components/kit/BreakdownPanel";
 
 interface RegionalTableProps {
   data: GeographicalData[];
@@ -25,6 +27,7 @@ const FIXED_OFFSET = 200;
 export function RegionalTable({ data, searchValue = "", showDeltas = false }: RegionalTableProps) {
   const { formatCurrency } = useCurrency();
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
+  const [more, setMore] = useState<GeographicalData | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [sortField, setSortField] = useState<string | null>(null);
@@ -66,7 +69,7 @@ export function RegionalTable({ data, searchValue = "", showDeltas = false }: Re
     const hasChildren = region.children && region.children.length > 0;
     const isExpanded = expandedRows.has(region.id);
     return (
-      <>
+      <Fragment key={region.id}>
         <TableRow key={region.id} className={cn("hover:bg-hover group cursor-pointer transition-colors", isChild && "bg-muted/10")}>
           <TableCell className={cn("sticky left-0 z-10 border-r border-border transition-colors", isChild ? "bg-muted group-hover:bg-hover" : "bg-card group-hover:bg-hover")}>
             <div className={cn("flex items-center gap-2", isChild && "pl-8")}>
@@ -86,10 +89,10 @@ export function RegionalTable({ data, searchValue = "", showDeltas = false }: Re
           <TableCell style={ps("sales")} className={cn("text-right font-semibold pf-tone-teal [&_span]:text-[color:var(--pf-accent)]", pc("sales"))}><NumCell value={region.sales} formatted={formatCurrency(region.sales)} id={region.id} metric="sales" /></TableCell>
           <TableCell style={ps("amazonFees")} className={cn("text-right", pc("amazonFees"))}><NumCell value={region.amazonFees} formatted={formatCurrency(region.amazonFees)} id={region.id} metric="amazonFees" /></TableCell>
           <TableCell style={ps("sellableReturns")} className={cn("text-right", pc("sellableReturns"))}><NumCell value={region.sellableReturns} formatted={formatNumber(region.sellableReturns)} id={region.id} metric="sellableReturns" /></TableCell>
-          <TableCell className="text-center"><button className="text-xs text-primary hover:underline">More</button></TableCell>
+          <TableCell className="text-center"><button type="button" onClick={(e) => { e.stopPropagation(); setMore(region); }} className="text-xs text-primary hover:underline">More</button></TableCell>
         </TableRow>
         {hasChildren && isExpanded && region.children!.map((child) => renderRow(child, true))}
-      </>
+      </Fragment>
     );
   };
 
@@ -114,6 +117,50 @@ export function RegionalTable({ data, searchValue = "", showDeltas = false }: Re
         </Table>
       </div>
       <TablePagination page={currentPage} pageSize={pageSize} totalItems={filteredData.length} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />
+      {more && <RegionBreakdown region={more} onClose={() => setMore(null)} />}
     </div>
+  );
+}
+
+/** A region's More: the app's one breakdown popup (the dashboard's "Where every dollar went"). */
+function RegionBreakdown({ region, onClose }: { region: GeographicalData; onClose: () => void }) {
+  const { formatCurrency } = useCurrency();
+  const base = region.sales || 1;
+  const share = (v: number) => <BreakdownShare value={(v / base) * 100} />;
+  const n = (v: number) => formatNumber(v);
+  const units = Math.max(region.unitsSold, 1);
+  const kids = region.children ?? [];
+  return (
+    <BreakdownPanel
+      name="regionBreakdown"
+      label={`${region.region} breakdown`}
+      anchorKey={region.id}
+      onClose={onClose}
+      leading={<img src={getCountryFlagIcon(region.countryCode)} alt="" className="h-4 w-6 rounded-[2px] object-cover" />}
+      title={region.region}
+      subtitle="Where every dollar went"
+      defaultOpen={["sales"]}
+      groups={[
+        {
+          key: "sales", label: "Sales", value: formatCurrency(region.sales),
+          children: kids.map((c) => ({ key: c.id, label: c.region, value: formatCurrency(c.sales), extra: share(c.sales) })),
+        },
+        {
+          key: "orders", label: "Orders", value: n(region.orders),
+          children: [
+            { key: "units", label: "Units sold", value: n(region.unitsSold) },
+            { key: "refunds", label: "Refunds", value: n(region.refunds) },
+            { key: "returns", label: "Sellable returns", value: n(region.sellableReturns) },
+          ],
+        },
+        { key: "fees", label: "Amazon Fees", value: formatCurrency(region.amazonFees), extra: share(region.amazonFees) },
+        { key: "stocks", label: "Stocks", value: n(region.stocks) },
+      ]}
+      footer={[
+        { key: "afterFees", label: "Sales after fees", value: formatCurrency(region.sales - region.amazonFees), tone: region.sales - region.amazonFees < 0 ? "negative" : "positive" },
+        { key: "perUnit", label: "Sales / unit", value: formatCurrency(region.sales / units) },
+        { key: "refundRate", label: "Refund rate", value: `${((region.refunds / units) * 100).toFixed(1)}%` },
+      ]}
+    />
   );
 }
