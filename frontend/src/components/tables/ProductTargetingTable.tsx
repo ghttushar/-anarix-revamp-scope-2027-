@@ -1,7 +1,7 @@
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { CampaignTypeMark } from "@/components/advertising/CampaignTypeMark";
 import { Badge } from "@/components/ui/badge";
-import { StatusBadge } from "@/components/status/StatusBadge";
+import { StatusLine } from "@/components/status/StatusBadge";
 import { mockProductTargets, productTargetsTotals } from "@/data/mockProductTargeting";
 import type { ProductTarget } from "@/types/advertising";
 import { cn } from "@/lib/utils";
@@ -12,17 +12,16 @@ const targetTypeColors: Record<string, string> = {
   category: "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20",
 };
 
-/** Product targeting. Edit mode: Active, Bid auto and Bid inline. */
+/** Product targeting. Edit mode: Active, Automation and Bid inline. */
 export function ProductTargetingTable({ rows = mockProductTargets, ...props }: AdTableProps<ProductTarget>) {
   const { formatCurrency } = useCurrency();
   const money = (field: "minBid" | "maxBid"): AdCell<ProductTarget> => ({ cell: (p) => <span className="text-foreground">{formatCurrency(p[field])}</span> });
   const cells: Record<string, AdCell<ProductTarget>> = {
-    status: { cell: (p) => <StatusBadge status={p.status} /> },
     targetLabel: {
       cell: (p) => (
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-1">
           <span className="font-medium text-foreground">{p.targetLabel}</span>
-          <span className="text-xs font-normal text-muted-foreground">{p.targetValue}</span>
+          <StatusLine status={p.status} extra={[p.targetValue]} />
         </div>
       ),
     },

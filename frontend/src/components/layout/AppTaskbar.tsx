@@ -27,7 +27,7 @@ import amazonLogo from "@/assets/amazon-logo.png";
 import walmartLogo from "@/assets/walmart-logo.png";
 import { useAanEvents } from "@/components/aan/autonomous/AanEventsContext";
 import { BarChip, BarDivider, BarIconButton, type BarChipProps, BarSearch } from "@/components/bars";
-import { DateRangePicker } from "@/components/kit/DatePicker";
+import { DateRangePicker, type DatePreset } from "@/components/kit/DatePicker";
 
 import { AanWord } from "@/components/aan/AanWord";
 // Date presets live in kit/DatePicker (DATE_PRESETS).
@@ -93,6 +93,8 @@ interface AppTaskbarProps {
   breadcrumbs?: BarCrumb[];
   /** Fixed slot 1: the app's date range picker (always first). */
   showDateRange?: boolean;
+  /** This page's own quick ranges for the date chip (with a "Custom Range" item); the standard list otherwise. */
+  datePresets?: DatePreset[];
   /** Built-in settings, in the variable slot right after the date range. */
   showAdType?: boolean;
   showFrequency?: boolean;
@@ -122,7 +124,7 @@ interface AppTaskbarProps {
  *
  * Only the middle slot changes from page to page. See components/bars/README.md.
  */
-export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFrequency = false, showDateRange = false, showRunButton = false, onRun, children, filters, search, searchSlot, dateRangeOverride, onDateRangeOverrideChange }: AppTaskbarProps) {
+export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFrequency = false, showDateRange = false, datePresets, showRunButton = false, onRun, children, filters, search, searchSlot, dateRangeOverride, onDateRangeOverrideChange }: AppTaskbarProps) {
   const { adType, setAdType, frequency, setFrequency, dateRange: ctxDateRange, setDateRange: setCtxDateRange } = useFilter();
   const dateRange = dateRangeOverride ?? ctxDateRange;
   const setDateRange = onDateRangeOverrideChange ?? setCtxDateRange;
@@ -234,7 +236,7 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
         {/* The page's options, joined into one segmented control (date first, tinted). */}
         <div data-bar-seg>
         {showDateRange && (
-          <DateRangePicker value={dateRange} onChange={setDateRange} />
+          <DateRangePicker value={dateRange} onChange={setDateRange} presets={datePresets ?? true} custom={!!datePresets} />
         )}
         {showFrequency && <BarChip label="Frequency" value={frequency} options={FREQUENCY_OPTIONS} onChange={(v) => setFrequency(v as typeof frequency)} />}
         {filters?.filter((f) => f.key !== "adType").map(({ key, ...f }) => <BarChip key={key} {...(f as BarChipProps<string>)} />)}

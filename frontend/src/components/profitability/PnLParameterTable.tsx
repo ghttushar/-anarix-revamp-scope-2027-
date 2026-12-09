@@ -179,7 +179,7 @@ export function PnLParameterTable({ data, weeks, showDeltas = false }: PnLParame
               </div>
             </TableCell>
           ))}
-          <TableCell {...pin("total", cn("border-l border-border bg-[color-mix(in_srgb,hsl(var(--muted))_30%,hsl(var(--card)))] text-right", top ? "py-3 text-sm font-medium" : "py-2 text-xs"))}>
+          <TableCell {...pin("total", cn("border-l border-border bg-muted text-right", top ? "py-3 text-sm font-medium" : "py-2 text-xs"))}>
             <div className="flex items-center justify-end gap-1.5">
               <span className={cn(fig(row.total), top && "font-semibold")}>{formatValue(row.total, kind)}</span>
               {showDeltas && row.total !== null && (
@@ -223,7 +223,7 @@ export function PnLParameterTable({ data, weeks, showDeltas = false }: PnLParame
                   {week}
                 </SortableTableHead>
               ))}
-              <SortableTableHead field="total" pinnedColumns={pinnedColumns} onPinToggle={handlePinToggle} align="right" {...pin("total", "pf-tone-teal pf-head border-l border-border bg-[color-mix(in_srgb,hsl(var(--muted))_30%,hsl(var(--card)))] text-right min-w-[120px] font-semibold text-xs", true)}>Total</SortableTableHead>
+              <SortableTableHead field="total" pinnedColumns={pinnedColumns} onPinToggle={handlePinToggle} align="right" {...pin("total", "pf-tone-teal pf-head border-l border-border bg-muted text-right min-w-[120px] font-semibold text-xs", true)}>Total</SortableTableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

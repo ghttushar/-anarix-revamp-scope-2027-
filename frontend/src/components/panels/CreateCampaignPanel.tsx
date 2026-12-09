@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useActivePanel } from "@/contexts/ActivePanelContext";
 import { toast } from "@/lib/toast";
 
@@ -45,17 +45,15 @@ export function CreateCampaignPanel({ onSubmit }: CreateCampaignPanelProps) {
   };
 
   return (
-    <div className="flex h-full w-[320px] shrink-0 flex-col border-l border-border bg-surface">
-      <div className="border-b border-border shrink-0">
-        <div className="flex items-center justify-between px-3 py-3">
-          <h2 className="font-heading text-sm font-semibold text-foreground">Create Campaign</h2>
-          <Button variant="ghost" size="icon" onClick={closeDataPanel} className="h-7 w-7" title="Close">
-            <X className="h-3.5 w-3.5" />
-          </Button>
-        </div>
-      </div>
+    // A create flow opens above the page (blurred behind), so only this form is actionable.
+    <Dialog open onOpenChange={(o) => !o && closeDataPanel()}>
+      <DialogContent className="flex max-h-[85vh] w-[460px] max-w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden p-0">
+      <DialogHeader className="shrink-0 border-b border-border px-4 py-3 pr-10">
+        <DialogTitle className="font-heading text-sm font-semibold text-foreground">Create Campaign</DialogTitle>
+        <DialogDescription className="sr-only">Create Campaign</DialogDescription>
+      </DialogHeader>
 
-      <ScrollArea className="flex-1 min-h-0">
+      <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="space-y-4 p-3">
           <div className="space-y-1.5">
             <Label className="text-xs">Campaign Name</Label>
@@ -104,12 +102,13 @@ export function CreateCampaignPanel({ onSubmit }: CreateCampaignPanelProps) {
             <DateField value={endDate} onChange={setEndDate} className="h-7" />
           </div>
         </div>
-      </ScrollArea>
+      </div>
 
       <div className="border-t border-border p-3 shrink-0 flex items-center justify-end gap-2">
         <Button variant="text" size="sm" className="h-7 text-xs" onClick={closeDataPanel}>Cancel</Button>
         <Button size="sm" className="h-7 text-xs" onClick={handleSubmit}>Create Campaign</Button>
       </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

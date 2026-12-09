@@ -14,6 +14,7 @@ import { EASE } from "@/lib/motion";
 import { SyncingStage, TikTokMark } from "./SyncingStage";
 import { PlanExpiredStage } from "./PlanExpiredStage";
 import { MaintenanceStage } from "./MaintenanceStage";
+import { NotFoundStage } from "./NotFoundStage";
 import { DataVeil } from "./DataVeil";
 import { DotCanvas } from "./DotCanvas";
 import { Ink } from "./parts";
@@ -28,6 +29,8 @@ export function useOnPreferences() {
 /**
  * What the content area shows, in order: data syncing → plan expired → maintenance → loading / empty → the page.
  *  - syncing, expired, maintenance: the page is replaced on every route (the sidebar and profile stay usable).
+ *  - error 404 (mock): the page is replaced by the not-found screen.
+ *  - partial: some data regions keep their data, the others say nothing was found for this range.
  *  - loading, empty: the page renders and works; only its data regions are veiled (DataVeil). Loading also plays for a
  *    moment on every full page load (see lib/mockStates boot), then the data rises in.
  */
@@ -46,8 +49,9 @@ export function StateGate({ children, fullBleed = false, lapsedOk = false }: { c
   const syncing = !exempt && !onAccounts && !lapsedOk && billingFlowEnabled && trial === "syncing";
   const expired = !exempt && !lapsedOk && billingFlowEnabled && trial === "expired";
   const maintenance = !exempt && maintenanceMode;
-  const blocking = syncing || expired || maintenance;
-  const veil = !exempt && !blocking ? pageMock : null;
+  const notFound = !exempt && pageMock === "notFound";
+  const blocking = syncing || expired || maintenance || notFound;
+  const veil = !exempt && !blocking && pageMock !== "notFound" ? pageMock : null;
 
   // Loading: one constant toast while it's on (also on Preferences when the switch is on, but not for the boot there).
   const loadingOn = pageMock === "loading" && !blocking && !(exempt && readPageMock() === null);
@@ -70,7 +74,7 @@ export function StateGate({ children, fullBleed = false, lapsedOk = false }: { c
   if (blocking)
     return (
       <div className={cn("flex", pad)}>
-        {syncing ? <SyncingStage /> : expired ? <PlanExpiredStage /> : <MaintenanceStage />}
+        {syncing ? <SyncingStage /> : expired ? <PlanExpiredStage /> : maintenance ? <MaintenanceStage /> : <NotFoundStage />}
       </div>
     );
 

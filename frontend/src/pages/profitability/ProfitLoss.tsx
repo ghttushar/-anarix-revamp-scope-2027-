@@ -1,6 +1,7 @@
+import { PNL_DATE_PRESETS, presetFrequency } from "@/lib/profitability/datePresets";
 import { AppliedChip, AppliedRow } from "@/components/kit/AppliedRow";
 import { removeWithUndo } from "@/lib/undo";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { mockRequest } from "@/lib/mockApi";
 import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -20,7 +21,6 @@ import { ChevronDown, Package } from "lucide-react";
 import { pnlData, profitabilityOrders, profitabilityProducts } from "@/data/mockProfitability";
 import { PnLRow, ProfitabilityProduct } from "@/types/profitability";
 import { toast } from "@/lib/toast";
-import { useActivePanel } from "@/contexts/ActivePanelContext";
 import { useFilter } from "@/contexts/FilterContext";
 import { endOfMonth, format, isSameMonth, startOfMonth, subDays, subMonths } from "date-fns";
 
@@ -95,7 +95,6 @@ function projectRow(row: PnLRow, frequency: Frequency, periods: string[]): PnLRo
 }
 
 export default function ProfitLoss() {
-  const { dataPanel, setDataPanel, closeDataPanel } = useActivePanel();
   const [tableTab, setTableTab] = useState<"products" | "orders">("products");
   const [searchValue, setSearchValue] = useState("");
   const [columns, setColumns] = useState(COLUMN_DEFS);
@@ -110,6 +109,11 @@ export default function ProfitLoss() {
   const [productSearch, setProductSearch] = useState("");
 
   const { dateRange } = useFilter();
+  // A quick range sets the grain it names: "(by days)" reads daily, "This Year (by months)" monthly.
+  const rangeFrequency = presetFrequency(dateRange);
+  useEffect(() => {
+    if (rangeFrequency) setPnlFrequency(rangeFrequency as Frequency);
+  }, [rangeFrequency]);
   const rangeEnd = dateRange?.to ?? dateRange?.from ?? new Date();
   const endKey = format(rangeEnd, "yyyy-MM-dd");
   // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the day, not the Date object
@@ -162,17 +166,15 @@ export default function ProfitLoss() {
 
   const handleOpenDetail = (product: ProfitabilityProduct) => {
     setDetailProduct(product);
-    setDataPanel("productDetail");
   };
 
   const handleCloseDetail = () => {
     setDetailProduct(null);
-    closeDataPanel();
   };
 
   const handleDownload = () => exportVisibleTable(null, "profit-loss.csv", "rows");
 
-  const showDetail = dataPanel === "productDetail" && detailProduct;
+  const showDetail = !!detailProduct;
 
   return (
     <AppLayout>
@@ -182,6 +184,7 @@ export default function ProfitLoss() {
 
           <AppTaskbar
             showDateRange
+            datePresets={PNL_DATE_PRESETS}
             filters={[
               { key: "frequency", label: "Frequency", value: pnlFrequency, onChange: (v) => setPnlFrequency(v as Frequency), options: [
               { value: "Daily", label: "Daily" },

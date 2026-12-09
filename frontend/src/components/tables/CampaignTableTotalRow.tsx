@@ -67,6 +67,7 @@ export function CampaignTableTotalRow({ campaigns, showTotalBudget = true, viewM
       {show("startDate") && <TableCell {...cell("startDate")} />}
       {show("endDate") && <TableCell {...cell("endDate")} />}
       {show("biddingStrategy") && <TableCell {...cell("biddingStrategy")} />}
+      {show("bidAuto") && <TableCell />}
       {show("dailyBudget") && <TableCell {...cell("dailyBudget", "text-right")}><TotalCell value={formatCurrency(totals.dailyBudget)} metric="dailyBudget" /></TableCell>}
       {showTotalBudget && show("totalBudget") && (
         <TableCell {...cell("totalBudget", "text-right")}><TotalCell value={formatCurrency(totals.totalBudget)} metric="totalBudget" /></TableCell>

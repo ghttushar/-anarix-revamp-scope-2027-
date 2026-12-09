@@ -127,9 +127,9 @@ const TableTotalsRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttribute
       ref={ref}
       data-totals
       className={cn(
-        "bg-card hover:bg-card",
-        // Same size as the body cells (the table's text-xs); medium weight marks it as the total without a jump.
-        "[&>td]:bg-card [&>td]:py-2.5 [&>td]:align-top [&>td]:font-medium [&>td]:leading-tight [&>td]:text-foreground",
+        "bg-muted hover:bg-muted",
+        // Highlighted in the "What's left" fill (bg-muted), semibold; same text size as the body cells so nothing jumps.
+        "[&>td]:bg-muted [&>td]:py-2.5 [&>td]:align-top [&>td]:font-semibold [&>td]:leading-tight [&>td]:text-foreground",
         "[&>td:first-child]:pt-3",
         className,
       )}

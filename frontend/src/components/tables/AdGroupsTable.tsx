@@ -1,11 +1,11 @@
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { CampaignTypeMark } from "@/components/advertising/CampaignTypeMark";
-import { StatusBadge } from "@/components/status/StatusBadge";
+import { StatusLine } from "@/components/status/StatusBadge";
 import { mockAdGroups, adGroupsTotals } from "@/data/mockAdGroups";
 import type { AdGroup } from "@/types/advertising";
 import { AdEntityTable, EditNumber, EditSwitch, perfCells, type AdCell, type AdTableProps } from "./AdEntityTable";
 
-/** Ad groups. Edit mode: Active, Bid auto, Min / Max bid and Target ROAS inline. */
+/** Ad groups. Edit mode: Active, Automation, Min / Max bid and Target ROAS inline. */
 export function AdGroupsTable({ rows = mockAdGroups, ...props }: AdTableProps<AdGroup>) {
   const { formatCurrency } = useCurrency();
   const bid = (field: "minBid" | "maxBid", label: string): AdCell<AdGroup> => ({
@@ -14,8 +14,7 @@ export function AdGroupsTable({ rows = mockAdGroups, ...props }: AdTableProps<Ad
       : <span className="text-foreground">{formatCurrency(g[field])}</span>,
   });
   const cells: Record<string, AdCell<AdGroup>> = {
-    status: { cell: (g) => <StatusBadge status={g.status} /> },
-    name: { cell: (g) => <span className="text-primary hover:underline">{g.name}</span> },
+    name: { cell: (g) => <div className="space-y-1"><span className="text-primary hover:underline">{g.name}</span><StatusLine status={g.status} /></div> },
     campaignName: {
       cell: (g) => (
         <div className="flex items-center gap-2">

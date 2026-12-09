@@ -63,7 +63,10 @@ export function ActivePanelProvider({ children }: { children: ReactNode }) {
     setAiPanelState("none");
   }, []);
 
-  const hasAnyPanel = dataPanel !== "none" || aiPanel !== "none";
+  // Only real side panels (Aan, its inbox, notifications, insights) push the page; details are in-screen popups and
+  // creates / edits are dialogs, so they leave the sidebar alone.
+  const IN_PLACE: DataPanelType[] = ["productDetail", "periodBreakdown", "createSchedule", "createCampaign", "addProductAd"];
+  const hasAnyPanel = (dataPanel !== "none" && !IN_PLACE.includes(dataPanel)) || aiPanel !== "none";
 
   // Legacy compat: activePanel returns whichever is most recently relevant
   const activePanel: PanelType = aiPanel !== "none" ? aiPanel : dataPanel;

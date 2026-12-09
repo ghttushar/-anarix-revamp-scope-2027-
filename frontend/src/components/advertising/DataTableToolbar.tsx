@@ -78,8 +78,10 @@ interface DataTableToolbarProps {
   viewMode?: "view" | "edit";
   onViewModeChange?: (mode: "view" | "edit") => void;
   /** Called by the leave-edit-mode dialog before switching back to view (commit or drop the edits). */
-  onEditSave?: () => void;
+  onEditSave?: () => void | Promise<void>;
   onEditDiscard?: () => void;
+  /** Edit mode has unsaved edits: a click outside the table and its toolbar (nav, metrics, page bar…) asks to save first. */
+  editDirty?: boolean;
   showViewToggle?: boolean;
   filterFields?: string[];
   /** A segmented switch before the search (Products | Orders, State | Product). */
@@ -163,6 +165,7 @@ export function DataTableToolbar({
   onViewModeChange,
   onEditSave,
   onEditDiscard,
+  editDirty = false,
   showViewToggle = false,
   filterFields = [],
   view,
@@ -275,6 +278,68 @@ export function DataTableToolbar({
 
   const editing = viewMode === "edit" && editActions !== undefined;
 
+  // Edit mode with unsaved edits: a click anywhere outside the table and its toolbar is held back and asks to save
+  // first; after Save or Discard the click goes through (the nav link opens, the metric card selects…).
+  const awayRef = useRef<(() => void) | null>(null);
+  const [awayOpen, setAwayOpen] = useState(false);
+  /** The held click, run once the dialog has fully closed (so its focus return can't shut a menu the click opens). */
+  const replayRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (viewMode !== "edit" || !editDirty) return;
+    const inside = (t: EventTarget | null) => {
+      const el = t instanceof Element ? t : null;
+      if (!el || el === document.documentElement || el === document.body) return true;
+      return !!el.closest(
+        "[data-table-toolbar], [data-table-frame], [data-radix-popper-content-wrapper], [role=dialog], [role=alertdialog], [role=menu], [role=listbox], [data-sonner-toaster], [data-edit-ok]",
+      );
+    };
+    const hold = (e: Event) => {
+      if (inside(e.target)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.type === "click") {
+        const target = e.target as HTMLElement;
+        // Replay the whole press (menus and popovers open on pointerdown, links and buttons on click).
+        awayRef.current = () => {
+          if (!target.isConnected) return;
+          const init = { bubbles: true, cancelable: true, button: 0, view: window };
+          target.dispatchEvent(new PointerEvent("pointerdown", { ...init, pointerType: "mouse", isPrimary: true }));
+          target.dispatchEvent(new MouseEvent("mousedown", init));
+          target.dispatchEvent(new PointerEvent("pointerup", { ...init, pointerType: "mouse", isPrimary: true }));
+          target.dispatchEvent(new MouseEvent("mouseup", init));
+          target.click();
+        };
+        setAwayOpen(true);
+      }
+    };
+    // window capture runs before the app's own document listeners (the leave guard, Radix triggers).
+    window.addEventListener("pointerdown", hold, true);
+    window.addEventListener("mousedown", hold, true);
+    window.addEventListener("click", hold, true);
+    return () => {
+      window.removeEventListener("pointerdown", hold, true);
+      window.removeEventListener("mousedown", hold, true);
+      window.removeEventListener("click", hold, true);
+    };
+  }, [viewMode, editDirty]);
+  /** Replay the held click once the edits are settled (after the leave guard has seen them go). */
+  const goAway = () => {
+    const go = awayRef.current;
+    awayRef.current = null;
+    setAwayOpen(false);
+    replayRef.current = go;
+  };
+  const awaySave = async () => {
+    await onEditSave?.();
+    onViewModeChange?.("view");
+    goAway();
+  };
+  const awayDiscard = () => {
+    onEditDiscard?.();
+    onViewModeChange?.("view");
+    goAway();
+  };
+
   const handleEditToggle = () => {
     if (viewMode === "edit") {
       setEditConfirmOpen(true);
@@ -380,11 +445,11 @@ export function DataTableToolbar({
       {primaryAction.label}
     </Button>
   );
-  // A disabled primary says why, visibly, right beside it (§8) — not only in a hover title.
+  // A disabled primary says why, visibly, in a small note just after it (§8): the button stays first on the left.
   const primaryWithReason = primaryButton && (
     <span className="inline-flex items-center gap-2">
-      {primaryAction?.disabled && primaryAction.hint && <DisabledReason id="tb-primary-why" reason={primaryAction.hint} />}
       {primaryButton}
+      {primaryAction?.disabled && primaryAction.hint && <DisabledReason id="tb-primary-why" reason={primaryAction.hint} className="text-2xs [&_svg]:h-3 [&_svg]:w-3" />}
     </span>
   );
 
@@ -790,6 +855,25 @@ export function DataTableToolbar({
         accept={uploadAccept}
         title={uploadTitle}
       />
+
+      {/* Clicked outside the table with unsaved edits */}
+      <AlertDialog open={awayOpen} onOpenChange={(o) => { if (!o) { awayRef.current = null; setAwayOpen(false); } }}>
+        <AlertDialogContent className="max-w-sm" onCloseAutoFocus={(e) => { const go = replayRef.current; replayRef.current = null; if (go) { e.preventDefault(); setTimeout(go, 0); } }}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Save your changes?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You have unsaved edits in this table. Save them before you move on, or discard them.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="sm:justify-between">
+            <AlertDialogCancel autoFocus className="border-0 shadow-none">Keep editing</AlertDialogCancel>
+            <div className="flex gap-2">
+              <AlertDialogCancel onClick={awayDiscard}>Discard</AlertDialogCancel>
+              <HoldButton tone="primary" size="default" onConfirm={awaySave}>Save</HoldButton>
+            </div>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Edit Save Confirmation */}
       <AlertDialog open={editConfirmOpen} onOpenChange={setEditConfirmOpen}>

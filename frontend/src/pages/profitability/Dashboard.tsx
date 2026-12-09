@@ -25,7 +25,6 @@ import { ProfitabilityProduct, ProfitabilitySummary } from "@/types/profitabilit
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
-import { useActivePanel } from "@/contexts/ActivePanelContext";
 
 
 const COLUMN_DEFS = [
@@ -63,7 +62,6 @@ const breadcrumbItems = [
   { label: "Dashboard" },
 ];
 export default function ProfitabilityDashboard() {
-  const { dataPanel, setDataPanel, closeDataPanel } = useActivePanel();
   const { tab: routeTab } = useParams<{ tab?: string }>();
   const profNav = useNavigate();
   const validTabs = ["products", "orders"] as const;
@@ -103,19 +101,16 @@ export default function ProfitabilityDashboard() {
   const handleOpenDetail = (product: ProfitabilityProduct) => {
     setBreakdownSummary(null);
     setDetailProduct(product);
-    setDataPanel("productDetail");
   };
 
   const handleOpenBreakdown = (summary: ProfitabilitySummary) => {
     setDetailProduct(null);
     setBreakdownSummary(summary);
-    setDataPanel("periodBreakdown");
   };
 
   const handleCloseRightPanel = () => {
     setDetailProduct(null);
     setBreakdownSummary(null);
-    closeDataPanel();
   };
 
   const handleCogsSave = (productId: string, newCogs: number) => {
@@ -142,8 +137,9 @@ export default function ProfitabilityDashboard() {
     o.products.some((p) => p.name.toLowerCase().includes(searchValue.toLowerCase()))
   );
 
-  const showProductDetail = dataPanel === "productDetail" && detailProduct;
-  const showBreakdown = dataPanel === "periodBreakdown" && breakdownSummary;
+  // Details and breakdowns open as in-screen popups beside the click; the page stays fully usable.
+  const showProductDetail = !!detailProduct;
+  const showBreakdown = !!breakdownSummary;
 
   return (
     <AppLayout>

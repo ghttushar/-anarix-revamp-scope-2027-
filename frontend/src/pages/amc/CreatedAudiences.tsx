@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AmcPage } from "@/components/amc/AmcPage";
 import { AmcStatus } from "@/components/amc/AmcStatus";
+import { NameCell } from "@/components/status/StatusBadge";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { TableEmpty } from "@/components/kit/EmptyState";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
@@ -16,6 +17,9 @@ import { amcDateRange, amcDateTime } from "@/lib/amc/format";
 const queryTitle = (id: string) => amcQueryDefs.find((q) => q.id === id)?.title ?? "—";
 const sizeFmt = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 
+/** AmcStatus sized down for a name cell meta line. */
+const AMC_META = "inline-flex [&_span]:text-2xs [&_span]:leading-none [&_svg]:h-3 [&_svg]:w-3";
+
 /** AMC › Created Audiences: the audiences built on this instance, how big they are, and when they last refreshed. */
 export default function AMCCreatedAudiences() {
   const amc = useAmc();
@@ -23,7 +27,7 @@ export default function AMCCreatedAudiences() {
   const [search, setSearch] = usePersistentState("amc:created-audiences:search", "");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
-  const t = useTableSortPin(["audienceExecutionName", "dateRange", "creationTime", "audienceCount", "audienceExecutionStatus", "updatedAt"], { field: "creationTime", direction: "desc" });
+  const t = useTableSortPin(["audienceExecutionName", "dateRange", "creationTime", "audienceCount", "updatedAt"], { field: "creationTime", direction: "desc" });
 
   const s = search.trim().toLowerCase();
   const rows = amc.audiences.filter((a) => a.instanceId === amc.instanceId && (!s || a.audienceExecutionName.toLowerCase().includes(s)));
@@ -42,7 +46,6 @@ export default function AMCCreatedAudiences() {
               <SortableTableHead field="dateRange" {...t.sp} {...t.pin("dateRange", "min-w-[220px]", true)}>Date range</SortableTableHead>
               <SortableTableHead field="creationTime" {...t.sp} {...t.pin("creationTime", "min-w-[160px]", true)}>Submitted</SortableTableHead>
               <SortableTableHead field="audienceCount" {...t.sp} {...t.pin("audienceCount", "text-right", true)} align="right">Audience size</SortableTableHead>
-              <SortableTableHead field="audienceExecutionStatus" {...t.sp} {...t.pin("audienceExecutionStatus", undefined, true)}>Status</SortableTableHead>
               <SortableTableHead field="updatedAt" {...t.sp} {...t.pin("updatedAt", "min-w-[160px]", true)}>Last refreshed</SortableTableHead>
             </TableRow>
           </TableHeader>
@@ -50,21 +53,22 @@ export default function AMCCreatedAudiences() {
             {paged.map((a) => (
               <TableRow key={a.id} className="group hover:bg-hover">
                 <TableCell className="sticky left-0 z-10 bg-card font-medium text-foreground transition-colors group-hover:bg-hover">{queryTitle(a.queryId)}</TableCell>
-                <TableCell {...t.pin("audienceExecutionName", "text-foreground")}>{a.audienceExecutionName}</TableCell>
+                <TableCell {...t.pin("audienceExecutionName", "text-foreground")}>
+                  <NameCell name={a.audienceExecutionName} extra={[<span className={AMC_META}><AmcStatus status={a.audienceExecutionStatus} /></span>]} />
+                </TableCell>
                 <TableCell {...t.pin("dateRange", "tabular-nums text-muted-foreground")}>{amcDateRange(a.timeWindowStart, a.timeWindowEnd)}</TableCell>
                 <TableCell {...t.pin("creationTime", "tabular-nums text-muted-foreground")}>{amcDateTime(a.creationTime)}</TableCell>
                 <TableCell {...t.pin("audienceCount", "text-right tabular-nums text-foreground")} title={a.audienceCount ? a.audienceCount.toLocaleString() : "Not counted yet"}>
                   {a.audienceCount ? `~${sizeFmt.format(a.audienceCount)}` : "~"}
                 </TableCell>
-                <TableCell {...t.pin("audienceExecutionStatus")}><AmcStatus status={a.audienceExecutionStatus} /></TableCell>
                 <TableCell {...t.pin("updatedAt", "tabular-nums text-muted-foreground")}>{amcDateTime(a.updatedAt)}</TableCell>
               </TableRow>
             ))}
             {rows.length === 0 &&
               (search ? (
-                <TableEmpty colSpan={7} kind="no-results" query={search} action={{ label: "Clear search", onClick: () => setSearch("") }} />
+                <TableEmpty colSpan={6} kind="no-results" query={search} action={{ label: "Clear search", onClick: () => setSearch("") }} />
               ) : (
-                <TableEmpty colSpan={7} title="No audiences created yet" tip="Create one from an audience query and it shows up here." action={{ label: "Go to audiences", onClick: () => navigate("/amc/audiences") }} />
+                <TableEmpty colSpan={6} title="No audiences created yet" tip="Create one from an audience query and it shows up here." action={{ label: "Go to audiences", onClick: () => navigate("/amc/audiences") }} />
               ))}
           </TableBody>
         </Table>

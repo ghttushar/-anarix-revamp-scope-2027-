@@ -66,6 +66,18 @@ export function BillingFlowControls() {
           checked={pageMock === "empty"}
           onChange={(on) => setPageMock(on ? "empty" : null)}
         />
+        <MockStateRow
+          title="Partial data"
+          hint="Some charts, tables and numbers have data; the rest say they couldn't find any for the range."
+          checked={pageMock === "partial"}
+          onChange={(on) => setPageMock(on ? "partial" : null)}
+        />
+        <MockStateRow
+          title="Error 404"
+          hint="Every page shows the not-found screen, with a way back."
+          checked={pageMock === "notFound"}
+          onChange={(on) => setPageMock(on ? "notFound" : null)}
+        />
       </div>
       <div className="flex items-center gap-4 rounded-lg border border-border px-3 py-2.5">
         <div className="min-w-0 flex-1">

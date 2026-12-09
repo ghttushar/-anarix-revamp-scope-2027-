@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { HoldButton } from "@/components/motion/HoldButton";
@@ -62,21 +62,21 @@ function WorkspaceRow({ app, connected, onConnect, onDisconnect }: {
 export function WorkspaceConnectFlow({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const { workspaces, setWorkspaceConnected } = useIntegrations();
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full sm:max-w-xl p-0 flex flex-col">
-        <SheetHeader className="p-5 border-b border-border space-y-3">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="flex max-h-[88vh] w-[600px] max-w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden p-0">
+        <DialogHeader className="p-5 border-b border-border space-y-3">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center">
               <WorkspaceStack size={10} />
             </div>
             <div>
-              <SheetTitle className="text-base">Connect a workspace</SheetTitle>
-              <SheetDescription className="text-xs">
+              <DialogTitle className="text-base">Connect a workspace</DialogTitle>
+              <DialogDescription className="text-xs">
                 Bring <AanWord /> into the tools your team already chats in. You can connect more than one.
-              </SheetDescription>
+              </DialogDescription>
             </div>
           </div>
-        </SheetHeader>
+        </DialogHeader>
 
         <ScrollArea className="flex-1 min-h-0">
           <ul className="p-5 space-y-2">
@@ -103,7 +103,7 @@ export function WorkspaceConnectFlow({ open, onOpenChange }: { open: boolean; on
             Done
           </Button>
         </div>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   );
 }

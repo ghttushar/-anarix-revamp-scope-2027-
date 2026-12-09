@@ -1,0 +1,159 @@
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { motion, useReducedMotion } from "framer-motion";
+import { GripHorizontal, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+/*
+  In-screen popups (more info, details, breakdowns). App rule:
+  - Only Aan and Notifications slide in from the side.
+  - Edits / creates open ABOVE the screen: a Dialog over a blurred page, only the dialog is usable.
+  - Info / "More" opens IN the screen: this panel floats beside what was clicked, nothing is blurred and the rest of
+    the page keeps working (scroll, sort, open another row's More, which swaps the content in place).
+  It opens next to the last thing the user clicked, can be dragged by its header, and closes on ✕ or Esc.
+*/
+
+// The last click anywhere: where an in-screen popup should open.
+let lastAnchor: DOMRect | null = null;
+if (typeof window !== "undefined") {
+  window.addEventListener(
+    "pointerdown",
+    (e) => {
+      const el = e.target instanceof Element ? e.target.closest("button, a, [role=button], td, tr") ?? e.target : null;
+      if (el && !el.closest("[data-floating-panel]")) lastAnchor = el.getBoundingClientRect();
+    },
+    true,
+  );
+}
+
+const GAP = 8;
+const EDGE = 16;
+
+function place(anchor: DOMRect | null, w: number, h: number) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  if (!anchor) return { left: Math.max(EDGE, (vw - w) / 2), top: Math.max(EDGE, (vh - h) / 2) };
+  // Beside the anchor: to its left when there's room (tables put "More" on the right), else to its right.
+  let left = anchor.left - w - GAP;
+  if (left < EDGE) left = anchor.right + GAP;
+  if (left + w > vw - EDGE) left = Math.max(EDGE, Math.min(anchor.left, vw - w - EDGE));
+  // Level with the anchor's row, kept on screen.
+  const top = Math.min(Math.max(EDGE, anchor.top - 12), Math.max(EDGE, vh - h - EDGE));
+  return { left, top };
+}
+
+export interface FloatingPanelProps {
+  /** Header: a picture / title / subtitle, or anything. */
+  title: ReactNode;
+  subtitle?: ReactNode;
+  leading?: ReactNode;
+  onClose: () => void;
+  /** Changing it re-opens the panel beside the newest click (another row's More). */
+  anchorKey?: string | number;
+  width?: number;
+  maxHeight?: number;
+  children: ReactNode;
+  /** Pinned under the scrolling body (a summary, actions). */
+  footer?: ReactNode;
+  className?: string;
+  /** What it is, for screen readers ("Product details"). */
+  label?: string;
+  /** Marks the panel for tests / styles (was data-app-panel on the old side panels). */
+  name?: string;
+}
+
+export function FloatingPanel({ title, subtitle, leading, onClose, anchorKey, width = 420, maxHeight = 560, children, footer, className, label, name }: FloatingPanelProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+
+  // Open beside the click (and again when the content switches to another row).
+  useLayoutEffect(() => {
+    const h = Math.min(ref.current?.offsetHeight ?? maxHeight, window.innerHeight - EDGE * 2);
+    setPos(place(lastAnchor, Math.min(width, window.innerWidth - EDGE * 2), h));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anchorKey]);
+
+  // Esc closes (unless something inside, like a menu, handled it first).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  // Keep it on screen when the window shrinks.
+  useEffect(() => {
+    const onResize = () =>
+      setPos((p) => {
+        if (!p || !ref.current) return p;
+        const { offsetWidth: w, offsetHeight: h } = ref.current;
+        return { left: Math.min(Math.max(EDGE, p.left), window.innerWidth - w - EDGE), top: Math.min(Math.max(EDGE, p.top), window.innerHeight - h - EDGE) };
+      });
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const onDragStart = (e: React.PointerEvent) => {
+    if (!pos || (e.target as Element).closest("button")) return;
+    (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    drag.current = { x: e.clientX, y: e.clientY, left: pos.left, top: pos.top };
+  };
+  const onDragMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || !ref.current) return;
+    const { offsetWidth: w, offsetHeight: h } = ref.current;
+    setPos({
+      left: Math.min(Math.max(EDGE, d.left + e.clientX - d.x), window.innerWidth - w - EDGE),
+      top: Math.min(Math.max(EDGE, d.top + e.clientY - d.y), window.innerHeight - h - EDGE),
+    });
+  };
+  const onDragEnd = () => (drag.current = null);
+
+  return createPortal(
+    <motion.div
+      ref={ref}
+      key={anchorKey}
+      data-floating-panel={name ?? ""}
+      role="dialog"
+      aria-modal={false}
+      aria-label={label}
+      initial={reduce ? false : { opacity: 0, y: 6, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+      onClick={(e) => e.stopPropagation()}
+      className={cn("fixed z-40 flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-2xl", className)}
+      style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, width: `min(${width}px, calc(100vw - ${EDGE * 2}px))`, maxHeight: `min(${maxHeight}px, calc(100vh - ${EDGE * 2}px))` }}
+    >
+      <div
+        className="flex shrink-0 cursor-grab select-none items-center gap-3 border-b border-border bg-surface px-3 py-2.5 active:cursor-grabbing"
+        onPointerDown={onDragStart}
+        onPointerMove={onDragMove}
+        onPointerUp={onDragEnd}
+        onPointerCancel={onDragEnd}
+        title="Drag to move"
+      >
+        {leading}
+        <div className="min-w-0 flex-1">
+          <div className="truncate font-heading text-sm font-semibold text-foreground">{title}</div>
+          {subtitle && <div className="truncate text-2xs text-muted-foreground">{subtitle}</div>}
+        </div>
+        <GripHorizontal aria-hidden className="h-3.5 w-3.5 shrink-0 text-faint" />
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          title="Close (Esc)"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+      {footer && <div className="shrink-0 border-t border-border">{footer}</div>}
+    </motion.div>,
+    document.body,
+  );
+}

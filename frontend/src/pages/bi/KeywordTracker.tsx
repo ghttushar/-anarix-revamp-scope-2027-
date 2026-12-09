@@ -5,6 +5,8 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
+import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
+import { MultiSearchPicker } from "@/components/bars/MultiSearchPicker";
 import { TableEmpty } from "@/components/kit/EmptyState";
 import { KeywordTrackerTable } from "@/components/bi/KeywordTrackerTable";
 import { AddKeywordModal } from "@/components/bi/AddKeywordModal";
@@ -21,12 +23,13 @@ export default function KeywordTracker() {
   const region = currentStore?.region ?? "US";
   const [keywords, setKeywords] = useState<TrackerKeyword[]>(trackerKeywords);
   const [view, setView] = usePersistentState<View>("bi:tracker:view", "active");
-  const [search, setSearch] = useState("");
+  // The page bar's search: keywords kept (none = all).
+  const [picked, setPicked] = useState<string[]>([]);
   const [adding, setAdding] = useState(false);
 
   const active = keywords.filter((k) => k.isActive);
   const inactive = keywords.filter((k) => !k.isActive);
-  const listed = (view === "active" ? active : inactive).filter((k) => k.keyword.includes(search.trim().toLowerCase()));
+  const listed = (view === "active" ? active : inactive).filter((k) => !picked.length || picked.includes(k.id));
 
   const setActive = (id: string, on: boolean) => {
     const k = keywords.find((x) => x.id === id);
@@ -73,22 +76,33 @@ export default function KeywordTracker() {
     <AppLayout>
       <div className="flex h-full min-h-0 flex-col space-y-6">
         <PageHeader title="Keyword Tracker" subtitle="The searches you're keeping an eye on" />
-        <AppTaskbar />
+        <AppTaskbar
+          searchSlot={
+            <MultiSearchPicker
+              items={keywords.map((k) => ({ id: k.id, name: k.keyword, meta: [{ value: k.isActive ? "Active" : "Inactive" }, { value: k.channels.join(" · ") }] }))}
+              selected={picked}
+              onChange={setPicked}
+              noun="keywords"
+              placeholder="Search tracked keywords…"
+            />
+          }
+        />
+
+        <UnderlineTabs
+          tabs={[
+            { value: "active", label: "Active", count: active.length },
+            { value: "inactive", label: "Inactive", count: inactive.length },
+          ]}
+          value={view}
+          onChange={(v) => setView(v as View)}
+        />
 
         <div className="flex min-h-0 flex-1 flex-col">
           <DataTableToolbar
             primaryAction={{ label: "Add keywords", icon: Plus, write: true, onClick: () => setAdding(true) }}
-            view={{
-              value: view,
-              onChange: (v) => setView(v as View),
-              items: [
-                { value: "active", label: "Active", count: active.length },
-                { value: "inactive", label: "Inactive", count: inactive.length },
-              ],
-            }}
-            searchValue={search}
-            onSearchChange={setSearch}
-            searchPlaceholder="Search tracked keywords"
+            searchValue=""
+            onSearchChange={() => {}}
+            hideSearch
             onDownload={download}
           />
           <KeywordTrackerTable
@@ -96,8 +110,8 @@ export default function KeywordTracker() {
             onActiveChange={setActive}
             onDelete={remove}
             empty={
-              search ? (
-                <TableEmpty colSpan={7} kind="no-results" query={search} action={{ label: "Clear search", onClick: () => setSearch("") }} />
+              picked.length ? (
+                <TableEmpty colSpan={7} kind="filtered" title={`None of the kept keywords are ${view}`} tip="Clear the search in the page bar to see them all." action={{ label: "Clear search", onClick: () => setPicked([]) }} />
               ) : view === "active" ? (
                 <TableEmpty colSpan={7} title="No keywords tracked yet" tip="Track keywords to watch their rank and share of voice every day." action={{ label: "Add keywords", onClick: () => setAdding(true) }} />
               ) : (

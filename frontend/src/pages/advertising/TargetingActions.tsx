@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { exportVisibleTable } from "@/lib/exportCsv";
+import { TablePagination } from "@/components/tables/TablePagination";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
@@ -94,6 +95,11 @@ export default function TargetingActions() {
   const showPrimary = activeTab !== "history" && activeTab !== "archive";
   const [activeFilters, setActiveFilters] = useState<{ id: string; field: string; operator: string; value: string }[]>([]);
   const [showDeltas, setShowDeltas] = useState(false);
+  // Row actions (archive / restore) only show in edit mode, as the first column.
+  const [viewMode, setViewMode] = useState<"view" | "edit">("view");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const editing = viewMode === "edit";
   const [sortField, setSortField] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const [matchTypeState, setMatchTypeState] = useState<Record<string, any>>(() =>
@@ -264,7 +270,8 @@ export default function TargetingActions() {
           showDeltas={showDeltas}
           onShowDeltasChange={setShowDeltas}
           showViewToggle
-          viewMode="view"
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
           sortableFields={SORTABLE_FIELDS}
           sortField={sortField}
           sortDirection={sortDirection}
@@ -323,6 +330,7 @@ export default function TargetingActions() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-card hover:bg-card">
+                  {editing && <TableHead className="w-[96px] text-center">Actions</TableHead>}
                   <TableHead className="w-10 sticky left-0 z-10 bg-card">
                     <Checkbox
                       checked={allSelected ? true : someSelected ? "indeterminate" : false}
@@ -347,17 +355,31 @@ export default function TargetingActions() {
                   <SortableTableHead field="cvr" {...sp} align="right" {...pin("cvr", "text-right", true)}>CVR</SortableTableHead>
                   <SortableTableHead field="roas" {...sp} align="right" {...pin("roas", "text-right", true)}>ROAS</SortableTableHead>
                   <SortableTableHead field="acos" {...sp} align="right" {...pin("acos", "text-right", true)}>ACOS</SortableTableHead>
-                  <TableHead className="w-12 text-center">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody empty={null}>
                 <AnimatePresence initial={false}>
-                {filteredActions.map((action) => {
+                {filteredActions.slice((page - 1) * pageSize, page * pageSize).map((action) => {
                   const acos = action.adSales > 0 ? (action.adSpend / action.adSales) * 100 : 0;
                   const isSelected = selectedRowIds.has(action.id);
                   const isArchived = archivedIds.has(action.id);
                   return (
                     <MotionTableRow key={action.id} {...rowMotion} data-state={isSelected ? "selected" : undefined} onClick={rowToggle(() => toggleRow(action.id))} className={cn("group cursor-pointer data-[state=selected]:bg-selected")}>
+                      {editing && (
+                      <TableCell className="text-center" onClick={(e) => e.stopPropagation()}>
+                        {isArchived ? (
+                          <Button variant="ghost" size="sm" className="h-7 gap-1.5 px-2 text-xs text-muted-foreground" onClick={() => unarchiveOne(action.id)}>
+                            <ArchiveRestore className="h-3.5 w-3.5" /> Restore
+                          </Button>
+                        ) : (
+                          <span className="inline-flex">
+                            <HoldButton variant="icon" hint="Hold to archive" aria-label="Hold to archive this row" onConfirm={() => archiveOne(action.id)}>
+                              <Archive className="h-3.5 w-3.5" />
+                            </HoldButton>
+                          </span>
+                        )}
+                      </TableCell>
+                      )}
                       <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover group-data-[state=selected]:bg-selected transition-colors">
                         <Checkbox checked={isSelected} onCheckedChange={() => toggleRow(action.id)} aria-label={`Select ${action.searchTerm}`} />
                       </TableCell>
@@ -406,19 +428,6 @@ export default function TargetingActions() {
                       <TableCell {...pin("cvr", "text-right tabular-nums")}><NumCell formatted={formatPercent(action.cvr)} id={action.id} metric="cvr" show={showDeltas} /></TableCell>
                       <TableCell {...pin("roas", "text-right tabular-nums")}><NumCell formatted={action.roas.toFixed(2)} id={action.id} metric="roas" show={showDeltas} className="font-medium" /></TableCell>
                       <TableCell {...pin("acos", "text-right tabular-nums")}><NumCell formatted={formatPercent(acos)} id={action.id} metric="acos" show={showDeltas} /></TableCell>
-                      <TableCell className="text-center">
-                        {isArchived ? (
-                          <Button variant="ghost" size="sm" className="h-7 gap-1.5 px-2 text-xs text-muted-foreground" onClick={() => unarchiveOne(action.id)}>
-                            <ArchiveRestore className="h-3.5 w-3.5" /> Restore
-                          </Button>
-                        ) : (
-                          <span className="inline-flex">
-                            <HoldButton variant="icon" hint="Hold to archive" aria-label="Hold to archive this row" onConfirm={() => archiveOne(action.id)}>
-                              <Archive className="h-3.5 w-3.5" />
-                            </HoldButton>
-                          </span>
-                        )}
-                      </TableCell>
                     </MotionTableRow>
                   );
                 })}
@@ -436,6 +445,7 @@ export default function TargetingActions() {
                 )}
               </TableBody>
             </Table>
+            <TablePagination page={page} pageSize={pageSize} totalItems={filteredActions.length} onPageChange={setPage} onPageSizeChange={setPageSize} />
         </div>
       </div>
 

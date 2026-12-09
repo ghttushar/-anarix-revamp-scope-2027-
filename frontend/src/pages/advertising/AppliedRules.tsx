@@ -11,19 +11,13 @@ import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { MultiSearchPicker } from "@/components/bars";
 import { isPicked } from "@/lib/adPickerItems";
-import { Badge } from "@/components/ui/badge";
+import { TablePagination } from "@/components/tables/TablePagination";
+import { NameCell } from "@/components/status/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Edit, Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import { Edit, Plus } from "lucide-react";
 import { appliedRules, type AppliedRule } from "@/data/mockRules";
 import { cn } from "@/lib/utils";
-const statusStyles: Record<string, string> = {
-  active: "bg-success/10 text-success border-success/20",
-  paused: "bg-warning/10 text-warning border-warning/20",
-  draft: "bg-muted text-muted-foreground border-muted",
-  ended: "bg-destructive/10 text-destructive border-destructive/20",
-};
 
 const statusTabs = [
   { value: "all", label: "All Rules", count: appliedRules.length },
@@ -48,6 +42,10 @@ export default function AppliedRules() {
 
   const viewKey = useLocation().pathname; // this view's saved state (§15)
   const [activeTab, setActiveTab] = useState(initialTab);
+  // Row actions (edit rule) only show in edit mode, as the first column.
+  const [viewMode, setViewMode] = useState<"view" | "edit">("view");
+  const editing = viewMode === "edit";
+  const cols = editing ? 6 : 5;
   // The page bar's multi-select search (empty = every rule shows).
   const [picked, setPicked] = usePersistentState<string[]>(`${viewKey}:picked`, []);
   const [rowsPerPage, setRowsPerPage] = usePersistentState(`${viewKey}:rows`, "10");
@@ -115,40 +113,51 @@ export default function AppliedRules() {
           onSearchChange={() => {}}
           hideSearch
           primaryAction={{ label: "Create rule", write: true, onClick: () => navigate("/advertising/rules/agents") }}
+          showViewToggle
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
         />
 
         <div data-table-frame className="rounded-lg border border-border bg-card">
           <Table>
             <TableHeader>
               <TableRow className="bg-card hover:bg-card">
+                {editing && <TableHead className="w-[72px] text-center">Actions</TableHead>}
                 <SortHeader label="Rule Name" field="name" />
                 <SortHeader label="Rule Type" field="ruleType" />
                 <SortHeader label="Entities Count" field="entitiesCount" />
                 <SortHeader label="Schedule" field="frequency" />
                 <SortHeader label="Last Run" field="lastRun" />
-                <SortHeader label="Status" field="status" />
-                <TableHead className="w-[60px]">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {pageData.length === 0 ? (
                 picked.length > 0 ? (
-                  <TableEmpty colSpan={7} kind="filtered" title="None of the kept rules are on this tab" tip="Clear the search in the page bar to see every rule." action={{ label: "Clear search", onClick: () => setPicked([]) }} />
+                  <TableEmpty colSpan={cols} kind="filtered" title="None of the kept rules are on this tab" tip="Clear the search in the page bar to see every rule." action={{ label: "Clear search", onClick: () => setPicked([]) }} />
                 ) : activeTab === "all" ? (
-                  <TableEmpty colSpan={7} title="No rules yet" tip="Rules watch your campaigns and adjust bids and budgets for you. Start from a template or describe one to Aan." action={{ label: "Create rule", onClick: () => navigate("/advertising/rules/agents") }} />
+                  <TableEmpty colSpan={cols} title="No rules yet" tip="Rules watch your campaigns and adjust bids and budgets for you. Start from a template or describe one to Aan." action={{ label: "Create rule", onClick: () => navigate("/advertising/rules/agents") }} />
                 ) : (
-                  <TableEmpty colSpan={7} kind="filtered" title={`No ${activeTab} rules`} tip="Rules move here when their status changes." action={{ label: "Show all rules", onClick: () => setActiveTab("all") }} />
+                  <TableEmpty colSpan={cols} kind="filtered" title={`No ${activeTab} rules`} tip="Rules move here when their status changes." action={{ label: "Show all rules", onClick: () => setActiveTab("all") }} />
                 )
               ) : (
                 pageData.map((rule) => (
                   <TableRow key={rule.id} className="group">
+                    {editing && (
+                      <TableCell className="text-center">
+                        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Edit ${rule.name}`} title="Edit rule" onClick={() => navigate(`/advertising/rules/edit/${rule.id}`)}>
+                          <Edit className="h-3.5 w-3.5" />
+                        </Button>
+                      </TableCell>
+                    )}
                     <TableCell {...pin("name")}>
-                      <button
-                        className="text-sm font-medium text-primary hover:underline"
-                        onClick={() => navigate(`/advertising/rules/edit/${rule.id}`)}
-                      >
-                        {rule.name}
-                      </button>
+                      <NameCell
+                        status={rule.status}
+                        name={
+                          <button className="text-sm font-medium text-primary hover:underline" onClick={() => navigate(`/advertising/rules/edit/${rule.id}`)}>
+                            {rule.name}
+                          </button>
+                        }
+                      />
                     </TableCell>
                     <TableCell {...pin("ruleType", "text-muted-foreground")}>{rule.ruleType}</TableCell>
                     <TableCell {...pin("entitiesCount")}>
@@ -158,48 +167,18 @@ export default function AppliedRules() {
                     </TableCell>
                     <TableCell {...pin("frequency", "text-muted-foreground")}>{rule.frequency}</TableCell>
                     <TableCell {...pin("lastRun", "text-muted-foreground text-xs")}>{rule.lastRun}</TableCell>
-                    <TableCell {...pin("status")}>
-                      <Badge variant="outline" className={statusStyles[rule.status]}>{rule.status}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7"
-                        onClick={() => navigate(`/advertising/rules/edit/${rule.id}`)}
-                      >
-                        <Edit className="h-3.5 w-3.5" />
-                      </Button>
-                    </TableCell>
                   </TableRow>
                 ))
               )}
             </TableBody>
           </Table>
-        </div>
-
-        {/* Pagination */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span>Rows per page</span>
-            <Select value={rowsPerPage} onValueChange={(v) => { setRowsPerPage(v); setPage(0); }}>
-              <SelectTrigger className="h-7 w-[65px] text-xs"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="5">5</SelectItem>
-                <SelectItem value="10">10</SelectItem>
-                <SelectItem value="25">25</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span>Page {page + 1} of {Math.max(totalPages, 1)}</span>
-            <Button variant="ghost" size="icon" className="h-7 w-7" disabled={page === 0} onClick={() => setPage((p) => p - 1)} title="Previous page">
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <Button variant="ghost" size="icon" className="h-7 w-7" disabled={page >= totalPages - 1} onClick={() => setPage((p) => p + 1)} title="Next page">
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
+          <TablePagination
+            page={page + 1}
+            pageSize={perPage}
+            totalItems={sorted.length}
+            onPageChange={(n) => setPage(n - 1)}
+            onPageSizeChange={(n) => setRowsPerPage(String(n))}
+          />
         </div>
       </div>
 </AppLayout>

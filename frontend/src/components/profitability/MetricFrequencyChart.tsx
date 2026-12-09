@@ -45,7 +45,7 @@ const colorOf = (m: MetricKey) => PF_COLORS[m];
 /** Series draw in one after another. */
 const drawIn = (i: number) => ({ isAnimationActive: true, animationDuration: 900, animationBegin: i * 140, animationEasing: "ease-out" as const });
 
-export type Frequency = "daily" | "weekly" | "monthly" | "yearly";
+export type Frequency = "daily" | "weekly" | "monthly";
 
 const MAX_METRICS = 4;
 
@@ -53,7 +53,6 @@ const FREQUENCY_OPTIONS = [
   { value: "daily", label: "Daily" },
   { value: "weekly", label: "Weekly" },
   { value: "monthly", label: "Monthly" },
-  { value: "yearly", label: "Yearly" },
 ];
 
 function getValue(s: ProfitabilitySummary, key: MetricKey): number {
@@ -88,7 +87,7 @@ export function MetricFrequencyChart({
 
   // The trend arrives already bucketed by the chosen frequency (see trendFor's unit), one point per bucket.
   const groupSize = 1;
-  const xLabel = frequency === "daily" ? "Day" : frequency === "weekly" ? "Week" : frequency === "monthly" ? "Month" : "Year";
+  const xLabel = frequency === "daily" ? "Day" : frequency === "weekly" ? "Week" : "Month";
 
   // Synthesize per-metric series by scaling the trend's order distribution
   // against the summary's actual metric total.

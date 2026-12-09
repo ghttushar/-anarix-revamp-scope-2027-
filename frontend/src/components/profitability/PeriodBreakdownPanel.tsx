@@ -3,7 +3,7 @@ import { X, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ProfitabilitySummary } from "@/types/profitability";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { FloatingPanel } from "@/components/kit/FloatingPanel";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useCurrency } from "@/contexts/CurrencyContext";
 
@@ -99,36 +99,28 @@ export function PeriodBreakdownPanel({ summary, isOpen, onClose }: PeriodBreakdo
   const toggle = (id: string) => setOpenSections((p) => ({ ...p, [id]: !p[id] }));
 
   return (
-    <div data-app-panel="periodBreakdown" className="sticky top-0 self-start h-screen max-h-screen flex w-[360px] shrink-0 flex-col border-l border-border bg-surface z-10">
-      {/* Header */}
-      <div className="border-b border-border shrink-0">
-        <div className="flex items-center justify-between px-4 py-4">
-          <div>
-            <h2 className="font-heading text-base font-semibold text-foreground">
-              {summary.dateLabel} Breakdown
-            </h2>
-            <p className="text-xs text-muted-foreground">{summary.dateRange}</p>
-          </div>
-          <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8" title="Close panel">
-            <X className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
-
-      {/* Content */}
-      <ScrollArea className="flex-1 min-h-0">
+    <FloatingPanel
+      name="periodBreakdown"
+      label={`${summary.dateLabel} breakdown`}
+      anchorKey={summary.dateLabel}
+      onClose={onClose}
+      width={400}
+      maxHeight={600}
+      title={`${summary.dateLabel} Breakdown`}
+      subtitle={summary.dateRange}
+    >
         <div className="space-y-3 p-4">
           {sections.map((section) => {
             const open = openSections[section.id] ?? !!section.defaultOpen;
             return (
               <Collapsible key={section.id} open={open} onOpenChange={() => toggle(section.id)}>
-                <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md border border-border bg-muted/40 px-3 py-2 hover:bg-hover transition-colors">
+                <CollapsibleTrigger className={cn("flex w-full items-center justify-between rounded-md border border-border px-3 py-2 hover:bg-hover transition-colors", section.id === "total" ? "bg-muted" : "bg-muted/40")}>
                   <span className="text-xs font-semibold uppercase tracking-wider text-foreground">
                     {section.title}
                   </span>
                   <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")} />
                 </CollapsibleTrigger>
-                <CollapsibleContent className="pt-2">
+                <CollapsibleContent className={cn("pt-2", section.id === "total" && "mt-2 rounded-md bg-muted px-2 pb-2")}>
                   <div className="space-y-1">
                     {section.rows.map((row) => (
                       <div
@@ -157,7 +149,6 @@ export function PeriodBreakdownPanel({ summary, isOpen, onClose }: PeriodBreakdo
             );
           })}
         </div>
-      </ScrollArea>
-    </div>
+    </FloatingPanel>
   );
 }

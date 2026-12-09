@@ -12,6 +12,7 @@ import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
 import { SortableTableHead, getSortHandler, usePinning } from "@/components/tables/SortableTableHead";
 import { sortRows } from "@/components/tables/sortRows";
+import { NameCell } from "@/components/status/StatusBadge";
 
 interface CatalogProductsTableProps {
   products: CatalogProduct[];
@@ -23,7 +24,7 @@ interface CatalogProductsTableProps {
 
 const formatNumber = (value: number) => new Intl.NumberFormat("en-US").format(value);
 
-const PINNABLE = ["status", "reviews", "inventoryCount", "inventoryValueCogs", "inventoryValueRetail", "price", "cogs", "totalSales", "gmv", "totalUnits", "refundSales", "cancelledSales", "advertised", "adSpend"];
+const PINNABLE = ["reviews", "inventoryCount", "inventoryValueCogs", "inventoryValueRetail", "price", "cogs", "totalSales", "gmv", "totalUnits", "refundSales", "cancelledSales", "advertised", "adSpend"];
 const FIXED_OFFSET = 350;
 
 export function CatalogProductsTable({ products, searchQuery = "", showDeltas = false, sortField: extSortField = null, sortDirection: extSortDir = "asc" }: CatalogProductsTableProps) {
@@ -49,15 +50,6 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
     (p, f) => (f === "reviews" ? p.rating * 1e6 + p.reviewCount : (p as unknown as Record<string, unknown>)[f]),
   );
   const paginated = sorted.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
-  const getStatusBadge = (status: CatalogProduct["status"]) => {
-    const variants = {
-      published: "bg-success/10 text-success",
-      unpublished: "bg-muted text-muted-foreground",
-      draft: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-    };
-    return <Badge className={cn("uppercase text-xs font-medium", variants[status])}>{status}</Badge>;
-  };
 
   const totals = filtered.reduce(
     (acc, p) => ({
@@ -91,7 +83,6 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
           <TableHeader>
             <TableRow className="bg-card hover:bg-card">
               <SortableTableHead field="name" {...sp} isFixed className="sticky left-0 z-10 bg-card min-w-[350px]">Product Details</SortableTableHead>
-              <SortableTableHead field="status" {...sp} className={cn(pc("status", true))} style={ps("status")}>Status</SortableTableHead>
               <SortableTableHead field="reviews" {...sp} className={cn(pc("reviews", true))} style={ps("reviews")}>Reviews</SortableTableHead>
               <SortableTableHead field="inventoryCount" {...sp} className={cn("text-right", pc("inventoryCount", true))} style={ps("inventoryCount")} align="right">Inventory</SortableTableHead>
               <SortableTableHead field="inventoryValueCogs" {...sp} className={cn("text-right", pc("inventoryValueCogs", true))} style={ps("inventoryValueCogs")} align="right">Value (COGS)</SortableTableHead>
@@ -113,11 +104,13 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
                 <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover min-w-[350px] transition-colors">
                   <div className="flex items-center gap-3">
                     <ProductThumb src={product.image} info={{ name: product.name, sku: product.sku, itemId: product.itemId, price: product.price, inventory: product.inventoryCount, status: product.status, rating: product.rating, reviewCount: product.reviewCount }} />
-                    <div className="flex flex-col">
-                      <span className="font-medium text-foreground line-clamp-1">{product.name}</span>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <span>{product.itemId}</span><span>•</span><span>{product.sku}</span>
-                      </div>
+                    <div className="flex min-w-0 flex-col">
+                      <NameCell
+                        status={product.status}
+                        tone={product.status === "published" ? "positive" : product.status === "draft" ? "primary" : "faint"}
+                        name={<span className="font-medium text-foreground">{product.name}</span>}
+                        extra={[product.itemId, product.sku]}
+                      />
                       {product.tags.length > 0 && (
                         <div className="flex items-center gap-1 mt-0.5 flex-wrap">
                           {product.tags.slice(0, 3).map((tag) => (
@@ -128,7 +121,6 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
                     </div>
                   </div>
                 </TableCell>
-                <TableCell style={ps("status")} className={cn(pc("status"))}>{getStatusBadge(product.status)}</TableCell>
                 <TableCell style={ps("reviews")} className={cn(pc("reviews"))}>
                   <div className="flex items-center gap-1">
                     <span className="text-sm">{formatNumber(product.reviewCount)}</span>
@@ -158,7 +150,6 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
           <TableFooter data-totals-foot>
               <TableTotalsRow>
                 <TableCell className="sticky left-0 z-10 bg-card">Total ({filtered.length} products)</TableCell>
-                <TableCell>-</TableCell>
                 <TableCell>-</TableCell>
                 <TableCell className="text-right text-foreground">{formatNumber(totals.inventoryCount)}</TableCell>
                 <TableCell className="text-right text-foreground">{formatCurrency(totals.inventoryValueCogs)}</TableCell>

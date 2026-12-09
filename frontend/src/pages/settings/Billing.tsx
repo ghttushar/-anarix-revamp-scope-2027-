@@ -6,6 +6,9 @@ import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TablePagination } from "@/components/tables/TablePagination";
+import { NameCell } from "@/components/status/StatusBadge";
 import { CreditCard, Download, Eye, ExternalLink, Pencil, Plus } from "lucide-react";
 import { mockInvoices, Invoice } from "@/data/mockInvoices";
 import { AddCardModal } from "@/components/billing/AddCardModal";
@@ -20,20 +23,6 @@ const breadcrumbItems = [
   { label: "Billing" },
 ];
 
-function StatusBadge({ status }: { status: Invoice["status"] }) {
-  const variants: Record<Invoice["status"], string> = {
-    paid: "bg-success/10 text-success border-success/20",
-    pending: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
-    failed: "bg-destructive/10 text-destructive border-destructive/20",
-    refunded: "bg-muted text-muted-foreground border-border",
-  };
-  return (
-    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium capitalize ${variants[status]}`}>
-      {status}
-    </span>
-  );
-}
-
 export default function Billing() {
   const navigate = useNavigate();
   const { tab: routeTab } = useParams<{ tab?: string }>();
@@ -44,6 +33,8 @@ export default function Billing() {
   const [card, setCard] = useState({ last4: "4242", brand: "Visa", exp: "12/27", name: "Jane Doe" });
   const [autoRenew, setAutoRenew] = useState(true);
   const [addCardOpen, setAddCardOpen] = useState(false);
+  const [invPage, setInvPage] = useState(1);
+  const [invSize, setInvSize] = useState(10);
 
   const handleTabChange = (t: Tab) => {
     setTab(t);
@@ -91,38 +82,39 @@ export default function Billing() {
           </div>
 
           {tab === "invoices" && (
-            <div className="rounded-lg border border-border bg-card overflow-hidden">
-              <table className="w-full text-sm">
-                <thead className="bg-muted/30 border-b border-border">
-                  <tr>
-                    <th className="text-left py-3 px-4 font-medium text-muted-foreground">Date</th>
-                    <th className="text-left py-3 px-4 font-medium text-muted-foreground">Invoice #</th>
-                    <th className="text-left py-3 px-4 font-medium text-muted-foreground">Plan</th>
-                    <th className="text-right py-3 px-4 font-medium text-muted-foreground whitespace-nowrap">Amount</th>
-                    <th className="text-left py-3 px-4 font-medium text-muted-foreground">Status</th>
-                    <th className="text-right py-3 px-4 font-medium text-muted-foreground">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {mockInvoices.map((inv) => (
-                    <tr key={inv.id} className="border-b border-border/60 last:border-b-0 hover:bg-hover">
-                      <td className="py-3 px-4 text-foreground whitespace-nowrap">{new Date(inv.date).toLocaleDateString()}</td>
-                      <td className="py-3 px-4 text-foreground font-mono text-xs">{inv.number}</td>
-                      <td className="py-3 px-4 text-foreground">{inv.plan}</td>
-                      <td className="py-3 px-4 text-right text-foreground whitespace-nowrap">${inv.amount.toLocaleString()}</td>
-                      <td className="py-3 px-4"><StatusBadge status={inv.status} /></td>
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <Button size="sm" variant="ghost" onClick={() => toast.info(`Opening invoice ${inv.number}`)}>
+            <div data-table-frame className="rounded-lg border border-border bg-card">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-card hover:bg-card">
+                    <TableHead>Invoice</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Plan</TableHead>
+                    <TableHead className="text-right">Amount</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {mockInvoices.slice((invPage - 1) * invSize, invPage * invSize).map((inv) => (
+                    <TableRow key={inv.id}>
+                      <TableCell>
+                        <NameCell name={<span className="font-mono text-xs font-medium text-foreground">{inv.number}</span>} status={inv.status} />
+                      </TableCell>
+                      <TableCell className="text-foreground">{new Date(inv.date).toLocaleDateString()}</TableCell>
+                      <TableCell className="text-foreground">{inv.plan}</TableCell>
+                      <TableCell className="text-right text-foreground">${inv.amount.toLocaleString()}</TableCell>
+                      <TableCell className="text-right">
+                        <Button size="xs" variant="ghost" onClick={() => toast.info(`Opening invoice ${inv.number}`)}>
                           <Eye className="h-3.5 w-3.5 mr-1" /> View
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => toast.success(`Downloaded ${inv.number}.pdf`, { description: "Check your downloads folder." })}>
+                        <Button size="xs" variant="ghost" onClick={() => toast.success(`Downloaded ${inv.number}.pdf`, { description: "Check your downloads folder." })}>
                           <Download className="h-3.5 w-3.5 mr-1" /> Download
                         </Button>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
+              <TablePagination page={invPage} pageSize={invSize} totalItems={mockInvoices.length} onPageChange={setInvPage} onPageSizeChange={setInvSize} />
             </div>
           )}
 

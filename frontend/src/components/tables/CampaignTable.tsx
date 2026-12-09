@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Campaign, BiddingStrategy } from "@/types/campaign";
-import { StatusBadge } from "@/components/status/StatusBadge";
+import { StatusMarks } from "@/components/status/StatusBadge";
 import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,10 @@ import { DateField } from "@/components/kit/DatePicker";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CampaignTagBar } from "@/components/advertising/CampaignTagBar";
 import { CampaignTypeMark } from "@/components/advertising/CampaignTypeMark";
+import { EditSwitch } from "./AdEntityTable";
+
+/** Bid automation, on unless the campaign bids Fixed (until it is set). */
+const automationOf = (c: Campaign) => c.bidAutomation ?? c.biddingStrategy !== "Fixed";
 
 interface CampaignTableProps {
   /** Edit mode: campaigns with unsaved changes (marked in coral). */
@@ -132,6 +136,7 @@ export function CampaignTable({
               {show("startDate") && <SortableTableHead field="startDate" {...sp} className={pc("startDate", true)} style={ps("startDate")}>Start Date</SortableTableHead>}
               {show("endDate") && <SortableTableHead field="endDate" {...sp} className={pc("endDate", true)} style={ps("endDate")}>End Date</SortableTableHead>}
               {show("biddingStrategy") && <SortableTableHead field="biddingStrategy" {...sp} className={pc("biddingStrategy", true)} style={ps("biddingStrategy")}>Bidding Strategy</SortableTableHead>}
+              {show("bidAuto") && <TableHead className="text-center">Automation</TableHead>}
               {show("dailyBudget") && <SortableTableHead field="dailyBudget" {...sp} align="right" className={cn("text-right", pc("dailyBudget", true))} style={ps("dailyBudget")}>Budget</SortableTableHead>}
               {showTotalBudget && show("totalBudget") && <SortableTableHead field="totalBudget" {...sp} align="right" className={cn("text-right", pc("totalBudget", true))} style={ps("totalBudget")}>Total Budget</SortableTableHead>}
               {show("spend") && <SortableTableHead field="spend" {...sp} align="right" className={cn("text-right", pc("spend", true))} style={ps("spend")}>Spend</SortableTableHead>}
@@ -193,7 +198,7 @@ export function CampaignTable({
                         )}
                         {/* Meta line: status · targeting type · tag, all 11px, no pills. */}
                         <div className="flex items-center gap-1.5 font-normal">
-                          <StatusBadge status={campaign.status} variant="mark" />
+                          <StatusMarks status={campaign.status} />
                           <span aria-hidden className="text-2xs leading-none text-faint">·</span>
                           <CampaignTypeMark type={campaign.type} variant="text" />
                           <CampaignTagBar campaignId={campaign.id} isEdit={isEdit} separator />
@@ -236,6 +241,7 @@ export function CampaignTable({
                         </span>
                       ) : <span className="text-foreground whitespace-nowrap">{campaign.biddingStrategy}</span>}
                     </TableCell>}
+                    {show("bidAuto") && <TableCell className="text-center"><EditSwitch checked={automationOf(campaign)} isEdit={isEdit} label="Bid automation" onChange={(v) => onCampaignUpdate?.(campaign.id, { bidAutomation: v })} /></TableCell>}
                     {show("dailyBudget") && <TableCell {...pin("dailyBudget", "text-right")}>
                       {isEdit ? (
                         <Input key={campaign.dailyBudget} type="number" defaultValue={campaign.dailyBudget} className="h-8 text-xs w-[100px] text-right" onBlur={(e) => onCampaignUpdate?.(campaign.id, { dailyBudget: parseFloat(e.target.value) || 0 })} onClick={(e) => e.stopPropagation()} />

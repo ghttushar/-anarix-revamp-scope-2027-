@@ -13,7 +13,6 @@ import { useSearchPicks } from "@/lib/useSearchPicks";
 import { toast } from "@/lib/toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
 const COLUMN_DEFS = [
-  { id: "status", label: "Status", visible: true },
   { id: "reviews", label: "Reviews", visible: true },
   { id: "inventoryCount", label: "Inventory", visible: true },
   { id: "inventoryValueCogs", label: "Value (COGS)", visible: true },

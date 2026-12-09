@@ -24,7 +24,7 @@ export type Range = { from: Date; to: Date };
 const today = () => new Date();
 /** A quick range for the preset rail. Pages with their own definitions (legacy presets ending yesterday, the
  *  creator's 90-day option) pass their own list. */
-export type DatePreset = { label: string; group?: string; get: () => Range };
+export type DatePreset = { label: string; group?: string; get: () => Range; /** The table grain this range reads at ("Daily", "Monthly"). */ frequency?: string };
 
 export const DATE_PRESETS: DatePreset[] = [
   { group: "Days", label: "Today", get: () => ({ from: today(), to: today() }) },
@@ -74,6 +74,7 @@ export function DateRangePanel({
   disabled,
   maxDays,
   hint,
+  custom,
 }: {
   value: Range;
   onApply: (r: Range) => void;
@@ -85,6 +86,8 @@ export function DateRangePanel({
   maxDays?: number;
   /** A quiet note under the footer ("Inventory is always today's stock…"). */
   hint?: ReactNode;
+  /** End the preset rail with "Custom Range", marked when the range isn't one of the presets. */
+  custom?: boolean;
 }) {
   const list = presets === true ? DATE_PRESETS : presets === false ? [] : presets;
   const [draft, setDraft] = useState<RDRange | undefined>({ from: value.from, to: value.to });
@@ -100,7 +103,7 @@ export function DateRangePanel({
   return (
     <div className="flex" data-date-range-panel>
       {list.length > 0 && (
-        <div className="w-[118px] shrink-0 border-r border-border p-1" role="listbox" aria-label="Quick ranges">
+        <div className={cn("shrink-0 border-r border-border p-1", custom ? "w-max min-w-[118px]" : "w-[118px]")} role="listbox" aria-label="Quick ranges">
           {list.map((p) => {
             const on = complete ? sameRange(complete, p.get()) : false;
             const divider = !!p.group && !!lastGroup && lastGroup !== p.group;
@@ -119,6 +122,7 @@ export function DateRangePanel({
                   }}
                   className={cn(
                     "flex h-6 w-full items-center rounded px-2 text-left text-xs transition-colors duration-press",
+                    custom && "whitespace-nowrap",
                     on ? "bg-tint font-medium text-primary" : "text-foreground hover:bg-hover",
                   )}
                 >
@@ -127,6 +131,24 @@ export function DateRangePanel({
               </div>
             );
           })}
+          {custom && (() => {
+            // Marked whenever the range isn't one of the presets; picking it clears the range for a fresh pick.
+            const on = !!complete && !list.some((p) => sameRange(complete, p.get()));
+            return (
+              <button
+                type="button"
+                role="option"
+                aria-selected={on}
+                onClick={() => setDraft(undefined)}
+                className={cn(
+                  "flex h-6 w-full items-center whitespace-nowrap rounded px-2 text-left text-xs transition-colors duration-press",
+                  on ? "bg-tint font-medium text-primary" : "text-foreground hover:bg-hover",
+                )}
+              >
+                Custom Range
+              </button>
+            );
+          })()}
         </div>
       )}
       <div className="flex flex-col">
@@ -170,6 +192,7 @@ export function DateRangePicker({
   className,
   trigger,
   readOnly,
+  custom,
 }: {
   value: Range;
   onChange: (r: Range) => void;
@@ -185,6 +208,8 @@ export function DateRangePicker({
   trigger?: ReactNode;
   /** Shows the range but can't be opened (a widget preview, a locked form). */
   readOnly?: boolean;
+  /** End the preset rail with "Custom Range". */
+  custom?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const text = formatRange(value);
@@ -202,6 +227,7 @@ export function DateRangePicker({
         <DateRangePanel
           value={value}
           presets={presets}
+          custom={custom}
           disabled={disabled}
           maxDays={maxDays}
           hint={hint}

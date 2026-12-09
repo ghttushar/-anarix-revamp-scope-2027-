@@ -10,12 +10,13 @@ import { BarChip, BarSegmented, SearchField } from "@/components/bars";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
+import { NameCell } from "@/components/status/StatusBadge";
 import { HistoryEmpty, StatusPill, TriggerMark, downloadCsv } from "./RunMarks";
 import { entitiesFor, formatDuration, type EntityStatus, type RuleRun, type RuleTypeInfo, type RunEntity } from "@/data/mockRuleHistory";
 
 type StatusFilter = "all" | EntityStatus;
 type SortField = "name" | "type" | "previous" | "next" | "status" | "reason";
-const PINNABLE: SortField[] = ["type", "previous", "next", "status", "reason"];
+const PINNABLE: SortField[] = ["type", "previous", "next", "reason"];
 const STATUS_ORDER: Record<EntityStatus, number> = { failed: 0, skipped: 1, success: 2 };
 
 interface Props {
@@ -133,10 +134,11 @@ export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {
   const row = (e: RunEntity, indent = false) => (
     <TableRow key={e.id + e.name} className="group">
       <TableCell className={cn(indent && "pl-9")}>
-        <div className="min-w-0">
-          <p className="truncate font-medium text-foreground">{e.name}</p>
-          <p className="font-mono text-2xs text-muted-foreground">{e.id}</p>
-        </div>
+        <NameCell
+          name={<span className="font-medium text-foreground">{e.name}</span>}
+          status={e.status}
+          extra={[<span className="font-mono">{e.id}</span>]}
+        />
       </TableCell>
       <TableCell {...pin("type", "text-body")}>{e.type}</TableCell>
       <TableCell {...pin("previous", "tabular-nums text-muted-foreground")}>{e.previous}</TableCell>
@@ -146,7 +148,6 @@ export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {
           <ChangeCell e={e} />
         </span>
       </TableCell>
-      <TableCell {...pin("status")}><StatusPill status={e.status} /></TableCell>
       <TableCell {...pin("reason", "max-w-[260px] whitespace-normal text-xs text-muted-foreground")}>{e.reason}</TableCell>
     </TableRow>
   );
@@ -267,7 +268,6 @@ export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {
                       <SortableTableHead field="type" {...sp} {...pin("type", undefined, true)}>Type</SortableTableHead>
                       <SortableTableHead field="previous" {...sp} {...pin("previous", undefined, true)}>Previous</SortableTableHead>
                       <SortableTableHead field="next" {...sp} {...pin("next", undefined, true)}>New / action</SortableTableHead>
-                      <SortableTableHead field="status" {...sp} {...pin("status", undefined, true)}>Status</SortableTableHead>
                       <SortableTableHead field="reason" {...sp} {...pin("reason", undefined, true)}>Reason</SortableTableHead>
                     </TableRow>
                   </TableHeader>
@@ -290,7 +290,7 @@ export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {
                                 })
                               }
                             >
-                              <TableCell colSpan={6}>
+                              <TableCell colSpan={5}>
                                 <div className="flex items-center gap-2">
                                   <ChevronRight className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform duration-200", open && "rotate-90")} />
                                   <span className="font-medium text-foreground">{campaign}</span>

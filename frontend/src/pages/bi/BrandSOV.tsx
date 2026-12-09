@@ -3,6 +3,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
+import { MultiSearchPicker } from "@/components/bars/MultiSearchPicker";
 import { ChartCard } from "@/components/charts/ChartCard";
 import { BarChip } from "@/components/bars";
 import { SovMetricStrip } from "@/components/bi/SovMetricStrip";
@@ -66,7 +67,19 @@ export default function BrandSOV() {
     <AppLayout>
       <div className="space-y-6">
         <PageHeader title="Brand Share of Voice" subtitle="How often shoppers see your brand, and who's beside you" />
-        <AppTaskbar showDateRange filters={[s.filters.keyword, s.filters.position, s.filters.frequency, s.filters.brand]} />
+        <AppTaskbar
+          showDateRange
+          filters={[s.filters.keyword, s.filters.position, s.filters.frequency, s.filters.brand]}
+          searchSlot={
+            <MultiSearchPicker
+              items={rows.map((r) => ({ id: r.brand, name: r.brand, meta: [{ label: "Total SOV", value: pct(r.totalSov) }] }))}
+              selected={picked}
+              onChange={setPicked}
+              noun="brands"
+              placeholder="Search brands…"
+            />
+          }
+        />
 
         <SovMetricStrip metrics={metrics} vs={previousRangeText(dateRange.from, dateRange.to)} />
 
@@ -108,12 +121,7 @@ export default function BrandSOV() {
           <DataTableToolbar
             searchValue=""
             onSearchChange={() => {}}
-            picker={{
-              items: rows.map((r) => ({ id: r.brand, name: r.brand, meta: [{ label: "Total SOV", value: pct(r.totalSov) }] })),
-              selected: picked,
-              onChange: setPicked,
-              noun: "brands",
-            }}
+            hideSearch
             onDownload={download}
           />
           <BrandCoverageTable

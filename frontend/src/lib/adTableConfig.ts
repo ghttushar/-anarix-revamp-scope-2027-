@@ -1,3 +1,4 @@
+import { DELIVERY_LABEL, STATE_LABEL, splitStatus } from "@/components/status/StatusBadge";
 import type { FilterGetters } from "@/lib/tableFilters";
 import type { AdLevel } from "@/lib/adPickerItems";
 
@@ -26,8 +27,7 @@ const r = (id: string, label: string, extra: Partial<AdColumnMeta> = {}): AdColu
 const l = (id: string, label: string, extra: Partial<AdColumnMeta> = {}): AdColumnMeta => ({ id, label, ...extra });
 
 const ACTIVE = l("active", "Active", { editOnly: true, noSort: true, width: "w-16" });
-const STATUS = l("status", "Status", { width: "w-24" });
-const BID_AUTO = l("bidAuto", "Bid Auto", { align: "center", noSort: true });
+const BID_AUTO = l("bidAuto", "Automation", { align: "center", noSort: true });
 const PERF_SHORT = [r("impressions", "Impressions"), r("clicks", "Clicks"), r("ctr", "CTR"), r("adUnits", "Ad Units"), r("cvr", "CVR"), r("cpc", "CPC"), r("adSpend", "Ad Spend")];
 const PERF = [...PERF_SHORT, r("adSales", "Ad Sales"), r("roas", "ROAS"), r("acos", "ACOS")];
 const MODIFIER_PERF = [r("impressions", "Impressions"), r("clicks", "Clicks"), r("ctr", "CTR"), r("cpc", "CPC"), r("adSpend", "Ad Spend"), r("adSales", "Ad Sales"), r("roas", "ROAS"), r("acos", "ACOS")];
@@ -37,26 +37,26 @@ export const AD_COLUMNS: Record<AdTab, AdColumnMeta[]> = {
   campaigns: [
     ACTIVE,
     l("name", "Campaign Name", { fixed: true }),
-    l("startDate", "Start Date"), l("endDate", "End Date"), l("biddingStrategy", "Bidding Strategy"),
+    l("startDate", "Start Date"), l("endDate", "End Date"), l("biddingStrategy", "Bidding Strategy"), BID_AUTO,
     r("dailyBudget", "Budget"), r("totalBudget", "Total Budget"), r("spend", "Spend"), r("sales", "Sales"), r("roas", "ROAS"),
     r("impressions", "Impressions"), r("clicks", "Clicks"), r("ctr", "CTR"), r("acos", "ACOS"),
   ],
   "ad-groups": [
-    ACTIVE, STATUS,
+    ACTIVE,
     l("name", "Ad Group", { fixed: true, width: "min-w-[200px]" }),
     l("campaignName", "Campaign", { width: "min-w-[200px]" }),
     BID_AUTO, r("minBid", "Min Bid"), r("maxBid", "Max Bid"), r("targetRoas", "Target ROAS"),
     ...PERF,
   ],
   "product-ads": [
-    ACTIVE, STATUS,
+    ACTIVE,
     l("productName", "Product Ad", { fixed: true, width: "min-w-[300px]" }),
     l("adGroupName", "Ad Group", { width: "min-w-[150px]" }),
     l("campaignName", "Campaign", { width: "min-w-[150px]" }),
     ...PERF,
   ],
   keywords: [
-    ACTIVE, STATUS,
+    ACTIVE,
     l("keyword", "Keyword", { fixed: true, width: "min-w-[200px]" }),
     l("matchType", "Match Type", { width: "w-24" }),
     l("adGroupName", "Ad Group", { width: "min-w-[150px]" }),
@@ -65,7 +65,7 @@ export const AD_COLUMNS: Record<AdTab, AdColumnMeta[]> = {
     ...PERF_SHORT,
   ],
   "product-targeting": [
-    ACTIVE, STATUS,
+    ACTIVE,
     l("targetLabel", "Target", { fixed: true, width: "min-w-[220px]" }),
     l("targetType", "Type", { width: "w-24" }),
     l("adGroupName", "Ad Group", { width: "min-w-[150px]" }),
@@ -97,40 +97,46 @@ export const SORTABLE_FIELDS: Record<AdTab, { id: string; label: string }[]> = O
 
 /** The toolbar's Filter fields per level. */
 export const FILTER_FIELDS: Record<AdTab, string[]> = {
-  campaigns: ["Campaign Status", "Campaign Name", "Campaign Type", "Daily Budget", "Spend", "ROAS", "ACOS", "Bidding Strategy"],
-  "ad-groups": ["Status", "Ad Group Name", "Campaign Name", "Min Bid", "Max Bid", "Impressions", "Ad Spend", "ROAS", "ACOS"],
-  "product-ads": ["Status", "Product Name", "SKU", "Ad Group", "Campaign", "Impressions", "Ad Spend"],
-  keywords: ["Status", "Keyword", "Match Type", "Ad Group", "Campaign", "Bid", "Impressions", "Ad Spend"],
-  "product-targeting": ["Status", "Target", "Type", "Ad Group", "Campaign", "Bid", "Impressions", "Ad Spend", "ROAS", "ACOS"],
+  campaigns: ["Campaign Status", "Delivery", "Campaign Name", "Campaign Type", "Daily Budget", "Spend", "ROAS", "ACOS", "Bidding Strategy"],
+  "ad-groups": ["Status", "Delivery", "Ad Group Name", "Campaign Name", "Min Bid", "Max Bid", "Impressions", "Ad Spend", "ROAS", "ACOS"],
+  "product-ads": ["Status", "Delivery", "Product Name", "SKU", "Ad Group", "Campaign", "Impressions", "Ad Spend"],
+  keywords: ["Status", "Delivery", "Keyword", "Match Type", "Ad Group", "Campaign", "Bid", "Impressions", "Ad Spend"],
+  "product-targeting": ["Status", "Delivery", "Target", "Type", "Ad Group", "Campaign", "Bid", "Impressions", "Ad Spend", "ROAS", "ACOS"],
   "search-terms": ["Search Term", "Keyword", "Match Type", "Ad Group", "Campaign", "Impressions", "Clicks", "Ad Spend"],
   "page-type": ["Page Type", "Bid Modifier", "Impressions", "Ad Spend", "ROAS", "ACOS"],
   platform: ["Platform", "Bid Modifier", "Impressions", "Ad Spend", "ROAS", "ACOS"],
 };
 
+/** Status filters read the state (Live / Paused / Archived); Delivery reads the note (Scheduled / Out of budget / Ended). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const stateOf = (r: any) => STATE_LABEL[splitStatus(r.status ?? "live").state];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const deliveryOf = (r: any) => { const d = splitStatus(r.status ?? "live").delivery; return d ? DELIVERY_LABEL[d] : ""; };
+
 /** How each filter field (FILTER_FIELDS) reads its value off a row, per level. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const FILTER_GETTERS: Record<AdTab, FilterGetters<any>> = {
   campaigns: {
-    "Campaign Status": (r) => r.status, "Campaign Name": (r) => r.name, "Campaign Type": (r) => r.type,
+    "Campaign Status": stateOf, Delivery: deliveryOf, "Campaign Name": (r) => r.name, "Campaign Type": (r) => r.type,
     "Daily Budget": (r) => r.dailyBudget, Spend: (r) => r.spend, ROAS: (r) => r.roas, ACOS: (r) => r.acos,
     "Bidding Strategy": (r) => r.biddingStrategy,
   },
   "ad-groups": {
-    Status: (r) => r.status, "Ad Group Name": (r) => r.name, "Campaign Name": (r) => r.campaignName,
+    Status: stateOf, Delivery: deliveryOf, "Ad Group Name": (r) => r.name, "Campaign Name": (r) => r.campaignName,
     "Min Bid": (r) => r.minBid, "Max Bid": (r) => r.maxBid, Impressions: (r) => r.impressions,
     "Ad Spend": (r) => r.adSpend, ROAS: (r) => r.roas, ACOS: (r) => r.acos,
   },
   "product-ads": {
-    Status: (r) => r.status, "Product Name": (r) => r.productName, SKU: (r) => r.sku,
+    Status: stateOf, Delivery: deliveryOf, "Product Name": (r) => r.productName, SKU: (r) => r.sku,
     "Ad Group": (r) => r.adGroupName, Campaign: (r) => r.campaignName, Impressions: (r) => r.impressions, "Ad Spend": (r) => r.adSpend,
   },
   keywords: {
-    Status: (r) => r.status, Keyword: (r) => r.keyword, "Match Type": (r) => r.matchType,
+    Status: stateOf, Delivery: deliveryOf, Keyword: (r) => r.keyword, "Match Type": (r) => r.matchType,
     "Ad Group": (r) => r.adGroupName, Campaign: (r) => r.campaignName, Bid: (r) => r.bid,
     Impressions: (r) => r.impressions, "Ad Spend": (r) => r.adSpend,
   },
   "product-targeting": {
-    Status: (r) => r.status, Target: (r) => `${r.targetValue} ${r.targetLabel ?? ""}`, Type: (r) => r.targetType,
+    Status: stateOf, Delivery: deliveryOf, Target: (r) => `${r.targetValue} ${r.targetLabel ?? ""}`, Type: (r) => r.targetType,
     "Ad Group": (r) => r.adGroupName, Campaign: (r) => r.campaignName, Bid: (r) => r.targetBid,
     Impressions: (r) => r.impressions, "Ad Spend": (r) => r.adSpend, ROAS: (r) => r.roas, ACOS: (r) => r.acos,
   },

@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { TablePagination } from "@/components/tables/TablePagination";
 import { AmcPage } from "@/components/amc/AmcPage";
 import { SectionBar } from "@/components/bars";
 import { ChartCard } from "@/components/charts/ChartCard";
@@ -64,6 +66,8 @@ export default function AMCReport() {
   const { executionId = "" } = useParams();
   const navigate = useNavigate();
   const amc = useAmc();
+  const [rPage, setRPage] = useState(1);
+  const [rSize, setRSize] = useState(10);
   const { openAan } = useAan();
   const exec = amc.executions.find((e) => e.executionId === executionId);
   const query = exec ? amcQueryDefs.find((q) => q.workflowId === exec.workflowId) : undefined;
@@ -138,7 +142,7 @@ export default function AMCReport() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {report.rows.map((r) => (
+            {report.rows.slice((rPage - 1) * rSize, rPage * rSize).map((r) => (
               <TableRow key={r.label} className="hover:bg-hover">
                 <TableCell className="font-medium text-foreground">{r.label}</TableCell>
                 <TableCell className="text-right tabular-nums">{r.value.toLocaleString()}</TableCell>
@@ -147,6 +151,7 @@ export default function AMCReport() {
             ))}
           </TableBody>
         </Table>
+        <TablePagination page={rPage} pageSize={rSize} totalItems={report.rows.length} onPageChange={setRPage} onPageSizeChange={setRSize} />
       </div>
     </AmcPage>
   );

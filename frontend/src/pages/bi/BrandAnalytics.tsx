@@ -5,6 +5,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
+import { MultiSearchPicker } from "@/components/bars/MultiSearchPicker";
 import { ChartCard } from "@/components/charts/ChartCard";
 import { BarChip } from "@/components/bars";
 import { ProductThumb } from "@/components/kit/ProductThumb";
@@ -71,6 +72,15 @@ export default function BrandAnalytics() {
           breadcrumbs={[{ label: "Brand SOV", href: "/bi/brand-sov" }, { label: brand }]}
           showDateRange
           filters={[s.filters.keyword, s.filters.position, s.filters.frequency]}
+          searchSlot={
+            <MultiSearchPicker
+              items={products.map((p) => ({ id: p.asin, name: p.title, image: p.image, meta: [{ label: "ASIN", value: p.asin }] }))}
+              selected={picked}
+              onChange={setPicked}
+              noun="products"
+              placeholder="Search products…"
+            />
+          }
         />
 
         {products.length === 0 ? (
@@ -105,12 +115,7 @@ export default function BrandAnalytics() {
               <DataTableToolbar
                 searchValue=""
                 onSearchChange={() => {}}
-                picker={{
-                  items: products.map((p) => ({ id: p.asin, name: p.title, image: p.image, meta: [{ label: "ASIN", value: p.asin }] })),
-                  selected: picked,
-                  onChange: setPicked,
-                  noun: "products",
-                }}
+                hideSearch
                 onDownload={download}
               />
               <div data-table-frame className="rounded-lg border border-border bg-card">

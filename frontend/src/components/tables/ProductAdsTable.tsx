@@ -1,7 +1,7 @@
 import { ProductThumb } from "@/components/kit/ProductThumb";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { CampaignTypeMark } from "@/components/advertising/CampaignTypeMark";
-import { StatusBadge } from "@/components/status/StatusBadge";
+import { StatusLine } from "@/components/status/StatusBadge";
 import { mockProductAds, productAdsTotals } from "@/data/mockProductAds";
 import { mockCampaigns } from "@/data/mockCampaigns";
 import type { ProductAd } from "@/types/advertising";
@@ -21,14 +21,13 @@ export function ProductAdsTable({ rows = mockProductAds, showAddButton: _showAdd
   const { formatCurrency } = useCurrency();
   const t = productAdsTotals;
   const cells: Record<string, AdCell<ProductAd>> = {
-    status: { cell: (ad) => <StatusBadge status={ad.status} /> },
     productName: {
       cell: (ad) => (
         <div className="flex items-center gap-3">
           <ProductThumb src={ad.productImage} info={{ name: ad.productName, sku: ad.sku, itemId: ad.itemId }} />
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-1">
             <span className="font-medium text-foreground">{ad.productName}</span>
-            <span className="text-xs font-normal text-muted-foreground">{ad.itemId} · {ad.sku}</span>
+            <StatusLine status={ad.status} extra={[ad.itemId, ad.sku]} />
           </div>
         </div>
       ),

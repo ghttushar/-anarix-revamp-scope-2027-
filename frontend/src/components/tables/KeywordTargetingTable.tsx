@@ -1,7 +1,7 @@
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { CampaignTypeMark } from "@/components/advertising/CampaignTypeMark";
 import { Badge } from "@/components/ui/badge";
-import { StatusBadge } from "@/components/status/StatusBadge";
+import { StatusLine } from "@/components/status/StatusBadge";
 import { mockKeywords, keywordsTotals } from "@/data/mockKeywords";
 import type { Keyword } from "@/types/advertising";
 import { cn } from "@/lib/utils";
@@ -13,14 +13,13 @@ export const matchTypeColors: Record<string, string> = {
   phrase: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
 };
 
-/** Keyword targeting. Edit mode: Active, Bid auto and Bid inline. */
+/** Keyword targeting. Edit mode: Active, Automation and Bid inline. */
 export function KeywordTargetingTable({ rows = mockKeywords, ...props }: AdTableProps<Keyword>) {
   const { formatCurrency } = useCurrency();
   const money = (field: "minBid" | "maxBid"): AdCell<Keyword> => ({ cell: (k) => <span className="text-foreground">{formatCurrency(k[field])}</span> });
   const t = keywordsTotals;
   const cells: Record<string, AdCell<Keyword>> = {
-    status: { cell: (k) => <StatusBadge status={k.status} /> },
-    keyword: { cell: (k) => <span className="text-foreground">{k.keyword}</span> },
+    keyword: { cell: (k) => <div className="space-y-1"><span className="text-foreground">{k.keyword}</span><StatusLine status={k.status} /></div> },
     matchType: { cell: (k) => <Badge variant="outline" className={cn("text-xs uppercase", matchTypeColors[k.matchType])}>{k.matchType}</Badge> },
     adGroupName: { cell: (k) => <span className="text-foreground">{k.adGroupName}</span> },
     campaignName: {

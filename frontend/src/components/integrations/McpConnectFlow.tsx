@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BackButton } from "@/components/kit/BackButton";
 import { BarChart3, Check, CheckCircle2, ChevronDown, Copy, KeyRound, Lightbulb, Loader2, Lock, Sparkles, TrendingUp } from "lucide-react";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -140,20 +140,20 @@ export function McpConnectFlow({ open, onOpenChange }: Props) {
   };
 
   return (
-    <Sheet open={open} onOpenChange={close}>
-      <SheetContent side="right" className="w-full sm:max-w-xl p-0 flex flex-col">
-        <SheetHeader className="p-5 border-b border-border space-y-3">
+    <Dialog open={open} onOpenChange={close}>
+      <DialogContent className="flex max-h-[88vh] w-[600px] max-w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden p-0">
+        <DialogHeader className="p-5 border-b border-border space-y-3">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center">
               <AanMascot size={22} interactive={false} />
             </div>
             <div>
-              <SheetTitle className="text-base">Connect MCP</SheetTitle>
-              <SheetDescription className="text-xs">Connect your AI assistant to <AanWord />.</SheetDescription>
+              <DialogTitle className="text-base">Connect MCP</DialogTitle>
+              <DialogDescription className="text-xs">Connect your AI assistant to <AanWord />.</DialogDescription>
             </div>
           </div>
           <FlowStepper steps={STEPS} current={step} />
-        </SheetHeader>
+        </DialogHeader>
 
         <ScrollArea className="flex-1 min-h-0">
           <div className="p-5 space-y-5">
@@ -327,7 +327,7 @@ export function McpConnectFlow({ open, onOpenChange }: Props) {
             {verifying ? "Verifying…" : last ? "Done" : "Next"}
           </Button>
         </div>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   );
 }

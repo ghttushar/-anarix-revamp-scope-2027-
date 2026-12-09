@@ -3,7 +3,7 @@ import { X, ChevronDown, ChevronRight, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ProfitabilityProduct } from "@/types/profitability";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { FloatingPanel } from "@/components/kit/FloatingPanel";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { AreaChart, Area, ResponsiveContainer } from "recharts";
 
@@ -84,30 +84,17 @@ export function ProductDetailPanel({ product, isOpen, onClose }: ProductDetailPa
   ];
 
   return (
-    <div
-      data-app-panel="productDetail"
-      className="sticky top-0 self-start h-screen max-h-screen flex w-[360px] shrink-0 flex-col border-l border-border bg-surface z-10"
-      onClick={(e) => e.stopPropagation()}
+    <FloatingPanel
+      name="productDetail"
+      label="Product details"
+      anchorKey={product.id}
+      onClose={onClose}
+      width={440}
+      maxHeight={620}
+      leading={<img src={product.image} alt="" className="h-9 w-9 shrink-0 rounded-md border border-border object-cover" />}
+      title={<span title={product.name}>{product.name}</span>}
+      subtitle={`${product.itemId} · ${product.sku}`}
     >
-      {/* Header */}
-      <div className="border-b border-border shrink-0">
-        <div className="flex items-center gap-3 px-4 py-4">
-          <img
-            src={product.image}
-            alt={product.name}
-            className="h-10 w-10 rounded-md border border-border object-cover flex-shrink-0"
-          />
-          <div className="min-w-0 flex-1">
-            <h2 className="font-heading text-sm font-semibold text-foreground line-clamp-1">{product.name}</h2>
-            <p className="text-xs text-muted-foreground">{product.itemId} • {product.sku}</p>
-          </div>
-          <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 shrink-0">
-            <X className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
-
-      <ScrollArea className="flex-1 min-h-0">
         <div className="space-y-5 p-4">
           {/* Net Profit Hero + Sparkline */}
           <div className={cn(product.netProfit < 0 ? "pf-tone-plum" : "pf-tone-teal", "pf-bar pf-rise overflow-hidden rounded-lg border border-border bg-card p-3")}>
@@ -235,16 +222,11 @@ export function ProductDetailPanel({ product, isOpen, onClose }: ProductDetailPa
             </div>
           </div>
         </div>
-      </ScrollArea>
-    </div>
+    </FloatingPanel>
   );
 }
 
-/** Page + right panel side by side, each scrolling on its own while the panel is open: the row cancels the page
- *  padding and fills the viewport, the page column scrolls (with the padding back), the panel keeps its own scroll. */
-export function splitScroll(panelOpen: boolean) {
-  return {
-    row: panelOpen ? "-mx-6 -mt-6 -mb-24 flex h-[calc(100%+7.5rem)] min-w-0 overflow-hidden" : "flex flex-1 min-h-full min-w-0",
-    page: panelOpen ? "flex-1 min-w-0 space-y-6 overflow-y-auto p-6 pb-24" : "flex-1 min-w-0 space-y-6",
-  };
+export function splitScroll(_panelOpen: boolean) {
+  // Details now open as an in-screen popup (kit/FloatingPanel), so the page keeps its full width.
+  return { row: "flex flex-1 min-h-full min-w-0", page: "flex-1 min-w-0 space-y-6" };
 }

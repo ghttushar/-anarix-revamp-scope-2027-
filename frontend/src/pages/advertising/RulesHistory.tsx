@@ -12,12 +12,13 @@ import { SortableTableHead, usePinning } from "@/components/tables/SortableTable
 import { TablePagination } from "@/components/tables/TablePagination";
 import { Button } from "@/components/ui/button";
 import { RunDetailDialog } from "@/components/rules/RunDetailDialog";
-import { HistoryEmpty, StatusPill, TriggerMark, downloadCsv } from "@/components/rules/RunMarks";
+import { HistoryEmpty, TriggerMark, downloadCsv } from "@/components/rules/RunMarks";
+import { NameCell } from "@/components/status/StatusBadge";
 import { formatDuration, ruleTypes, runsFor, type RuleRun } from "@/data/mockRuleHistory";
 import { cn } from "@/lib/utils";
 
 type SortField = "executedAt" | "status" | "trigger" | "processed" | "actioned" | "durationMs";
-const PINNABLE: SortField[] = ["executedAt", "status", "trigger", "processed", "actioned", "durationMs"];
+const PINNABLE: SortField[] = ["executedAt", "trigger", "processed", "actioned", "durationMs"];
 const STATUS_ORDER = { failed: 0, partial: 1, success: 2 } as const;
 
 const STATUS_OPTIONS = [
@@ -164,7 +165,6 @@ export default function RulesHistory() {
                 <TableHeader>
                   <TableRow>
                     <SortableTableHead field="executedAt" {...sp} {...pin("executedAt", "min-w-[180px]", true)}>Run date &amp; time</SortableTableHead>
-                    <SortableTableHead field="status" {...sp} {...pin("status", undefined, true)}>Status</SortableTableHead>
                     <SortableTableHead field="trigger" {...sp} {...pin("trigger", undefined, true)}>Trigger</SortableTableHead>
                     <SortableTableHead field="processed" {...sp} align="right" {...pin("processed", "text-right", true)}>Entities processed</SortableTableHead>
                     <SortableTableHead field="actioned" {...sp} align="right" {...pin("actioned", "text-right", true)}>Entities actioned</SortableTableHead>
@@ -178,10 +178,16 @@ export default function RulesHistory() {
                   {pageRuns.map((r) => (
                     <TableRow key={r.id} className="group cursor-pointer" onClick={() => setOpenRun(r)}>
                       <TableCell {...pin("executedAt")}>
-                        <span className="font-medium text-foreground">{format(r.executedAt, "dd MMM yyyy")}</span>
-                        <span className="ml-1.5 text-muted-foreground">{format(r.executedAt, "HH:mm")}</span>
+                        <NameCell
+                          status={r.status}
+                          name={
+                            <>
+                              <span className="font-medium text-foreground">{format(r.executedAt, "dd MMM yyyy")}</span>
+                              <span className="ml-1.5 text-muted-foreground">{format(r.executedAt, "HH:mm")}</span>
+                            </>
+                          }
+                        />
                       </TableCell>
-                      <TableCell {...pin("status")}><StatusPill status={r.status} /></TableCell>
                       <TableCell {...pin("trigger")}><TriggerMark trigger={r.trigger} /></TableCell>
                       <TableCell {...pin("processed", "text-right tabular-nums")}>{r.processed.toLocaleString()}</TableCell>
                       <TableCell {...pin("actioned", "text-right tabular-nums")}>

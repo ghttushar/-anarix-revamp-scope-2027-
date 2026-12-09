@@ -1323,7 +1323,8 @@ html.theme-switching *::after { transition: none !important; }
    Totals sit in <tfoot data-totals-foot>; while that row is below the fold, Table docks a fixed copy at the bottom of
    the screen ([data-totals-dock], table-columns.ts) at the Campaign Creator footer's level. */
 .pulse-scroll > table > tfoot[data-totals-foot] { border-top: 0; }
-.pulse-scroll > table > tfoot[data-totals-foot] > tr > td { background: hsl(var(--card)); box-shadow: inset 0 1px 0 hsl(var(--border)); }
+/* Totals are highlighted in the same fill as the Profitability dashboard's "What's left" section (bg-muted), semibold. */
+.pulse-scroll > table > tfoot[data-totals-foot] > tr > td { background: hsl(var(--muted)); box-shadow: inset 0 1px 0 hsl(var(--border)); font-weight: 600; }
 .pulse-scroll > table > tfoot[data-totals-foot] > tr > td:is(.sticky, [style*="sticky"]) { z-index: 13; }
 [data-totals-dock] {
   position: fixed; bottom: 0; z-index: 40; overflow: hidden; pointer-events: none;
@@ -1336,7 +1337,7 @@ html.theme-switching *::after { transition: none !important; }
 [data-totals-dock].is-on { opacity: 1; transform: none; pointer-events: auto; }
 [data-totals-dock] > table { border-collapse: collapse; }
 /* the Campaign Creator footer's height: 72px, values centred */
-[data-totals-dock] td { height: 72px; padding-top: 0 !important; padding-bottom: 0 !important; vertical-align: middle !important; background: hsl(var(--card)); box-shadow: none !important; }
+[data-totals-dock] td { height: 72px; padding-top: 0 !important; padding-bottom: 0 !important; vertical-align: middle !important; background: hsl(var(--muted)); font-weight: 600; box-shadow: none !important; }
 @media (prefers-reduced-motion: reduce) { [data-totals-dock] { transition: opacity 120ms linear; transform: none; } }
 
 /* ==== Table columns (components/ui/table-columns.ts) ==== */
@@ -1705,10 +1706,10 @@ table thead tr > th {
 [data-st-hide] > :not([data-st-veil]) { visibility: hidden !important; }
 [data-st-hide="rows"] > tr { visibility: hidden !important; }
 /* Hide the data before DataVeil's first scan lands, so a refresh never flashes numbers. */
-[data-st-mode] [data-table-frame] :is(tbody, tfoot) > tr,
-[data-st-mode] .recharts-responsive-container > :not([data-st-veil]),
-[data-st-mode] [data-kpi-card] > :not([data-st-veil]),
-[data-st-mode] [data-period] > .grid:last-child > :not([data-st-veil]) { visibility: hidden; }
+[data-st-mode]:not([data-st-mode="partial"]) [data-table-frame] :is(tbody, tfoot) > tr,
+[data-st-mode]:not([data-st-mode="partial"]) .recharts-responsive-container > :not([data-st-veil]),
+[data-st-mode]:not([data-st-mode="partial"]) [data-kpi-card] > :not([data-st-veil]),
+[data-st-mode]:not([data-st-mode="partial"]) [data-period] > .grid:last-child > :not([data-st-veil]) { visibility: hidden; }
 /* …and when the data lands, it rises in. */
 [data-st-reveal] > :not([data-st-veil]), [data-st-reveal] :is(tbody, tfoot) > tr { animation: st-reveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
 [data-st-reveal] tbody > tr:nth-child(2) { animation-delay: 40ms; } [data-st-reveal] tbody > tr:nth-child(3) { animation-delay: 80ms; }
@@ -1725,3 +1726,9 @@ table thead tr > th {
   .st-draw { stroke-dashoffset: 0; }
   .st-ghost-fill { transform: scaleX(0.7); }
 }
+
+/* ==== One row height, app-wide ====
+   Every table row is the same height, whether its name cell carries a status line under it or not, so tables read
+   alike page to page. (A td height is a minimum: a taller cell still grows its row.) */
+.pulse-table > tbody > tr:not([data-empty-row]) > td { height: 48px; }
+.pulse-table > tfoot > tr[data-totals] > td { height: 48px; }

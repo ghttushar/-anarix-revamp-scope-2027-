@@ -1,4 +1,7 @@
+import { PNL_DATE_PRESETS, presetFrequency } from "@/lib/profitability/datePresets";
+import { useFilter } from "@/contexts/FilterContext";
 import { ProductThumb } from "@/components/kit/ProductThumb";
+import { ProductDetails } from "@/components/profitability/ProductDetails";
 import { Fragment, useMemo, useState, useEffect } from "react";
 import { removeWithUndo } from "@/lib/undo";
 import { mockRequest } from "@/lib/mockApi";
@@ -58,8 +61,9 @@ const frequencyColumns: Record<Frequency, string[]> = {
 export default function ProfitabilityTrends() {
   const { formatCurrency } = useCurrency();
   const [selectedMetric, setSelectedMetric] = useState("Total Sales");
-  // Trends reads week by week (no Frequency control on this page).
-  const frequency = "Weekly" as Frequency;
+  // Trends reads at the grain its quick range names ("(by days)" daily, "(by months)" monthly), else week by week.
+  const { dateRange } = useFilter();
+  const frequency = (presetFrequency(dateRange) ?? "Weekly") as Frequency;
   const [searchValue, setSearchValue] = useState("");
   const [trendsProduct, setTrendsProduct] = useState<ProfitabilityProduct | null>(null);
   const [detailProduct, setDetailProduct] = useState<ProfitabilityProduct | null>(null);
@@ -157,6 +161,7 @@ export default function ProfitabilityTrends() {
 
         <AppTaskbar
           showDateRange
+          datePresets={PNL_DATE_PRESETS}
           filters={[
             { key: "metric", label: "Metric", value: selectedMetric, onChange: setSelectedMetric,
               options: profitabilityMetrics.map((m) => ({ value: m, label: m })) },
@@ -212,7 +217,7 @@ export default function ProfitabilityTrends() {
                         {c}
                       </SortableTableHead>
                     ))}
-                    <SortableTableHead field="total" {...sp} align="right" {...pin("total", "pf-tone-teal pf-head text-right min-w-[120px] font-semibold whitespace-nowrap", true)}>Total</SortableTableHead>
+                    <SortableTableHead field="total" {...sp} align="right" {...pin("total", "pf-tone-teal pf-head bg-muted text-right min-w-[120px] font-semibold whitespace-nowrap", true)}>Total</SortableTableHead>
                     <TableHead className="text-center min-w-[90px]">More Info</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -228,23 +233,19 @@ export default function ProfitabilityTrends() {
                         <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors">
                           <div className="flex items-start gap-3">
                             <ProductThumb src={product.image} info={{ name: product.name, sku: product.sku, itemId: product.itemId, price: product.price }} />
-                            <div className="flex flex-col min-w-0">
-                              <span className="font-medium text-foreground line-clamp-1">{product.name}</span>
-                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                <span>{product.itemId}</span>
-                                <span>•</span>
-                                <span>{product.sku}</span>
-                                <span>•</span>
-                                <span>{formatCurrency(product.price)}</span>
-                              </div>
-                              <button
-                                onClick={() => setTrendsProduct(product)}
-                                className="mt-1 inline-flex items-center gap-1 self-start text-xs text-primary hover:underline"
-                              >
-                                <TrendingUp className="h-3 w-3" />
-                                Trends
-                              </button>
-                            </div>
+                            <ProductDetails
+                              product={product}
+                              className="max-w-[360px]"
+                              actions={
+                                <button
+                                  onClick={() => setTrendsProduct(product)}
+                                  className="inline-flex items-center gap-0.5 text-2xs text-primary hover:underline"
+                                >
+                                  <TrendingUp className="h-2.5 w-2.5" />
+                                  Trends
+                                </button>
+                              }
+                            />
                           </div>
                         </TableCell>
                         {columns.map((c, idx) => {
@@ -255,7 +256,7 @@ export default function ProfitabilityTrends() {
                             </TableCell>
                           );
                         })}
-                        <TableCell {...pin("total", "pf-tone-teal text-right font-semibold whitespace-nowrap")}>
+                        <TableCell {...pin("total", "pf-tone-teal bg-muted text-right font-semibold whitespace-nowrap")}>
                           <span className="pf-text">{formatCurrency(total)}</span>
                         </TableCell>
                         <TableCell className="text-center">

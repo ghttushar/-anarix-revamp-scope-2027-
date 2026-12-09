@@ -4,14 +4,15 @@ import { useSyncExternalStore } from "react";
  * Developer mock states that aren't tied to a context: force every page's content into its loading or empty look.
  * Persisted, shared across components and tabs. Set from Settings › Preferences › Developer.
  */
-export type PageMock = "loading" | "empty";
+export type PageMock = "loading" | "empty" | "partial" | "notFound";
+const MOCKS: PageMock[] = ["loading", "empty", "partial", "notFound"];
 const KEY = "anarix-page-mock";
 const EVENT = "anarix-page-mock-changed";
 
 export function readPageMock(): PageMock | null {
   try {
     const v = localStorage.getItem(KEY);
-    return v === "loading" || v === "empty" ? v : null;
+    return MOCKS.includes(v as PageMock) ? (v as PageMock) : null;
   } catch {
     return null;
   }

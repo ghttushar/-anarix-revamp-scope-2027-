@@ -194,6 +194,7 @@ export function useAdTableToolbar({ storageKey, tab, pickedIds, searchQuery, onS
     onSortChange,
     onEditSave: saveEdits,
     onEditDiscard: discardEdits,
+    editDirty: isEdit && edited.size > 0,
     selection: isEdit
       ? {
           count: selectedIds.size,

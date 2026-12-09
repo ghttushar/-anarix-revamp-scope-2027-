@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { DisabledReason } from "@/components/kit/DisabledReason";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { BackButton } from "@/components/kit/BackButton";
 import { HoldButton } from "@/components/motion/HoldButton";
@@ -155,23 +155,20 @@ export function IntegrationWhatsAppFlow({ open, onOpenChange, editId }: Props) {
     (step === "accounts" && accountIds.length > 0);
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className="w-full sm:max-w-xl p-0 flex flex-col"
-      >
-        <SheetHeader className="p-5 border-b border-border space-y-3">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="flex max-h-[88vh] w-[600px] max-w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden p-0">
+        <DialogHeader className="p-5 border-b border-border space-y-3">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-lg bg-success/10 flex items-center justify-center">
               <WhatsAppLogo className="h-5 w-5" />
             </div>
             <div>
-              <SheetTitle className="text-base">
+              <DialogTitle className="text-base">
                 {editing ? "Edit WhatsApp connection" : "Connect WhatsApp"}
-              </SheetTitle>
-              <SheetDescription className="text-xs">
+              </DialogTitle>
+              <DialogDescription className="text-xs">
                 Receive Anarix alerts on WhatsApp.
-              </SheetDescription>
+              </DialogDescription>
             </div>
           </div>
           <WhatsAppFlowStepper
@@ -179,7 +176,7 @@ export function IntegrationWhatsAppFlow({ open, onOpenChange, editId }: Props) {
             completed={completed}
             onJump={editing ? (s) => setStep(s) : undefined}
           />
-        </SheetHeader>
+        </DialogHeader>
 
         <ScrollArea className="flex-1 min-h-0">
           <div className="p-5 space-y-5">
@@ -309,8 +306,8 @@ export function IntegrationWhatsAppFlow({ open, onOpenChange, editId }: Props) {
             </Button>
           )}
         </div>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   );
 }
 

@@ -8,6 +8,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { SortableTableHead } from "@/components/tables/SortableTableHead";
 import { useTableSortPin } from "@/components/tables/sortRows";
+import { TablePagination } from "@/components/tables/TablePagination";
+import { NameCell } from "@/components/status/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -31,9 +33,7 @@ const mockInvites = [
   { id: "inv3", email: "tom@brand.com", role: "Analyst", status: "expired", sentAt: "2025-11-01 09:00" },
 ];
 
-const userStatusColors: Record<string, string> = { active: "bg-success/10 text-success", inactive: "bg-muted text-muted-foreground" };
 const roleColors: Record<string, string> = { Admin: "bg-primary/10 text-primary", Analyst: "bg-accent/20 text-accent-foreground", Viewer: "bg-muted text-muted-foreground" };
-const inviteStatusColors: Record<string, string> = { pending: "bg-warning/10 text-warning", accepted: "bg-success/10 text-success", expired: "bg-muted text-muted-foreground" };
 
 
 const breadcrumbItems = [
@@ -89,8 +89,14 @@ export default function Team() {
   };
 
   const [memberSearch, setMemberSearch] = useState("");
-  const members = useTableSortPin(["name", "email", "role", "status", "lastLogin"]);
-  const invites = useTableSortPin(["email", "role", "status", "sentAt"]);
+  const members = useTableSortPin(["name", "email", "role", "lastLogin"]);
+  const invites = useTableSortPin(["email", "role", "sentAt"]);
+  const [memberPage, setMemberPage] = useState(1);
+  const [memberPageSize, setMemberPageSize] = useState(10);
+  const [invitePage, setInvitePage] = useState(1);
+  const [invitePageSize, setInvitePageSize] = useState(10);
+  const memberRows = members.sort(mockUsers.filter((u) => `${u.name} ${u.email}`.toLowerCase().includes(memberSearch.trim().toLowerCase())));
+  const inviteRows = invites.sort(mockInvites);
 
   return (
     <AppLayout>
@@ -107,7 +113,7 @@ export default function Team() {
           <TabsContent value="members" className="space-y-4">
             <DataTableToolbar
               searchValue={memberSearch}
-              onSearchChange={setMemberSearch}
+              onSearchChange={(v) => { setMemberSearch(v); setMemberPage(1); }}
               searchPlaceholder="Search members by name or email"
               primaryAction={{ label: "Invite user", onClick: () => setShowAddUser(true) }}
             />
@@ -118,22 +124,21 @@ export default function Team() {
                     <SortableTableHead field="name" {...members.sp} {...members.pin("name", undefined, true)}>Name</SortableTableHead>
                     <SortableTableHead field="email" {...members.sp} {...members.pin("email", undefined, true)}>Email</SortableTableHead>
                     <SortableTableHead field="role" {...members.sp} {...members.pin("role", undefined, true)}>Role</SortableTableHead>
-                    <SortableTableHead field="status" {...members.sp} {...members.pin("status", undefined, true)}>Status</SortableTableHead>
                     <SortableTableHead field="lastLogin" {...members.sp} {...members.pin("lastLogin", undefined, true)}>Last Login</SortableTableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {members.sort(mockUsers.filter(u => `${u.name} ${u.email}`.toLowerCase().includes(memberSearch.trim().toLowerCase()))).map(u => (
+                  {memberRows.slice((memberPage - 1) * memberPageSize, memberPage * memberPageSize).map((u) => (
                     <TableRow key={u.id} className="group">
-                      <TableCell {...members.pin("name", "font-medium")}>{u.name}</TableCell>
+                      <TableCell {...members.pin("name", "font-medium")}><NameCell name={u.name} status={u.status} /></TableCell>
                       <TableCell {...members.pin("email", "text-muted-foreground")}>{u.email}</TableCell>
                       <TableCell {...members.pin("role")}><Badge className={roleColors[u.role]}>{u.role}</Badge></TableCell>
-                      <TableCell {...members.pin("status")}><Badge className={userStatusColors[u.status]}>{u.status}</Badge></TableCell>
                       <TableCell {...members.pin("lastLogin", "text-muted-foreground")}>{u.lastLogin}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
+              <TablePagination page={memberPage} pageSize={memberPageSize} totalItems={memberRows.length} onPageChange={setMemberPage} onPageSizeChange={(n) => { setMemberPageSize(n); setMemberPage(1); }} />
             </div>
           </TabsContent>
 
@@ -165,21 +170,20 @@ export default function Team() {
                   <TableRow>
                     <SortableTableHead field="email" {...invites.sp} {...invites.pin("email", undefined, true)}>Email</SortableTableHead>
                     <SortableTableHead field="role" {...invites.sp} {...invites.pin("role", undefined, true)}>Role</SortableTableHead>
-                    <SortableTableHead field="status" {...invites.sp} {...invites.pin("status", undefined, true)}>Status</SortableTableHead>
                     <SortableTableHead field="sentAt" {...invites.sp} {...invites.pin("sentAt", undefined, true)}>Sent</SortableTableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {invites.sort(mockInvites).map(inv => (
+                  {inviteRows.slice((invitePage - 1) * invitePageSize, invitePage * invitePageSize).map((inv) => (
                     <TableRow key={inv.id} className="group">
-                      <TableCell {...invites.pin("email", "font-medium")}>{inv.email}</TableCell>
+                      <TableCell {...invites.pin("email", "font-medium")}><NameCell name={inv.email} status={inv.status} /></TableCell>
                       <TableCell {...invites.pin("role", "text-muted-foreground")}>{inv.role}</TableCell>
-                      <TableCell {...invites.pin("status")}><Badge className={inviteStatusColors[inv.status]}>{inv.status}</Badge></TableCell>
                       <TableCell {...invites.pin("sentAt", "text-muted-foreground")}>{inv.sentAt}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
+              <TablePagination page={invitePage} pageSize={invitePageSize} totalItems={inviteRows.length} onPageChange={setInvitePage} onPageSizeChange={(n) => { setInvitePageSize(n); setInvitePage(1); }} />
             </div>
           </TabsContent>
         </Tabs>

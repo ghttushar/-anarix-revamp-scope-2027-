@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { NameCell } from "@/components/status/StatusBadge";
 import { RotateCw, ChevronDown, ChevronRight } from "lucide-react";
 import { ExecutionHistory } from "@/types/dayparting";
 import { format } from "date-fns";
@@ -12,18 +12,13 @@ import { SortableTableHead, sortData, usePinning } from "@/components/tables/Sor
 interface HistoryTableProps {
   history: ExecutionHistory[];
   onRetry?: (id: string) => void;
+  /** Edit mode: the row actions (Retry) show, as the first column. */
+  editing?: boolean;
 }
 
-const STATUS_STYLES: Record<string, string> = {
-  success: "bg-success/10 text-success border-success/30",
-  failed: "bg-destructive/10 text-destructive border-destructive/30",
-  partial: "bg-warning/10 text-warning border-warning/30",
-  cancelled: "bg-muted text-muted-foreground border-muted",
-};
+const PINNABLE = ["executedAt", "scheduleName", "campaignName", "action", "duration"];
 
-const PINNABLE = ["executedAt", "scheduleName", "campaignName", "action", "status", "duration"];
-
-export function HistoryTable({ history, onRetry }: HistoryTableProps) {
+export function HistoryTable({ history, onRetry, editing = false }: HistoryTableProps) {
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -61,14 +56,13 @@ export function HistoryTable({ history, onRetry }: HistoryTableProps) {
       <Table>
         <TableHeader>
           <TableRow className="bg-card">
+            {editing && <TableHead className="text-center w-[72px]">Actions</TableHead>}
             <TableHead className="w-[40px]"></TableHead>
             <SortableTableHead field="executedAt" {...sp} className={cn(pc("executedAt", true))} style={ps("executedAt")}>Execution Time</SortableTableHead>
             <SortableTableHead field="scheduleName" {...sp} className={cn(pc("scheduleName", true))} style={ps("scheduleName")}>Schedule</SortableTableHead>
             <SortableTableHead field="campaignName" {...sp} className={cn(pc("campaignName", true))} style={ps("campaignName")}>Campaign</SortableTableHead>
             <SortableTableHead field="action" {...sp} className={cn(pc("action", true))} style={ps("action")}>Action</SortableTableHead>
-            <SortableTableHead field="status" {...sp} className={cn("text-center", pc("status", true))} style={ps("status")} align="center">Status</SortableTableHead>
             <SortableTableHead field="duration" {...sp} className={cn("text-right", pc("duration", true))} style={ps("duration")} align="right">Duration</SortableTableHead>
-            <TableHead className="text-center w-[100px]">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -78,6 +72,19 @@ export function HistoryTable({ history, onRetry }: HistoryTableProps) {
             return (
               <>
                 <TableRow key={item.id} className="hover:bg-hover group">
+                  {editing && (
+                    <TableCell>
+                      <div className="flex items-center justify-center gap-1">
+                        {item.status === "failed" ? (
+                          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onRetry?.(item.id)} aria-label="Retry this run" title="Retry">
+                            <RotateCw className="h-3.5 w-3.5" />
+                          </Button>
+                        ) : (
+                          <span className="text-2xs text-faint">—</span>
+                        )}
+                      </div>
+                    </TableCell>
+                  )}
                   <TableCell>
                     {hasDetails && (
                       <button onClick={() => toggleRow(item.id)} className="p-1 hover:bg-hover rounded">
@@ -86,26 +93,16 @@ export function HistoryTable({ history, onRetry }: HistoryTableProps) {
                     )}
                   </TableCell>
                   <TableCell style={ps("executedAt")} className={cn("text-sm", pc("executedAt"))}>{format(new Date(item.executedAt), "MMM dd, yyyy HH:mm:ss")}</TableCell>
-                  <TableCell style={ps("scheduleName")} className={cn("font-medium", pc("scheduleName"))}>{item.scheduleName}</TableCell>
+                  <TableCell style={ps("scheduleName")} className={cn("font-medium", pc("scheduleName"))}>
+                    <NameCell name={item.scheduleName} status={item.status} />
+                  </TableCell>
                   <TableCell style={ps("campaignName")} className={cn("text-sm max-w-[200px] truncate", pc("campaignName"))}>{item.campaignName}</TableCell>
                   <TableCell style={ps("action")} className={cn("text-sm capitalize", pc("action"))}>{item.action.replace("_", " ")}</TableCell>
-                  <TableCell style={ps("status")} className={cn("text-center", pc("status"))}>
-                    <Badge variant="outline" className={cn("capitalize", STATUS_STYLES[item.status])}>{item.status}</Badge>
-                  </TableCell>
                   <TableCell style={ps("duration")} className={cn("text-right text-sm text-muted-foreground", pc("duration"))}>{formatDuration(item.duration)}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center justify-center gap-1">
-                      {item.status === "failed" && (
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onRetry?.(item.id)} title="Retry">
-                          <RotateCw className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </div>
-                  </TableCell>
                 </TableRow>
                 {isExpanded && hasDetails && (
                   <TableRow className="bg-muted/20">
-                    <TableCell colSpan={8} className="py-4">
+                    <TableCell colSpan={editing ? 7 : 6} className="py-4">
                       <div className="pl-10 space-y-2 text-sm">
                         {item.actionDetails && (<div><span className="font-medium text-muted-foreground">Details: </span><span>{item.actionDetails}</span></div>)}
                         {item.budgetBefore !== undefined && (

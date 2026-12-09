@@ -2,7 +2,8 @@ import { useEffect, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { Plug } from "lucide-react";
+import { Plug, RefreshCw, SearchX } from "lucide-react";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { EASE } from "@/lib/motion";
 import { startBoot, type PageMock } from "@/lib/mockStates";
@@ -97,7 +98,17 @@ export function DataVeil({ root, mode }: { root: RefObject<HTMLElement>; mode: P
     const run = () => {
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
-        const next = scan(el);
+        let next = scan(el);
+        // Partial: every other region keeps its data (a lone region is the one that's missing).
+        if (mode === "partial") {
+          const all = next;
+          next = all.length === 1 ? all : all.filter((_, i) => i % 2 === 1);
+          all.filter((r) => !next.includes(r)).forEach((r) => {
+            r.host.removeAttribute("data-st-host");
+            r.host.removeAttribute("data-st-hide");
+            r.host.querySelectorAll("[data-st-hide]").forEach((x) => x.removeAttribute("data-st-hide"));
+          });
+        }
         if (next.length) startBoot();
         setRegions((prev) =>
           prev.length === next.length &&
@@ -129,7 +140,7 @@ export function DataVeil({ root, mode }: { root: RefObject<HTMLElement>; mode: P
       {regions.map((r) =>
         createPortal(
           <div data-st-veil className={cn("absolute inset-x-0 z-[5] overflow-hidden", r.kind === "table" && "bg-card")} style={{ top: r.top, bottom: r.bottom }}>
-            {mode === "loading" ? <Loading region={r} /> : <Empty region={r} />}
+            {mode === "loading" ? <Loading region={r} /> : mode === "partial" ? <Missing region={r} /> : <Empty region={r} />}
           </div>,
           r.host,
           r.key,
@@ -267,6 +278,46 @@ function Empty({ region }: { region: Region }) {
         ))}
       </div>
       <AanSays text="Connect an account and I'll fill these in myself." delay={300} actions={<ConnectButton />} />
+    </div>
+  );
+}
+
+const MISSING_TIP = "Might be because there's no data for the selected range. Change the metrics or try refreshing.";
+
+function RefreshButton() {
+  return (
+    <button
+      type="button"
+      onClick={() => toast.info("Refreshed", { description: "Still nothing for this range. Try a wider date range or other metrics." })}
+      className="inline-flex h-7 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-2xs font-medium text-foreground shadow-sm hover:bg-hover"
+    >
+      <RefreshCw className="h-3 w-3" /> Refresh
+    </button>
+  );
+}
+
+/** Partial: this region came back empty while the rest of the page has data. */
+function Missing({ region }: { region: Region }) {
+  if (region.kind === "kpi") {
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-1 px-2 text-center" title={`Couldn't find data. ${MISSING_TIP}`}>
+        <span className="font-heading text-lg leading-none text-muted-foreground/60">—</span>
+        <span className="text-2xs text-muted-foreground">Couldn't find data</span>
+      </div>
+    );
+  }
+  const tall = region.kind === "table" && region.height > 420;
+  return (
+    <div className="relative h-full">
+      {region.kind === "chart" && <GhostChart variant="empty" />}
+      <div className={cn("absolute inset-0 flex flex-col items-center gap-1.5 px-4 text-center", tall ? "justify-start pt-16" : "justify-center")}>
+        <span className="mb-1 flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground">
+          <SearchX className="h-4 w-4" />
+        </span>
+        <span className="font-heading text-xl font-semibold text-foreground">Couldn't find data</span>
+        <span className="max-w-[320px] text-2xs text-muted-foreground">{MISSING_TIP}</span>
+        <span className="mt-1.5"><RefreshButton /></span>
+      </div>
     </div>
   );
 }

@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { AppTaskbar, type BarFilter } from "@/components/layout/AppTaskbar";
+import { AppTaskbar } from "@/components/layout/AppTaskbar";
+import { MultiSearchPicker } from "@/components/bars/MultiSearchPicker";
+import { BarChip } from "@/components/bars";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { ChartCard } from "@/components/charts/ChartCard";
 import { TableEmpty } from "@/components/kit/EmptyState";
@@ -18,40 +20,41 @@ import { exportCsv } from "@/lib/exportCsv";
 import { SOV_PRODUCTS, periodLabels, productSovRows, productSovSeries } from "@/data/mockBI";
 
 const rank = (v: number | null) => (v == null ? "—" : `#${v}`);
-const SERIES = [{ key: "appearance", label: "Appearance", color: SERIES_COLORS[0] }];
+const titleOf = (asin: string) => SOV_PRODUCTS.find((p) => p.asin === asin)?.title ?? asin;
 
 export default function ProductSOV() {
   const s = useSovSettings();
   const { dateRange } = useFilter();
-  const [asin, setAsin] = usePersistentState<string>("bi:sov:asin", SOV_PRODUCTS[0].asin);
+  // The page bar's search: products kept (none = every product). Each one is a bar in the chart and its rows in the table.
+  const [asins, setAsins] = usePersistentState<string[]>("bi:sov:asins", [SOV_PRODUCTS[0].asin]);
   const [picked, setPicked] = useState<string[]>([]);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const t = useTableSortPin(["keyword"]);
 
-  const product = SOV_PRODUCTS.find((p) => p.asin === asin) ?? SOV_PRODUCTS[0];
+  const shown = useMemo(() => {
+    const kept = asins.filter((a) => SOV_PRODUCTS.some((p) => p.asin === a));
+    return kept.length ? kept : SOV_PRODUCTS.map((p) => p.asin);
+  }, [asins]);
   const labels = useMemo(() => periodLabels(s.miFrequency, dateRange.to), [s.miFrequency, dateRange.to]);
-  const rows = useMemo(() => productSovRows(product.asin, s.miFrequency, dateRange.to), [product.asin, s.miFrequency, dateRange.to]);
-  const data = useMemo(() => productSovSeries(rows, labels), [rows, labels]);
-  const keywords = [...new Set(rows.map((r) => r.keyword))];
+  const byProduct = useMemo(() => shown.map((a) => ({ asin: a, rows: productSovRows(a, s.miFrequency, dateRange.to) })), [shown, s.miFrequency, dateRange.to]);
+  const rows = useMemo(() => byProduct.flatMap((b) => b.rows), [byProduct]);
+  // One series per product: its appearance averaged over its keywords.
+  const series = shown.map((a, i) => ({ key: a, label: titleOf(a), color: SERIES_COLORS[i % SERIES_COLORS.length] }));
+  const data = useMemo(() => {
+    const per = byProduct.map((b) => ({ asin: b.asin, points: productSovSeries(b.rows, labels) }));
+    return labels.map((label, i) => Object.fromEntries([["label", label], ...per.map((x) => [x.asin, Number(x.points[i]?.appearance ?? 0)])]) as { label: string } & Record<string, number | string>);
+  }, [byProduct, labels]);
+  const keywords = [...new Set(rows.map((r) => r.keyword))].sort();
 
   const tableRows = picked.length ? rows.filter((r) => picked.includes(r.keyword)) : rows;
-  const ordered = t.sortField ? t.sort(tableRows) : [...tableRows].sort((a, b) => a.keyword.localeCompare(b.keyword) || labels.indexOf(a.label) - labels.indexOf(b.label));
+  const ordered = t.sortField ? t.sort(tableRows) : [...tableRows].sort((a, b) => a.asin.localeCompare(b.asin) || a.keyword.localeCompare(b.keyword) || labels.indexOf(a.label) - labels.indexOf(b.label));
   const visible = ordered.slice((page - 1) * pageSize, page * pageSize);
 
-  const productFilter: BarFilter = {
-    key: "product",
-    label: "Product",
-    value: product.asin,
-    onChange: (v) => { setAsin(v); setPicked([]); },
-    options: SOV_PRODUCTS.map((p) => ({ value: p.asin, label: p.title, short: p.asin, description: p.asin })),
-    heading: "Your products",
-    menuWidth: 340,
-  };
 
   const download = () =>
     exportCsv(
-      `${product.asin}_product-sov-data.csv`,
+      `${shown.length === 1 ? shown[0] : `${shown.length}-products`}_product-sov-data.csv`,
       ["ASIN", "Keyword", "Date", "Appearance (%)", "Avg rank", "Avg organic rank", "Avg sponsored rank"],
       ordered.map((r) => [r.asin, r.keyword, r.label, r.appearance, r.avgRank, r.avgOrganicRank ?? "", r.avgSponsoredRank ?? ""]),
       "rows",
@@ -61,22 +64,44 @@ export default function ProductSOV() {
     <AppLayout>
       <div className="space-y-6">
         <PageHeader title="Product Share of Voice" subtitle="How visible each product is on the shelf" />
-        <AppTaskbar showDateRange filters={[productFilter, s.filters.miFrequency, s.filters.brand]} />
+        <AppTaskbar
+          showDateRange
+          filters={[s.filters.miFrequency, s.filters.brand]}
+          searchSlot={
+            <MultiSearchPicker
+              items={SOV_PRODUCTS.map((p) => ({ id: p.asin, name: p.title, image: p.image, meta: [{ label: "ASIN", value: p.asin }] }))}
+              selected={asins}
+              onChange={(ids) => { setAsins(ids); setPicked([]); setPage(1); }}
+              noun="products"
+              placeholder="Search products…"
+            />
+          }
+        />
 
         <ChartCard
           title="Appearance"
-          context={`${product.asin} · ${frequencyLabel(s.miFrequency)}`}
-          info="How often the product showed on its keywords' search pages, averaged over those keywords."
-          legend={SERIES}
+          context={`${shown.length === 1 ? shown[0] : `${shown.length} products`} · ${frequencyLabel(s.miFrequency)}`}
+          info="How often each product showed on its keywords' search pages, averaged over those keywords."
+          legend={series}
         >
-          {({ height }) => <SovSeriesChart data={data} series={SERIES} kind="bar" height={height} format={(v) => `${v.toFixed(1)}%`} />}
+          {({ height }) => <SovSeriesChart data={data} series={series} kind="bar" height={height} format={(v) => `${v.toFixed(1)}%`} />}
         </ChartCard>
 
         <div>
           <DataTableToolbar
             searchValue=""
             onSearchChange={() => {}}
-            picker={{ items: keywords.map((k) => ({ id: k, name: k })), selected: picked, onChange: setPicked, noun: "keywords" }}
+            hideSearch
+            tools={
+              <BarChip
+                multiple
+                label="Keywords"
+                value={picked.length ? picked : keywords}
+                onChange={(v) => { setPicked(v.length === keywords.length ? [] : v); setPage(1); }}
+                options={keywords.map((k) => ({ value: k, label: k }))}
+                menuWidth={280}
+              />
+            }
             onDownload={download}
           />
           <div data-table-frame className="rounded-lg border border-border bg-card">
@@ -95,7 +120,7 @@ export default function ProductSOV() {
               <TableBody>
                 {visible.map((r) => (
                   <TableRow key={r.id} className="group">
-                    <TableCell className="tabular-nums text-muted-foreground" title={product.title}>{r.asin}</TableCell>
+                    <TableCell className="tabular-nums text-muted-foreground" title={titleOf(r.asin)}>{r.asin}</TableCell>
                     <TableCell {...t.pin("keyword", "font-medium")}>{r.keyword}</TableCell>
                     <TableCell className="whitespace-nowrap text-muted-foreground tabular-nums">{r.label}</TableCell>
                     <TableCell className="text-right tabular-nums">{r.appearance.toFixed(1)}%</TableCell>
@@ -104,7 +129,7 @@ export default function ProductSOV() {
                     <TableCell className="text-right tabular-nums">{rank(r.avgSponsoredRank)}</TableCell>
                   </TableRow>
                 ))}
-                {rows.length === 0 && <TableEmpty colSpan={7} title="Not seen on any tracked keyword" tip="This product hasn't shown up on the search pages of your tracked keywords in this range." />}
+                {rows.length === 0 && <TableEmpty colSpan={7} title="Not seen on any tracked keyword" tip="These products haven't shown up on the search pages of your tracked keywords in this range." />}
                 {rows.length > 0 && tableRows.length === 0 && <TableEmpty colSpan={7} kind="no-results" action={{ label: "Show all keywords", onClick: () => setPicked([]) }} />}
               </TableBody>
             </Table>

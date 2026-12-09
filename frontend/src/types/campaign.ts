@@ -19,6 +19,8 @@ export interface Campaign {
   dailyBudget: number;
   totalBudget?: number; // Walmart only
   biddingStrategy: BiddingStrategy;
+  /** Anarix adjusts bids automatically. Unset: on unless bidding is Fixed. */
+  bidAutomation?: boolean;
   spend: number;
   sales: number;
   roas: number;

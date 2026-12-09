@@ -3,6 +3,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
+import { MultiSearchPicker } from "@/components/bars/MultiSearchPicker";
 import { ChartCard } from "@/components/charts/ChartCard";
 import { TableEmpty } from "@/components/kit/EmptyState";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
@@ -51,7 +52,11 @@ export default function KeywordSOV() {
     <AppLayout>
       <div className="space-y-6">
         <PageHeader title="Keyword Share of Voice" subtitle="Where you show up for the searches that matter" />
-        <AppTaskbar showDateRange filters={[s.filters.keywords, s.filters.miFrequency, s.filters.brand]} />
+        <AppTaskbar
+          showDateRange
+          filters={[s.filters.keywords, s.filters.miFrequency, s.filters.brand]}
+          searchSlot={<MultiSearchPicker items={s.keywords.map((k) => ({ id: k, name: k }))} selected={picked} onChange={setPicked} noun="keywords" placeholder="Search keywords…" />}
+        />
 
         <ChartCard
           title="Share of voice"
@@ -66,7 +71,7 @@ export default function KeywordSOV() {
           <DataTableToolbar
             searchValue=""
             onSearchChange={() => {}}
-            picker={{ items: s.keywords.map((k) => ({ id: k, name: k })), selected: picked, onChange: setPicked, noun: "keywords" }}
+            hideSearch
             onDownload={download}
           />
           <div data-table-frame className="rounded-lg border border-border bg-card">

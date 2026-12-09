@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AlertCircle, AlertTriangle, CheckCircle2, ChevronDown, Download, FileText, Info, Loader2, X } from "lucide-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/lib/toast";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -400,18 +401,18 @@ export function UploadFlowDialog({
                           </button>
                         </div>
                         <div className="mt-2 overflow-hidden rounded-md border border-border bg-card">
-                          <table className="w-full text-left text-2xs">
-                            <thead className="bg-muted/50 text-muted-foreground">
-                              <tr>{conflicts.columns.map((c) => <th key={c} className="px-2 py-1.5 font-medium">{c}</th>)}</tr>
-                            </thead>
-                            <tbody>
+                          <Table>
+                            <TableHeader>
+                              <TableRow className="hover:bg-transparent">{conflicts.columns.map((c) => <TableHead key={c}>{c}</TableHead>)}</TableRow>
+                            </TableHeader>
+                            <TableBody>
                               {shownConflicts.map((r, i) => (
-                                <tr key={i} className="border-t border-border">
-                                  {r.map((cell, j) => <td key={j} className={cn("px-2 py-1.5", j === r.length - 1 ? "text-body" : "text-foreground")}>{cell}</td>)}
-                                </tr>
+                                <TableRow key={i}>
+                                  {r.map((cell, j) => <TableCell key={j} className={cn(j === r.length - 1 ? "whitespace-normal text-body" : "text-foreground")}>{cell}</TableCell>)}
+                                </TableRow>
                               ))}
-                            </tbody>
-                          </table>
+                            </TableBody>
+                          </Table>
                         </div>
                         {conflicts.rows.length > 3 && (
                           <button type="button" onClick={() => toggle(item.id)} className="mt-1 inline-flex items-center gap-1 text-2xs font-medium text-primary">

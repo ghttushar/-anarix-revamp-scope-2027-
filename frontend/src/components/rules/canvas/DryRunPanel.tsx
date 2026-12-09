@@ -1,5 +1,6 @@
 import { ArrowRight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import type { DryRun } from "@/data/ruleDraft";
 
@@ -30,24 +31,24 @@ export function DryRunPanel({ result, onClose, onContinue }: { result: DryRun; o
         </div>
       </div>
       <div className="max-h-[220px] overflow-auto">
-        <table className="w-full text-xs">
-          <thead className="sticky top-0 bg-card text-2xs uppercase tracking-wide text-faint">
-            <tr className="border-b border-border">
-              <th className="px-4 py-2 text-left font-medium">Example</th>
-              <th className="px-3 py-2 text-left font-medium">Now</th>
-              <th className="px-3 py-2 text-left font-medium">After</th>
-              <th className="px-4 py-2 text-left font-medium">Why</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead>Example</TableHead>
+              <TableHead>Now</TableHead>
+              <TableHead>After</TableHead>
+              <TableHead>Why</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {result.examples.map((e, i) => (
-              <tr key={i} className="border-b border-border/60 last:border-0">
-                <td className="px-4 py-2">
+              <TableRow key={i}>
+                <TableCell>
                   <p className="font-medium text-foreground">{e.name}</p>
                   <p className="font-mono text-2xs text-muted-foreground">{e.id}</p>
-                </td>
-                <td className="px-3 py-2 tabular-nums text-muted-foreground">{e.current}</td>
-                <td className="px-3 py-2 tabular-nums">
+                </TableCell>
+                <TableCell className="text-muted-foreground">{e.current}</TableCell>
+                <TableCell>
                   <span className="inline-flex items-center gap-1.5">
                     <ArrowRight className="h-3 w-3 text-faint" />
                     <span className="font-medium text-foreground">{e.next}</span>
@@ -58,12 +59,12 @@ export function DryRunPanel({ result, onClose, onContinue }: { result: DryRun; o
                       </span>
                     )}
                   </span>
-                </td>
-                <td className="px-4 py-2 text-muted-foreground">{e.why}</td>
-              </tr>
+                </TableCell>
+                <TableCell className="whitespace-normal text-muted-foreground">{e.why}</TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </div>
   );

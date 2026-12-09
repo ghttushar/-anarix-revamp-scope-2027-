@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { endOfMonth, format, isSameDay } from "date-fns";
+import { addDays, differenceInCalendarDays, endOfMonth, format, isSameDay, startOfMonth, startOfWeek, subDays, subMonths, subWeeks, subYears } from "date-fns";
 import { AnimatePresence, motion } from "framer-motion";
 import { Calendar as CalendarIcon, ChevronRight, ChevronsDown, ChevronsDownUp, ChevronsRight, ChevronsUpDown, Sparkles, X } from "lucide-react";
 import { DatePicker, DateRangePicker, type Range } from "@/components/kit/DatePicker";
@@ -43,11 +43,18 @@ interface Row {
 
 const FORECAST_MULTIPLIER = 1.67;
 /** The chart's frequency picks how each period's days are bucketed. */
-const UNIT: Record<Frequency, TrendUnit> = { daily: "day", weekly: "week", monthly: "month", yearly: "year" };
+const UNIT: Record<Frequency, TrendUnit> = { daily: "day", weekly: "week", monthly: "month" };
+
+/** The chart reads a trailing window ending with the selected card: 30 days, 12 weeks or 12 months. */
+function chartWindow(end: Date, frequency: Frequency): { from: Date; to: Date } {
+  if (frequency === "daily") return { from: subDays(end, 29), to: end };
+  if (frequency === "weekly") return { from: subWeeks(startOfWeek(end), 11), to: end };
+  return { from: subMonths(startOfMonth(end), 11), to: end };
+}
+const WINDOW_LABEL: Record<Frequency, string> = { daily: "Last 30 days", weekly: "Last 12 weeks", monthly: "Last 12 months" };
 const FORECAST_CONFIDENCE = 78;
 
-function projected(s: ProfitabilitySummary): ProfitabilitySummary {
-  const m = FORECAST_MULTIPLIER;
+function projected(s: ProfitabilitySummary, m = FORECAST_MULTIPLIER): ProfitabilitySummary {
   return {
     ...s,
     dateLabel: "Forecast",
@@ -417,9 +424,9 @@ export function ProfitabilityPeriodBoard({ periodSet, compare, customRange, onCu
         tone: TONES[i % TONES.length],
         range: formatSpan(p.from, p.to, today),
         summary: summaryFor(p.from, p.to, p.label, today),
-        trend: trendFor(p.from, p.to, today, false, UNIT[chartFrequency]),
+        trend: trendFor(p.from, p.to, today),
         // A running period is compared up to the same time of day (today so far vs yesterday until now).
-        previous: w ? { summary: summaryFor(w.from, w.to, "Compared", today, p.partial), trend: trendFor(w.from, w.to, today, p.partial, UNIT[chartFrequency]), range: formatSpan(w.from, w.to, today) + (p.partial && isSameDay(p.to, today) ? ` · to ${format(today, "h a")}` : "") } : undefined,
+        previous: w ? { summary: summaryFor(w.from, w.to, "Compared", today, p.partial), trend: trendFor(w.from, w.to, today, p.partial), range: formatSpan(w.from, w.to, today) + (p.partial && isSameDay(p.to, today) ? ` · to ${format(today, "h a")}` : "") } : undefined,
       };
     });
     // The standard set ends with this month's forecast (nothing to compare it with yet).
@@ -435,10 +442,45 @@ export function ProfitabilityPeriodBoard({ periodSet, compare, customRange, onCu
       });
     }
     return built;
-  }, [periodSet, compare, picked, customRange, chartFrequency]);
+  }, [periodSet, compare, picked, customRange]);
 
   const selectedRow = rows.find((r) => r.period.key === selected) ?? rows[0];
   const expandedRow = expanded ? rows.find((r) => r.period.key === expanded) : null;
+
+  // The chart follows Daily / Weekly / Monthly: a trailing window ending with the selected card, bucketed by that unit,
+  // so every frequency shows its own numbers (the cards keep their own period's totals).
+  const chart = useMemo(() => {
+    const today = new Date();
+    const row = selectedRow;
+    const end = row.forecast || row.period.to > today ? today : row.period.to;
+    const win = chartWindow(end, chartFrequency);
+    const unit = UNIT[chartFrequency];
+    const partial = isSameDay(end, today);
+    let summary = summaryFor(win.from, win.to, row.period.label, today);
+    let trend = trendFor(win.from, win.to, today, false, unit);
+    if (row.forecast) {
+      // Forecast: the latest bucket is stretched to where this month is heading.
+      const last = trend.length - 1;
+      const before = trend.reduce((s, d) => s + d.orders, 0) || 1;
+      const lastOrders = trend[last]?.orders ?? 0;
+      trend = trend.map((d, i) => (i === last ? { ...d, orders: d.orders * FORECAST_MULTIPLIER, units: d.units * FORECAST_MULTIPLIER } : d));
+      // grow the window total by what the stretched bucket adds, so the earlier buckets keep their size
+      summary = projected(summary, 1 + (lastOrders * (FORECAST_MULTIPLIER - 1)) / before);
+    }
+    let previous: { summary: ProfitabilitySummary; trend: TrendDataPoint[]; range: string } | undefined;
+    if (row.previous && compare !== "off") {
+      const shiftBack = (d: Date) =>
+        compare === "year" ? subYears(d, 1) : chartFrequency === "monthly" ? subMonths(d, 12) : chartFrequency === "weekly" ? subWeeks(d, 12) : subDays(d, 30);
+      const pFrom = shiftBack(win.from);
+      const pTo = compare === "year" ? subYears(win.to, 1) : addDays(pFrom, differenceInCalendarDays(win.to, win.from));
+      previous = {
+        summary: summaryFor(pFrom, pTo, "Compared", today, partial),
+        trend: trendFor(pFrom, pTo, today, partial, unit),
+        range: formatSpan(pFrom, pTo, today),
+      };
+    }
+    return { summary, trend, previous, label: `${WINDOW_LABEL[chartFrequency]} · to ${format(end, "MMM d")}` };
+  }, [selectedRow, chartFrequency, compare]);
 
   const select = (k: string) => {
     setSelected(k);
@@ -474,15 +516,15 @@ export function ProfitabilityPeriodBoard({ periodSet, compare, customRange, onCu
             <PeriodBreakdown row={expandedRow} onClose={() => setExpanded(null)} formatCurrency={formatCurrency} />
           ) : (
             <MetricFrequencyChart
-              summary={selectedRow.summary}
-              trendData={selectedRow.trend}
-              previous={selectedRow.previous}
+              summary={chart.summary}
+              trendData={chart.trend}
+              previous={chart.previous}
               selectedMetrics={chartMetrics}
               onSelectedMetricsChange={setChartMetrics}
               frequency={chartFrequency}
               onFrequencyChange={setChartFrequency}
               formatCurrency={formatCurrency}
-              contextLabel={`${selectedRow.period.label} · ${selectedRow.range}`}
+              contextLabel={`${selectedRow.period.label} · ${chart.label}`}
             />
           )}
         </div>
