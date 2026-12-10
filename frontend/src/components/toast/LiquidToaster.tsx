@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, stagger, useAnimate, usePresence, useReducedMotion } from "framer-motion";
 import { AlertCircle, ArrowRight, Check, ChevronDown, Info, Loader2, TriangleAlert, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { NotchFrame, NOTCH_TOAST, NOTCH_DISC_CLASS, notchDisc } from "@/components/kit/NotchFrame";
 import { dismiss, expire, subscribe, type ToastItem, type ToastKind } from "@/lib/toast/store";
 
 /*
@@ -405,7 +406,7 @@ function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: nu
           ref={cardRef}
           role={t.kind === "error" ? "alert" : "status"}
           style={{ opacity: 0, filter: SHADOW }}
-          className="pointer-events-auto group relative overflow-hidden rounded-[14px] bg-card"
+          className="pointer-events-auto group relative isolate overflow-hidden"
           onPointerEnter={() => setPaused(true)}
           onPointerLeave={() => setPaused(false)}
           onFocus={() => setPaused(true)}
@@ -413,10 +414,11 @@ function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: nu
           onKeyDown={(e) => e.key === "Escape" && dismiss(t.id)}
           data-toast={t.kind}
         >
-          {tint && <span aria-hidden className={cn("pointer-events-none absolute inset-0 transition-opacity duration-200", tint, hideWords && "opacity-0")} />}
+          {/* The card: top-right corner scooped around the dismiss disc, like every popup. */}
+          <NotchFrame geometry={NOTCH_TOAST} fill={FILL} stroke="hsl(var(--border) / 0.7)" tintClassName={tint ? cn("transition-opacity duration-200", tint, hideWords && "opacity-0") : undefined} />
           <Tag
             {...(clickable ? { type: "button" as const, onClick: () => { t.onClick?.(); dismiss(t.id); } } : {})}
-            className={cn("flex w-full items-start gap-2.5 px-3.5 py-3 text-left", clickable && "cursor-pointer hover:bg-hover/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring")}
+            className={cn("flex w-full items-start gap-2.5 py-3 pl-3.5 pr-8 text-left", clickable && "cursor-pointer hover:bg-hover/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring")}
           >
             <span data-tc className={cn("mt-px shrink-0", hideWords && "opacity-0")}>{t.icon ?? ICONS[t.kind]}</span>
             <span className="min-w-0 flex-1">
@@ -502,7 +504,8 @@ function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: nu
             type="button"
             aria-label="Dismiss"
             onClick={() => dismiss(t.id)}
-            className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground opacity-0 transition-opacity duration-press hover:bg-hover hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
+            className={NOTCH_DISC_CLASS}
+            style={notchDisc(NOTCH_TOAST)}
           >
             <X className="h-3 w-3" />
           </button>

@@ -256,6 +256,9 @@ export const suggestionChips = [
   "Adjust bids based on time-of-day performance",
 ];
 
+/** An applied rule by id. */
+export const ruleById = (id: string | undefined) => appliedRules.find((r) => r.id === id);
+
 export const appliedRules: AppliedRule[] = [
   { id: "ar-1", name: "High ACOS Bid Reducer", ruleType: "Keyword Rule", entitiesCount: 142, entityLabel: "keywords", frequency: "Daily", lastRun: "2026-03-08 14:30", status: "active" },
   { id: "ar-2", name: "Low ROAS Pauser", ruleType: "Campaign Rule", entitiesCount: 8, entityLabel: "campaigns", frequency: "Daily", lastRun: "2026-03-08 14:30", status: "active" },

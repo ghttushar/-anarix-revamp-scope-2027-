@@ -27,6 +27,8 @@ import { FrequencyPicker, EMPTY_FREQUENCY, type RuleFrequency } from "@/componen
 import { RuleDateRange, ExcludeDates } from "@/components/rules/RuleDates";
 import type { DateRange } from "react-day-picker";
 import { HoldButton } from "@/components/motion/HoldButton";
+import { HarvestPairs, MOCK_HARVEST_PAIRS, type HarvestPair } from "@/components/rules/HarvestPairs";
+import { MatchTypeAdjust, DEFAULT_MATCH_ADJUST, type MatchAdjustments } from "@/components/rules/MatchTypeAdjust";
 import { cloneFlight } from "@/components/motion/cloneFlight";
 
 function generateId() {
@@ -81,7 +83,13 @@ export default function RuleCreation() {
       ? preset.criteria.map((c, i) => ({ ...c, id: generateId(), priority: i + 1, conditions: c.conditions.map((k) => ({ ...k, id: generateId() })) }))
       : [createCriteria(1)],
   );
-  const [step, setStep] = useState<"builder" | "campaigns">("builder");
+  // Keyword harvesting runs on source → target ad group pairs instead of campaigns: pick the pairs first, then build the
+  // rule (its form adds Match type bid adjustment, and its criteria have no action: the action is the harvest).
+  const isHarvest = ruleType?.id === "keyword-harvesting";
+  const [step, setStep] = useState<"pairs" | "builder" | "campaigns">(isHarvest ? "pairs" : "builder");
+  const [pairs, setPairs] = useState<HarvestPair[]>(MOCK_HARVEST_PAIRS);
+  const [pickedPairs, setPickedPairs] = useState<Set<string>>(() => new Set(MOCK_HARVEST_PAIRS.slice(0, 5).map((p) => p.id)));
+  const [matchAdjust, setMatchAdjust] = useState<MatchAdjustments>(DEFAULT_MATCH_ADJUST);
   const addCriteria = () => {
     setCriteria((prev) => [...prev, createCriteria(prev.length + 1)]);
   };
@@ -208,6 +216,8 @@ export default function RuleCreation() {
           subtitle={
             step === "campaigns"
               ? "Select campaigns to apply this rule to"
+              : step === "pairs"
+              ? `${ruleType?.name} · pick the ad group pairs to harvest between`
               : preset
               ? `${ruleType?.name} · from the ${preset.name} template`
               : ruleType
@@ -216,8 +226,18 @@ export default function RuleCreation() {
           }
         />
 
-        {step === "builder" ? (
-          <div className="flex flex-col gap-6 [&_.bg-field]:bg-card">
+        {step === "pairs" ? (
+          <HarvestPairs
+            pairs={pairs}
+            onPairsChange={setPairs}
+            picked={pickedPairs}
+            onPickedChange={setPickedPairs}
+            onBack={() => guard(() => (window.history.length > 1 ? navigate(-1) : navigate("/advertising/rules/agents")))}
+            onNext={() => setStep("builder")}
+            onSaveDraft={handleSaveDraft}
+          />
+        ) : step === "builder" ? (
+          <div className="flex flex-1 flex-col gap-6 [&_.bg-field]:bg-card">
             {/* Basic Information */}
             <Card>
               <CardContent className="space-y-3 px-4 py-3.5">
@@ -274,7 +294,8 @@ export default function RuleCreation() {
                     {advancedOpen ? <ChevronDown className="h-4 w-4 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground" />}
                     <span className="font-heading text-sm font-semibold text-foreground">Advanced Settings</span>
                   </CollapsibleTrigger>
-                  <CollapsibleContent className="pt-4">
+                  <CollapsibleContent className="space-y-5 pt-4">
+                    {isHarvest && <MatchTypeAdjust value={matchAdjust} onChange={setMatchAdjust} />}
                     <div className="space-y-1.5">
                       <Label className="text-xs">Exclude Rule on</Label>
                       <p className="text-2xs text-muted-foreground">You can select “exclude rule” dates only within the date range above. Other dates won’t be selectable.</p>
@@ -314,6 +335,7 @@ export default function RuleCreation() {
                       onRemoveCondition={(condId) => removeCondition(crit.id, condId)}
                       onUpdateCondition={(condId, updates) => updateCondition(crit.id, condId, updates)}
                       canDelete={criteria.length > 1}
+                      showAction={!isHarvest}
                     />
                     </motion.div>
                   ))}
@@ -329,11 +351,15 @@ export default function RuleCreation() {
 
             {/* Flow footer, as in the Campaign Creator: Back on the left, the next step on the right. */}
             <StepFooter
-              onBack={() => guard(() => (window.history.length > 1 ? navigate(-1) : navigate("/advertising/rules/applied")))}
-              onNext={() => setStep("campaigns")}
-              step={{ current: 1, total: 2, label: "Build the rule" }}
+              onBack={isHarvest ? () => setStep("pairs") : () => guard(() => (window.history.length > 1 ? navigate(-1) : navigate("/advertising/rules/applied")))}
+              backLabel={isHarvest ? "Harvest pairs" : "Back"}
+              onNext={isHarvest ? handleApplyRule : () => setStep("campaigns")}
+              step={{ current: isHarvest ? 2 : 1, total: 2, label: "Build the rule" }}
               draft={isEdit ? undefined : { onSave: handleSaveDraft, hold: false }}
-              nextLabel={isEdit ? "Update campaigns" : "Choose campaigns"}
+              nextHold={isHarvest}
+              nextAction={isHarvest ? () => mockRequest() : undefined}
+              nextMorph={isHarvest ? (isEdit ? { working: "Updating", done: "Updated" } : { working: "Activating", done: "Activated" }) : undefined}
+              nextLabel={isHarvest ? (isEdit ? "Update Rule" : "Apply Rule") : isEdit ? "Update campaigns" : "Choose campaigns"}
               nextDisabled={!ruleName.trim()}
               reason="Name the rule to continue"
               onPointReason={() => { setNameError("Give the rule a name, like “Cut bids on high ACOS”"); point("#rule-name"); }}
@@ -364,6 +390,7 @@ function CriteriaBlock({
   onRemoveCondition,
   onUpdateCondition,
   canDelete,
+  showAction = true,
 }: {
   criteria: RuleCriteria;
   total: number;
@@ -375,6 +402,8 @@ function CriteriaBlock({
   onRemoveCondition: (condId: string) => void;
   onUpdateCondition: (condId: string, updates: Partial<RuleCondition>) => void;
   canDelete: boolean;
+  /** Keyword harvesting criteria only say when to harvest; the action is the harvest itself. */
+  showAction?: boolean;
 }) {
   return (
     <div data-criteria className="rounded-lg border border-border bg-card p-4 space-y-3">
@@ -483,10 +512,10 @@ function CriteriaBlock({
         </Button>
       </div>
 
-      <Separator />
+      {showAction && <Separator />}
 
       {/* Action */}
-      <div className="space-y-2">
+      {showAction && <div className="space-y-2">
         <span className="text-xs font-medium text-muted-foreground">Action</span>
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground w-8 text-center">THEN</span>
@@ -506,7 +535,7 @@ function CriteriaBlock({
             />
           )}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

@@ -161,8 +161,8 @@ export function DataTableToolbar({
   onSelectAllColumns,
   onClearAllColumns,
   onDownload,
-  viewMode = "view",
-  onViewModeChange,
+  viewMode: viewModeProp = "view",
+  onViewModeChange: onViewModeChangeProp,
   onEditSave,
   onEditDiscard,
   editDirty = false,
@@ -276,7 +276,17 @@ export function DataTableToolbar({
     setDraftFilters([]);
   };
 
-  const editing = viewMode === "edit" && editActions !== undefined;
+  // Bulk actions live only in edit mode, app-wide, as in Campaign Manager. A table that gives row bulk actions
+  // (selection.actions) but doesn't run its own view/edit mode gets one here: the Edit table button shows, and the
+  // actions appear in the Bulk actions strip once editing (dimmed until rows are ticked).
+  const ownMode = !onViewModeChangeProp && !!selection?.actions;
+  const [ownViewMode, setOwnViewMode] = useState<"view" | "edit">("view");
+  const viewMode = ownMode ? ownViewMode : viewModeProp;
+  const onViewModeChange = ownMode ? setOwnViewMode : onViewModeChangeProp;
+  const bulkContent = editActions ?? selection?.actions;
+  const editing = viewMode === "edit" && bulkContent !== undefined;
+  const bulkStrip = editing ? bulkContent : null;
+  const bulkIdle = editing && editActions === undefined && !!selection && selection.count === 0;
 
   // Edit mode with unsaved edits: a click anywhere outside the table and its toolbar is held back and asks to save
   // first; after Save or Discard the click goes through (the nav link opens, the metric card selects…).
@@ -341,7 +351,9 @@ export function DataTableToolbar({
   };
 
   const handleEditToggle = () => {
-    if (viewMode === "edit") {
+    if (viewMode === "edit" && ownMode && !onEditSave && !onEditDiscard) {
+      onViewModeChange?.("view"); // nothing to save: bulk changes apply as they're made
+    } else if (viewMode === "edit") {
       setEditConfirmOpen(true);
     } else {
       onViewModeChange?.("edit");
@@ -463,7 +475,7 @@ export function DataTableToolbar({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           {/* Search always sits at the toolbar's far left, before everything else. */}
-          {!hideSearch && !(selection && selection.count > 0 && !editing) && (
+          {!hideSearch && !(selection && selection.count > 0 && !editing && !selection.actions) && (
             picker ? (
               <MultiSearchPicker
                 items={picker.items}
@@ -512,11 +524,10 @@ export function DataTableToolbar({
                 </div>
               )}
             </>
-          ) : selection && selection.count > 0 ? (
+          ) : selection && selection.count > 0 && !selection.actions ? (
             <div className="flex h-8 items-center gap-1 rounded-md bg-primary/[0.08] pl-2.5 pr-1 text-xs">
               <span className="font-medium text-primary"><RollingNumber value={selection.count} /> selected</span>
               <Button variant="ghost" size="xs" className="h-6 px-2 text-muted-foreground" onClick={selection.onClear}>Clear</Button>
-              {selection.actions && <><BarDivider />{selection.actions}</>}
             </div>
           ) : (
             <>
@@ -528,7 +539,7 @@ export function DataTableToolbar({
         <div className="flex shrink-0 items-center gap-0.5" data-tb-actions>
           {/* Edit mode: the bulk actions slide out of the tool dock's left edge, as an extension of the toolbar. */}
           <AnimatePresence initial={false}>
-            {editing && (
+            {bulkStrip && (
               <motion.div
                 key="bulk"
                 data-tb-bulk
@@ -548,9 +559,11 @@ export function DataTableToolbar({
                   transition={{ duration: 0.55, ease: EASE }}
                 >
                   <span className="mr-1 pl-1 text-2xs font-medium uppercase tracking-wider text-faint">Bulk actions</span>
-                  <GlideTooltipGroup className="flex items-center gap-0.5" side="top">
-                    {editActions}
-                  </GlideTooltipGroup>
+                  <div title={bulkIdle ? "Tick rows first" : undefined} aria-disabled={bulkIdle || undefined}>
+                    <GlideTooltipGroup className={cn("flex items-center gap-0.5", bulkIdle && "pointer-events-none opacity-45")} side="top">
+                      {bulkStrip}
+                    </GlideTooltipGroup>
+                  </div>
                   <BarDivider className="ml-1 mr-0.5" />
                 </motion.div>
               </motion.div>
@@ -561,13 +574,13 @@ export function DataTableToolbar({
             const groups: ReactNode[][] = [
               [tools && <span key="tools" className="contents">{tools}</span>],
               [
-                showViewToggle && onViewModeChange && (
+                (showViewToggle || ownMode) && onViewModeChange && (
                   <BarIconButton
                     key="edit"
                     data-write-action
                     icon={Pencil}
-                    label={viewMode === "edit" ? "Save & exit edit mode" : "Edit table"}
-                    name={viewMode === "edit" ? "Save" : "Edit"}
+                    label={viewMode === "edit" ? (ownMode && !onEditSave ? "Exit edit mode" : "Save & exit edit mode") : "Edit table"}
+                    name={viewMode === "edit" ? (ownMode && !onEditSave ? "Done" : "Save") : "Edit"}
                     active={viewMode === "edit"}
                     tone="danger"
                     onClick={handleEditToggle}

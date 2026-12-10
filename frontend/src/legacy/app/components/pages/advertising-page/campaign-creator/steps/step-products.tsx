@@ -359,7 +359,7 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
       {heading ? heading(<DateRangeSelect value={range} onChange={setRange} />) : <StepHeading title="Choose products to promote" aside={<DateRangeSelect value={range} onChange={setRange} />} />}
 
       <div className="ccd-product-stage">
-      <div className="ccd-product-grid">
+      <div data-table-align className="ccd-product-grid">
         {/* All products: title, then the shared table toolbar and the compact table as one card. */}
         <div ref={leftRef} className="min-w-0">
           <TableTitle title="All Products" count={listedCount} />
@@ -487,8 +487,8 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
               count: stagedRemove.size,
               onClear: () => setStagedRemove(new Set()),
               actions: (
-                <HoldButton variant="icon" className="h-7 w-7" onConfirm={clearAdded} aria-label="Hold to remove the ticked products">
-                  <Trash2 className="h-3.5 w-3.5" />
+                <HoldButton onConfirm={clearAdded} aria-label="Hold to remove the ticked products">
+                  <Trash2 className="h-3.5 w-3.5" /> Remove
                 </HoldButton>
               ),
             }}

@@ -34,6 +34,22 @@ import { createTotalsDock, layoutPinnedOrder, layoutStickyColumns, setupResizabl
  * whatever the rows don't.
  */
 const MIN_BOX = 320;
+/** A page table always shows at least this many rows (blank rows make up the difference); with more, no blank rows. */
+const MIN_ROWS = 10;
+/** How tall the box needs to be for its rows, padded up to MIN_ROWS with blank rows (and the empty state as tall as that). */
+function naturalHeight(box: HTMLElement): number | null {
+  const table = box.querySelector("table");
+  const tbody = table?.tBodies[0];
+  if (!table || !tbody) return null;
+  const real = tbody.querySelectorAll<HTMLElement>(":scope > tr:not([data-filler]):not([data-empty-row])");
+  const tpl = real[0];
+  const rowH = box.getAttribute("data-variant") === "primary" ? 48 : tpl?.offsetHeight || 36;
+  const fillers = [...tbody.querySelectorAll<HTMLElement>(":scope > tr[data-filler]")].reduce((a, r) => a + r.offsetHeight, 0);
+  const empty = tbody.querySelector<HTMLElement>(":scope > tr[data-empty-row]");
+  const base = table.offsetHeight - fillers - (empty?.offsetHeight ?? 0);
+  const pad = empty ? MIN_ROWS * rowH : Math.max(0, MIN_ROWS - real.length) * rowH;
+  return base + pad + (box.offsetHeight - box.clientHeight); // plus a sideways scrollbar, if any
+}
 const LOW_TOP = 120; // where a low table's box starts once scrolled to the end: under the sticky page bar
 /** Whether a table's scroll box runs to the page's line: primary tables, and compact ones in a `data-table-fit` frame. */
 function fitsPage(box: Element): boolean {
@@ -64,8 +80,22 @@ function sizeBox(box: HTMLElement) {
     ? Math.max(top, ...[...group.querySelectorAll<HTMLElement>("[data-table-scroll]")].map((o) => o.getBoundingClientRect().top - viewTop + scrolled))
     : top;
   const base = line - lowest >= MIN_BOX ? line - lowest : Math.max(MIN_BOX, line - LOW_TOP);
-  const h = Math.round(base + (lowest - top));
-  if (box.style.height !== `${h}px`) box.style.height = `${h}px`;
+  // Never taller than the rows need (at least MIN_ROWS of them): a short table ends under its rows, not at the page's
+  // line. Tables in a group end where the tallest of them needs to, so they still line up.
+  const members = group ? [...group.querySelectorAll<HTMLElement>("[data-table-scroll]")] : [box];
+  const need = Math.max(
+    ...members.map((m) => {
+      const n = naturalHeight(m);
+      const mTop = m.getBoundingClientRect().top - viewTop + scrolled;
+      return n === null ? Infinity : mTop + n - lowest;
+    }),
+  );
+  // Size every table of the group in the same pass, so a neighbour never keeps a height from before this one settled.
+  for (const m of members) {
+    const mTop = m.getBoundingClientRect().top - viewTop + scrolled;
+    const mh = `${Math.round(Math.min(base, need) + (lowest - mTop))}px`;
+    if (m.style.height !== mh) m.style.height = mh;
+  }
   // The page ends right under the bottom-most table: what follows its frame is sized so that, scrolled to the end,
   // the footer's top line lands on the profile line.
   if (!scroller) return;

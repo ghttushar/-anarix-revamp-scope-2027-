@@ -206,8 +206,8 @@ export function RuleCampaignSelector({ onBack, onSaveDraft, onApplyRule, ruleNam
               count: selectedRight.size,
               onClear: () => setSelectedRight(new Set()),
               actions: (
-                <HoldButton variant="icon" className="h-7 w-7" onConfirm={() => removeIds(Array.from(selectedRight))} aria-label="Hold to remove the ticked campaigns">
-                  <Trash2 className="h-3.5 w-3.5" />
+                <HoldButton onConfirm={() => removeIds(Array.from(selectedRight))} aria-label="Hold to remove the ticked campaigns">
+                  <Trash2 className="h-3.5 w-3.5" /> Remove
                 </HoldButton>
               ),
             }}

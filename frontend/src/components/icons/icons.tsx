@@ -29,6 +29,17 @@ export const AnxSearch = createIcon(
 
 export const AnxFilter = createIcon("AnxFilter", <path d="M2.5 4.25h11M4.5 8h7M6.5 11.75h3" />);
 
+/** Settings › Configuration: three sliders at different settings (goals you tune). */
+export const AnxConfiguration = createIcon(
+  "AnxConfiguration",
+  <>
+    <path d="M2.5 4.25h1.5M7 4.25h6.5M2.5 8h6.5M12 8h1.5M2.5 11.75h3M8.5 11.75h5" />
+    <circle cx="5.5" cy="4.25" r="1.5" />
+    <circle cx="10.5" cy="8" r="1.5" />
+    <circle cx="7" cy="11.75" r="1.5" />
+  </>,
+);
+
 export const AnxColumns = createIcon(
   "AnxColumns",
   <>

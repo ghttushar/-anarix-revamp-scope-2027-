@@ -22,6 +22,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { CampaignTagBar } from "@/components/advertising/CampaignTagBar";
 import { CampaignTypeMark } from "@/components/advertising/CampaignTypeMark";
 import { EditSwitch } from "./AdEntityTable";
+import { BudgetInput } from "./BudgetInput";
 
 /** Bid automation, on unless the campaign bids Fixed (until it is set). */
 const automationOf = (c: Campaign) => c.bidAutomation ?? c.biddingStrategy !== "Fixed";
@@ -244,7 +245,7 @@ export function CampaignTable({
                     {show("bidAuto") && <TableCell className="text-center"><EditSwitch checked={automationOf(campaign)} isEdit={isEdit} label="Bid automation" onChange={(v) => onCampaignUpdate?.(campaign.id, { bidAutomation: v })} /></TableCell>}
                     {show("dailyBudget") && <TableCell {...pin("dailyBudget", "text-right")}>
                       {isEdit ? (
-                        <Input key={campaign.dailyBudget} type="number" defaultValue={campaign.dailyBudget} className="h-8 text-xs w-[100px] text-right" onBlur={(e) => onCampaignUpdate?.(campaign.id, { dailyBudget: parseFloat(e.target.value) || 0 })} onClick={(e) => e.stopPropagation()} />
+                        <BudgetInput key={campaign.dailyBudget} value={campaign.dailyBudget} onCommit={(v) => onCampaignUpdate?.(campaign.id, { dailyBudget: v })} />
                       ) : (
                         <div className="flex flex-col items-end">
                           <span className="text-foreground">{formatCurrency(campaign.dailyBudget)}</span>

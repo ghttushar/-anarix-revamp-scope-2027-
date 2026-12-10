@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
-import { ArrowRight, ChevronRight, Download, X } from "lucide-react";
+import { ArrowRight, ChevronRight, Download } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { SortableTableHead, usePinning } from "@/components/tables/SortableTableHead";
@@ -154,11 +154,11 @@ export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {
 
   return (
     <Dialog open={!!run} onOpenChange={onOpenChange}>
-      <DialogContent className="flex h-[85vh] max-w-6xl flex-col gap-0 overflow-hidden p-0 [&>button.absolute]:hidden">
+      <DialogContent className="flex h-[85vh] max-w-6xl flex-col gap-0 overflow-hidden p-0">
         {run && (
           <>
             {/* Header: which rule, when, how; and what the run did, in four small figures. */}
-            <div className="flex items-start justify-between gap-4 border-b border-border px-6 pb-4 pt-5">
+            <div className="flex items-start justify-between gap-4 border-b border-border pb-4 pl-6 pr-14 pt-5">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <DialogTitle className="truncate text-base font-semibold">{ruleType.ruleName}</DialogTitle>
@@ -188,9 +188,6 @@ export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {
                     <p className={cn("text-lg font-semibold tabular-nums leading-tight", s.cls)}>{s.value.toLocaleString()}</p>
                   </div>
                 ))}
-                <Button variant="ghost" size="icon-sm" onClick={() => onOpenChange(false)} aria-label="Close" className="-mr-2">
-                  <X className="h-4 w-4" />
-                </Button>
               </div>
             </div>
 

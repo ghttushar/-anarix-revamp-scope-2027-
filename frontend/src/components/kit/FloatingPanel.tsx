@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { GripHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { NotchFrame, NOTCH_POPUP, NOTCH_DISC_CLASS, notchDisc } from "@/components/kit/NotchFrame";
 
 /*
   In-screen popups (more info, details, breakdowns). App rule:
@@ -126,11 +127,11 @@ export function FloatingPanel({ title, subtitle, leading, actions, onClose, anch
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
       onClick={(e) => e.stopPropagation()}
-      className={cn("fixed z-40 flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-2xl", className)}
+      className={cn("fixed z-40 isolate flex flex-col overflow-hidden [filter:drop-shadow(0_10px_24px_rgb(16_20_60/0.14))_drop-shadow(0_1px_3px_rgb(16_20_60/0.08))]", className)}
       style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, width: `min(${width}px, calc(100vw - ${EDGE * 2}px))`, maxHeight: `min(${maxHeight}px, calc(100vh - ${EDGE * 2}px))` }}
     >
       <div
-        className="flex shrink-0 cursor-grab select-none items-center gap-3 border-b border-border bg-surface px-3 py-2.5 active:cursor-grabbing"
+        className="flex shrink-0 cursor-grab select-none items-center gap-3 border-b border-border py-2.5 pl-3 pr-10 active:cursor-grabbing"
         onPointerDown={onDragStart}
         onPointerMove={onDragMove}
         onPointerUp={onDragEnd}
@@ -144,16 +145,12 @@ export function FloatingPanel({ title, subtitle, leading, actions, onClose, anch
         </div>
         {actions}
         <GripHorizontal aria-hidden className="h-3.5 w-3.5 shrink-0 text-faint" />
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          title="Close (Esc)"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <X className="h-4 w-4" />
-        </button>
       </div>
+      {/* Scooped top-right corner with the close disc, like every popup. */}
+      <NotchFrame geometry={NOTCH_POPUP} />
+      <button type="button" onClick={onClose} aria-label="Close" title="Close (Esc)" className={NOTCH_DISC_CLASS} style={notchDisc(NOTCH_POPUP)} onPointerDown={(e) => e.stopPropagation()}>
+        <X className="h-3.5 w-3.5" />
+      </button>
       <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
       {footer && <div className="shrink-0 border-t border-border">{footer}</div>}
     </motion.div>,

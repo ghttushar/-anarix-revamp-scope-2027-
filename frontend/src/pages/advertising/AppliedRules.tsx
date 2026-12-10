@@ -15,17 +15,25 @@ import { TablePagination } from "@/components/tables/TablePagination";
 import { NameCell } from "@/components/status/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Edit, Plus } from "lucide-react";
+import { CircleStop, Edit, Pause, Play, Trash2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { HoldButton } from "@/components/motion/HoldButton";
+import { BarIconButton } from "@/components/bars";
+import { toast } from "@/lib/toast";
 import { appliedRules, type AppliedRule } from "@/data/mockRules";
 import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import { runsForRule } from "@/data/mockRuleHistory";
 
-const statusTabs = [
-  { value: "all", label: "All Rules", count: appliedRules.length },
-  { value: "active", label: "Active", count: appliedRules.filter((r) => r.status === "active").length },
-  { value: "paused", label: "Paused", count: appliedRules.filter((r) => r.status === "paused").length },
-  { value: "draft", label: "Drafts", count: appliedRules.filter((r) => r.status === "draft").length },
-  { value: "ended", label: "Ended", count: appliedRules.filter((r) => r.status === "ended").length },
+const tabsFor = (rules: AppliedRule[]) => [
+  { value: "all", label: "All Rules", count: rules.length },
+  { value: "active", label: "Active", count: rules.filter((r) => r.status === "active").length },
+  { value: "paused", label: "Paused", count: rules.filter((r) => r.status === "paused").length },
+  { value: "draft", label: "Drafts", count: rules.filter((r) => r.status === "draft").length },
+  { value: "ended", label: "Ended", count: rules.filter((r) => r.status === "ended").length },
 ];
+type BulkStatus = "active" | "paused" | "ended";
+const BULK_VERB: Record<BulkStatus, string> = { active: "activated", paused: "paused", ended: "ended" };
 
 type SortKey = "name" | "ruleType" | "entitiesCount" | "frequency" | "lastRun" | "status";
 const SORT_KEYS: SortKey[] = ["name", "ruleType", "entitiesCount", "frequency", "lastRun", "status"];
@@ -43,9 +51,18 @@ export default function AppliedRules() {
   const viewKey = useLocation().pathname; // this view's saved state (§15)
   const [activeTab, setActiveTab] = useState(initialTab);
   // Row actions (edit rule) only show in edit mode, as the first column.
-  const [viewMode, setViewMode] = useState<"view" | "edit">("view");
+  const [viewMode, setViewModeState] = useState<"view" | "edit">("view");
   const editing = viewMode === "edit";
-  const cols = editing ? 6 : 5;
+  const cols = editing ? 7 : 5;
+  // The rules (a working copy, so bulk actions change them) and the rows ticked in edit mode.
+  const [rules, setRules] = useState<AppliedRule[]>(appliedRules);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const statusTabs = tabsFor(rules);
+  // Leaving edit mode clears the ticks (bulk actions only live in edit mode, as in Campaign Manager).
+  const setViewMode = (m: "view" | "edit") => {
+    setViewModeState(m);
+    if (m === "view") setSelected(new Set());
+  };
   // The page bar's multi-select search (empty = every rule shows).
   const [picked, setPicked] = usePersistentState<string[]>(`${viewKey}:picked`, []);
   const [rowsPerPage, setRowsPerPage] = usePersistentState(`${viewKey}:rows`, "10");
@@ -68,8 +85,8 @@ export default function AppliedRules() {
   };
 
   const filteredRules = (activeTab === "all"
-    ? appliedRules
-    : appliedRules.filter((rule) => rule.status === activeTab)
+    ? rules
+    : rules.filter((rule) => rule.status === activeTab)
   ).filter((rule) => isPicked(picked, rule.id));
 
   const sorted = sortRows(filteredRules, sortKey, sortDir);
@@ -77,6 +94,40 @@ export default function AppliedRules() {
   const perPage = parseInt(rowsPerPage);
   const totalPages = Math.ceil(sorted.length / perPage);
   const pageData = sorted.slice(page * perPage, (page + 1) * perPage);
+
+  // Ticking: the header box ticks / unticks the rows on this page.
+  const pageAllTicked = pageData.length > 0 && pageData.every((r) => selected.has(r.id));
+  const pageSomeTicked = pageData.some((r) => selected.has(r.id));
+  const tickPage = (on: boolean) => setSelected((prev) => { const next = new Set(prev); pageData.forEach((r) => (on ? next.add(r.id) : next.delete(r.id))); return next; });
+  const tick = (id: string, on: boolean) => setSelected((prev) => { const next = new Set(prev); if (on) next.add(id); else next.delete(id); return next; });
+  const ticked = rules.filter((r) => selected.has(r.id));
+
+  /** Move the ticked rules to a status. Rules already there (or that can't move: ended rules don't restart) are skipped. */
+  const setStatus = (to: BulkStatus) => {
+    const movable = ticked.filter((r) => r.status !== to && !(r.status === "ended" && to !== "ended") && !(r.status === "draft" && to === "paused"));
+    if (movable.length === 0) {
+      toast.info(`Nothing to change`, { description: `The ticked rules can't be ${BULK_VERB[to]} from their current status.` });
+      return;
+    }
+    const before = rules;
+    const ids = new Set(movable.map((r) => r.id));
+    setRules((rs) => rs.map((r) => (ids.has(r.id) ? { ...r, status: to } : r)));
+    setSelected(new Set());
+    const skipped = ticked.length - movable.length;
+    toast.success(`${movable.length} rule${movable.length === 1 ? "" : "s"} ${BULK_VERB[to]}`, {
+      description: skipped ? `${skipped} skipped — already ${to} or can't change` : undefined,
+      action: { label: "Undo", onClick: () => setRules(before) },
+    });
+  };
+  const deleteTicked = () => {
+    const before = rules;
+    const n = ticked.length;
+    setRules((rs) => rs.filter((r) => !selected.has(r.id)));
+    setSelected(new Set());
+    toast.success(`${n} rule${n === 1 ? "" : "s"} deleted`, { action: { label: "Undo", onClick: () => setRules(before) } });
+  };
+  const none = ticked.length === 0;
+  const hint = none ? "Tick rules first" : `Applies to ${ticked.length} rule${ticked.length === 1 ? "" : "s"}`;
 
   const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(SORT_KEYS);
   const sp = { sortField: sortKey, sortDirection: sortDir, onSort: (f: string) => handleSort(f as SortKey), pinnedColumns, onPinToggle: handlePinToggle };
@@ -96,7 +147,7 @@ export default function AppliedRules() {
         <AppTaskbar
           searchSlot={
             <MultiSearchPicker
-              items={appliedRules.map((r) => ({ id: r.id, name: r.name, meta: [{ value: r.ruleType }, { value: ((x: string) => x.charAt(0).toUpperCase() + x.slice(1))(r.status) }, { label: r.frequency, value: `· ${r.entitiesCount} ${r.entityLabel}` }] }))}
+              items={rules.map((r) => ({ id: r.id, name: r.name, meta: [{ value: r.ruleType }, { value: ((x: string) => x.charAt(0).toUpperCase() + x.slice(1))(r.status) }, { label: r.frequency, value: `· ${r.entitiesCount} ${r.entityLabel}` }] }))}
               selected={picked}
               onChange={(ids) => { setPicked(ids); setPage(0); }}
               noun="rules"
@@ -116,12 +167,35 @@ export default function AppliedRules() {
           showViewToggle
           viewMode={viewMode}
           onViewModeChange={setViewMode}
+          selection={{
+            count: ticked.length,
+            total: sorted.length,
+            onClear: () => setSelected(new Set()),
+            onSelectAll: () => setSelected(new Set(sorted.map((r) => r.id))),
+            actions: (
+              <>
+                <BarIconButton data-write-action icon={Play} name="Activate" label="Activate the ticked rules" hint={hint} disabled={none} onClick={() => setStatus("active")} />
+                <BarIconButton data-write-action icon={Pause} name="Pause" label="Pause the ticked rules" hint={hint} disabled={none} onClick={() => setStatus("paused")} />
+                <HoldButton aria-label="Hold to end the ticked rules" disabled={none} onConfirm={() => setStatus("ended")}>
+                  <CircleStop className="h-3.5 w-3.5" /> End
+                </HoldButton>
+                <HoldButton aria-label="Hold to delete the ticked rules" disabled={none} onConfirm={deleteTicked}>
+                  <Trash2 className="h-3.5 w-3.5" /> Delete
+                </HoldButton>
+              </>
+            ),
+          }}
         />
 
         <div data-table-frame className="rounded-lg border border-border bg-card">
           <Table>
             <TableHeader>
               <TableRow className="bg-card hover:bg-card">
+                {editing && (
+                  <TableHead className="w-10 text-center [&>button]:mx-auto [&>button]:flex">
+                    <Checkbox checked={pageAllTicked ? true : pageSomeTicked ? "indeterminate" : false} onCheckedChange={(c) => tickPage(c === true)} aria-label="Select all rules on this page" />
+                  </TableHead>
+                )}
                 {editing && <TableHead className="w-[72px] text-center">Actions</TableHead>}
                 <SortHeader label="Rule Name" field="name" />
                 <SortHeader label="Rule Type" field="ruleType" />
@@ -141,7 +215,12 @@ export default function AppliedRules() {
                 )
               ) : (
                 pageData.map((rule) => (
-                  <TableRow key={rule.id} className="group">
+                  <TableRow key={rule.id} className="group" data-state={selected.has(rule.id) ? "selected" : undefined}>
+                    {editing && (
+                      <TableCell className="text-center [&>button]:mx-auto [&>button]:flex">
+                        <Checkbox checked={selected.has(rule.id)} onCheckedChange={(c) => tick(rule.id, c === true)} aria-label={`Select ${rule.name}`} />
+                      </TableCell>
+                    )}
                     {editing && (
                       <TableCell className="text-center">
                         <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Edit ${rule.name}`} title="Edit rule" onClick={() => navigate(`/advertising/rules/edit/${rule.id}`)}>
@@ -153,7 +232,12 @@ export default function AppliedRules() {
                       <NameCell
                         status={rule.status}
                         name={
-                          <button className="text-sm font-medium text-primary hover:underline" onClick={() => navigate(`/advertising/rules/edit/${rule.id}`)}>
+                          <button
+                            className="text-sm font-medium text-primary hover:underline"
+                            title={rule.status === "draft" ? "Open the draft" : "See every run of this rule"}
+                            // One layer deeper: this rule's run history. Drafts never ran, so they open in the editor.
+                            onClick={() => navigate(rule.status === "draft" ? `/advertising/rules/edit/${rule.id}` : `/advertising/rules/applied/${rule.id}`)}
+                          >
                             {rule.name}
                           </button>
                         }
@@ -166,7 +250,16 @@ export default function AppliedRules() {
                       </button>
                     </TableCell>
                     <TableCell {...pin("frequency", "text-muted-foreground")}>{rule.frequency}</TableCell>
-                    <TableCell {...pin("lastRun", "text-muted-foreground text-xs")}>{rule.lastRun}</TableCell>
+                    <TableCell {...pin("lastRun", "text-muted-foreground text-xs")}>
+                      {(() => {
+                        const last = runsForRule(rule)[0];
+                        return last ? (
+                          <NameCell status={last.status} name={<span className="text-xs text-muted-foreground">{format(last.executedAt, "dd MMM yyyy, HH:mm")}</span>} />
+                        ) : (
+                          <span className="text-faint">Never run</span>
+                        );
+                      })()}
+                    </TableCell>
                   </TableRow>
                 ))
               )}

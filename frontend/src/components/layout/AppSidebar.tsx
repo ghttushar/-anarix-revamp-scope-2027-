@@ -6,7 +6,7 @@ import {
   AnxTeam, AnxBi, AnxSearch, AnxDayParting,
   AnxSidebarToggle as PanelLeft, AnxChevronDown as ChevronDown, AnxChevronRight as ChevronRight, AnxSettings as Settings,
   AnxLink as Link, AnxIntegrations as Plug, AnxTeam as Users, AnxBilling as CreditCard, AnxLogs as ScrollText,
-  AnxUser as User, AnxLogout as LogOut,
+  AnxUser as User, AnxLogout as LogOut, AnxConfiguration as SlidersHorizontal,
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import {
@@ -71,7 +71,6 @@ const navigationGroups: NavGroup[] = [{
   items: [
     { title: "Rule Agents", url: "/advertising/rules/agents", icon: AnxRuleAgents },
     { title: "Applied Rules", url: "/advertising/rules/applied", icon: AnxRules },
-    { title: "History", url: "/advertising/rules/history", icon: AnxHistory },
   ]
 }, {
   label: "Catalog",
@@ -104,6 +103,7 @@ const navigationGroups: NavGroup[] = [{
   icon: AnxDayParting,
   items: [
     { title: "Day Parting", url: "/dayparting", icon: AnxDayParting },
+    { title: "Scheduled Jobs", url: "/dayparting/scheduled", icon: AnxSchedule },
   ]
 }];
 
@@ -377,6 +377,9 @@ export function AppSidebar() {
                   <DropdownMenuItem className="flex items-center gap-2 cursor-pointer" onClick={() => navigate("/settings/accounts")}>
                     <Link className="h-4 w-4" /><span>Accounts</span>
                   </DropdownMenuItem>
+                  <DropdownMenuItem className="flex items-center gap-2 cursor-pointer" onClick={() => navigate("/settings/configuration")}>
+                    <SlidersHorizontal className="h-4 w-4" /><span>Configuration</span>
+                  </DropdownMenuItem>
                   <DropdownMenuItem className="flex items-center gap-2 cursor-pointer" onClick={() => navigate("/settings/integrations")}>
                     <Plug className="h-4 w-4" /><span>Integrations</span>
                   </DropdownMenuItem>
@@ -421,6 +424,9 @@ export function AppSidebar() {
                   </DropdownMenuItem>
                   <DropdownMenuItem className="flex items-center gap-2 cursor-pointer" onClick={() => navigate("/settings/accounts")}>
                     <Link className="h-4 w-4" /><span>Accounts</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="flex items-center gap-2 cursor-pointer" onClick={() => navigate("/settings/configuration")}>
+                    <SlidersHorizontal className="h-4 w-4" /><span>Configuration</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem className="flex items-center gap-2 cursor-pointer" onClick={() => navigate("/settings/integrations")}>
                     <Plug className="h-4 w-4" /><span>Integrations</span>

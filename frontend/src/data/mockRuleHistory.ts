@@ -78,10 +78,17 @@ export function runsFor(ruleTypeId: string): RuleRun[] {
   const cached = runCache.get(ruleTypeId);
   if (cached) return cached;
   const info = ruleTypes.find((t) => t.id === ruleTypeId);
-  const r = rng(hash(ruleTypeId));
+  const runs = generateRuns(ruleTypeId, info?.runs ?? 0, NOW, ruleTypeId);
+  runCache.set(ruleTypeId, runs);
+  return runs;
+}
+
+/** Runs going back from `endAt`, seeded by `seedKey` (the same every time), for entities of history type `typeId`. */
+function generateRuns(seedKey: string, count: number, endAt: Date, ruleTypeId: string): RuleRun[] {
+  const r = rng(hash(seedKey));
   const runs: RuleRun[] = [];
-  let at = new Date(NOW);
-  for (let i = 0; i < (info?.runs ?? 0); i++) {
+  let at = new Date(endAt);
+  for (let i = 0; i < count; i++) {
     // scheduled runs at 22:30 every 1–3 days; now and then a manual run in between
     const manual = r() < 0.18;
     at = new Date(at.getTime() - (manual ? 0.4 + r() * 0.5 : 1 + Math.floor(r() * 3)) * 86400000);
@@ -95,7 +102,7 @@ export function runsFor(ruleTypeId: string): RuleRun[] {
     const failed = status === "failed" ? processed : status === "partial" ? Math.max(1, Math.floor(processed * (0.04 + r() * 0.12))) : 0;
     const actioned = status === "failed" ? 0 : Math.floor((processed - failed) * (0.35 + r() * 0.5));
     runs.push({
-      id: `${ruleTypeId}-run-${i}`,
+      id: `${seedKey}-run-${i}`,
       ruleTypeId,
       executedAt: when,
       status,
@@ -106,7 +113,40 @@ export function runsFor(ruleTypeId: string): RuleRun[] {
       durationMs: status === "failed" ? 1200 + Math.floor(r() * 3000) : 4000 + processed * 25 + Math.floor(r() * 4000),
     });
   }
-  runCache.set(ruleTypeId, runs);
+  return runs;
+}
+
+/** The kind of history an applied rule writes (decides which entities its runs touch and how they change). */
+const HISTORY_TYPE: [RegExp, string][] = [
+  [/harvest/i, "harvesting"],
+  [/budget/i, "budget"],
+  [/inventory/i, "inventory"],
+  [/placement/i, "placement"],
+  [/bidder|keyword|bidding/i, "bidder"],
+];
+/** An applied rule's history type, named after the rule (so the run popup's header shows this rule). */
+export function historyTypeFor(rule: { name: string; ruleType: string }): RuleTypeInfo {
+  const id = HISTORY_TYPE.find(([re]) => re.test(rule.ruleType))?.[1] ?? "target";
+  const info = ruleTypes.find((t) => t.id === id)!;
+  return { ...info, ruleName: rule.name };
+}
+
+const ruleRunCache = new Map<string, RuleRun[]>();
+/**
+ * Every run of one applied rule, newest first. Drafts never ran; a rule that has stopped (paused, ended) has no runs
+ * after its last run.
+ */
+export function runsForRule(rule: { id: string; name: string; ruleType: string; status: string; lastRun: string }): RuleRun[] {
+  const cached = ruleRunCache.get(rule.id);
+  if (cached) return cached;
+  const last = rule.lastRun ? new Date(rule.lastRun.replace(" ", "T")) : null;
+  const count = rule.status === "draft" || !rule.lastRun ? 0 : 18 + (Math.abs(hash(rule.id)) % 22);
+  const live = rule.status === "active";
+  const endAt = live || !last || Number.isNaN(last.getTime()) ? NOW : last;
+  const runs = generateRuns(rule.id, count, endAt, historyTypeFor(rule).id);
+  // A stopped rule's newest run is exactly its Last Run.
+  if (!live && runs[0] && last && !Number.isNaN(last.getTime())) runs[0] = { ...runs[0], executedAt: last };
+  ruleRunCache.set(rule.id, runs);
   return runs;
 }
 

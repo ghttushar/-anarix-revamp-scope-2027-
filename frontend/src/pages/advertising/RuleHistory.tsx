@@ -1,11 +1,10 @@
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { format, startOfDay, endOfDay, subDays } from "date-fns";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Pencil } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
-import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SortableTableHead, usePinning } from "@/components/tables/SortableTableHead";
@@ -14,8 +13,10 @@ import { Button } from "@/components/ui/button";
 import { RunDetailDialog } from "@/components/rules/RunDetailDialog";
 import { HistoryEmpty, TriggerMark, downloadCsv } from "@/components/rules/RunMarks";
 import { NameCell } from "@/components/status/StatusBadge";
-import { formatDuration, ruleTypes, runsFor, type RuleRun } from "@/data/mockRuleHistory";
+import { formatDuration, historyTypeFor, runsForRule, type RuleRun } from "@/data/mockRuleHistory";
+import { ruleById, type AppliedRule } from "@/data/mockRules";
 import { cn } from "@/lib/utils";
+import { GroupHeaderRow, groupSort, withGroupHeaders } from "@/components/tables/groupRows";
 
 type SortField = "executedAt" | "status" | "trigger" | "processed" | "actioned" | "durationMs";
 const PINNABLE: SortField[] = ["executedAt", "trigger", "processed", "actioned", "durationMs"];
@@ -27,31 +28,63 @@ const STATUS_OPTIONS = [
   { value: "partial", label: "Partial" },
   { value: "failed", label: "Failed" },
 ];
+const GROUP_OPTIONS = [
+  { value: "none", label: "No grouping", short: "None" },
+  { value: "status", label: "Status" },
+  { value: "trigger", label: "Trigger" },
+];
+const GROUP_LABEL: Record<string, string> = { success: "Success", partial: "Partial", failed: "Failed", scheduled: "Scheduled", manual: "Manual" };
 const TRIGGER_OPTIONS = [
   { value: "all", label: "All triggers", short: "All" },
   { value: "scheduled", label: "Scheduled" },
   { value: "manual", label: "Manual" },
 ];
 
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 /**
- * Rules › History. Three screens, drilling down: pick a rule type (tabs), see every time it ran (the runs table, with
- * date / status / trigger filters in the page bar), then open a run to see every entity it touched (RunDetailDialog).
+ * Applied Rules › a rule: the second layer, like Campaign Manager › a campaign. Every time this one rule ran (date /
+ * status / trigger filters in the page bar); open a run for every entity it touched (RunDetailDialog, the third layer).
  */
-export default function RulesHistory() {
+export default function RuleHistory() {
+  const { ruleId } = useParams<{ ruleId: string }>();
+  const rule = ruleById(ruleId);
+  const navigate = useNavigate();
+  if (!rule) {
+    return (
+      <AppLayout>
+        <div className="space-y-4">
+          <PageHeader title="Rules" />
+          <AppTaskbar breadcrumbs={[{ label: "Applied Rules", href: "/advertising/rules/applied" }, { label: "Rule not found" }]} />
+          <div className="rounded-lg border border-border bg-card">
+            <HistoryEmpty
+              title="This rule isn't here"
+              hint="It may have been deleted, or the link is out of date."
+              action={<Button size="xs" variant="outline" onClick={() => navigate("/advertising/rules/applied")}>Back to Applied Rules</Button>}
+            />
+          </div>
+        </div>
+      </AppLayout>
+    );
+  }
+  return <RuleRuns rule={rule} />;
+}
+
+function RuleRuns({ rule }: { rule: AppliedRule }) {
+  const navigate = useNavigate();
   const [params] = useSearchParams();
-  // Deep links from the Rules home: ?type=<rule type>&status=<failed|partial|success>
-  const [typeId, setTypeId] = useState(() => (ruleTypes.some((t) => t.id === params.get("type")) ? params.get("type")! : ruleTypes[0].id));
   const [range, setRange] = useState(() => ({ from: subDays(new Date(), 90), to: new Date() }));
   const [status, setStatus] = useState(() => params.get("status") ?? "all");
   const [trigger, setTrigger] = useState("all");
+  const [groupBy, setGroupBy] = useState<"none" | "status" | "trigger">("none");
   const [sortField, setSortField] = useState<SortField | null>("executedAt");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [openRun, setOpenRun] = useState<RuleRun | null>(null);
 
-  const ruleType = ruleTypes.find((t) => t.id === typeId)!;
-  const allRuns = runsFor(typeId);
+  const ruleType = useMemo(() => historyTypeFor(rule), [rule]);
+  const allRuns = runsForRule(rule);
 
   const runs = useMemo(() => {
     const from = startOfDay(range.from).getTime();
@@ -72,7 +105,18 @@ export default function RulesHistory() {
   }, [allRuns, range, status, trigger, sortField, sortDirection]);
 
   const filtered = status !== "all" || trigger !== "all";
-  const pageRuns = runs.slice((page - 1) * pageSize, page * pageSize);
+  // How the runs in the date range went (ignores the status / trigger filters).
+  const counts = useMemo(() => {
+    const from = startOfDay(range.from).getTime();
+    const to = endOfDay(range.to).getTime();
+    const c = { success: 0, partial: 0, failed: 0 };
+    allRuns.forEach((r) => { const t = r.executedAt.getTime(); if (t >= from && t <= to) c[r.status]++; });
+    return c;
+  }, [allRuns, range]);
+  // Group by (page bar): each group's runs sit together under a thin header row.
+  const keyOf = groupBy === "status" ? (r: RuleRun) => r.status : groupBy === "trigger" ? (r: RuleRun) => r.trigger : null;
+  const grouped = groupSort(runs, keyOf, groupBy === "status" ? ["failed", "partial", "success"] : ["scheduled", "manual"]);
+  const pageRuns = grouped.rows.slice((page - 1) * pageSize, page * pageSize);
 
   // Header sort: newest-first is the default; a field cycles desc → asc → off (back to newest first).
   const onSort = (field: string) => {
@@ -93,13 +137,6 @@ export default function RulesHistory() {
   /** Pinned column: sticky style + opaque background (header or body). */
   const pin = (field: SortField, className?: string, isHeader = false) => ({ style: ps(field), className: cn(className, pc(field, isHeader)) });
 
-  const switchType = (id: string) => {
-    setTypeId(id);
-    setPage(1);
-    setSortField("executedAt");
-    setSortDirection("desc");
-  };
-
   const clearFilters = () => {
     setStatus("all");
     setTrigger("all");
@@ -108,7 +145,7 @@ export default function RulesHistory() {
 
   const exportRuns = () =>
     downloadCsv(
-      `${ruleType.label.toLowerCase().replace(/\s+/g, "-")}-runs.csv`,
+      `${rule.name.toLowerCase().replace(/\s+/g, "-")}-runs.csv`,
       ["Run date & time", "Status", "Trigger", "Entities processed", "Entities actioned", "Failed", "Duration"],
       runs.map((r) => [format(r.executedAt, "yyyy-MM-dd HH:mm"), r.status, r.trigger, r.processed, r.actioned, r.failed, formatDuration(r.durationMs)])
     );
@@ -116,9 +153,10 @@ export default function RulesHistory() {
   return (
     <AppLayout>
       <div className="space-y-4">
-        <PageHeader title="Rules History" subtitle="Every time a rule ran — and exactly what it changed" />
+        <PageHeader title="Rules" />
 
         <AppTaskbar
+          breadcrumbs={[{ label: "Applied Rules", href: "/advertising/rules/applied" }, { label: rule.name }]}
           showDateRange
           dateRangeOverride={range}
           onDateRangeOverrideChange={(r) => {
@@ -128,17 +166,33 @@ export default function RulesHistory() {
           filters={[
             { key: "status", label: "Status", value: status, options: STATUS_OPTIONS, onChange: (v: string) => { setStatus(v); setPage(1); } },
             { key: "trigger", label: "Trigger", value: trigger, options: TRIGGER_OPTIONS, onChange: (v: string) => { setTrigger(v); setPage(1); } },
+            { key: "group", label: "Group by", value: groupBy, options: GROUP_OPTIONS, onChange: (v: string) => { setGroupBy(v as typeof groupBy); setPage(1); } },
           ]}
         />
 
-        {/* Screen 1: one tab per rule type configured for this account. */}
-        <UnderlineTabs
-          tabs={ruleTypes.map((t) => ({ value: t.id, label: t.label, count: runsFor(t.id).length }))}
-          value={typeId}
-          onChange={switchType}
-        />
+        {/* The rule at a glance: status, type, schedule, scope, last run and how its runs went in this range. */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-2.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+            <NameCell status={rule.status} name={<span className="font-medium text-foreground">{cap(rule.status)}</span>} />
+            <span className="text-muted-foreground">{rule.ruleType}</span>
+            <span className="text-muted-foreground">{rule.frequency}</span>
+            <span className="text-muted-foreground"><span className="tabular-nums text-foreground">{rule.entitiesCount.toLocaleString()}</span> {rule.entityLabel}</span>
+            <span className="text-muted-foreground">Last run <span className="text-foreground">{allRuns[0] ? format(allRuns[0].executedAt, "dd MMM yyyy, HH:mm") : "never"}</span></span>
+            {allRuns.length > 0 && (
+              <span className="text-muted-foreground">
+                In this range: <span className="tabular-nums text-foreground">{counts.success}</span> successful
+                {counts.partial > 0 && <> · <span className="tabular-nums text-foreground">{counts.partial}</span> partial</>}
+                {counts.failed > 0 && <> · <span className="tabular-nums text-destructive">{counts.failed}</span> failed</>}
+              </span>
+            )}
+          </div>
+          <Button variant="outline" size="xs" className="gap-1.5" onClick={() => navigate(`/advertising/rules/edit/${rule.id}`)}>
+            <Pencil className="h-3 w-3" />
+            Edit rule
+          </Button>
+        </div>
 
-        {/* Screen 2: every run of the selected rule. Toolbar and table share one card. */}
+        {/* Every run of this rule. Toolbar and table share one card. */}
         <DataTableToolbar
           searchValue=""
           onSearchChange={() => {}}
@@ -150,7 +204,7 @@ export default function RulesHistory() {
             allRuns.length === 0 ? (
               <HistoryEmpty
                 title="No runs yet"
-                hint={`${ruleType.ruleName} hasn't run for this account yet. Its runs will show up here after the first one.`}
+                hint={rule.status === "draft" ? "Drafts don't run. Apply the rule and its runs show up here." : `${rule.name} hasn't run yet. Its runs show up here after the first one.`}
               />
             ) : (
               <HistoryEmpty
@@ -175,7 +229,7 @@ export default function RulesHistory() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {pageRuns.map((r) => (
+                  {withGroupHeaders(pageRuns, keyOf, (r) => (
                     <TableRow key={r.id} className="group cursor-pointer" onClick={() => setOpenRun(r)}>
                       <TableCell {...pin("executedAt")}>
                         <NameCell
@@ -203,7 +257,7 @@ export default function RulesHistory() {
                         </Button>
                       </TableCell>
                     </TableRow>
-                  ))}
+                  ), (k) => <GroupHeaderRow key={`g-${k}`} label={GROUP_LABEL[k] ?? k} count={grouped.counts.get(k) ?? 0} colSpan={6} noun="run" />)}
                 </TableBody>
               </Table>
               <TablePagination

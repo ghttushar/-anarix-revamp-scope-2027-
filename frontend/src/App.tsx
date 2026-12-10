@@ -45,7 +45,7 @@ import ProductAdDetail from "./pages/advertising/ProductAdDetail";
 import RuleAgents from "./pages/advertising/RuleAgents";
 import RuleCreation from "./pages/advertising/RuleCreation";
 import AppliedRules from "./pages/advertising/AppliedRules";
-import RulesHistory from "./pages/advertising/RulesHistory";
+import RuleHistory from "./pages/advertising/RuleHistory";
 import RuleCanvas from "./pages/advertising/RuleCanvas";
 
 // Profitability
@@ -77,6 +77,8 @@ import AMCAudienceCreation from "./pages/amc/AudienceCreation";
 
 // Day Parting
 import HourlyData from "./pages/dayparting/HourlyData";
+import ScheduleJobs from "./pages/dayparting/ScheduleJobs";
+import ScheduledJobs from "./pages/dayparting/ScheduledJobs";
 import Glance from "./pages/glance/Glance";
 import Kit from "./pages/kit/Kit";
 import TabsLab from "./pages/lab/TabsLab";
@@ -107,6 +109,7 @@ import SettingsTeam from "./pages/settings/Team";
 import Integrations from "./pages/settings/Integrations";
 import Billing from "./pages/settings/Billing";
 import Logs from "./pages/settings/Logs";
+import Configuration from "./pages/settings/Configuration";
 import ChangePlan from "./pages/settings/ChangePlan";
 import CancelPlan from "./pages/settings/CancelPlan";
 
@@ -215,7 +218,8 @@ function AppRoutes() {
       <Route path="/advertising/targeting/add-products" element={<AddProducts />} />
       <Route path="/advertising/rules/agents" element={<RuleAgents />} />
       <Route path="/advertising/rules/applied" element={<AppliedRules />} />
-      <Route path="/advertising/rules/history" element={<RulesHistory />} />
+      <Route path="/advertising/rules/applied/:ruleId" element={<RuleHistory />} />
+      <Route path="/advertising/rules/history" element={<Navigate to="/advertising/rules/applied" replace />} />
       <Route path="/advertising/rules/new" element={<RuleCanvas />} />
       <Route path="/advertising/rules/create" element={<RuleCreation />} />
       <Route path="/advertising/rules/create/:templateId" element={<RuleCreation />} />
@@ -248,9 +252,9 @@ function AppRoutes() {
       <Route path="/dayparting/hourly" element={<Navigate to="/dayparting" replace />} />
       <Route path="/dayparting/campaigns" element={<Navigate to="/dayparting" replace />} />
       <Route path="/dayparting/campaigns/:campaignId" element={<Navigate to="/dayparting" replace />} />
-      <Route path="/dayparting/history" element={<HourlyData />} />
-      <Route path="/dayparting/scheduled" element={<Navigate to="/dayparting" replace />} />
-      <Route path="/dayparting/scheduled/*" element={<Navigate to="/dayparting" replace />} />
+      <Route path="/dayparting/history" element={<Navigate to="/dayparting/scheduled" replace />} />
+      <Route path="/dayparting/scheduled" element={<ScheduledJobs />} />
+      <Route path="/dayparting/scheduled/:scheduleId" element={<ScheduleJobs />} />
 
       {/* Aan */}
       <Route path="/aan" element={<AanWorkspacePage />} />
@@ -284,6 +288,8 @@ function AppRoutes() {
       <Route path="/settings/billing/downgrade" element={<ChangePlan mode="downgrade" />} />
       <Route path="/settings/billing/cancel" element={<CancelPlan />} />
       <Route path="/settings/logs" element={<Logs />} />
+      <Route path="/settings/configuration" element={<Configuration />} />
+      <Route path="/settings/configuration/:tab" element={<Configuration />} />
       <Route path="/settings/billing" element={<Billing />} />
       <Route path="/settings/billing/:tab" element={<Billing />} />
 
