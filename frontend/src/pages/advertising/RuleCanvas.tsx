@@ -208,7 +208,7 @@ export default function RuleCanvas() {
                 onBack={() => guard(() => navigate("/advertising/rules/agents"))}
                 backLabel="Rules"
                 step={{ current: 1, total: 2, label: "Build the rule" }}
-                draft={{ onSave: () => mockRequest().then(saveDraft), disabled: empty }}
+                draft={{ onSave: () => mockRequest().then(saveDraft), disabled: empty, hold: false }}
                 onNext={() => setStep("campaigns")}
                 nextLabel="Choose campaigns"
                 nextDisabled={!ready}

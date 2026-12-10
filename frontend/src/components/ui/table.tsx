@@ -57,7 +57,14 @@ function sizeBox(box: HTMLElement) {
   const b = box.getBoundingClientRect();
   const below = Math.max(0, frame.getBoundingClientRect().bottom - b.bottom); // pagination etc. under the rows
   const top = b.top - viewTop + scrolled; // where the box starts on the page
-  const h = Math.round(line - top >= MIN_BOX ? line - top : Math.max(MIN_BOX, line - LOW_TOP));
+  // Tables side by side (a [data-table-align] group) end on one line: size from the lowest-starting box, then give each
+  // box the extra height of starting higher (a filter row above one table no longer makes the other end short).
+  const group = box.closest("[data-table-align]");
+  const lowest = group
+    ? Math.max(top, ...[...group.querySelectorAll<HTMLElement>("[data-table-scroll]")].map((o) => o.getBoundingClientRect().top - viewTop + scrolled))
+    : top;
+  const base = line - lowest >= MIN_BOX ? line - lowest : Math.max(MIN_BOX, line - LOW_TOP);
+  const h = Math.round(base + (lowest - top));
   if (box.style.height !== `${h}px`) box.style.height = `${h}px`;
   // The page ends right under the bottom-most table: what follows its frame is sized so that, scrolled to the end,
   // the footer's top line lands on the profile line.
@@ -137,6 +144,9 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
       window.addEventListener("resize", relayout);
       const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(relayout) : null;
       ro?.observe(table);
+      // In a side-by-side group, a neighbour growing (a filter row appearing) moves the shared bottom line.
+      const group = table.closest("[data-table-align]");
+      if (group) ro?.observe(group);
       return () => {
         scroller.removeEventListener("scroll", onScroll);
         window.removeEventListener("resize", relayout);

@@ -332,7 +332,7 @@ export default function RuleCreation() {
               onBack={() => guard(() => (window.history.length > 1 ? navigate(-1) : navigate("/advertising/rules/applied")))}
               onNext={() => setStep("campaigns")}
               step={{ current: 1, total: 2, label: "Build the rule" }}
-              draft={isEdit ? undefined : { onSave: handleSaveDraft }}
+              draft={isEdit ? undefined : { onSave: handleSaveDraft, hold: false }}
               nextLabel={isEdit ? "Update campaigns" : "Choose campaigns"}
               nextDisabled={!ruleName.trim()}
               reason="Name the rule to continue"

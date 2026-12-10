@@ -190,8 +190,10 @@ export default function RuleAgents() {
             </div>
           </div>
 
-          <div className="relative flex items-center gap-1 overflow-x-auto rounded-b-xl border-t border-border/60 bg-surface/40 px-3 py-1.5 [scrollbar-width:none]">
-            <span className="shrink-0 px-1 text-2xs font-medium uppercase tracking-wider text-faint">Try</span>
+          {/* The padding sits on a frame outside the scroller, so the right edge keeps the same gap as "Try" on the left. */}
+          <div className="rounded-b-xl border-t border-border/60 bg-surface/40 px-4 py-1.5">
+          <div className="relative flex items-center gap-1 overflow-x-auto [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)] [scrollbar-width:none]">
+            <span className="shrink-0 pr-1 text-2xs font-medium uppercase tracking-wider text-faint">Try</span>
             {suggestionChips.slice(0, 4).map((chip) => (
               <button
                 key={chip}
@@ -210,6 +212,7 @@ export default function RuleAgents() {
                 {chip}
               </button>
             ))}
+          </div>
           </div>
         </motion.section>
 

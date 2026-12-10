@@ -133,7 +133,7 @@ export function RuleCampaignSelector({ onBack, onSaveDraft, onApplyRule, ruleNam
         </span>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+      <div data-table-align className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {/* All campaigns */}
         <div className="min-w-0">
           <TableTitle title="All Campaigns" count={available.length} />
@@ -278,12 +278,13 @@ export function RuleCampaignSelector({ onBack, onSaveDraft, onApplyRule, ruleNam
         onBack={onBack}
         backLabel="Back to rule"
         step={{ current: 2, total: 2, label: "Choose campaigns" }}
-        draft={isEdit ? undefined : { onSave: onSaveDraft }}
+        draft={isEdit ? undefined : { onSave: onSaveDraft, hold: false }}
         onNext={onApplyRule}
         nextDisabled={addedIds.size === 0}
         reason="Add at least one campaign to apply this rule"
         onPointReason={() => point('[data-tb-primary]')}
         nextAction={() => mockRequest()}
+        nextHold
         nextLabel={isEdit ? "Update Campaigns" : "Apply Rule"}
         nextMorph={isEdit ? { working: "Updating", done: "Updated" } : { working: "Activating", done: "Activated" }}
       />

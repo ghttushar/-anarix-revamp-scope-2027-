@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { BackButton } from "./BackButton";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,9 @@ interface StepFooterProps {
   /** Where you are in the flow. Every flow shows it here, centred in the footer, so it never moves between steps. */
   step?: { current: number; total: number; label?: string };
   /** Save as draft: a quiet hold-to-save button before Next (a draft isn't a final action, so it's never primary). */
-  draft?: { onSave: () => unknown; disabled?: boolean; reason?: string };
+  draft?: { onSave: () => unknown; disabled?: boolean; reason?: string; /** false: a plain click saves (no hold). */ hold?: boolean };
+  /** Hold to confirm the next step (e.g. Apply Rule): a primary hold button that runs nextAction, then onNext. */
+  nextHold?: boolean;
   className?: string;
 }
 
@@ -42,7 +44,29 @@ interface StepFooterProps {
  * top line meets the line above the profile in the left nav.
  * Middle: the step counter (`step`). Right: Save draft (`draft`, quiet), then Next.
  */
-export function StepFooter({ onBack, backLabel = "Back", onNext, nextLabel, nextDisabled, nextMorph, nextAction, reason, onPointReason, status, step, draft, className }: StepFooterProps) {
+/** Save draft as a plain click: an outline button that reads "Saving…" while the save runs. */
+function DraftButton({ onSave, disabled }: { onSave: () => unknown; disabled?: boolean }) {
+  const [saving, setSaving] = useState(false);
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      disabled={disabled || saving}
+      onClick={async () => {
+        setSaving(true);
+        try {
+          await onSave();
+        } finally {
+          setSaving(false);
+        }
+      }}
+    >
+      {saving ? "Saving…" : "Save draft"}
+    </Button>
+  );
+}
+
+export function StepFooter({ onBack, backLabel = "Back", onNext, nextLabel, nextDisabled, nextMorph, nextAction, reason, onPointReason, status, step, draft, nextHold, className }: StepFooterProps) {
   const why = nextDisabled ? reason : null;
   // lift the floating action island above this footer while it's on screen
   useEffect(() => {
@@ -68,16 +92,30 @@ export function StepFooter({ onBack, backLabel = "Back", onNext, nextLabel, next
       <div className="flex justify-center">{step && <StepIndicator current={step.current} total={step.total} label={step.label} />}</div>
       <div className="flex items-center justify-end gap-3">
         {status}
-        <DisabledReason id="step-next-why" reason={why} onPoint={onPointReason} />
-        {draft && (
+        <DisabledReason id="step-next-why" reason={why} onPoint={onPointReason} className="whitespace-nowrap text-2xs" />
+        {draft && draft.hold === false && <DraftButton onSave={draft.onSave} disabled={draft.disabled} />}
+        {draft && draft.hold !== false && (
           <HoldButton tone="quiet" size="sm" disabled={draft.disabled} doneLabel="Draft saved" onConfirm={draft.onSave}>
             Save draft
           </HoldButton>
         )}
-        {onNext && nextMorph && (
+        {onNext && nextHold && (
+          <HoldButton
+            tone="primary"
+            size="sm"
+            disabled={nextDisabled}
+            aria-describedby={why ? "step-next-why" : undefined}
+            workingLabel={nextMorph?.working}
+            doneLabel={nextMorph?.done ?? "Done"}
+            onConfirm={() => Promise.resolve(nextAction?.()).then(() => { window.setTimeout(onNext, 700); })}
+          >
+            {nextLabel}
+          </HoldButton>
+        )}
+        {onNext && !nextHold && nextMorph && (
           <MorphButton size="sm" className="gap-1.5" label={<>{nextLabel}<ArrowRight className="h-3.5 w-3.5" /></>} workingLabel={nextMorph.working} doneLabel={nextMorph.done} doneMs={900} disabled={nextDisabled} aria-describedby={why ? "step-next-why" : undefined} onAction={nextAction ?? (() => undefined)} onDone={onNext} />
         )}
-        {onNext && !nextMorph && (
+        {onNext && !nextHold && !nextMorph && (
           <Button size="sm" onClick={onNext} disabled={nextDisabled} aria-describedby={why ? "step-next-why" : undefined} className="gap-1.5">
             {nextLabel}
             <ArrowRight className="h-3.5 w-3.5" />

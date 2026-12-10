@@ -1607,6 +1607,8 @@ body:has([data-dragging]), body:has([data-dragging]) * { cursor: var(--cur-grabb
 /* Primary tables: the box's height is set from script (ui/table.tsx sizeBox) to reach the screen's bottom; this is the
    first-paint fallback. No max-height cap. */
 .pulse-scroll[data-table-scroll][data-variant="primary"]:not([data-floating-panel] *) { height: calc(100vh - 240px); max-height: none; flex-shrink: 0; }
+/* Compact tables that fit the page (inside [data-table-fit]) are sized from script too: no cap, so they reach the bottom. */
+[data-table-fit] .pulse-scroll[data-table-scroll][data-variant="compact"]:not([data-floating-panel] *) { max-height: none; }
 .pulse-table > tbody > tr[data-filler]:last-child { border-bottom: 0; }
 .pulse-scroll[data-table-scroll] > table > thead > tr:first-child > th { position: sticky; top: 0; z-index: 12; background-color: hsl(var(--card)); }
 /* Pinned columns (inline sticky left) sit above the scrolling header / totals cells (12), below the first column (14). */
