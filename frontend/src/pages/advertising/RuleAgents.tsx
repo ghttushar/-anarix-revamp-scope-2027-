@@ -2,28 +2,29 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { EASE } from "@/lib/motion";
 import { useAan } from "@/components/aan";
+import { AanWord } from "@/components/aan/AanWord";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, FileText, ShieldCheck } from "lucide-react";
+import { ArrowRight, Plus, ShieldCheck } from "lucide-react";
+import {
+  AnxBudget, AnxCatalog, AnxDashboard, AnxDelta, AnxPause, AnxRefresh, AnxSearch, AnxSort, AnxSparkle, AnxTargeting,
+} from "@/components/icons";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { AanMascot } from "@/components/aan/AanMascot";
 import {
-  AnxBudget, AnxCatalog, AnxDelta, AnxDashboard, AnxInsights, AnxPause, AnxRefresh, AnxSearch, AnxSort, AnxSparkle, AnxTargeting,
-} from "@/components/icons";
-import { appliedRules, ruleTemplates, suggestionChips, type RuleTemplate } from "@/data/mockRules";
-import { draftFromTemplate, oneLiner } from "@/data/ruleDraft";
+  appliedRules, ruleTypes, suggestionChips, templatesOf,
+  type RuleTemplate, type RuleTypeTemplate,
+} from "@/data/mockRules";
 import { cn } from "@/lib/utils";
 
-import { AanWord } from "@/components/aan/AanWord";
 const draftCount = appliedRules.filter((r) => r.status === "draft").length;
 
-/** Each template's mark: an icon and a mood (bids peach, budgets mint, stopping things rose, stock sky, growth lilac). */
-const TEMPLATE_MARK: Record<string, { icon: ReactNode; tone: string }> = {
+/** Each rule type's mark: an icon and a mood (bids peach, budgets teal, stopping things plum, stock sky, growth lilac). */
+const TYPE_MARK: Record<string, { icon: ReactNode; tone: string }> = {
   inventory: { icon: <AnxCatalog className="h-4 w-4" />, tone: "pf-tone-sky" },
-  platform: { icon: <AnxDashboard className="h-4 w-4" />, tone: "pf-tone-lilac" },
-  placement: { icon: <AnxTargeting className="h-4 w-4" />, tone: "pf-tone-peach" },
-  sov: { icon: <AnxInsights className="h-4 w-4" />, tone: "pf-tone-lilac" },
+  placement: { icon: <AnxDashboard className="h-4 w-4" />, tone: "pf-tone-peach" },
   "state-change": { icon: <AnxPause className="h-4 w-4" />, tone: "pf-tone-plum" },
   budget: { icon: <AnxBudget className="h-4 w-4" />, tone: "pf-tone-teal" },
   "bidding-strategy": { icon: <AnxSort className="h-4 w-4" />, tone: "pf-tone-peach" },
@@ -32,14 +33,38 @@ const TEMPLATE_MARK: Record<string, { icon: ReactNode; tone: string }> = {
   keyword: { icon: <AnxSearch className="h-4 w-4" />, tone: "pf-tone-plum" },
   target: { icon: <AnxTargeting className="h-4 w-4" />, tone: "pf-tone-plum" },
 };
+/** What each rule type works on, and what it can do to it. */
+const ACTS_ON: Record<string, { on: string; does: string }> = {
+  inventory: { on: "Products", does: "pause, enable" },
+  placement: { on: "Placements", does: "raise, hold, lower multipliers" },
+  "state-change": { on: "Campaigns", does: "pause, enable" },
+  budget: { on: "Budgets", does: "raise, hold, lower" },
+  "bidding-strategy": { on: "Campaigns", does: "switch bidding strategy" },
+  bidder: { on: "Keyword bids", does: "raise, lower, pause" },
+  "keyword-harvesting": { on: "Search terms", does: "add as keywords or negatives" },
+  keyword: { on: "Keywords", does: "change bids, pause, enable" },
+  target: { on: "Product targets", does: "change bids, pause, enable" },
+};
+const markOf = (id: string) => TYPE_MARK[id] ?? { icon: <AnxRefresh className="h-4 w-4" />, tone: "pf-tone-lilac" };
+
+/** What a criterion does, short: "Pause", "+15% bid", "−30% budget", "Hold". */
+function actionShort(type: string, value: number): string {
+  if (type === "pause") return "Pause";
+  if (type === "enable") return "Enable";
+  if (type.startsWith("hold")) return "Hold";
+  const what = type.includes("budget") ? "budget" : type.includes("multiplier") ? "placement" : "bid";
+  const sign = type.startsWith("increase") ? "+" : type.startsWith("decrease") ? "−" : "";
+  return `${sign}${value}% ${what}`;
+}
 
 /**
- * Rules home: ask Aan to build a rule (opens the rule canvas), see how your rules are doing (pulse + recent runs from
- * History), or start from a template.
+ * Rules home. Rule types are what a rule acts on (inventory, placement, budget, bids…); each type is a card listing its
+ * templates — ready sets of prioritised criteria that prefill the rule form — and a custom rule of that type. Aan sits in one quiet line above: describe a rule and it builds it on the canvas.
  */
 export default function RuleAgents() {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
+
   const [prompt, setPrompt] = useState("");
   const { openCopilot } = useAan();
   const field = useRef<HTMLTextAreaElement>(null);
@@ -86,12 +111,12 @@ export default function RuleAgents() {
     return () => window.clearTimeout(t);
   }, [reduce, fieldFocus, prompt]);
 
-  const campaignRules = ruleTemplates.filter((t) => t.category === "campaign");
-  const targetingRules = ruleTemplates.filter((t) => t.category === "targeting");
+  const openTemplate = (t: RuleTypeTemplate) => navigate(`/advertising/rules/create/${t.typeId}?template=${t.id}`);
+  const custom = (typeId: string) => navigate(`/advertising/rules/create/${typeId}`);
 
   return (
     <AppLayout>
-      <div className="space-y-6">
+      <div className="space-y-5">
         <PageHeader title="Rule Agents" />
 
         {/* Ask Aan */}
@@ -103,17 +128,12 @@ export default function RuleAgents() {
             circling it like a pulse; the field types out example rules on its own until you click in; Aan listens
             while you type and thinks while it builds. */}
         <motion.section
-          className="relative rounded-xl bg-card"
-          data-rules-hero
+          className="relative rounded-xl border border-border bg-card"
           data-building={building || undefined}
           initial={reduce ? { opacity: 0 } : { clipPath: "inset(0 50% 0 50% round 12px)", opacity: 0.4 }}
           animate={reduce ? { opacity: 1 } : { clipPath: "inset(-12px -12px -12px -12px round 18px)", opacity: 1 }}
           transition={{ duration: 0.7, ease: EASE }}
         >
-          <svg aria-hidden className="rules-hero-trail pointer-events-none absolute inset-0 h-full w-full overflow-visible">
-            <rect className="rules-hero-edge" x="0.75" y="0.75" rx="12" pathLength={1000} style={{ width: "calc(100% - 1.5px)", height: "calc(100% - 1.5px)" }} />
-            <rect className="rules-hero-comet" x="0.75" y="0.75" rx="12" pathLength={1000} style={{ width: "calc(100% - 1.5px)", height: "calc(100% - 1.5px)" }} />
-          </svg>
           <div className="relative flex items-center gap-2.5 px-4 pt-3.5">
             <motion.button
               type="button"
@@ -193,12 +213,12 @@ export default function RuleAgents() {
           </div>
         </motion.section>
 
-        {/* Templates */}
-        <section className="space-y-4">
+        {/* Rule types as cards; each card lists its templates (open one to get a filled-in rule form) and a custom rule. */}
+        <section className="!mt-10 space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h3 className="font-heading text-sm font-semibold text-foreground">Start from a template</h3>
-              <p className="text-xs text-muted-foreground">Opens the rule form with sensible criteria filled in — change any of them before you save.</p>
+              <h3 className="font-heading text-sm font-semibold text-foreground">Start from a rule type</h3>
+              <p className="text-xs text-muted-foreground">Each type has templates that fill the rule form with criteria — or start a custom rule of that type.</p>
             </div>
             <div className="flex items-center gap-1">
               {draftCount > 0 && (
@@ -206,14 +226,10 @@ export default function RuleAgents() {
                   Drafts ({draftCount})
                 </Button>
               )}
-              <Button variant="primary-ghost" size="sm" className="h-8 gap-1.5 px-3 text-xs" onClick={() => navigate("/advertising/rules/create")}>
-                <FileText className="h-3.5 w-3.5" />
-                Blank canvas
-              </Button>
             </div>
           </div>
-          <TemplateGroup title="Campaign rules" templates={campaignRules} onPick={(t) => navigate(`/advertising/rules/create/${t.id}`)} />
-          <TemplateGroup title="Targeting rules" templates={targetingRules} onPick={(t) => navigate(`/advertising/rules/create/${t.id}`)} />
+          <TypeSection title="Campaign rules" types={ruleTypes.filter((t) => t.category === "campaign")} onTemplate={openTemplate} onCustom={custom} />
+          <TypeSection title="Targeting rules" types={ruleTypes.filter((t) => t.category === "targeting")} onTemplate={openTemplate} onCustom={custom} />
           <p className="flex items-center gap-1.5 text-2xs text-faint">
             <ShieldCheck className="h-3.5 w-3.5" /> Every rule can be previewed before it runs, and every run is logged in History.
           </p>
@@ -223,36 +239,93 @@ export default function RuleAgents() {
   );
 }
 
-function TemplateGroup({ title, templates, onPick }: { title: string; templates: RuleTemplate[]; onPick: (t: RuleTemplate) => void }) {
+/** What a template's criteria do, in a few words: "Pauses · enables", "Raises · lowers bids". */
+function doesWhat(t: RuleTypeTemplate): string {
+  const kinds = new Set(t.criteria.map((c) => c.action.type));
+  const has = (k: string) => [...kinds].some((x) => x.startsWith(k));
+  const what = [...kinds].some((x) => x.includes("budget")) ? "budgets" : [...kinds].some((x) => x.includes("multiplier")) ? "placements" : "bids";
+  const verbs = [has("increase") && "raises", has("hold") && "holds", has("decrease") && "lowers"].filter(Boolean) as string[];
+  const states = [kinds.has("pause") && "pauses", kinds.has("enable") && "enables"].filter(Boolean) as string[];
+  const parts = [...(verbs.length ? [`${verbs.join(", ")} ${what}`] : []), ...states];
+  const text = parts.join(" · ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function TypeSection({ title, types, onTemplate, onCustom }: {
+  title: string; types: RuleTemplate[]; onTemplate: (t: RuleTypeTemplate) => void; onCustom: (typeId: string) => void;
+}) {
   return (
     <div className="space-y-2">
-      <p className="text-2xs font-semibold uppercase tracking-wider text-faint">{title}</p>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {templates.map((t) => {
-          const mark = TEMPLATE_MARK[t.id] ?? { icon: <AnxRefresh className="h-4 w-4" />, tone: "pf-tone-lilac" };
-          const line = oneLiner(draftFromTemplate(t.id));
-          return (
+      <p className="text-2xs font-semibold uppercase tracking-wider text-foreground">{title}</p>
+      <div className="grid auto-rows-fr grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {types.map((t) => <TypeCard key={t.id} type={t} onTemplate={onTemplate} onCustom={() => onCustom(t.id)} />)}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A rule type: one even card (mark, name, purpose, how many templates). Clicking it opens a small menu with its templates
+ * (each opens a filled-in rule form) and, once at the bottom, a custom rule of that type.
+ */
+function TypeCard({ type, onTemplate, onCustom }: { type: RuleTemplate; onTemplate: (t: RuleTypeTemplate) => void; onCustom: () => void }) {
+  const mark = markOf(type.id);
+  const live = appliedRules.filter((r) => r.ruleType === type.name && r.status === "active").length;
+  const templates = templatesOf(type.id);
+  const n = templates.length;
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className={cn(
+            mark.tone,
+            "group flex h-full gap-3 rounded-xl border border-border bg-card p-4 text-left transition-[box-shadow,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-[0_12px_28px_-20px_rgb(16_20_40/0.35)] data-[state=open]:border-primary/40",
+          )}
+        >
+          <span className="pf-soft pf-text flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">{mark.icon}</span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="flex items-center gap-1.5">
+              <span className="text-sm font-medium text-foreground">{type.name}</span>
+              <ArrowRight className="ml-auto h-3.5 w-3.5 text-faint opacity-0 transition-opacity group-hover:opacity-100" />
+            </span>
+            <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{type.description}</span>
+            <span className="mb-2" />
+            {/* What this type works on and what it can do, and how many of your rules of this type are live. */}
+            <span className="mt-auto flex items-center gap-1.5 rounded-md bg-muted/60 px-2 py-1 text-2xs">
+              <span className="shrink-0 font-medium text-foreground">{ACTS_ON[type.id]?.on ?? "Campaigns"}</span>
+              <ArrowRight className="h-3 w-3 shrink-0 text-faint" />
+              <span className="min-w-0 flex-1 truncate text-body">{ACTS_ON[type.id]?.does ?? "adjust"}</span>
+              {live > 0 && <span className="shrink-0 tabular-nums text-muted-foreground">{live} live</span>}
+            </span>
+          </span>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-1.5">
+        {n > 0 ? (
+          templates.map((t) => (
             <button
               key={t.id}
               type="button"
-              onClick={() => onPick(t)}
-              className={cn(mark.tone, "group flex gap-3 rounded-xl border border-border bg-card p-4 text-left transition-[box-shadow,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-[0_12px_28px_-20px_rgb(16_20_40/0.35)]")}
+              onClick={() => onTemplate(t)}
+              title={t.criteria.map((c, i) => `${i + 1}. ${c.name} — ${actionShort(c.action.type, c.action.value)}`).join("\n")}
+              className="group/t flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-hover"
             >
-              <span className="pf-soft pf-text flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">{mark.icon}</span>
               <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1.5">
-                  <span className="text-sm font-medium text-foreground">{t.name}</span>
-                  <ArrowRight className="ml-auto h-3.5 w-3.5 text-faint opacity-0 transition-opacity group-hover:opacity-100" />
-                </span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{t.description}</span>
-                <span className="mt-2 block truncate rounded-md bg-muted/60 px-2 py-1 text-2xs text-body" title={line}>
-                  {line}
-                </span>
+                <span className="block truncate text-xs font-medium text-foreground">{t.name}</span>
+                <span className="block truncate text-2xs text-muted-foreground">{t.criteria.length} criteria · {doesWhat(t)}</span>
               </span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-faint transition-[color,transform] group-hover/t:translate-x-0.5 group-hover/t:text-primary" />
             </button>
-          );
-        })}
-      </div>
-    </div>
+          ))
+        ) : (
+          <p className="px-2.5 py-2 text-2xs text-muted-foreground">No templates for this type yet.</p>
+        )}
+        <div className="my-1 h-px bg-border" />
+        <button type="button" onClick={onCustom} className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs font-medium text-primary transition-colors hover:bg-hover">
+          <Plus className="h-3.5 w-3.5" /> Start a custom rule
+        </button>
+      </PopoverContent>
+    </Popover>
   );
 }

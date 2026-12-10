@@ -6,7 +6,7 @@ import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { useRequirementFocus } from "@/components/kit/DisabledReason";
 import { itemMotion } from "@/components/kit/AnimatedList";
 import { AnimatePresence, motion } from "framer-motion";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { StepFooter } from "@/components/kit";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -18,11 +18,14 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Separator } from "@/components/ui/separator";
-import { Plus, Copy, Trash2, ChevronDown, ChevronRight, Info, Home, X } from "lucide-react";
-import { ruleTemplates, metricOptions, operatorOptions, actionOptions, lookbackOptions, frequencyOptions, dateRangeOptions, type RuleCriteria, type RuleCondition } from "@/data/mockRules";
+import { Plus, Copy, Trash2, ChevronDown, ChevronRight, ChevronUp, Info, Home, X } from "lucide-react";
+import { ruleTypes, ruleTypeTemplates, metricOptions, operatorOptions, actionOptions, valueTypeOptions, NO_AMOUNT_ACTIONS, lookbackOptions, type RuleCriteria, type RuleCondition } from "@/data/mockRules";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { RuleCampaignSelector } from "@/components/advertising/RuleCampaignSelector";
+import { FrequencyPicker, EMPTY_FREQUENCY, type RuleFrequency } from "@/components/rules/FrequencyPicker";
+import { RuleDateRange, ExcludeDates } from "@/components/rules/RuleDates";
+import type { DateRange } from "react-day-picker";
 import { HoldButton } from "@/components/motion/HoldButton";
 import { cloneFlight } from "@/components/motion/cloneFlight";
 
@@ -51,18 +54,33 @@ const breadcrumbItems = [
 ];
 export default function RuleCreation() {
   const navigate = useNavigate();
+  // The route's :templateId is the rule type; ?template= is one of that type's templates, whose criteria prefill the form.
   const { templateId, ruleId } = useParams();
-  const template = ruleTemplates.find((t) => t.id === templateId);
+  const ruleType = ruleTypes.find((t) => t.id === templateId);
+  const [params] = useSearchParams();
+  const preset = ruleTypeTemplates.find((t) => t.id === params.get("template") && t.typeId === templateId);
+  const template = preset ?? ruleType;
   const isEdit = !!ruleId;
 
 
   const [ruleName, setRuleName] = useState(template ? `${template.name}` : "");
   const [status, setStatus] = useState(true);
-  const [lookback, setLookback] = useState("14");
-  const [frequency, setFrequency] = useState("not_set");
-  const [dateRange, setDateRange] = useState("not_set");
+  const [lookback, setLookback] = useState(preset?.lookback ?? "14");
+  const [frequency, setFrequency] = useState<RuleFrequency>(EMPTY_FREQUENCY);
+  // When the rule is active (from today, no end by default), and the dates inside it the rule skips.
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(() => ({ from: new Date() }));
+  const [excluded, setExcluded] = useState<Date[]>([]);
+  // Narrowing the range drops excluded dates that fall outside it.
+  const changeRange = (r: DateRange | undefined) => {
+    setDateRange(r);
+    setExcluded((prev) => prev.filter((d) => r?.from && d >= new Date(r.from.toDateString()) && (!r.to || d <= r.to)));
+  };
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const [criteria, setCriteria] = useState<RuleCriteria[]>([createCriteria(1)]);
+  const [criteria, setCriteria] = useState<RuleCriteria[]>(() =>
+    preset
+      ? preset.criteria.map((c, i) => ({ ...c, id: generateId(), priority: i + 1, conditions: c.conditions.map((k) => ({ ...k, id: generateId() })) }))
+      : [createCriteria(1)],
+  );
   const [step, setStep] = useState<"builder" | "campaigns">("builder");
   const addCriteria = () => {
     setCriteria((prev) => [...prev, createCriteria(prev.length + 1)]);
@@ -97,6 +115,18 @@ export default function RuleCreation() {
       return [...prev, dup];
     });
   };
+
+  // Priority: move a criteria to another place in the order (1 = checked first); the rest renumber around it.
+  const moveCriteria = (id: string, toPriority: number) =>
+    setCriteria((prev) => {
+      const from = prev.findIndex((c) => c.id === id);
+      const to = Math.max(0, Math.min(prev.length - 1, toPriority - 1));
+      if (from < 0 || from === to) return prev;
+      const next = [...prev];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return renumber(next);
+    });
 
   const updateCriteria = (id: string, updates: Partial<RuleCriteria>) => {
     setCriteria((prev) => prev.map((c) => (c.id === id ? { ...c, ...updates } : c)));
@@ -161,7 +191,8 @@ export default function RuleCreation() {
     { label: "Advertising", href: "/advertising" },
     { label: "Rules", href: "/advertising/rules/agents" },
     { label: "Agents", href: "/advertising/rules/agents" },
-    { label: isEdit ? "Edit Rule" : (template?.name || "Create Rule") },
+    ...(ruleType ? [{ label: ruleType.name }] : []),
+    { label: isEdit ? "Edit Rule" : (preset?.name || "Create Rule") },
   ];
 
   const handleApplyRule = () => {
@@ -177,22 +208,31 @@ export default function RuleCreation() {
           subtitle={
             step === "campaigns"
               ? "Select campaigns to apply this rule to"
-              : template
-              ? `Based on: ${template.name}`
+              : preset
+              ? `${ruleType?.name} · from the ${preset.name} template`
+              : ruleType
+              ? `${ruleType.name} · custom rule`
               : "Define conditions, actions, and apply to campaigns"
           }
         />
 
         {step === "builder" ? (
-          <>
+          <div className="flex flex-col gap-6 [&_.bg-field]:bg-card">
             {/* Basic Information */}
             <Card>
-              <CardContent className="pt-5 pb-4 px-5 space-y-4">
-                <h3 className="font-heading text-sm font-semibold text-foreground">Basic Information</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="space-y-1.5 lg:col-span-2">
-                    <Label htmlFor="rule-name" className="text-xs">Rule name</Label>
+              <CardContent className="space-y-3 px-4 py-3.5">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-heading text-xs font-semibold text-foreground">Basic information</h3>
+                  <label className="flex cursor-pointer items-center gap-2 text-2xs text-muted-foreground">
+                    <span>{status ? "Active" : "Paused"}</span>
+                    <Switch checked={status} onCheckedChange={setStatus} aria-label="Rule status" className="scale-90" />
+                  </label>
+                </div>
+                <div className="grid grid-cols-1 gap-x-3 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,1.1fr)]">
+                  <div className="space-y-1">
+                    <Label htmlFor="rule-name" className="text-2xs font-medium text-muted-foreground">Rule name</Label>
                     <Input
+                      className="h-8 text-xs md:text-xs"
                       id="rule-name"
                       value={ruleName}
                       onChange={(e) => { setRuleName(e.target.value); if (nameError && e.target.value.trim()) setNameError(null); }}
@@ -203,17 +243,10 @@ export default function RuleCreation() {
                     />
                     {nameError && <p id="rule-name-error" className="text-2xs text-destructive">{nameError}</p>}
                   </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-sm font-semibold text-foreground">Status</Label>
-                    <div className="flex items-center gap-2 h-10">
-                      <Switch checked={status} onCheckedChange={setStatus} />
-                      <span className="text-sm text-muted-foreground">{status ? "Active" : "Inactive"}</span>
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">Lookback Window</Label>
+                  <div className="space-y-1">
+                    <Label className="text-2xs font-medium text-muted-foreground">Lookback</Label>
                     <Select value={lookback} onValueChange={setLookback}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger className="h-8 px-2.5 text-xs"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {lookbackOptions.map((o) => (
                           <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
@@ -221,27 +254,13 @@ export default function RuleCreation() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">Select Date Range</Label>
-                    <Select value={dateRange} onValueChange={setDateRange}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {dateRangeOptions.map((o) => (
-                          <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                  <div className="space-y-1">
+                    <Label className="text-2xs font-medium text-muted-foreground">Active dates</Label>
+                    <RuleDateRange value={dateRange} onChange={changeRange} />
                   </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">Frequency</Label>
-                    <Select value={frequency} onValueChange={setFrequency}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {frequencyOptions.map((o) => (
-                          <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                  <div className="space-y-1">
+                    <Label className="text-2xs font-medium text-muted-foreground">Frequency</Label>
+                    <FrequencyPicker value={frequency} onChange={setFrequency} />
                   </div>
                 </div>
               </CardContent>
@@ -256,7 +275,11 @@ export default function RuleCreation() {
                     <span className="font-heading text-sm font-semibold text-foreground">Advanced Settings</span>
                   </CollapsibleTrigger>
                   <CollapsibleContent className="pt-4">
-                    <p className="text-xs text-muted-foreground">Advanced configuration options will be available here.</p>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs">Exclude Rule on</Label>
+                      <p className="text-2xs text-muted-foreground">You can select “exclude rule” dates only within the date range above. Other dates won’t be selectable.</p>
+                      <ExcludeDates range={dateRange} value={excluded} onChange={setExcluded} />
+                    </div>
                   </CollapsibleContent>
                 </CardContent>
               </Card>
@@ -279,9 +302,11 @@ export default function RuleCreation() {
                 <div className="space-y-4">
                   <AnimatePresence initial={false}>
                   {criteria.map((crit) => (
-                    <motion.div key={crit.id} {...itemMotion}>
+                    <motion.div key={crit.id} layout="position" {...itemMotion}>
                     <CriteriaBlock
                       criteria={crit}
+                      total={criteria.length}
+                      onMove={(to) => moveCriteria(crit.id, to)}
                       onUpdate={(updates) => updateCriteria(crit.id, updates)}
                       onDuplicate={() => duplicateCriteria(crit.id)}
                       onDelete={() => removeCriteria(crit.id)}
@@ -313,7 +338,7 @@ export default function RuleCreation() {
               reason="Name the rule to continue"
               onPointReason={() => { setNameError("Give the rule a name, like “Cut bids on high ACOS”"); point("#rule-name"); }}
             />
-          </>
+          </div>
         ) : (
           <RuleCampaignSelector
             isEdit={isEdit}
@@ -330,6 +355,8 @@ export default function RuleCreation() {
 
 function CriteriaBlock({
   criteria,
+  total,
+  onMove,
   onUpdate,
   onDuplicate,
   onDelete,
@@ -339,6 +366,8 @@ function CriteriaBlock({
   canDelete,
 }: {
   criteria: RuleCriteria;
+  total: number;
+  onMove: (toPriority: number) => void;
   onUpdate: (updates: Partial<RuleCriteria>) => void;
   onDuplicate: () => void;
   onDelete: () => void;
@@ -351,8 +380,28 @@ function CriteriaBlock({
     <div data-criteria className="rounded-lg border border-border bg-card p-4 space-y-3">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/10 text-xs font-semibold text-primary">
-          {criteria.priority}
+        {/* Priority: pick its place in the order, or nudge it up / down. */}
+        <div className="flex shrink-0 items-center gap-0.5">
+          <Select value={String(criteria.priority)} onValueChange={(v) => onMove(Number(v))}>
+            <SelectTrigger className="h-8 w-[58px] gap-1 px-2.5 text-xs font-semibold tabular-nums text-primary" aria-label={`Priority ${criteria.priority} of ${total}`} title="Priority — 1 is checked first">
+              {criteria.priority}
+            </SelectTrigger>
+            <SelectContent className="min-w-[58px]">
+              {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
+                <SelectItem key={n} value={String(n)} className="text-xs tabular-nums">
+                  {n}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <div className="flex flex-col">
+            <button type="button" className="flex h-4 w-5 items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-30" disabled={criteria.priority === 1} onClick={() => onMove(criteria.priority - 1)} aria-label="Move up (higher priority)" title="Move up">
+              <ChevronUp className="h-3 w-3" />
+            </button>
+            <button type="button" className="flex h-4 w-5 items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-30" disabled={criteria.priority === total} onClick={() => onMove(criteria.priority + 1)} aria-label="Move down (lower priority)" title="Move down">
+              <ChevronDown className="h-3 w-3" />
+            </button>
+          </div>
         </div>
         <Input
           value={criteria.name}
@@ -394,11 +443,10 @@ function CriteriaBlock({
                 {operatorOptions.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
               </SelectContent>
             </Select>
-            <Select value={cond.valueType} onValueChange={(v) => onUpdateCondition(cond.id, { valueType: v as "absolute" | "percentage" })}>
-              <SelectTrigger className="h-8 w-[100px] text-xs"><SelectValue /></SelectTrigger>
+            <Select value={cond.valueType} onValueChange={(v) => onUpdateCondition(cond.id, { valueType: v })}>
+              <SelectTrigger className="h-8 w-[150px] text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="absolute">Absolute</SelectItem>
-                <SelectItem value="percentage">Percentage</SelectItem>
+                {valueTypeOptions.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
               </SelectContent>
             </Select>
             <Input
@@ -443,12 +491,12 @@ function CriteriaBlock({
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground w-8 text-center">THEN</span>
           <Select value={criteria.action.type} onValueChange={(v) => onUpdate({ action: { ...criteria.action, type: v } })}>
-            <SelectTrigger className="h-8 w-[180px] text-xs"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-[230px] text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
               {actionOptions.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
             </SelectContent>
           </Select>
-          {!["pause", "enable"].includes(criteria.action.type) && (
+          {!NO_AMOUNT_ACTIONS.includes(criteria.action.type) && (
             <Input
               type="number"
               value={criteria.action.value}

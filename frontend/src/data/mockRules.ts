@@ -9,7 +9,8 @@ export interface RuleCondition {
   id: string;
   metric: string;
   operator: string;
-  valueType: "absolute" | "percentage";
+  /** absolute, percentage, or relative to a target ("tacos_target" = × TACoS target, "troas" = × target ROAS…). */
+  valueType: string;
   value: number;
   maxValue?: number;
 }
@@ -38,19 +39,130 @@ export interface AppliedRule {
   status: "active" | "paused" | "draft" | "ended";
 }
 
-export const ruleTemplates: RuleTemplate[] = [
-  { id: "inventory", name: "Inventory Rule", description: "Adjust bids based on inventory levels and stock status", category: "campaign" },
-  { id: "platform", name: "Platform Rule", description: "Optimize campaigns across different platform placements", category: "campaign" },
-  { id: "placement", name: "Placement Rule", description: "Control bid modifiers for specific ad placement types", category: "campaign" },
-  { id: "sov", name: "Share of Voice Rule", description: "Maintain target share of voice thresholds for brands", category: "campaign" },
-  { id: "state-change", name: "State Change Rule", description: "Automate campaign state transitions based on performance", category: "campaign" },
-  { id: "budget", name: "Budget Rule", description: "Dynamically adjust daily budgets based on spend velocity", category: "campaign" },
-  { id: "bidding-strategy", name: "Bidding Strategy Rule", description: "Switch bidding strategies based on campaign maturity", category: "campaign" },
-  { id: "bidder", name: "Bidder Rule", description: "Fine-tune bid amounts using performance-based logic", category: "campaign" },
-  { id: "keyword-harvesting", name: "Keyword Harvesting Rule", description: "Auto-harvest converting search terms into keyword targets", category: "campaign" },
-  { id: "keyword", name: "Keyword Rule", description: "Manage keyword bids based on ACOS and conversion metrics", category: "targeting" },
-  { id: "target", name: "Target Rule", description: "Optimize product targeting bids by performance thresholds", category: "targeting" },
+/**
+ * Rule types (what a rule acts on): the cards on the Rules home. Each type has its own templates (ruleTypeTemplates);
+ * a type with none starts from a blank form. Mirrors the live app's nine types.
+ */
+export const ruleTypes: RuleTemplate[] = [
+  { id: "inventory", name: "Inventory Rule", description: "Rules based on inventory levels", category: "campaign" },
+  { id: "placement", name: "Placement Rule", description: "Rules based on placement-specific criteria", category: "campaign" },
+  { id: "state-change", name: "State Change Rule", description: "Rules for automatic state transitions", category: "campaign" },
+  { id: "budget", name: "Budget Rule", description: "Rules based on budget allocation and spending", category: "campaign" },
+  { id: "bidding-strategy", name: "Bidding Strategy Rule", description: "Rules for automated bidding strategy adjustments", category: "campaign" },
+  { id: "bidder", name: "Bidder Rule", description: "Rules for bid management and optimization", category: "campaign" },
+  { id: "keyword-harvesting", name: "Keyword Harvesting Rule", description: "Rules for keyword harvesting and optimization", category: "campaign" },
+  { id: "keyword", name: "Keyword Rule", description: "Rules for keyword-level targeting and optimization", category: "targeting" },
+  { id: "target", name: "Target Rule", description: "Rules for target-level optimization", category: "targeting" },
 ];
+/** The rule types, under their older name (the rule canvas keys its presets by type id). */
+export const ruleTemplates = ruleTypes;
+
+/** A template inside a rule type: a named starting point whose criteria prefill the rule form. */
+export interface RuleTypeTemplate {
+  id: string;
+  typeId: string;
+  name: string;
+  description: string;
+  lookback: string;
+  criteria: Omit<RuleCriteria, "id" | "priority">[];
+}
+
+type CondSeed = [metric: string, operator: string, valueType: string, value: number];
+let seedN = 0;
+const cr = (name: string, action: string, actionValue: number, ...conds: CondSeed[]): Omit<RuleCriteria, "id" | "priority"> => ({
+  name,
+  action: { type: action, value: actionValue },
+  conditions: conds.map(([metric, operator, valueType, value]) => ({ id: `seed-${++seedN}`, metric, operator, valueType, value })),
+});
+
+/** The bidder templates share one set of performance buckets; only how far each moves the bid differs. */
+const bidderCriteria = (moves: number[]) => {
+  const [hpLtHc, hpLtLc, hpHtHc, hpHtLc, apHt, apLt, ppHt, ppLt, wLs, npHs, npLs] = moves;
+  return [
+    cr("High performing · low traffic, high conversion", "increase_bid_percent", hpLtHc, ["roas", "greater_equal", "troas", 1], ["cvr", "greater_equal", "avg_cvr", 1], ["clicks", "less_equal", "avg_clicks", 1]),
+    cr("High performing · low traffic, low conversion", "increase_bid_percent", hpLtLc, ["roas", "greater_equal", "troas", 1], ["cvr", "less_than", "avg_cvr", 1], ["clicks", "less_equal", "avg_clicks", 1]),
+    cr("High performing · high traffic, high conversion", "increase_bid_percent", hpHtHc, ["roas", "greater_equal", "troas", 1], ["cvr", "greater_equal", "avg_cvr", 1], ["clicks", "greater_than", "avg_clicks", 1]),
+    cr("High performing · high traffic, low conversion", "increase_bid_percent", hpHtLc, ["roas", "greater_equal", "troas", 1], ["cvr", "less_than", "avg_cvr", 1], ["clicks", "greater_than", "avg_clicks", 1]),
+    cr("Average performing · high traffic", "decrease_bid_percent", apHt, ["roas", "less_than", "troas", 1], ["roas", "greater_equal", "troas_30", 1], ["clicks", "greater_than", "avg_clicks", 1]),
+    cr("Average performing · low traffic", "increase_bid_percent", apLt, ["roas", "less_than", "troas", 1], ["roas", "greater_equal", "troas_30", 1], ["clicks", "less_equal", "avg_clicks", 1]),
+    cr("Poor performing · high traffic", "decrease_bid_percent", ppHt, ["roas", "greater_than", "absolute", 0], ["roas", "less_than", "troas_30", 1], ["clicks", "greater_than", "avg_clicks", 1]),
+    cr("Poor performing · low traffic", "increase_bid_percent", ppLt, ["roas", "greater_than", "absolute", 0], ["roas", "less_than", "troas_30", 1], ["clicks", "less_equal", "avg_clicks", 1]),
+    cr("Wasted ad spend · high spend", "pause", 0, ["roas", "equals", "absolute", 0], ["spend", "greater_equal", "asp_35", 1], ["clicks", "greater_equal", "absolute", 30]),
+    cr("Wasted ad spend · low spend", "increase_bid_percent", wLs, ["roas", "equals", "absolute", 0], ["spend", "less_than", "asp_35", 1], ["clicks", "greater_equal", "absolute", 10]),
+    cr("Non performing · high ad spend", "decrease_bid_percent", npHs, ["roas", "equals", "absolute", 0], ["clicks", "less_than", "absolute", 30], ["spend", "greater_than", "asp_35", 1]),
+    cr("Non performing · low ad spend", "increase_bid_percent", npLs, ["roas", "equals", "absolute", 0], ["clicks", "less_than", "absolute", 30], ["spend", "less_than", "asp_35", 1]),
+  ];
+};
+
+export const ruleTypeTemplates: RuleTypeTemplate[] = [
+  {
+    id: "inventory-intelligence", typeId: "inventory", name: "Inventory Intelligence Protection", lookback: "7",
+    description: "Protect profit and inventory health by pausing risky ASINs",
+    criteria: [
+      cr("Out of stock", "pause", 0, ["fba_inventory", "less_equal", "absolute", 0]),
+      cr("Critical low stock", "pause", 0, ["fba_inventory", "less_than", "absolute", 7]),
+      cr("Very low inventory units", "pause", 0, ["fba_inventory", "less_than", "absolute", 20]),
+      cr("Unprofitable advertising", "pause", 0, ["net_profit", "less_than", "absolute", 0]),
+      cr("Extreme TACOS inefficiency", "pause", 0, ["tacos", "greater_than", "tacos_target", 1.5]),
+      cr("Stock recovered and profitable", "enable", 0, ["fba_inventory", "greater_than", "absolute", 20], ["fba_inventory", "greater_equal", "absolute", 14], ["net_profit", "greater_equal", "absolute", 0]),
+    ],
+  },
+  {
+    id: "placement-intelligence", typeId: "placement", name: "Amazon Placement Optimization Intelligence", lookback: "7",
+    description: "Optimize Amazon placement multipliers based on statistical confidence and ROAS efficiency",
+    criteria: [
+      cr("Top of search · increase multiplier", "increase_multiplier", 15, ["roas", "greater_equal", "troas", 1.1]),
+      cr("Top of search · hold", "hold_multiplier", 0, ["roas", "greater_equal", "troas", 0.9], ["roas", "less_than", "troas", 1.1]),
+      cr("Top of search · reduce multiplier", "decrease_multiplier", 15, ["roas", "less_than", "troas", 0.9]),
+      cr("Rest of search · increase multiplier", "increase_multiplier", 10, ["roas", "greater_equal", "troas", 1.1]),
+      cr("Rest of search · reduce multiplier", "decrease_multiplier", 10, ["roas", "less_than", "troas", 0.9]),
+      cr("Product page · increase multiplier", "increase_multiplier", 5, ["roas", "greater_equal", "troas", 1.1]),
+      cr("Product page · reduce multiplier", "decrease_multiplier", 10, ["roas", "less_than", "troas", 0.9]),
+    ],
+  },
+  {
+    id: "campaign-state-intelligence", typeId: "state-change", name: "Campaign State Intelligence", lookback: "7",
+    description: "Enable or pause campaigns based on statistical confidence and ROAS efficiency",
+    criteria: [
+      cr("Proven inefficiency · pause", "pause", 0, ["roas", "less_than", "absolute", 0.5], ["ad_units", "greater_equal", "absolute", 1]),
+      cr("High traffic, no conversion · pause", "pause", 0, ["ad_units", "equals", "absolute", 0]),
+      cr("Sustained underperformance · pause", "pause", 0, ["roas", "less_than", "absolute", 0.7]),
+      cr("Efficiency recovery · enable", "enable", 0, ["roas", "greater_equal", "absolute", 1]),
+      cr("Early positive signal · enable", "enable", 0, ["ad_units", "greater_equal", "absolute", 1], ["roas", "greater_equal", "absolute", 1.2]),
+      cr("Sustained recovery · enable", "enable", 0, ["roas", "greater_equal", "absolute", 0.9]),
+    ],
+  },
+  {
+    id: "advanced-budget", typeId: "budget", name: "Advanced Budget Optimization", lookback: "7",
+    description: "Scale or correct budgets based on campaign maturity, efficiency and budget demand",
+    criteria: [
+      cr("Insufficient campaign history · hold", "hold_budget", 0, ["days_since_start", "less_than", "absolute", 7]),
+      cr("High efficiency + high budget demand", "increase_budget_percent", 50, ["days_since_start", "greater_equal", "absolute", 7], ["acos", "less_equal", "tacos_target", 0.5], ["oob_pct", "greater_equal", "absolute", 50]),
+      cr("Strong efficiency + high budget demand", "increase_budget_percent", 25, ["days_since_start", "greater_equal", "absolute", 7], ["acos", "less_equal", "tacos_target", 0.8], ["oob_pct", "greater_equal", "absolute", 30]),
+      cr("Efficient + moderate budget demand", "increase_budget_percent", 10, ["days_since_start", "greater_equal", "absolute", 7], ["acos", "less_equal", "tacos_target", 1], ["oob_pct", "greater_equal", "absolute", 15]),
+      cr("Extreme inefficiency · reduce budget", "decrease_budget_percent", 30, ["days_since_start", "greater_equal", "absolute", 7], ["acos", "greater_equal", "tacos_target", 2]),
+      cr("High inefficiency · reduce budget", "decrease_budget_percent", 15, ["days_since_start", "greater_equal", "absolute", 7], ["acos", "greater_equal", "tacos_target", 1.5]),
+      cr("Slightly above target · hold", "hold_budget", 0, ["days_since_start", "greater_equal", "absolute", 7], ["acos", "greater_than", "tacos_target", 1], ["oob_pct", "less_than", "absolute", 15]),
+    ],
+  },
+  {
+    id: "bidder-conservative", typeId: "bidder", name: "Conservative Bidder", lookback: "7",
+    description: "Gradually raises or lowers keyword bids on performance to improve efficiency and control spend",
+    criteria: bidderCriteria([4, 3, 5, 3, 3, 3, 5, 2, 1, 6, 4]),
+  },
+  {
+    id: "bidder-moderate", typeId: "bidder", name: "Moderate Bidder", lookback: "7",
+    description: "Adjusts keyword bids on performance to balance growth and efficiency",
+    criteria: bidderCriteria([6, 5, 7, 5, 6, 5, 7, 4, 2, 8, 6]),
+  },
+  {
+    id: "bidder-aggressive", typeId: "bidder", name: "Aggressive Bidder", lookback: "7",
+    description: "Moves keyword bids quickly on performance to maximize growth and visibility",
+    criteria: bidderCriteria([9, 8, 10, 8, 9, 7, 10, 5, 3, 10, 8]),
+  },
+];
+
+export const templatesOf = (typeId: string) => ruleTypeTemplates.filter((t) => t.typeId === typeId);
 
 export const metricOptions = [
   { value: "acos", label: "ACOS" },
@@ -63,6 +175,24 @@ export const metricOptions = [
   { value: "spend", label: "Spend" },
   { value: "sales", label: "Sales" },
   { value: "orders", label: "Orders" },
+  { value: "ad_units", label: "Ad units sold" },
+  { value: "tacos", label: "TACOS" },
+  { value: "net_profit", label: "Net profit" },
+  { value: "fba_inventory", label: "FBA inventory" },
+  { value: "days_since_start", label: "Days since campaign start" },
+  { value: "oob_pct", label: "Out of budget %" },
+];
+
+/** What a condition's value is measured against. */
+export const valueTypeOptions = [
+  { value: "absolute", label: "Absolute" },
+  { value: "percentage", label: "Percentage" },
+  { value: "tacos_target", label: "× TACoS target" },
+  { value: "troas", label: "× Target ROAS" },
+  { value: "troas_30", label: "× 30% of target ROAS" },
+  { value: "avg_cvr", label: "× Avg CVR" },
+  { value: "avg_clicks", label: "× Avg clicks" },
+  { value: "asp_35", label: "× 35% of ASP" },
 ];
 
 export const operatorOptions = [
@@ -83,7 +213,15 @@ export const actionOptions = [
   { value: "pause", label: "Pause" },
   { value: "enable", label: "Enable" },
   { value: "set_budget", label: "Set budget to" },
+  { value: "increase_budget_percent", label: "Increase budget by %" },
+  { value: "decrease_budget_percent", label: "Decrease budget by %" },
+  { value: "hold_budget", label: "Hold budget" },
+  { value: "increase_multiplier", label: "Increase placement multiplier by %" },
+  { value: "decrease_multiplier", label: "Decrease placement multiplier by %" },
+  { value: "hold_multiplier", label: "Hold placement multiplier" },
 ];
+/** Actions with no amount. */
+export const NO_AMOUNT_ACTIONS = ["pause", "enable", "hold_budget", "hold_multiplier"];
 
 export const lookbackOptions = [
   { value: "3", label: "Last 3 days" },
