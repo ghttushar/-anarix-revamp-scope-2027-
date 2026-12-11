@@ -1,6 +1,23 @@
 import { toast } from "@/lib/toast";
 import { toastMs } from "@/lib/motion";
-import { downloadCsv } from "@/components/rules/RunMarks";
+
+/**
+ * Download rows as a CSV file (client-side), with no toast. The app's one CSV writer: use `exportCsv` for an export
+ * the user asked for (it also says what happened).
+ */
+export function downloadCsv(filename: string, header: string[], rows: (string | number)[][]) {
+  const esc = (v: string | number) => {
+    const s = String(v);
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const csv = [header, ...rows].map((r) => r.map(esc).join(",")).join("\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 /**
  * Export rows as CSV and say what actually happened (§6.2 step 3): "Exported 45 campaigns · campaigns.csv".

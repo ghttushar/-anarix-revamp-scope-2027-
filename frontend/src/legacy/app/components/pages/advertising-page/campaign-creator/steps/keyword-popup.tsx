@@ -1,3 +1,4 @@
+import { Switch as AppSwitch } from '@/components/ui/switch';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from '@legacy/shell/legacy-portal';
 import { Button } from '@/components/ui/button';
@@ -7,6 +8,8 @@ import {
 } from '../campaign-creator.types';
 import { Checkbox, InfoIcon, Radio } from '../campaign-creator-ui';
 import { SearchField } from '@/components/bars';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableEmpty } from '@/components/kit/EmptyState';
 import { NumField } from './preview-cells';
 import { canTake, type KeywordLists, type ListKind } from './plan-campaigns';
 
@@ -65,7 +68,7 @@ const TrashIcon = ({ size = 15 }: { size?: number }) => (
 );
 
 function Switch({ on, label, onToggle }: { on: boolean; label: string; onToggle: () => void }) {
-  return <button type="button" role="switch" aria-checked={on} aria-label={label} className={`ccd-nm-toggle${on ? ' is-on' : ''}`} onClick={onToggle}><i /></button>;
+  return <AppSwitch checked={on} aria-label={label} onCheckedChange={() => onToggle()} />;
 }
 
 export default function KeywordPopup({ campaigns, marketplace, onAdd, onClose }: {
@@ -334,30 +337,38 @@ export default function KeywordPopup({ campaigns, marketplace, onAdd, onClose }:
                 </div>
               </div>
 
-              <div className="ccd-kw-table ccd-scroll">
-                <div className={`ccd-kw-th ccd-kw-grid ccd-kw-grid--${tab}`}>
-                  <span>Status</span><span>{tabDef.term}</span>{tab !== 'neg-product' && <span>{tab === 'product' ? 'Type' : 'Match type'}</span>}{tabDef.hasBid && <span>Bid</span>}<span>Clear</span>
-                </div>
-                <div className="ccd-kw-body">
+              <Table variant="secondary" className="table-fixed" style={{ minWidth: 420 }}>
+                <colgroup>
+                  <col style={{ width: 76 }} /><col />{tab !== 'neg-product' && <col style={{ width: tab === 'negative' ? 160 : 128 }} />}{tabDef.hasBid && <col style={{ width: 112 }} />}<col style={{ width: 64 }} />
+                </colgroup>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Status</TableHead><TableHead>{tabDef.term}</TableHead>{tab !== 'neg-product' && <TableHead>{tab === 'product' ? 'Type' : 'Match type'}</TableHead>}{tabDef.hasBid && <TableHead>Bid</TableHead>}<TableHead className="text-center">Clear</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody
+                  empty={
+                    <TableEmpty
+                      colSpan={3 + (tab !== 'neg-product' ? 1 : 0) + (tabDef.hasBid ? 1 : 0)}
+                      kind={total === 0 ? 'empty' : 'no-results'}
+                      title={total === 0 ? `No ${tabDef.tab.toLowerCase()} yet` : 'Nothing matches that search'}
+                      tip={total > 0 ? 'Clear the search to see everything you entered.' : 'Enter them on the left and choose Add. This list is optional, so you can also skip it.'}
+                    />
+                  }
+                >
                   {tabRows.map((k) => (
-                    <div key={k.id} className={`ccd-kw-tr ccd-kw-grid ccd-kw-grid--${tab}${k.enabled ? '' : ' is-off'}`}>
-                      <span><Switch on={k.enabled} label={`${rowName(k)} status`} onToggle={() => patchRow(k.id, { enabled: !k.enabled })} /></span>
-                      <span className="ccd-kw-term" title={k.text}>{k.text}</span>
-                      {tab !== 'neg-product' && <span>{k.match ? MATCH_TEXT[k.match] : ''}</span>}
+                    <TableRow key={k.id} className={k.enabled ? undefined : 'text-[hsl(var(--text-faint))]'}>
+                      <TableCell><Switch on={k.enabled} label={`${rowName(k)} status`} onToggle={() => patchRow(k.id, { enabled: !k.enabled })} /></TableCell>
+                      <TableCell className={`truncate font-semibold ${k.enabled ? 'text-foreground' : ''}`} title={k.text}>{k.text}</TableCell>
+                      {tab !== 'neg-product' && <TableCell>{k.match ? MATCH_TEXT[k.match] : ''}</TableCell>}
                       {tabDef.hasBid && (
-                        <span><NumField value={k.bid ?? DEFAULT_BID} prefix="$" width={52} label={`Bid for ${rowName(k)}`} invalid={(k.bid ?? 0) < MIN_KEYWORD_BID} onCommit={(v) => patchRow(k.id, { bid: v })} /></span>
+                        <TableCell><NumField value={k.bid ?? DEFAULT_BID} prefix="$" width={52} label={`Bid for ${rowName(k)}`} invalid={(k.bid ?? 0) < MIN_KEYWORD_BID} onCommit={(v) => patchRow(k.id, { bid: v })} /></TableCell>
                       )}
-                      <span><button type="button" className="ccd-kw-del" aria-label={`Remove ${rowName(k)}`} onClick={() => removeRow(k.id)}><TrashIcon /></button></span>
-                    </div>
+                      <TableCell className="text-center"><button type="button" className="ccd-kw-del" aria-label={`Remove ${rowName(k)}`} onClick={() => removeRow(k.id)}><TrashIcon /></button></TableCell>
+                    </TableRow>
                   ))}
-                  {tabRows.length === 0 && (
-                    <div className="ccd-kw-empty">
-                      <strong>{total === 0 ? `No ${tabDef.tab.toLowerCase()} yet` : 'Nothing matches that search'}</strong>
-                      <span>{total > 0 ? 'Clear the search to see everything you entered.' : 'Enter them on the left and choose Add. This list is optional, so you can also skip it.'}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
+                </TableBody>
+              </Table>
             </div>
           </div>
         </div>

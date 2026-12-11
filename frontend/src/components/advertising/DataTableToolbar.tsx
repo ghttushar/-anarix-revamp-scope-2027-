@@ -3,20 +3,16 @@ import { DisabledReason } from "@/components/kit/DisabledReason";
 import { AppliedChip, AppliedRow } from "@/components/kit/AppliedRow";
 import { Trash2, type LucideIcon } from "lucide-react";
 import {
-  AnxSearch as Search, AnxFilter as Filter, AnxExport as Download, AnxColumns as Columns, AnxClose as X, AnxEdit as Pencil,
+  AnxColumns as Columns, AnxEdit as Pencil,
   AnxPlus as Plus, AnxDelta as TrendingUp, AnxUpload as Upload, AnxUploadCogs, AnxPin as Pin, AnxPinOff as PinOff, AnxSort as ArrowUpDown,
   AnxSortUp as ArrowUp, AnxSortDown as ArrowDown, type AnxIcon,
 } from "@/components/icons";
-import { BarNamesContext, BarDivider, BarIconButton, BarSegmented, MultiSearchPicker, SearchField, type PickerItem, type SegmentItem } from "@/components/bars";
+import { BarNamesContext, BarDivider, BarIconButton, BarSegmented, ExportButton, FilterButton, MultiSearchPicker, SearchField, type PickerItem, type SegmentItem } from "@/components/bars";
 import { BarAppliedSlot } from "@/components/bars/appliedSlot";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -25,7 +21,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { UploadDialog } from "@/components/advertising/UploadDialog";
 import { cn } from "@/lib/utils";
-import { Check as CheckIcon, Filter as Funnel, GripVertical, Loader2 } from "lucide-react";
+import { GripVertical } from "lucide-react";
 import { GlideTooltipGroup } from "@/components/motion/GlideTooltip";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { EASE } from "@/lib/motion";
@@ -143,12 +139,6 @@ export interface TablePrimaryAction {
   hold?: { working?: string; done?: string; onDone?: () => void };
 }
 
-const OPERATORS = [
-  "is", "is not", "contains", "starts with",
-  "is less than", "is greater than",
-  "is less than or equal to", "is greater than or equal to",
-];
-
 export function DataTableToolbar({
   picker,
   searchValue,
@@ -190,7 +180,6 @@ export function DataTableToolbar({
   sortDirection = "asc",
   onSortChange,
 }: DataTableToolbarProps) {
-  const [draftFilters, setDraftFilters] = useState<FilterRule[]>(activeFilters);
   const [pickSlot, setPickSlot] = useState<HTMLDivElement | null>(null);
   const [columnSearch, setColumnSearch] = useState("");
   // Columns menu reorder: a row becomes draggable only while its handle is held, so clicks still toggle / pin.
@@ -237,43 +226,17 @@ export function DataTableToolbar({
   const reduceMotion = useReducedMotion();
   // The Filter tool opens the editor on click; the applied-filters row under the toolbar lists what's applied.
 
-  const handleOpenFilter = () => {
-    setDraftFilters(activeFilters.length > 0 ? [...activeFilters] : [{ id: crypto.randomUUID(), field: filterFields[0] || "", operator: "is", value: "" }]);
-    setFilterOpen(true);
-  };
+  // The editor itself is the shared FilterButton; it seeds its draft from what's applied whenever it opens.
+  const handleOpenFilter = () => setFilterOpen(true);
   const removeApplied = (id: string) => {
     const next = activeFilters.filter((f) => f.id !== id);
     onFiltersChange?.(next);
     if (next.length === 0) setFilterOpen(false);
   };
 
-  const addFilterRule = () => {
-    setDraftFilters([...draftFilters, { id: crypto.randomUUID(), field: filterFields[0] || "", operator: "is", value: "" }]);
-  };
-
-  const removeFilterRule = (id: string) => {
-    setDraftFilters(draftFilters.filter((f) => f.id !== id));
-  };
-
-  const updateFilterRule = (id: string, key: keyof FilterRule, value: string) => {
-    setDraftFilters(draftFilters.map((f) => f.id === id ? { ...f, [key]: value } : f));
-  };
-
-  const applyFilters = () => {
-    const valid = draftFilters.filter((f) => f.field && f.value);
-    onFiltersChange?.(valid);
-    setFilterOpen(false);
-  };
-
-  const cancelFilters = () => {
-    setFilterOpen(false);
-    setDraftFilters(activeFilters);
-  };
-
   const clearAllFilters = () => {
     onFiltersChange?.([]);
     setFilterOpen(false);
-    setDraftFilters([]);
   };
 
   // Bulk actions live only in edit mode, app-wide, as in Campaign Manager. A table that gives row bulk actions
@@ -390,23 +353,9 @@ export function DataTableToolbar({
   );
 
 
-  // Export → Exporting ↻ → Exported ✓, then back
-  const [exportPhase, setExportPhase] = useState<"idle" | "working" | "done">("idle");
-  // Export never downloads on its own: hovering or clicking it opens "With filters / Without filters", and only
-  // picking one runs the export.
-  const [exportOpen, setExportOpen] = useState(false);
+  // Export is the shared ExportButton (With filters / Without filters, working → done ✓).
   const exportBtnRef = useRef<HTMLButtonElement | null>(null);
-  const exportHoverRef = useRef<number | null>(null);
-  const holdExportMenu = (open: boolean) => {
-    if (exportHoverRef.current) window.clearTimeout(exportHoverRef.current);
-    exportHoverRef.current = window.setTimeout(() => setExportOpen(open), open ? 80 : 200);
-  };
-  useEffect(() => () => { if (exportHoverRef.current) window.clearTimeout(exportHoverRef.current); }, []);
-  // The export is the real work: done ✓ only once it has actually run (no fake wait).
   const runExport = async (scope: "filtered" | "all") => {
-    if (exportPhase !== "idle") return;
-    setExportOpen(false);
-    setExportPhase("working");
     // "Without filters": lift the toolbar's filters for the export, then put them back
     const restore = scope === "all" && activeFilters.length > 0 ? activeFilters : null;
     try {
@@ -416,10 +365,6 @@ export function DataTableToolbar({
       }
       exportBtnRef.current?.focus(); // table exports find their table from the focused export button
       await onDownload?.(scope);
-      setExportPhase("done");
-      window.setTimeout(() => setExportPhase("idle"), 1400);
-    } catch {
-      setExportPhase("idle");
     } finally {
       if (restore) onFiltersChange?.(restore);
     }
@@ -486,7 +431,7 @@ export function DataTableToolbar({
                 className="w-64"
               />
             ) : (
-              <ToolbarSearch value={searchValue} onChange={onSearchChange} hint={searchPlaceholder} />
+              <SearchField value={searchValue} onChange={onSearchChange} placeholder={searchPlaceholder} wide />
             )
           )}
           {leading}
@@ -636,59 +581,14 @@ export function DataTableToolbar({
                   </Popover>
                 ),
                 filterFields.length > 0 && (
-                  <Popover key="filter" open={filterOpen} onOpenChange={setFilterOpen}>
-                    <PopoverTrigger asChild>
-                      <BarIconButton
-                        icon={Funnel}
-                        label="Filter"
-                        value={activeFilters.length > 0 ? String(activeFilters.length) : undefined}
-                        hint={activeFilters.length > 0 ? `${activeFilters.length} applied` : undefined}
-                        active={activeFilters.length > 0}
-                        badge={activeFilters.length}
-                        onClick={handleOpenFilter}
-                      />
-                    </PopoverTrigger>
-                    {/* Compact editor: one tight line per rule, Add + Cancel/Apply in a slim footer. */}
-                    <PopoverContent align="end" className="w-auto max-w-[92vw] p-0">
-                      <div className="space-y-1 p-1.5">
-                        {draftFilters.map((rule, idx) => (
-                          <div key={rule.id} className="flex items-center gap-1">
-                            <span className="w-9 shrink-0 pl-1 text-2xs text-muted-foreground">{idx === 0 ? "Where" : "And"}</span>
-                            <Select value={rule.field} onValueChange={(v) => updateFilterRule(rule.id, "field", v)}>
-                              <SelectTrigger className="h-6 w-[112px] px-2 text-2xs"><SelectValue placeholder="Field" /></SelectTrigger>
-                              <SelectContent>
-                                {filterFields.map((f) => (<SelectItem key={f} value={f} className="text-xs">{f}</SelectItem>))}
-                              </SelectContent>
-                            </Select>
-                            <Select value={rule.operator} onValueChange={(v) => updateFilterRule(rule.id, "operator", v)}>
-                              <SelectTrigger className="h-6 w-[96px] px-2 text-2xs"><SelectValue /></SelectTrigger>
-                              <SelectContent>
-                                {OPERATORS.map((op) => (<SelectItem key={op} value={op} className="text-xs">{op}</SelectItem>))}
-                              </SelectContent>
-                            </Select>
-                            <Input
-                              value={rule.value}
-                              onChange={(e) => updateFilterRule(rule.id, "value", e.target.value)}
-                              onKeyDown={(e) => { if (e.key === "Enter") applyFilters(); }}
-                              placeholder="Value"
-                              className="h-6 w-[96px] px-2 text-2xs"
-                            />
-                            <button onClick={() => removeFilterRule(rule.id)} className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-foreground" title="Remove rule" aria-label="Remove rule">
-                              <X className="h-3 w-3" />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="flex items-center gap-1 border-t border-border px-1.5 py-1">
-                        <button onClick={addFilterRule} className="flex h-6 items-center gap-1 rounded px-1.5 text-2xs font-medium text-primary-text hover:bg-hover">
-                          <Plus className="h-3 w-3" />Add rule
-                        </button>
-                        <span className="flex-1" />
-                        <Button variant="text" size="xs" onClick={cancelFilters}>Cancel</Button>
-                        <Button size="xs" onClick={applyFilters}>Apply</Button>
-                      </div>
-              </PopoverContent>
-                  </Popover>
+                  <FilterButton
+                    key="filter"
+                    fields={filterFields}
+                    value={activeFilters}
+                    onChange={(next) => onFiltersChange?.(next)}
+                    open={filterOpen}
+                    onOpenChange={setFilterOpen}
+                  />
                 ),
                 columns.length > 0 && onColumnToggle && (
                   <DropdownMenu key="columns">
@@ -754,41 +654,7 @@ export function DataTableToolbar({
                   />
                 ),
                 onDownload && (
-                  <DropdownMenu key="export" open={exportOpen} onOpenChange={setExportOpen} modal={false}>
-                    <DropdownMenuTrigger asChild>
-                      <BarIconButton
-                        ref={exportBtnRef}
-                        data-write-action
-                        icon={exportPhase === "working" ? Loader2 : exportPhase === "done" ? CheckIcon : Download}
-                        label="Export CSV"
-                        name="Export"
-                        className={cn(exportPhase === "working" && "[&_svg]:animate-spin", exportPhase === "done" && "text-success hover:text-success")}
-                        disabled={exportPhase !== "idle"}
-                        onMouseEnter={() => holdExportMenu(true)}
-                        onMouseLeave={() => holdExportMenu(false)}
-                        // a click only opens the menu (never toggles it shut under a hovering pointer, never downloads)
-                        onPointerDown={(e) => { e.preventDefault(); setExportOpen(true); }}
-                      />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      align="end"
-                      className="w-56 p-1"
-                      onMouseEnter={() => holdExportMenu(true)}
-                      onMouseLeave={() => holdExportMenu(false)}
-                      onCloseAutoFocus={(e) => e.preventDefault()}
-                    >
-                      <DropdownMenuItem className="flex-col items-start gap-0 py-1.5" onSelect={() => void runExport("filtered")}>
-                        <span className="text-sm text-foreground">With filters</span>
-                        <span className="text-2xs text-muted-foreground">
-                          {activeFilters.length > 0 ? `What the table shows · ${activeFilters.length} ${activeFilters.length === 1 ? "filter" : "filters"}` : "What the table shows now"}
-                        </span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem className="flex-col items-start gap-0 py-1.5" onSelect={() => void runExport("all")}>
-                        <span className="text-sm text-foreground">Without filters</span>
-                        <span className="text-2xs text-muted-foreground">Every row, filters ignored</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <ExportButton key="export" ref={exportBtnRef} writeAction filterCount={activeFilters.length} onExport={runExport} />
                 ),
               ],
             ].map((g) => g.filter(Boolean)).filter((g) => g.length > 0);
@@ -909,60 +775,3 @@ export function DataTableToolbar({
 }
 
 
-/**
- * Search, collapsed: a small "Search" pill until you need it. Click it and the same box widens smoothly into the full
- * field ("Search by Item ID / Product name / SKU") with focus. Esc or leaving it empty folds it back; with a query it
- * stays open so the filter stays visible.
- */
-function ToolbarSearch({ value, onChange, hint }: { value: string; onChange: (v: string) => void; hint?: string }) {
-  const [focused, setFocused] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const expanded = focused || !!value;
-  const label = hint && hint !== "Search..." ? hint.replace(/(...|…)$/, "") : "Search";
-  return (
-    <div
-      className={cn(
-        "relative flex h-[var(--k-control-h)] shrink-0 items-center overflow-hidden rounded-md border-2 border-primary/40 bg-field",
-        "transition-[width,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-within:border-primary/50 motion-reduce:transition-none",
-        expanded ? "w-72" : "w-[104px] cursor-pointer hover:bg-hover",
-      )}
-      onClick={() => inputRef.current?.focus()}
-      data-toolbar-search
-    >
-      <Search aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-      <input
-        ref={inputRef}
-        type="search"
-        value={value}
-        aria-label={label}
-        title={label}
-        onChange={(e) => onChange(e.target.value)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            onChange("");
-            (e.target as HTMLInputElement).blur();
-          }
-        }}
-        placeholder={expanded ? label : "Search"}
-        className={cn(
-          "h-full w-full min-w-0 bg-transparent pl-8 text-xs text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden",
-          // collapsed: no room kept for the clear button, so the word "Search" always shows in full
-          expanded ? "pr-7" : "cursor-pointer pr-2",
-        )}
-      />
-      {value && (
-        <button
-          type="button"
-          aria-label="Clear search"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={(e) => { e.stopPropagation(); onChange(""); inputRef.current?.focus(); }}
-          className="absolute right-1.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-foreground"
-        >
-          <X className="h-3 w-3" />
-        </button>
-      )}
-    </div>
-  );
-}

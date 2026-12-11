@@ -6,7 +6,7 @@ import { mockRequest } from "@/lib/mockApi";
 import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { ProductSearchPicker, BarApplied, BarChipTrigger, SearchField } from "@/components/bars";
+import { ProductSearchPicker, BarApplied, BarChipTrigger } from "@/components/bars";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { PnLParameterTable } from "@/components/profitability/PnLParameterTable";
 import { ProductsPnLTable } from "@/components/profitability/ProductsPnLTable";
@@ -125,10 +125,12 @@ export default function ProfitLoss() {
 
   const filteredOrders = useMemo(() => {
     const q = searchValue.toLowerCase();
-    return profitabilityOrders.filter((o) =>
-      !q || o.orderId.toLowerCase().includes(q) || o.country.toLowerCase().includes(q) || o.products.some((p) => p.name.toLowerCase().includes(q)),
-    );
-  }, [searchValue]);
+    return profitabilityOrders.filter((o) => {
+      // the page bar's product search narrows Orders too: orders containing a picked product
+      if (selectedProductIds.length > 0 && !o.products.some((p) => selectedProductIds.includes(p.id))) return false;
+      return !q || o.orderId.toLowerCase().includes(q) || o.country.toLowerCase().includes(q) || o.products.some((p) => p.name.toLowerCase().includes(q));
+    });
+  }, [searchValue, selectedProductIds]);
 
   const filteredProducts = useMemo(
     () =>
@@ -225,7 +227,7 @@ export default function ProfitLoss() {
             <DataTableToolbar
               searchValue={searchValue}
               onSearchChange={setSearchValue}
-              searchPlaceholder={tableTab === "products" ? "Search by Product Name / Item ID / SKU..." : "Search by Order ID / Country / Product..."}
+              hideSearch // one search on this page: the page bar's product search
               columns={columns}
               onReorderColumns={(ids) => setColumns((prev) => ids.map((id) => prev.find((c) => c.id === id)!).filter(Boolean))}
               onColumnToggle={(id) =>

@@ -10,7 +10,7 @@ interface PeriodBreakdownPanelProps {
 
 const pct = (value: number) => `${value.toFixed(1)}%`;
 
-/** A period's View More as an in-screen popup: the same "Where every dollar went" breakdown as the dashboard. */
+/** A period's View More as an in-screen popup: the same breakdown as the dashboard. */
 export function PeriodBreakdownPanel({ summary, isOpen, onClose }: PeriodBreakdownPanelProps) {
   const { formatCurrency: fmt } = useCurrency();
 
@@ -79,8 +79,7 @@ export function PeriodBreakdownPanel({ summary, isOpen, onClose }: PeriodBreakdo
       label={`${summary.dateLabel} breakdown`}
       anchorKey={summary.dateLabel}
       onClose={onClose}
-      title="Where every dollar went"
-      subtitle={`${summary.dateLabel} · ${summary.dateRange}`}
+      title={<span title={`${summary.dateLabel} · ${summary.dateRange}`}>{summary.dateLabel}<span className="font-medium"> · {summary.dateRange}</span></span>}
       defaultOpen={["sales"]}
       groups={groups}
       footer={footer}

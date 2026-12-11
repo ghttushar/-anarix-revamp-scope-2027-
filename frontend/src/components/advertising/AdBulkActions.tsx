@@ -6,13 +6,12 @@ import { exportCsv } from "@/lib/exportCsv";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BarDivider, BarIconButton } from "@/components/bars";
-import { AnxExport, AnxPause, AnxPlay, AnxPlus, AnxUpload } from "@/components/icons";
+import { BarDivider, BarIconButton, BulkUploadButton } from "@/components/bars";
+import { AnxExport, AnxPause, AnxPlay, AnxPlus } from "@/components/icons";
 import { ScrubInput } from "@/components/motion/ScrubInput";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { AD_COLUMNS, isLockedStatus, nounFor, type AdTab } from "@/lib/adTableConfig";
 import { ADJUSTMENTS, adjust, type Adjustment } from "./CampaignBulkActionsBar";
-import { BulkUploadDialog } from "./BulkUploadDialog";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = { id: string } & Record<string, any>;
@@ -53,7 +52,6 @@ export function AdBulkActions({ tab, selectedIds, rows, onBulkUpdate }: AdBulkAc
   const [how, setHow] = useState<Adjustment>("set");
   const [amount, setAmount] = useState("");
   const [matchType, setMatchType] = useState("exact");
-  const [uploadOpen, setUploadOpen] = useState(false);
 
   const popover = (key: string) => ({
     open: open === key,
@@ -192,17 +190,7 @@ export function AdBulkActions({ tab, selectedIds, rows, onBulkUpdate }: AdBulkAc
 
       <BarIconButton icon={AnxExport} name="Export selected" label="Export selected rows" hint={hint} aria-disabled={none} className={dim} onClick={() => !none && exportSelected()} />
       {editable && (
-        <>
-          <BarIconButton
-            data-write-action
-            icon={AnxUpload}
-            name="Bulk upload"
-            label="Bulk edit upload"
-            hint="Download, edit offline, upload CSVs"
-            onClick={() => setUploadOpen(true)}
-          />
-          <BulkUploadDialog open={uploadOpen} onOpenChange={setUploadOpen} />
-        </>
+        <BulkUploadButton />
       )}
     </>
   );

@@ -1,4 +1,5 @@
 // @ts-nocheck -- ported verbatim from the source repo, which uses looser TS settings
+import { Switch as AppSwitch } from '@/components/ui/switch';
 import { useState } from 'react';
 import {
   BIDDING_STRATEGIES, MARKETPLACE_CAPABILITY, formatCurrency, todayIso,
@@ -127,7 +128,7 @@ function OptionRow({ kind, checked, disabled, label, caption, info, onToggle }: 
   }
   return (
     <div className="ccd-option-row">
-      <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} className={`ccd-nm-toggle${checked ? ' is-on' : ''}`} onClick={onToggle}><i /></button>
+      <AppSwitch checked={checked} aria-label={label} disabled={disabled} className="mt-px" onCheckedChange={() => onToggle()} />
       {text}
       {info && <span className="ccd-tm-info" title={info}><InfoIcon size={13} color="hsl(var(--text-faint))" /></span>}
     </div>

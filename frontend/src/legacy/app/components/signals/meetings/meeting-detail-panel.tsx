@@ -7,6 +7,7 @@ import { ConnectedEmptyHero } from '../common/connected-empty-hero';
 import { CloseIcon } from '../alerts/icons';
 import scrollStyles from '../alerts/alerts-scroll.module.scss';
 import motion from '../alerts/motion.module.scss';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 interface Props {
   meetingId: string | null;
@@ -159,19 +160,27 @@ export function MeetingDetailPanel({ meetingId, onCreatePresentation, onFilterCa
         {/* Relevant alerts, actions taken and impact */}
         <div style={{ border: '1px solid hsl(var(--border))', borderRadius: 8, overflow: 'hidden' }}>
           <div style={{ padding: '13px 16px', borderBottom: '1px solid hsl(var(--muted))', font: '600 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Relevant alerts, actions taken and impact</div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 190px 100px', padding: '9px 16px', background: 'hsl(var(--muted) / 0.5)', borderBottom: '1px solid hsl(var(--muted))', font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.06em', color: 'hsl(var(--muted-foreground))' }}>
-            <div>ALERT</div><div>ACTION TAKEN</div><div style={{ textAlign: 'right' }}>IMPACT</div>
-          </div>
-          {record.actions.map((a, i) => (
-            <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 190px 100px', padding: '12px 16px', borderBottom: i < record.actions.length - 1 ? '1px solid hsl(var(--muted))' : 'none', alignItems: 'center', font: '400 12px/1.4 Noto Sans,sans-serif' }}>
-              <div style={{ color: 'hsl(var(--text-body))' }}>{a.alert}</div>
-              <div>
-                <div style={{ color: 'hsl(var(--muted-foreground))' }}>{a.action}</div>
-                <div style={{ font: '400 10.5px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))', marginTop: 2 }}>{a.by} · {a.date}</div>
-              </div>
-              <div style={{ textAlign: 'right', fontWeight: 600, color: a.impactColor, fontStyle: a.impactStyle }}>{a.impact}</div>
-            </div>
-          ))}
+          <Table variant="secondary">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-4 first:pl-4">Alert</TableHead>
+                <TableHead className="w-[190px]">Action taken</TableHead>
+                <TableHead className="w-[100px] pr-4 text-right last:pr-4">Impact</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {record.actions.map((a, i) => (
+                <TableRow key={i}>
+                  <TableCell className="whitespace-normal pl-4 text-body first:pl-4">{a.alert}</TableCell>
+                  <TableCell className="whitespace-normal">
+                    <div className="text-muted-foreground">{a.action}</div>
+                    <div className="mt-0.5 text-2xs text-faint">{a.by} · {a.date}</div>
+                  </TableCell>
+                  <TableCell className="pr-4 text-right font-semibold last:pr-4" style={{ color: a.impactColor, fontStyle: a.impactStyle }}>{a.impact}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </div>
       </div>
     </div>

@@ -138,7 +138,6 @@ function RegionBreakdown({ region, onClose }: { region: GeographicalData; onClos
       onClose={onClose}
       leading={<img src={getCountryFlagIcon(region.countryCode)} alt="" className="h-4 w-6 rounded-[2px] object-cover" />}
       title={region.region}
-      subtitle="Where every dollar went"
       defaultOpen={["sales"]}
       groups={[
         {

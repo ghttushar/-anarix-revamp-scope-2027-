@@ -191,7 +191,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                 {cols.map((col) => (
                   <SortableTableHead key={col.id} field={col.id} {...sp} className={cn("text-right", pc(col.id, true), headTone(col.id))} style={ps(col.id)} align="right">{col.label}</SortableTableHead>
                 ))}
-                <TableHead data-info-col className="text-center w-[80px]">Info</TableHead>
+                <TableHead data-info-col className="text-center w-[90px] whitespace-nowrap">More Info</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -248,7 +248,10 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                         );
                       })}
                       <TableCell data-info-col className="text-center">
-                        
+                        {/* The parent row stands for its product when it has just one: More opens that product's breakdown. */}
+                        {onMoreClick && cat.items.length === 1 && (
+                          <button onClick={(e) => { e.stopPropagation(); onMoreClick(cat.items[0]); }} className="text-xs text-primary-text hover:underline cursor-pointer">More</button>
+                        )}
                       </TableCell>
                     </TableRow>
 
@@ -359,7 +362,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
               {cols.map((col) => (
                 <SortableTableHead key={col.id} field={col.id} {...sp} className={cn("text-right", pc(col.id, true), headTone(col.id))} style={ps(col.id)} align="right">{col.label}</SortableTableHead>
               ))}
-              <TableHead data-info-col className="text-center w-[80px]">Info</TableHead>
+              <TableHead data-info-col className="text-center w-[90px] whitespace-nowrap">More Info</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

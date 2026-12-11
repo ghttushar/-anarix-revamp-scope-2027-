@@ -5,15 +5,17 @@ import { Button } from '@/components/ui/button';
 import {
   type CcAdGroup, type CcCampaign, type CcNegative, type CcTarget, type NegativeMatch, type TargetSource,
 } from '../campaign-creator.types';
-import { BORDER, Checkbox, FONT, InfoIcon, TEXT_PRIMARY } from '../campaign-creator-ui';
+import { Checkbox as ChoiceMark, InfoIcon } from '../campaign-creator-ui';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableEmpty } from '@/components/kit/EmptyState';
+import { DataTableToolbar } from '@/components/advertising/DataTableToolbar';
+import { BarIconButton } from '@/components/bars/BarIconButton';
+import { Trash2 } from 'lucide-react';
+import { matchesFilters, type FilterGetters, type FilterRule } from '@/lib/tableFilters';
 import { MATCH_LABEL, NumField, campaignLabel } from './preview-cells';
 
 // Sections 8.5 and 8.6: one popup to add and edit a campaign's keywords, product targets and negatives.
-
-export const FIELD: React.CSSProperties = {
-  padding: '6px 8px', border: `1px solid ${BORDER}`, borderRadius: 6, font: `400 13px/1.2 ${FONT}`,
-  color: TEXT_PRIMARY, background: 'hsl(var(--card))', outline: 'none', minWidth: 0,
-};
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const ASIN = /^[A-Z0-9]{10}$/i;
@@ -61,6 +63,13 @@ const PRODUCT_MATCH = ['product', 'asin-expanded', 'category'];
 
 /** One line of the table, whichever kind it belongs to. */
 interface Row { id: string; text: string; match: string; bid: number | null; source: TargetSource | null }
+
+/** The added-targets table filters (the shared toolbar's Filter editor): match type and bid. */
+const TARGET_FILTERS: FilterGetters<Row> = {
+  'Match type': (r) => MATCH_LABEL[r.match] ?? r.match,
+  Bid: (r) => r.bid,
+};
+const TARGET_FILTER_FIELDS = Object.keys(TARGET_FILTERS);
 
 function rowsOf(ag: CcAdGroup, kind: Kind): Row[] {
   if (kind === 'keyword' || kind === 'product') {
@@ -128,8 +137,6 @@ const parseTerms = (text: string): string[] => {
 // ── Small marks ───────────────────────────────────────────────────────────────────────────────
 
 const Info = ({ tip }: { tip: string }) => <span className="ccd-tm-info" title={tip}><InfoIcon size={13} color="hsl(var(--text-faint))" /></span>;
-const FunnelIcon = () => <svg width={13} height={13} viewBox="0 0 16 16" fill="none" aria-hidden><path d="M2.5 3.5h11L9.4 8.4v4l-2.8 1.3V8.4z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>;
-const TrashIcon = () => <svg width={13} height={13} viewBox="0 0 16 16" fill="none" aria-hidden><path d="M3 4.5h10M6.2 4.5V3h3.6v1.5M4.4 4.5l.6 8.5h6l.6-8.5M6.6 7v3.8M9.4 7v3.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const PencilIcon = () => <svg width={13} height={13} viewBox="0 0 16 16" fill="none" aria-hidden><path d="M2.5 13.5l.7-3 7.6-7.6a1.4 1.4 0 0 1 2 0l.3.3a1.4 1.4 0 0 1 0 2l-7.6 7.6z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 // ── The popup ─────────────────────────────────────────────────────────────────────────────────
@@ -148,8 +155,7 @@ export function TargetingPopup({ campaign, onSave, onClose }: { campaign: CcCamp
   const [notice, setNotice] = useState<string | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [filterText, setFilterText] = useState('');
-  const [filterMatch, setFilterMatch] = useState<string[]>([]);
-  const [menu, setMenu] = useState(false);
+  const [filters, setFilters] = useState<FilterRule[]>([]);
 
   const ag = work.adGroups.find((a) => a.id === agId) ?? work.adGroups[0];
   const def = KINDS[kind];
@@ -181,7 +187,7 @@ export function TargetingPopup({ campaign, onSave, onClose }: { campaign: CcCamp
   }
 
   const editAdGroup = (fn: (a: CcAdGroup) => CcAdGroup) => setWork((w) => ({ ...w, adGroups: w.adGroups.map((a) => (a.id === ag.id ? fn(a) : a)) }));
-  const pickKind = (next: Kind) => { setKind(next); setMatches([]); setNotice(null); setSelected([]); setFilterText(''); setFilterMatch([]); setMenu(false); };
+  const pickKind = (next: Kind) => { setKind(next); setMatches([]); setNotice(null); setSelected([]); setFilterText(''); setFilters([]); };
 
   // The list on the left
   const terms = useMemo(() => parseTerms(text), [text]);
@@ -214,21 +220,17 @@ export function TargetingPopup({ campaign, onSave, onClose }: { campaign: CcCamp
 
   // The table on the right
   const q = filterText.trim().toLowerCase();
-  const shown = rows.filter((r) => (!q || r.text.toLowerCase().includes(q)) && (filterMatch.length === 0 || filterMatch.includes(r.match)));
+  const shown = rows.filter((r) => (!q || r.text.toLowerCase().includes(q)) && matchesFilters(r, filters, TARGET_FILTERS));
   const selectedHere = selected.filter((id) => rows.some((r) => r.id === id));
   const allOn = shown.length > 0 && shown.every((r) => selectedHere.includes(r.id));
-  const activeFilters = filterMatch.length;
   const toggleRow = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const toggleAll = () => setSelected(allOn ? selected.filter((id) => !shown.some((r) => r.id === id)) : Array.from(new Set([...selected, ...shown.map((r) => r.id)])));
   const clearSelected = () => { editAdGroup((a) => removeRows(a, kind, selectedHere)); setSelected([]); };
-  const toggleIn = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   const matchChoices = (current: string) => {
     const base = def.matches.map((m) => m.id);
     return base.includes(current) ? base : [...base, current];
   };
-  const cols = def.hasBid ? '44px minmax(0,1fr) 112px 104px' : kind === 'neg-keyword' ? '44px minmax(0,1fr) 170px' : '44px minmax(0,1fr) 150px';
-  const filterMatchChoices = Array.from(new Set([...def.matches.map((m) => m.id), ...rows.map((r) => r.match)]));
 
   return createPortal(
     <div className="ccd-tm-back" onMouseDown={() => { if (!dirty) onClose(); }}>
@@ -289,7 +291,7 @@ export function TargetingPopup({ campaign, onSave, onClose }: { campaign: CcCamp
                 <div className="ccd-tm-checks" role="group" aria-label="Match type">
                   {def.matches.map((m) => (
                     <button key={m.id} type="button" role="checkbox" aria-checked={matches.includes(m.id)} className="ccd-tm-check" onClick={() => toggleMatch(m.id)}>
-                      <Checkbox checked={matches.includes(m.id)} size={16} />{m.label}
+                      <ChoiceMark checked={matches.includes(m.id)} size={16} />{m.label}
                     </button>
                   ))}
                 </div>
@@ -309,82 +311,81 @@ export function TargetingPopup({ campaign, onSave, onClose }: { campaign: CcCamp
           <div className="ccd-tm-right">
             <div className="ccd-tm-rh">
               <h3>Added targets <span>{def.label}</span><b className="ccd-num">{rows.length}</b></h3>
-              <div className="ccd-tm-tools">
-                {def.hasBid && (
-                  <button type="button" className="ccd-tm-tool" aria-haspopup="true" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
-                    <FunnelIcon />Filter{activeFilters > 0 && <i className="ccd-num">{activeFilters}</i>}
-                  </button>
-                )}
-                <button type="button" className="ccd-tm-tool" disabled={selectedHere.length === 0} onClick={clearSelected}>
-                  <TrashIcon />Clear{selectedHere.length > 0 && <i className="ccd-num">{selectedHere.length}</i>}
-                </button>
-                {menu && (
-                  <>
-                    <div className="ccd-tm-menuback" onMouseDown={() => setMenu(false)} />
-                    <div className="ccd-tm-menu" role="dialog" aria-label="Filter added targets">
-                      <div className="ccd-tm-menuhead">Match type</div>
-                      {filterMatchChoices.map((m) => (
-                        <button key={m} type="button" role="checkbox" aria-checked={filterMatch.includes(m)} className="ccd-tm-check" onClick={() => toggleIn(filterMatch, setFilterMatch, m)}>
-                          <Checkbox checked={filterMatch.includes(m)} size={16} />{MATCH_LABEL[m] ?? m}
-                        </button>
-                      ))}
-                      <button type="button" className="ccd-tm-menureset" disabled={activeFilters === 0} onClick={() => setFilterMatch([])}>Reset filters</button>
-                    </div>
-                  </>
-                )}
-              </div>
             </div>
 
-            <div className="ccd-tm-filters">
-              <span>Filters:</span>
-              {filterMatch.map((m) => <button key={m} type="button" className="ccd-tm-tag" onClick={() => toggleIn(filterMatch, setFilterMatch, m)} aria-label={`Remove filter ${MATCH_LABEL[m] ?? m}`}>{MATCH_LABEL[m] ?? m}<span aria-hidden>×</span></button>)}
-              <input value={filterText} onChange={(e) => setFilterText(e.target.value)} placeholder="Search added targets" aria-label="Search added targets" />
-            </div>
+            <DataTableToolbar
+              searchValue={filterText}
+              onSearchChange={setFilterText}
+              searchPlaceholder="Search added targets"
+              filterFields={def.hasBid ? TARGET_FILTER_FIELDS : []}
+              activeFilters={filters}
+              onFiltersChange={setFilters}
+              tools={
+                <BarIconButton
+                  icon={Trash2} label="Remove the ticked targets" name="Clear" tone="danger"
+                  badge={selectedHere.length || undefined} disabled={selectedHere.length === 0} onClick={clearSelected}
+                />
+              }
+            />
 
-            <div className="ccd-tm-table ccd-scroll" style={{ ['--cols' as string]: cols }}>
-              <div className="ccd-tm-th">
-                <span className="ccd-tm-td"><button type="button" role="checkbox" aria-checked={allOn} aria-label="Select all shown" className="ccd-tm-cb" disabled={shown.length === 0} onClick={toggleAll}><Checkbox checked={allOn} size={16} /></button></span>
-                <span className="ccd-tm-td">{def.term}</span>
-                <span className="ccd-tm-td">Match type</span>
-                {def.hasBid && <span className="ccd-tm-td">Bid</span>}
-              </div>
-              <div className="ccd-tm-tbody">
-                {shown.map((r) => {
-                  const on = selectedHere.includes(r.id);
-                  return (
-                    <div key={r.id} className={`ccd-tm-tr${on ? ' is-on' : ''}`}>
-                      <span className="ccd-tm-td"><button type="button" role="checkbox" aria-checked={on} aria-label={`Select ${r.text}`} className="ccd-tm-cb" onClick={() => toggleRow(r.id)}><Checkbox checked={on} size={16} /></button></span>
-                      <span className="ccd-tm-td">
-                        <input
-                          className="ccd-tm-cell" value={r.text} aria-label={`${def.term} ${r.text}`} title={r.text}
-                          onChange={(e) => editAdGroup((a) => patchRow(a, kind, r.id, { text: e.target.value }))}
-                          onBlur={(e) => {
-                            const v = e.target.value.trim();
-                            if (!v) editAdGroup((a) => removeRows(a, kind, [r.id]));
-                            else if (v !== r.text) editAdGroup((a) => patchRow(a, kind, r.id, { text: v }));
-                          }}
-                        />
-                      </span>
-                      <span className="ccd-tm-td">
-                        {def.matches.length > 0 ? (
-                          <select className="ccd-tm-cell" aria-label={`Match type for ${r.text}`} value={r.match} onChange={(e) => editAdGroup((a) => patchRow(a, kind, r.id, { match: e.target.value }))}>
-                            {matchChoices(r.match).map((m) => <option key={m} value={m}>{MATCH_LABEL[m] ?? m}</option>)}
-                          </select>
-                        ) : <span className="ccd-tm-static">{MATCH_LABEL[r.match]}</span>}
-                      </span>
-                      {def.hasBid && (
-                        <span className="ccd-tm-td"><NumField value={r.bid ?? 0} prefix="$" width={44} label={`Bid for ${r.text}`} onCommit={(v) => editAdGroup((a) => patchRow(a, kind, r.id, { bid: v }))} /></span>
-                      )}
-                    </div>
-                  );
-                })}
-                {shown.length === 0 && (
-                  <div className="ccd-tm-empty">
-                    <strong>{rows.length === 0 ? `No ${def.label.toLowerCase()} yet` : 'Nothing matches these filters'}</strong>
-                    <span>{rows.length === 0 ? 'Enter a list on the left and choose Add.' : 'Reset the filters to see everything in this ad group.'}</span>
-                  </div>
-                )}
-              </div>
+            <div data-table-frame className="min-h-0 flex-1">
+              <Table variant="secondary" className="table-fixed" style={{ minWidth: 560 }}>
+                <colgroup>
+                  <col style={{ width: 44 }} /><col /><col style={{ width: def.hasBid ? 112 : kind === 'neg-keyword' ? 170 : 150 }} />{def.hasBid && <col style={{ width: 104 }} />}
+                </colgroup>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>
+                      <Checkbox checked={allOn} aria-label="Select all shown" disabled={shown.length === 0} onCheckedChange={toggleAll} />
+                    </TableHead>
+                    <TableHead>{def.term}</TableHead>
+                    <TableHead>Match type</TableHead>
+                    {def.hasBid && <TableHead>Bid</TableHead>}
+                  </TableRow>
+                </TableHeader>
+                <TableBody
+                  empty={
+                    <TableEmpty
+                      colSpan={def.hasBid ? 4 : 3}
+                      kind={rows.length === 0 ? 'empty' : 'filtered'}
+                      title={rows.length === 0 ? `No ${def.label.toLowerCase()} yet` : 'Nothing matches these filters'}
+                      tip={rows.length === 0 ? 'Enter a list on the left and choose Add.' : 'Reset the filters to see everything in this ad group.'}
+                    />
+                  }
+                >
+                  {shown.map((r) => {
+                    const on = selectedHere.includes(r.id);
+                    return (
+                      <TableRow key={r.id} data-state={on ? 'selected' : undefined}>
+                        <TableCell>
+                          <Checkbox checked={on} aria-label={`Select ${r.text}`} onCheckedChange={() => toggleRow(r.id)} />
+                        </TableCell>
+                        <TableCell>
+                          <input
+                            className="ccd-tm-cell" value={r.text} aria-label={`${def.term} ${r.text}`} title={r.text}
+                            onChange={(e) => editAdGroup((a) => patchRow(a, kind, r.id, { text: e.target.value }))}
+                            onBlur={(e) => {
+                              const v = e.target.value.trim();
+                              if (!v) editAdGroup((a) => removeRows(a, kind, [r.id]));
+                              else if (v !== r.text) editAdGroup((a) => patchRow(a, kind, r.id, { text: v }));
+                            }}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          {def.matches.length > 0 ? (
+                            <select className="ccd-tm-cell" aria-label={`Match type for ${r.text}`} value={r.match} onChange={(e) => editAdGroup((a) => patchRow(a, kind, r.id, { match: e.target.value }))}>
+                              {matchChoices(r.match).map((m) => <option key={m} value={m}>{MATCH_LABEL[m] ?? m}</option>)}
+                            </select>
+                          ) : <span className="ccd-tm-static">{MATCH_LABEL[r.match]}</span>}
+                        </TableCell>
+                        {def.hasBid && (
+                          <TableCell><NumField value={r.bid ?? 0} prefix="$" width={44} label={`Bid for ${r.text}`} onCommit={(v) => editAdGroup((a) => patchRow(a, kind, r.id, { bid: v }))} /></TableCell>
+                        )}
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
             </div>
           </div>
         </div>

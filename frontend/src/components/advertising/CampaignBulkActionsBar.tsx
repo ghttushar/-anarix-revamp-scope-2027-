@@ -7,10 +7,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DatePicker } from "@/components/kit/DatePicker";
 
-import { BarDivider, BarIconButton } from "@/components/bars";
-import { AnxBudget, AnxBudgetTotal, AnxCalendar, AnxPause, AnxPlay, AnxTag, AnxUpload } from "@/components/icons";
+import { BarDivider, BarIconButton, BulkUploadButton } from "@/components/bars";
+import { AnxBudget, AnxBudgetTotal, AnxCalendar, AnxPause, AnxPlay, AnxTag } from "@/components/icons";
 import { TagPopover } from "./TagPopover";
-import { BulkUploadDialog } from "./BulkUploadDialog";
 import { useTags } from "@/contexts/TagsContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { Campaign } from "@/types/campaign";
@@ -59,7 +58,6 @@ export function CampaignBulkActions({ selectedIds, onBulkUpdate }: CampaignBulkA
   const [endDate, setEndDate] = useState<Date | undefined>(undefined);
   const [how, setHow] = useState<Adjustment>("set");
   const [amount, setAmount] = useState("");
-  const [uploadOpen, setUploadOpen] = useState(false);
 
   const popover = (key: NonNullable<typeof open>) => ({
     open: open === key,
@@ -187,16 +185,7 @@ export function CampaignBulkActions({ selectedIds, onBulkUpdate }: CampaignBulkA
       </Popover>
 
       <BarDivider className="mx-0.5" />
-
-      <BarIconButton
-        data-write-action
-        icon={AnxUpload}
-        name="Bulk upload"
-        label="Bulk edit upload"
-        hint="Download, edit offline, upload CSVs"
-        onClick={() => setUploadOpen(true)}
-      />
-      <BulkUploadDialog open={uploadOpen} onOpenChange={setUploadOpen} />
+      <BulkUploadButton />
     </>
   );
 }

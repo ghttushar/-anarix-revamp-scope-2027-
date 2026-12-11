@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
-import { Download } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { SortableTableHead } from "@/components/tables/SortableTableHead";
 import { sortRows } from "@/components/tables/sortRows";
 import { TablePagination } from "@/components/tables/TablePagination";
-import { SearchField } from "@/components/bars";
+import { ExportButton, SearchField, type ExportScope } from "@/components/bars";
+import { exportCsv } from "@/lib/exportCsv";
 import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { Button } from "@/components/ui/button";
-import { StatusPill, HistoryEmpty, downloadCsv } from "@/components/rules/RunMarks";
+import { StatusPill, HistoryEmpty } from "@/components/rules/RunMarks";
 import { entitiesForJob, type DaypartingJob, type JobEntity } from "@/data/mockDaypartingJobs";
 import type { DayPartingSchedule } from "@/types/dayparting";
 import { cn } from "@/lib/utils";
@@ -65,12 +65,14 @@ export function JobDetailDialog({ job, schedule, onOpenChange }: { job: Dayparti
   const sp = { sortField, sortDirection, onSort };
   const first = tab === "keywords" ? "Keyword" : "Target ID";
 
-  const exportCsv = () => {
+  const exportRows = (scope: ExportScope) => {
     if (!job) return;
-    downloadCsv(
+    const list = scope === "all" ? rows : filtered;
+    exportCsv(
       `${job.id}-${tab}.csv`,
       [first, "Ad Group ID", "Campaign ID", "Live Bid", "Original Bid", "Updated Bid"],
-      filtered.map((e) => [e.name, e.adGroupId, e.campaignId, e.liveBid.toFixed(2), e.originalBid.toFixed(2), e.updatedBid === null ? (e.failed ? "failed" : "paused") : e.updatedBid.toFixed(2)])
+      list.map((e) => [e.name, e.adGroupId, e.campaignId, e.liveBid.toFixed(2), e.originalBid.toFixed(2), e.updatedBid === null ? (e.failed ? "failed" : "paused") : e.updatedBid.toFixed(2)]),
+      tab,
     );
   };
 
@@ -148,10 +150,7 @@ export function JobDetailDialog({ job, schedule, onOpenChange }: { job: Dayparti
                 placeholder={tab === "keywords" ? "Search keyword or ID…" : "Search target, ad group or campaign ID…"}
                 ariaLabel={`Search ${tab}`}
               />
-              <Button variant="outline" size="xs" className="ml-auto gap-1.5" onClick={exportCsv} disabled={filtered.length === 0}>
-                <Download className="h-3.5 w-3.5" />
-                Export
-              </Button>
+              <ExportButton className="ml-auto" filterCount={query ? 1 : 0} disabled={rows.length === 0} onExport={exportRows} />
             </div>
 
             <div className="min-h-0 flex-1 overflow-auto">

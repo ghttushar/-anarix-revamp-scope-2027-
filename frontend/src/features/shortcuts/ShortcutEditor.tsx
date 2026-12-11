@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, RotateCcw, Search, X } from "lucide-react";
+import { AlertTriangle, RotateCcw } from "lucide-react";
+import { SearchField } from "@/components/bars";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
@@ -187,21 +188,7 @@ export function ShortcutEditor({ compact = false }: ShortcutEditorProps) {
   return (
     <div className={cn("space-y-3", compact && "space-y-2")}>
       <div className="flex items-center gap-2">
-        <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-surface px-2.5 focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15">
-          <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Find a shortcut or key"
-            aria-label="Find a shortcut"
-            className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground"
-          />
-          {query && (
-            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="text-muted-foreground hover:text-foreground">
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </label>
+        <SearchField size="fill" className="flex-1" value={query} onChange={setQuery} placeholder="Find a shortcut or key" ariaLabel="Find a shortcut" />
         {editedCount > 0 && (
           <button
             type="button"

@@ -237,11 +237,18 @@ function PeriodRow({
         </div>
       </div>
     );
-    /** Compare off, a count is one compact line (label, value). */
+    /** Compare off, every figure (money and counts alike) is one compact line: label, value. */
     const countLine = (label: string, v: Fig, className: string) => (
-      <div key={v.key} className={cn("flex min-w-0 items-center gap-2 px-3", className)}>
+      <div key={v.key} className={cn("flex min-w-0 items-center gap-1.5 px-2", className)}>
         <span className="min-w-0 truncate text-xs text-muted-foreground">{label}</span>
-        <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-foreground">{fig(v)}</span>
+        <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-foreground">
+          {/* $10k and up drop the cents on one line, so the label beside it still fits ("Auth Sales $27,918"). */}
+          {v.f === formatCurrency && Math.abs(v.v) >= 10000 ? (
+            <Count value={v.v} format={(x: number) => formatCurrency(x, { minimumFractionDigits: 0, maximumFractionDigits: 0 })} />
+          ) : (
+            fig(v)
+          )}
+        </span>
       </div>
     );
     return (
@@ -254,11 +261,10 @@ function PeriodRow({
           </span>
           {viewMore}
         </div>
-        {/* Three bands: money (2 × 2), counts (2 × 2), then Net Profit on one line across the card. The money rows
-            (label over value) get the most room; the bands stretch to fill the card with Compare on or off. */}
-        <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-[minmax(0,1.45fr)_minmax(0,1.45fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)]">
-          {tiles.slice(0, 4).map((t, i) => cell(t.label, t.fig, cn("border-b border-border", i % 2 === 0 && "border-r"), row.previous ? "text-sm" : "text-base"))}
-          {tiles.slice(4).map((t, i) => {
+        {/* Three bands: money (2 × 2), counts (2 × 2), then Net Profit on one line across the card. With Compare on, the
+            money rows (label over value, vs value) get the most room; with it off every figure is one line, rows alike. */}
+        <div className={cn("grid min-h-0 flex-1 grid-cols-2", row.previous ? "grid-rows-[minmax(0,1.45fr)_minmax(0,1.45fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)]" : "grid-rows-[repeat(4,minmax(0,1fr))_minmax(0,1.1fr)]")}>
+          {tiles.map((t, i) => {
             const cls = cn("border-b border-border", i % 2 === 0 && "border-r");
             return row.previous ? cell(t.label, t.fig, cls, "text-sm") : countLine(t.label, t.fig, cls);
           })}
@@ -447,8 +453,11 @@ function PeriodBreakdown({ row, onClose, formatCurrency }: { row: Row; onClose: 
   return (
     <BreakdownCard
       leading={<img src={getCountryFlagIcon("US")} alt="" className="h-4 w-6 rounded-[2px] object-cover" />}
-      title="Where every dollar went"
-      subtitle={`${row.period.label} · ${row.range}${row.previous ? ` · vs ${row.previous.range}` : ""}`}
+      title={(() => {
+        // The period itself is the heading (no "Where every dollar went"): "Today · Dec 11 · vs Dec 10 · to 7 PM".
+        const when = `${row.range}${row.previous ? ` · vs ${row.previous.range}` : ""}`;
+        return <span title={`${row.period.label} · ${when}`}>{row.period.label}<span className="font-medium"> · {when}</span></span>;
+      })()}
       onClose={onClose}
       defaultOpen={["sales"]}
       groups={groups.map((g) => ({ ...line(g), children: g.children?.map(line) }))}

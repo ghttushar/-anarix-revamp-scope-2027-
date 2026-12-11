@@ -6,9 +6,10 @@ import { TablePagination } from '@/components/tables/TablePagination';
 import { TableEmpty } from '@/components/kit/EmptyState';
 import { Checkbox } from '@/components/ui/checkbox';
 import { deriveSku } from './items-util';
-import { CloseIcon, DownloadIcon } from './icons';
+import { CloseIcon } from './icons';
 import motion from './motion.module.scss';
-import { SearchField } from '@/components/bars';
+import { SearchField, FilterButton, FilterFacet, FilterThreshold, ExportButton } from '@/components/bars';
+import { exportCsv } from '@/lib/exportCsv';
 import { Button } from '@/components/ui/button';
 
 interface Props {
@@ -26,21 +27,13 @@ interface Props {
   title?: string;
 }
 
-function downloadItemsCsv(items: AlertItem[]) {
-  const header = ['Product Name', 'SKU', 'ASIN Number', 'Impact'];
-  const rows = items.map((it) => [it.name, deriveSku(it.name, it.sku), it.sku, it.impact]);
-  const csv = [header, ...rows]
-    .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-    .join('\r\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'affected-items.csv';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+function exportItemsCsv(items: AlertItem[]) {
+  exportCsv(
+    'affected-items.csv',
+    ['Product Name', 'SKU', 'ASIN Number', 'Impact'],
+    items.map((it) => [it.name, deriveSku(it.name, it.sku), it.sku, it.impact]),
+    items.length === 1 ? 'item' : 'items',
+  );
 }
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
@@ -83,13 +76,11 @@ export function ItemsModal({ items, itemCount, breakdown, onClose, mode = 'view'
           <span style={{ font: '700 15px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>{title ?? (selecting ? `Choose items · ${actionLabel ?? 'Execute'}` : 'All affected items')}</span>
           <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{breakdown}</span>
           <SearchField className="ml-auto w-60" value={search} onChange={setSearch} placeholder="Search ASIN, listing or campaign" />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 5, border: '1px solid hsl(var(--border))', borderRadius: 7, overflow: 'hidden' }}>
-            <span onClick={() => setOp('>')} className={motion.pressable} style={{ padding: '9px 10px', background: op === '>' ? 'hsl(var(--tint))' : 'hsl(var(--card))', font: '700 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', transition: 'background 120ms ease-out' }}>{'>'}</span>
-            <span onClick={() => setOp('<')} className={motion.pressable} style={{ padding: '9px 10px', background: op === '<' ? 'hsl(var(--tint))' : 'hsl(var(--card))', font: '700 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', transition: 'background 120ms ease-out' }}>{'<'}</span>
-            <span style={{ width: 1, height: 20, background: 'hsl(var(--border))' }} />
-            <span style={{ paddingLeft: 8, font: '600 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))' }}>$</span>
-            <input value={threshold} onChange={(e) => setThreshold(e.target.value)} placeholder="impact" style={{ width: 80, padding: '9px 10px 9px 2px', border: 'none', font: '400 12px/1 Noto Sans,sans-serif', outline: 'none' }} />
-          </div>
+          <FilterButton named align="end" contentClassName="z-[210]" count={threshold ? 1 : 0} onClearAll={() => setThreshold('')}>
+            <FilterFacet label="Impact">
+              <FilterThreshold ops={['>', '<'] as const} op={op} onOpChange={setOp} value={threshold} onValueChange={setThreshold} placeholder="impact" ariaLabel="Impact threshold" />
+            </FilterFacet>
+          </FilterButton>
           <span onClick={onClose} className={motion.pressable} style={{ display: 'flex', cursor: 'pointer', padding: '0 4px' }}><CloseIcon size={13} /></span>
         </div>
         <div style={{ padding: '8px 22px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flex: 'none' }}>
@@ -99,19 +90,17 @@ export function ItemsModal({ items, itemCount, breakdown, onClose, mode = 'view'
               ? <> · <b style={{ color: 'hsl(var(--success))', fontWeight: 600 }}>all handled</b></>
               : <> · <b style={{ color: 'hsl(var(--warning))', fontWeight: 600 }}>{stillAffected} still affected</b></>)}
           </span>
-          <span
-            onClick={() => downloadItemsCsv(filtered)}
-            className={`${motion.pressable} ${motion.btnSecondary}`}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 11px', border: '1px solid hsl(var(--border))', borderRadius: 6, font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}
-          >
-            <DownloadIcon size={12} /> Download
-          </span>
+          <ExportButton
+            contentClassName="z-[210]"
+            filterCount={(search ? 1 : 0) + (threshold ? 1 : 0)}
+            onExport={(scope) => exportItemsCsv(scope === 'all' ? items : filtered)}
+          />
         </div>
         <div style={{ flex: 1, minHeight: 0, padding: '0 22px 20px' }}>
-          {/* The plain table: a bare list of items, no fills, colours or column tools. */}
+          {/* The secondary table: a quiet list of items inside the modal. */}
           <div data-table-frame className="rounded-lg border border-border bg-card">
             <div style={{ maxHeight: selecting ? 400 : 440, overflow: 'auto' }}>
-              <Table variant="plain">
+              <Table variant="secondary">
                 <TableHeader>
                   <TableRow>
                     {selecting && (

@@ -10,11 +10,11 @@ import { cn } from "@/lib/utils";
   - the knob slides on a soft spring (a little overshoot, no wobble);
   - at the same time its width swells and settles, so it stretches while it travels and keeps round ends;
   - pressing only squishes it slightly (scale), never moves it, so a click never jumps.
-  Sizes are in rem: a 2.75rem × 1.5rem track and a 1.25rem knob that travels 1.25rem.
+  Sizes are in rem: a 1.375rem × 0.75rem track and a 0.625rem knob that travels 0.625rem (half the old switch, app-wide).
 */
-const KNOB = 1.25; // rem
-const TRAVEL = 1.25; // rem
-const STRETCH = 1.7; // rem, the widest the knob gets mid-travel
+const KNOB = 0.625; // rem
+const TRAVEL = 0.625; // rem
+const STRETCH = 0.85; // rem, the widest the knob gets mid-travel
 
 const Switch = React.forwardRef<
   React.ElementRef<typeof SwitchPrimitives.Root>,
@@ -50,7 +50,7 @@ const Switch = React.forwardRef<
   return (
     <SwitchPrimitives.Root
       className={cn(
-        "peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
+        "peer inline-flex h-3 w-[1.375rem] shrink-0 cursor-pointer items-center rounded-full border border-transparent transition-colors duration-200 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       checked={checked}
@@ -77,7 +77,7 @@ const Switch = React.forwardRef<
       <SwitchPrimitives.Thumb asChild>
         <span
           ref={scope}
-          className="pointer-events-none block h-5 rounded-full bg-surface shadow-[0_1px_3px_rgb(16_20_40/0.25)] ring-0 will-change-transform"
+          className="pointer-events-none block h-[0.625rem] rounded-full bg-surface shadow-[0_1px_2px_rgb(16_20_40/0.25)] ring-0 will-change-transform"
           style={{ width: `${KNOB}rem` }}
         />
       </SwitchPrimitives.Thumb>

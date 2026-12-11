@@ -97,7 +97,7 @@ export function AanInboxPanel({ standalone = false, focusScenarioId, onlyMorning
           </div>
           <label className="flex items-center gap-1.5 text-2xs text-muted-foreground cursor-pointer shrink-0">
             <span>Live</span>
-            <Switch checked={liveMode} onCheckedChange={setLiveMode} className="scale-75 origin-right" />
+            <Switch checked={liveMode} onCheckedChange={setLiveMode}/>
           </label>
           {!standalone && (
             <Button variant="ghost" size="icon" onClick={closeDataPanel} className="h-7 w-7 shrink-0" title="Close inbox">

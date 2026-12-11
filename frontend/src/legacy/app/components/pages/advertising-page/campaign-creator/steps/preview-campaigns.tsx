@@ -4,7 +4,10 @@ import type { Scope } from '../product-groups';
 import { BIDDING_STRATEGIES, DEFAULT_BIDDING, formatCurrency, type BiddingStrategy, type CcCampaign, type CcDraft, type CcProduct, type NamingSettings, type PlacementAdjust } from '../campaign-creator.types';
 import { DEFAULT_NAMING } from '../campaign-creator.types';
 import { Panel } from '../ccd-design';
-import { RowCheck, TextButton } from '../campaign-creator-ui';
+import { TextButton } from '../campaign-creator-ui';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableTotalsRow } from '@/components/ui/table';
+import { TableEmpty } from '@/components/kit/EmptyState';
 import { CounterInput, MATCH_LABEL, NumField, PlacementCell, campaignLabel, typesOf } from './preview-cells';
 import { rulesForCampaign } from './preview-rules';
 import { TargetingPopup } from './preview-targets';
@@ -98,48 +101,66 @@ export default function CampaignsTable({ draft, campaigns, selectedProducts, sho
         )}
       </div>
 
-      <div className="ccd-scroll ccd-ctab-scroll">
-        <table className="ccd-ctab">
+      <div data-table-frame>
+        <Table variant="compact" className="table-fixed" style={{ minWidth: 1350 }}>
           <colgroup>
             {selection && <col style={{ width: 48 }} />}<col style={{ width: 270 }} /><col style={{ width: 84 }} /><col style={{ width: 170 }} /><col style={{ width: 196 }} />{amazon && <col style={{ width: 210 }} />}<col style={{ width: 210 }} /><col style={{ width: 210 }} />
           </colgroup>
-          <thead>
-            <tr>{selection && <th className="ccd-ctab-check"><RowCheck checked={allPicked} label={allPicked ? 'Untick all campaigns' : 'Tick all campaigns'} onToggle={toggleAll} /></th>}<th>Campaign</th><th>Ad type</th><th>Budget</th><th>Bidding strategy</th>{amazon && <th>Adjust bids by placement</th>}<th>Ad group name</th><th>Targeting type</th></tr>
-          </thead>
-          <tbody>
+          <TableHeader>
+            <TableRow className="bg-card hover:bg-card">
+              {selection && (
+                <TableHead>
+                  <Checkbox checked={allPicked} aria-label={allPicked ? 'Untick all campaigns' : 'Tick all campaigns'} onCheckedChange={toggleAll} />
+                </TableHead>
+              )}
+              <TableHead>Campaign</TableHead>
+              <TableHead>Ad type</TableHead>
+              <TableHead>Budget</TableHead>
+              <TableHead>Bidding strategy</TableHead>
+              {amazon && <TableHead>Adjust bids by placement</TableHead>}
+              <TableHead>Ad group name</TableHead>
+              <TableHead>Targeting type</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody empty={<TableEmpty colSpan={(selection ? 1 : 0) + (amazon ? 7 : 6)} title="No campaigns to show" />}>
             {visible.map((c) => {
               const rules = rulesForCampaign(draft, c.id);
               const targets = sum(c.adGroups.map((a) => a.targets.length));
               const negatives = sum(c.adGroups.map((a) => a.negatives.length));
               const share = overall > 0 ? Math.round((c.dailyBudget / overall) * 1000) / 10 : 0;
               const targetType = c.kind === 'auto' ? 'Automatic' : typesOf(c).map((t) => MATCH_LABEL[t]).join(', ') || 'None yet';
+              const picked = selection?.ids.has(c.id) ?? false;
               return (
-                <tr key={c.id} className={selection?.ids.has(c.id) ? 'is-picked' : undefined}>
-                  {selection && <td className="ccd-ctab-check"><RowCheck checked={selection.ids.has(c.id)} label={`Tick ${campaignLabel(c)}`} onToggle={() => togglePick(c.id)} /></td>}
-                  <td>
+                <TableRow key={c.id} data-state={picked ? 'selected' : undefined}>
+                  {selection && (
+                    <TableCell>
+                      <Checkbox checked={picked} aria-label={`Tick ${campaignLabel(c)}`} onCheckedChange={() => togglePick(c.id)} />
+                    </TableCell>
+                  )}
+                  <TableCell className="whitespace-normal">
                     <span className="ccd-ctab-two">
                       <CounterInput value={c.name} max={255} label="Campaign name" onChange={(v) => patchCampaign(c.id, { name: v })} />
                       {rules.length > 0 && <span className="ccd-ctab-ruleline">{plural(rules.length, 'rule')}: {rules.join(', ')}</span>}
                     </span>
-                  </td>
-                  <td><span className="ccd-ctab-type">{c.kind === 'auto' ? 'Auto' : 'Manual'}</span></td>
-                  <td>
+                  </TableCell>
+                  <TableCell><span className="ccd-ctab-type">{c.kind === 'auto' ? 'Auto' : 'Manual'}</span></TableCell>
+                  <TableCell>
                     <span className="ccd-ctab-budget">
                       <NumField value={c.dailyBudget} prefix="$" width={56} label={`Daily budget for ${campaignLabel(c)}`} onCommit={(v) => setBudget(c.id, v)} />
                       <span className="ccd-num ccd-ctab-pct">{share}%</span>
                     </span>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <select
                       className="ccd-input ccd-ctab-select" value={c.biddingStrategy ?? DEFAULT_BIDDING[draft.marketplace ?? 'amazon']} aria-label={`Bidding strategy for ${campaignLabel(c)}`}
                       onChange={(e) => patchCampaign(c.id, { biddingStrategy: e.target.value as BiddingStrategy })}
                     >
                       {BIDDING_STRATEGIES[draft.marketplace ?? 'amazon'].map((b) => <option key={b} value={b}>{b}</option>)}
                     </select>
-                  </td>
-                  {amazon && <td><PlacementCell value={c.placement ?? NO_PLACEMENT} campaignName={campaignLabel(c)} onChange={(v) => patchCampaign(c.id, { placement: v })} /></td>}
-                  <td><CounterInput value={c.adGroups[0]?.name ?? ''} max={235} label={`Ad group name for ${campaignLabel(c)}`} onChange={(v) => renameAdGroup(c.id, v)} /></td>
-                  <td>
+                  </TableCell>
+                  {amazon && <TableCell><PlacementCell value={c.placement ?? NO_PLACEMENT} campaignName={campaignLabel(c)} onChange={(v) => patchCampaign(c.id, { placement: v })} /></TableCell>}
+                  <TableCell><CounterInput value={c.adGroups[0]?.name ?? ''} max={235} label={`Ad group name for ${campaignLabel(c)}`} onChange={(v) => renameAdGroup(c.id, v)} /></TableCell>
+                  <TableCell className="whitespace-normal">
                     <span className="ccd-ctab-targets">
                       <span className="ccd-ctab-count">
                         <span className="ccd-ctab-type">{targetType}</span>
@@ -147,19 +168,20 @@ export default function CampaignsTable({ draft, campaigns, selectedProducts, sho
                       </span>
                       <button type="button" className="ccd-ctab-edit" aria-label={`Edit targeting for ${campaignLabel(c)}`} onClick={() => setEditingId(c.id)}><PencilIcon /></button>
                     </span>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               );
             })}
-          </tbody>
-          <tfoot>
-            <tr>
-              {selection && <td />}<td colSpan={2}>Total <span className="ccd-ctab-sub ccd-ctab-sub--inline">{plural(visible.length, 'campaign')} · {plural(adGroupTotal, 'ad group')}</span></td>
-              <td className={`ccd-num${ok ? '' : ' is-off'}`}>{formatCurrency(shownAllocated)}</td>
-              <td colSpan={4} />
-            </tr>
-          </tfoot>
-        </table>
+          </TableBody>
+          <TableFooter data-totals-foot>
+            <TableTotalsRow>
+              {selection && <TableCell />}
+              <TableCell colSpan={2}>Total <span className="ccd-ctab-sub ccd-ctab-sub--inline">{plural(visible.length, 'campaign')} · {plural(adGroupTotal, 'ad group')}</span></TableCell>
+              <TableCell className={ok ? undefined : 'text-warning'}>{formatCurrency(shownAllocated)}</TableCell>
+              <TableCell colSpan={amazon ? 4 : 3} />
+            </TableTotalsRow>
+          </TableFooter>
+        </Table>
       </div>
 
       {namingOpen && (

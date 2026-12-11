@@ -245,7 +245,7 @@ export default function RuleCreation() {
                   <h3 className="font-heading text-xs font-semibold text-foreground">Basic information</h3>
                   <label className="flex cursor-pointer items-center gap-2 text-2xs text-muted-foreground">
                     <span>{status ? "Active" : "Paused"}</span>
-                    <Switch checked={status} onCheckedChange={setStatus} aria-label="Rule status" className="scale-90" />
+                    <Switch checked={status} onCheckedChange={setStatus} aria-label="Rule status" />
                   </label>
                 </div>
                 <div className="grid grid-cols-1 gap-x-3 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,1.1fr)]">

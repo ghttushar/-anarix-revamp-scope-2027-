@@ -15,7 +15,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TablePagination } from "@/components/tables/TablePagination";
-import { AnxChevronDown, AnxClose, AnxSearch } from "@/components/icons";
+import { AnxChevronDown, AnxClose } from "@/components/icons";
+import { SearchField } from "@/components/bars";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { mockRequest } from "@/lib/mockApi";
 import { toast } from "@/lib/toast";
@@ -338,9 +339,8 @@ function CampaignPicker({ type, selected, onChange }: { type: AmcTag; selected: 
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] p-0">
-        <div className="flex items-center gap-2 border-b border-border px-2.5">
-          <AnxSearch className="h-3.5 w-3.5 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or ID…" className="h-8 min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground" aria-label="Search campaigns" />
+        <div className="border-b border-border p-1.5">
+          <SearchField size="fill" value={q} onChange={setQ} placeholder="Search by name or ID…" ariaLabel="Search campaigns" />
         </div>
         <div className="max-h-64 overflow-y-auto p-1">
           {!q && (

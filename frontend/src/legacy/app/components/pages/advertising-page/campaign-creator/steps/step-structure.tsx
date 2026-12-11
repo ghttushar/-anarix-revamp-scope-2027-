@@ -10,6 +10,7 @@ import PerformanceEnhancer from './structure-splits';
 import { Panel } from '../ccd-design';
 import { AskAanButton } from '@/components/aan/AskAanButton';
 import { Button } from '@/components/ui/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
   BAD, BORDER, BRAND, BRAND_TINT, CheckIcon, FONT, HAIR, InfoIcon, Radio, SparkleGlyph, StepHeading,
   SURFACE_MUTED, TextButton, TEXT_FAINT, TEXT_MUTED, TEXT_PRIMARY, WARN, WarningIcon,
@@ -164,40 +165,37 @@ const COMPARE_COPY: Record<StructureId, { auto: string; manual: string }> = {
 function CompareTable({ activeId, estimateFor, limit, catalog, mode }: { activeId: StructureId; estimateFor: (id: StructureId) => number; limit: number; catalog: typeof STRUCTURE_CATALOG; mode: CampaignMode }) {
   const showAuto = mode !== 'manual';
   const showManual = mode !== 'auto';
-  const th: React.CSSProperties = { textAlign: 'left', padding: '9px 10px', font: `600 11.5px/1.3 ${FONT}`, color: TEXT_MUTED, borderBottom: `1px solid ${BORDER}` };
-  const td: React.CSSProperties = { padding: '9px 10px', font: `400 12.5px/1.4 ${FONT}`, color: 'hsl(var(--text-body))', borderTop: `1px solid ${HAIR}`, verticalAlign: 'top' };
   return (
-    <div className="ccd-structure-compare-table">
-      <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
+    <div data-table-frame>
+      <Table variant="compact" className="table-fixed" style={{ minWidth: 680 }}>
         <colgroup>
-          <col style={{ width: '24%' }} /><col style={{ width: '15%' }} /><col style={{ width: '19%' }} /><col style={{ width: '12%' }} /><col style={{ width: '13%' }} /><col style={{ width: '17%' }} />
+          <col style={{ width: '24%' }} />{showAuto && <col style={{ width: '15%' }} />}{showManual && <col style={{ width: '19%' }} />}<col style={{ width: '12%' }} /><col style={{ width: '13%' }} /><col style={{ width: '17%' }} />
         </colgroup>
-        <thead>
-          <tr>
-            <th style={th}>Structure</th>{showAuto && <th style={th}>Auto campaigns</th>}{showManual && <th style={th}>Manual campaigns</th>}
-            <th style={th}>Product separation</th><th style={th}>Granularity</th><th style={th}>Est. campaigns</th>
-          </tr>
-        </thead>
-        <tbody>
+        <TableHeader>
+          <TableRow className="bg-card hover:bg-card">
+            <TableHead>Structure</TableHead>{showAuto && <TableHead>Auto campaigns</TableHead>}{showManual && <TableHead>Manual campaigns</TableHead>}
+            <TableHead>Product separation</TableHead><TableHead>Granularity</TableHead><TableHead>Est. campaigns</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {catalog.map((s, i) => {
             const isActive = s.id === activeId;
             const est = s.id === 'custom' ? null : estimateFor(s.id);
-            const rowBg = isActive ? BRAND_TINT : 'transparent';
             return (
-              <tr key={s.id} aria-current={isActive ? 'true' : undefined}>
-                <td style={{ ...td, background: rowBg, fontWeight: 600, color: TEXT_PRIMARY }}>{i + 1}. {s.name}</td>
-                {showAuto && <td style={{ ...td, background: rowBg }}>{COMPARE_COPY[s.id].auto}</td>}
-                {showManual && <td style={{ ...td, background: rowBg }}>{COMPARE_COPY[s.id].manual}</td>}
-                <td style={{ ...td, background: rowBg }}>{s.id === 'custom' ? 'User-defined' : s.productSeparation ? 'Yes' : 'No'}</td>
-                <td style={{ ...td, background: rowBg }}>{s.granularity}</td>
-                <td className="ccd-num" style={{ ...td, background: rowBg, color: est !== null && est > limit ? BAD : 'hsl(var(--text-body))' }}>
+              <TableRow key={s.id} aria-current={isActive ? 'true' : undefined} data-state={isActive ? 'selected' : undefined}>
+                <TableCell className="whitespace-normal align-top font-semibold text-foreground">{i + 1}. {s.name}</TableCell>
+                {showAuto && <TableCell className="whitespace-normal align-top">{COMPARE_COPY[s.id].auto}</TableCell>}
+                {showManual && <TableCell className="whitespace-normal align-top">{COMPARE_COPY[s.id].manual}</TableCell>}
+                <TableCell className="whitespace-normal align-top">{s.id === 'custom' ? 'User-defined' : s.productSeparation ? 'Yes' : 'No'}</TableCell>
+                <TableCell className="whitespace-normal align-top">{s.granularity}</TableCell>
+                <TableCell className="whitespace-normal align-top" style={est !== null && est > limit ? { color: BAD } : undefined}>
                   {est === null ? 'User-defined' : <>{est.toLocaleString()}{est > limit && <span style={{ color: BAD }}> · over limit</span>}</>}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             );
           })}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

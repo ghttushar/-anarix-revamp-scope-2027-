@@ -8,4 +8,6 @@ export { ProductSearchPicker, type PickerProduct } from "./ProductSearchPicker";
 export { MultiSearchPicker, type PickerItem } from "./MultiSearchPicker";
 export { SectionBar } from "./SectionBar";
 export { BarApplied } from "./BarApplied";
-export { BarFilters } from "./BarFilters";
+export { FilterButton, FilterFacet, FilterOption, FilterThreshold, type FilterButtonProps } from "./FilterButton";
+export { ExportButton, type ExportButtonProps, type ExportScope } from "./ExportButton";
+export { BulkUploadButton } from "./BulkUploadButton";

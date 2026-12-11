@@ -1,7 +1,8 @@
 import { CheckCircleIcon, ClockCounterClockwiseIcon } from '@phosphor-icons/react';
-import { BAD, BORDER, BRAND, GOOD, StepHeading, TEXT_FAINT, TEXT_MUTED, TEXT_PRIMARY, TextButton } from '../campaign-creator-ui';
+import { BAD, BRAND, GOOD, StepHeading, TEXT_FAINT, TEXT_MUTED, TextButton } from '../campaign-creator-ui';
 import { COUNT_ROWS, stageOf, type CreationRun } from './creation-runs.mock';
-import { TD, TH } from './step-result';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableEmpty } from '@/components/kit/EmptyState';
 
 /** Opens Creation activity. A purple dot on the corner says something is running or needs a look. */
 export function ActivityButton({ processing, failed, onClick }: { processing: number; failed: number; onClick: () => void }) {
@@ -57,46 +58,40 @@ export default function CreationActivity({ runs, finished, onRetry }: {
         </p>
       )}
 
-      <div className="ccd-act-panel">
-        {rows.length === 0 ? (
-          <p className="ccd-act-empty">Nothing is being created and nothing has failed.</p>
-        ) : (
-          <div className="ccd-scroll" style={{ border: `1px solid ${BORDER}`, borderRadius: 10, overflow: 'auto', background: 'hsl(var(--card))' }}>
-            <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0 }}>
-              <thead>
-                <tr>
-                  <th style={TH}>Entity</th>
-                  <th style={TH}>Error</th>
-                  <th style={TH}>Reason</th>
-                  <th style={TH}>Next step</th>
-                  <th style={TH}>What was created</th>
-                  <th style={{ ...TH, width: 70 }} aria-label="Action" />
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((run) => {
-                  const running = run.status === 'processing';
-                  return (
-                    <tr key={run.id}>
-                      <td style={{ ...TD, color: TEXT_PRIMARY, fontWeight: 500 }}>{run.entity}</td>
-                      <td style={{ ...TD, whiteSpace: 'nowrap', color: running ? BRAND : BAD, fontWeight: running ? 600 : 400 }}>
-                        {running ? <span className="ccd-act-live">In process</span> : run.error}
-                      </td>
-                      <td style={TD}>{running ? stageOf(run.created) : run.reason}</td>
-                      <td style={TD}>{running ? "Nothing to do. We'll let you know when it finishes." : run.nextStep}</td>
-                      <td style={{ ...TD, whiteSpace: 'nowrap' }}><Created run={run} /></td>
-                      <td style={{ ...TD, textAlign: 'right' }}>
-                        {!running && run.kind !== 'info'
-                          ? <TextButton onClick={() => onRetry(run)}>Retry</TextButton>
-                          : <span style={{ color: TEXT_FAINT }}>—</span>}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
+      <div className="ccd-act-panel" data-table-frame>
+        <Table variant="primary">
+          <TableHeader>
+            <TableRow className="bg-card hover:bg-card">
+              <TableHead>Entity</TableHead>
+              <TableHead>Error</TableHead>
+              <TableHead>Reason</TableHead>
+              <TableHead>Next step</TableHead>
+              <TableHead>What was created</TableHead>
+              <TableHead style={{ width: 70 }} aria-label="Action" />
+            </TableRow>
+          </TableHeader>
+          <TableBody empty={<TableEmpty colSpan={6} title="Nothing is being created and nothing has failed." />}>
+            {rows.map((run) => {
+              const running = run.status === 'processing';
+              return (
+                <TableRow key={run.id}>
+                  <TableCell className="whitespace-normal align-top font-medium text-foreground">{run.entity}</TableCell>
+                  <TableCell className="align-top" style={{ color: running ? BRAND : BAD, fontWeight: running ? 600 : 400 }}>
+                    {running ? <span className="ccd-act-live">In process</span> : run.error}
+                  </TableCell>
+                  <TableCell className="whitespace-normal align-top text-muted-foreground">{running ? stageOf(run.created) : run.reason}</TableCell>
+                  <TableCell className="whitespace-normal align-top text-muted-foreground">{running ? "Nothing to do. We'll let you know when it finishes." : run.nextStep}</TableCell>
+                  <TableCell className="align-top"><Created run={run} /></TableCell>
+                  <TableCell className="text-right align-top">
+                    {!running && run.kind !== 'info'
+                      ? <TextButton onClick={() => onRetry(run)}>Retry</TextButton>
+                      : <span style={{ color: TEXT_FAINT }}>—</span>}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
       </div>
 
     </div>

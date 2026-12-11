@@ -14,7 +14,7 @@ import { ConnectedEmptyHero } from '../common/connected-empty-hero';
 import { ResizeHandle, useResizableColumn } from '../common/resizable-column';
 import scrollStyles from '../alerts/alerts-scroll.module.scss';
 import motion from '../alerts/motion.module.scss';
-import { SearchField } from '@/components/bars';
+import { SearchField, FilterButton, FilterFacet, FilterOption } from '@/components/bars';
 import { useAan, useAanResponder } from '@/components/aan/AanContext';
 import { taskReply } from '../aan-replies';
 
@@ -214,62 +214,32 @@ export function WorkStation({
             <div style={{ padding: '14px 16px', borderBottom: '1px solid hsl(var(--border))', display: 'flex', flexDirection: 'column', gap: 9, flex: 'none', position: 'relative' }}>
               <div style={{ display: 'flex', gap: 8, position: 'relative' }}>
                 <SearchField size="fill" className="flex-1" value={search} onChange={setSearch} placeholder="Search tasks" />
-          <span style={{ position: 'relative', flex: 'none' }}>
-            <span
-              onClick={() => { setPriorityFilterOpen((v) => !v); setCreateOpen(false); }}
-              className={motion.pressable}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 34, boxSizing: 'border-box' as const, padding: '0 16px', border: `1px solid ${priorityFilterOpen ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`, borderRadius: 7, font: '500 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', background: priorityFilterOpen ? 'hsl(var(--tint))' : 'hsl(var(--card))', whiteSpace: 'nowrap' as const, transition: 'background 140ms ease-out, border-color 140ms ease-out' }}
-              onMouseEnter={(e) => { if (!priorityFilterOpen) e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)'; }}
-              onMouseLeave={(e) => { if (!priorityFilterOpen) e.currentTarget.style.background = 'hsl(var(--card))'; }}
-            >
-              <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M1 3h14M4 8h8M6.5 13h3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
-              Filter{activePriorityFilters.length + (personFilter ? 1 : 0) ? ` (${activePriorityFilters.length + (personFilter ? 1 : 0)})` : ''}
-            </span>
-            {priorityFilterOpen && (
-              <div className={motion.popInTop} style={{ position: 'absolute', left: 0, top: 40, width: 200, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, boxShadow: '0 12px 28px rgba(20, 22, 33, .16)', padding: 10, zIndex: 60 }} onClick={(e) => e.stopPropagation()}>
-                <div style={{ font: '600 9px/1 Noto Sans,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', padding: '0 8px 4px' }}>Priority</div>
-                {(['High', 'Medium', 'Low'] as const).map((k) => (
-                  <div key={k} onClick={() => togglePriorityFilter(k)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '6px 8px', borderRadius: 6 }}>
-                    <span style={{ width: 13, height: 13, borderRadius: 3, border: `1.5px solid ${priorityFilters[k] ? PRIORITY_FILTER_COLOR[k] : 'hsl(var(--input))'}`, background: priorityFilters[k] ? PRIORITY_FILTER_COLOR[k] : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
-                    <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{k}</span>
-                  </div>
-                ))}
-                <div style={{ height: 1, background: 'hsl(var(--muted))', margin: '6px 0' }} />
-                <div style={{ font: '600 9px/1 Noto Sans,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', padding: '0 8px 4px' }}>Origin</div>
-                {(['Generative', 'Overdue'] as const).map((k) => (
-                  <div key={k} onClick={() => togglePriorityFilter(k)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '6px 8px', borderRadius: 6 }}>
-                    <span style={{ width: 13, height: 13, borderRadius: 3, border: `1.5px solid ${priorityFilters[k] ? PRIORITY_FILTER_COLOR[k] : 'hsl(var(--input))'}`, background: priorityFilters[k] ? PRIORITY_FILTER_COLOR[k] : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
-                    <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{k}</span>
-                  </div>
-                ))}
-                <div style={{ height: 1, background: 'hsl(var(--muted))', margin: '6px 0' }} />
-                <div style={{ font: '600 9px/1 Noto Sans,sans-serif', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))', padding: '0 8px 4px' }}>Assigned to</div>
-                <div onClick={() => setPersonFilter('')} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '6px 8px', borderRadius: 6 }}>
-                  <span style={{ width: 13, height: 13, borderRadius: 3, border: `1.5px solid ${personFilter === '' ? 'hsl(var(--primary))' : 'hsl(var(--input))'}`, background: personFilter === '' ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
-                  <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>Everyone</span>
-                </div>
-                {DEFAULT_ASSIGNEES.map((a) => (
-                  <div key={a.id} onClick={() => setPersonFilter(a.id)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '6px 8px', borderRadius: 6 }}>
-                    <span style={{ width: 13, height: 13, borderRadius: 3, border: `1.5px solid ${personFilter === a.id ? 'hsl(var(--primary))' : 'hsl(var(--input))'}`, background: personFilter === a.id ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
-                    <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{a.id === 'self' ? 'Me' : a.name}</span>
-                  </div>
-                ))}
-                <div onClick={() => setPersonFilter('unassigned')} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '6px 8px', borderRadius: 6 }}>
-                  <span style={{ width: 13, height: 13, borderRadius: 3, border: `1.5px solid ${personFilter === 'unassigned' ? 'hsl(var(--primary))' : 'hsl(var(--input))'}`, background: personFilter === 'unassigned' ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
-                  <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>Unassigned</span>
-                </div>
-                {(activePriorityFilters.length > 0 || personFilter) && (
-                  <span
-                    onClick={() => { setPriorityFilters({}); setPersonFilter(''); setCategoryQuickFilter(null); }}
-                    className={motion.pressable}
-                    style={{ display: 'block', textAlign: 'center' as const, marginTop: 6, padding: 7, borderRadius: 6, border: '1px solid hsl(var(--border))', font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}
-                  >
-                    Clear
-                  </span>
-                )}
-              </div>
-            )}
-          </span>
+                <FilterButton
+                  named
+                  align="end"
+                  open={priorityFilterOpen}
+                  onOpenChange={(o) => { setPriorityFilterOpen(o); if (o) setCreateOpen(false); }}
+                  count={activePriorityFilters.length + (personFilter ? 1 : 0)}
+                  onClearAll={() => { setPriorityFilters({}); setPersonFilter(''); setCategoryQuickFilter(null); }}
+                >
+                  <FilterFacet label="Priority">
+                    {(['High', 'Medium', 'Low'] as const).map((k) => (
+                      <FilterOption key={k} label={k} dot={PRIORITY_FILTER_COLOR[k]} checked={!!priorityFilters[k]} onToggle={() => togglePriorityFilter(k)} />
+                    ))}
+                  </FilterFacet>
+                  <FilterFacet label="Origin">
+                    {(['Generative', 'Overdue'] as const).map((k) => (
+                      <FilterOption key={k} label={k} dot={PRIORITY_FILTER_COLOR[k]} checked={!!priorityFilters[k]} onToggle={() => togglePriorityFilter(k)} />
+                    ))}
+                  </FilterFacet>
+                  <FilterFacet label="Assigned to">
+                    <FilterOption label="Everyone" checked={personFilter === ''} onToggle={() => setPersonFilter('')} />
+                    {DEFAULT_ASSIGNEES.map((a) => (
+                      <FilterOption key={a.id} label={a.id === 'self' ? 'Me' : a.name} checked={personFilter === a.id} onToggle={() => setPersonFilter(a.id)} />
+                    ))}
+                    <FilterOption label="Unassigned" checked={personFilter === 'unassigned'} onToggle={() => setPersonFilter('unassigned')} />
+                  </FilterFacet>
+                </FilterButton>
 
                 <span style={{ position: 'relative', flex: 'none' }}>
                   <span

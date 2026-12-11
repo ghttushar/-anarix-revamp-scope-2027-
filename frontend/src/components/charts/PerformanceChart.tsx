@@ -175,7 +175,7 @@ export function PerformanceChart({ data, title = "Performance Overview", showImp
   const impactControl = onShowImpactChange ? (
     <label className="flex h-[var(--k-control-h)] cursor-pointer select-none items-center gap-2 px-2 text-xs text-muted-foreground">
       Impact
-      <Switch checked={showImpact} onCheckedChange={onShowImpactChange} aria-label="Show impact" className="scale-[0.8]" />
+      <Switch checked={showImpact} onCheckedChange={onShowImpactChange} aria-label="Show impact" />
     </label>
   ) : undefined;
 

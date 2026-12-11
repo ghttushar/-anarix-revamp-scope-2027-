@@ -103,7 +103,7 @@ export function NotchFrame({
   const d = size.w > 0 ? notchPath(size.w, size.h, geometry) : "";
   return (
     <>
-      <svg ref={ref} aria-hidden className={cn("pointer-events-none absolute inset-0 -z-10 h-full w-full", className)} width={size.w} height={size.h}>
+      <svg ref={ref} aria-hidden data-notch-frame className={cn("pointer-events-none absolute inset-0 -z-10 h-full w-full", className)} width={size.w} height={size.h}>
         {d && <path d={d} fill={fill} stroke={stroke} strokeWidth={1} />}
       </svg>
       {tintClassName && d && <span aria-hidden className={cn("pointer-events-none absolute inset-0 -z-10", tintClassName)} style={{ clipPath: `path('${d}')` } as CSSProperties} />}

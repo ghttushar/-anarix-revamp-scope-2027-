@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { SortableTableHead } from "@/components/tables/SortableTableHead";
 import { useTableSortPin } from "@/components/tables/sortRows";
-import { X, Download, ChevronDown, Send } from "lucide-react";
+import { X, ChevronDown, Send } from "lucide-react";
+import { ExportButton } from "@/components/bars";
+import { exportCsv } from "@/lib/exportCsv";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,6 +49,21 @@ export function AanArtifactViewer({ artifact, onClose }: AanArtifactViewerProps)
     setEditInput("");
   };
 
+  // Export what the artifact shows: a report's campaign breakdown, otherwise its changes (field, before, after).
+  const exportArtifact = () => {
+    const slug = artifact.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "artifact";
+    if (artifact.type === "report") {
+      exportCsv(
+        `${slug}-v${currentVersion}.csv`,
+        ["Campaign", "Impressions", "Clicks", "Spend", "Sales", "ROAS"],
+        campaignTable.sort(mockCampaignData).map((c) => [c.name, c.impressions, c.clicks, c.spend, c.sales, c.roas]),
+        "campaigns",
+      );
+    } else {
+      exportCsv(`${slug}-v${currentVersion}.csv`, ["Field", "Before", "After"], artifact.changes.map((c) => [c.field, c.before, c.after]), "changes");
+    }
+  };
+
   // Extract KPI values from changes
   const getKpiValue = (field: string) => {
     const change = artifact.changes.find((c) => c.field === field);
@@ -86,10 +103,8 @@ export function AanArtifactViewer({ artifact, onClose }: AanArtifactViewerProps)
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button variant="outline" size="sm" className="gap-1">
-            <Download className="h-3 w-3" />
-            Export
-          </Button>
+          <ExportButton scopes={false} onExport={exportArtifact} />
+
 
           <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8">
             <X className="h-4 w-4" />

@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import type { ArtShape, InsightKind, Option, WidgetBodyProps, WidgetCategory, WidgetConfig, WidgetDefinition } from '../../dashboard.types';
 import type { Market } from './shared';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import styles from '../../dashboard.module.scss';
 
 // One body for every insight nugget. A nugget's builder returns a view: a strip of figures, a share bar, a ranked list
@@ -71,27 +72,32 @@ export function InsightBody({ view, cta, preview }: { view: View; cta?: { label:
 
       {view.heat && (
         <div className={styles.inHeatWrap}>
-          <table className={styles.inHeat}>
-            <thead><tr><th aria-label="Day" />{view.heat.cols.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
-            <tbody>
+          <Table variant="compact" className={`table-fixed ${styles.inHeat}`}>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-11" aria-label="Day" />
+                {view.heat.cols.map((c) => <TableHead key={c} className="px-0.5 text-center">{c}</TableHead>)}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {view.heat.rows.map((r, ri) => {
                 const max = Math.max(...view.heat!.values.flat());
                 return (
-                  <tr key={r}>
-                    <th scope="row">{r}</th>
+                  <TableRow key={r}>
+                    <TableCell className="text-2xs font-medium text-faint">{r}</TableCell>
                     {view.heat!.values[ri].map((v, ci) => {
                       const off = view.heat!.off?.[ri]?.[ci];
                       return (
-                        <td key={ci} title={`${r} ${view.heat!.cols[ci]}: ${view.heat!.format(v)}${off ? ' · paused by Day Parting' : ''}`} className={off ? styles.inHeatOff : undefined}>
+                        <TableCell key={ci} title={`${r} ${view.heat!.cols[ci]}: ${view.heat!.format(v)}${off ? ' · paused by Day Parting' : ''}`} className={`px-0.5 last:pr-0.5 ${off ? styles.inHeatOff : ''}`}>
                           <i style={{ opacity: off ? 1 : 0.12 + 0.88 * (v / max) }} />
-                        </td>
+                        </TableCell>
                       );
                     })}
-                  </tr>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
           <p className={styles.inHeatLegend}>{view.heat.legend}</p>
         </div>
       )}

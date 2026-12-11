@@ -1,3 +1,4 @@
+import { Switch as AppSwitch } from '@/components/ui/switch';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from '@legacy/shell/legacy-portal';
 import { Button } from '@/components/ui/button';
@@ -139,7 +140,7 @@ export default function NamingPopup({ settings, campaigns, products, onApply, on
               <button type="button" className="ccd-nm-reset" onClick={() => setWork((w) => ({ ...w, tagStatus: DEFAULT_NAMING.tagStatus, campaignTokens: DEFAULT_NAMING.campaignTokens }))}>Reset</button>
             </div>
             <div className="ccd-nm-switch">
-              <button type="button" role="switch" aria-checked={work.tagStatus} aria-labelledby={`${uid}-tag`} className={`ccd-nm-toggle${work.tagStatus ? ' is-on' : ''}`} onClick={() => setWork((w) => ({ ...w, tagStatus: !w.tagStatus }))}><i /></button>
+              <AppSwitch checked={work.tagStatus} aria-labelledby={`${uid}-tag`} onCheckedChange={(v) => setWork((w) => ({ ...w, tagStatus: v }))} />
               <strong id={`${uid}-tag`}>Campaign name tag status</strong>
             </div>
             <p className="ccd-nm-help">When enabled, campaign names will be modified to indicate the AI status.</p>

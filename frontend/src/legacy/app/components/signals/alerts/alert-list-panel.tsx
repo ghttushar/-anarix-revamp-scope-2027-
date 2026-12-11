@@ -9,7 +9,7 @@ import { StatusTag, alertTaskStatus } from '../common/status-tag';
 import scrollStyles from './alerts-scroll.module.scss';
 import motion from './motion.module.scss';
 import rowStyles from './alert-row.module.scss';
-import { SearchField } from '@/components/bars';
+import { SearchField, FilterButton, FilterFacet, FilterOption, FilterThreshold } from '@/components/bars';
 import { BackButton } from '@/components/kit/BackButton';
 
 interface Props {
@@ -106,66 +106,34 @@ export function AlertListPanel({ selectedAlertId, alertStatusMap, actionedCounts
       <div style={{ padding: '14px 16px', borderBottom: '1px solid hsl(var(--border))', display: 'flex', flexDirection: 'column', gap: 9, flex: 'none', position: 'relative' }}>
         <div style={{ display: 'flex', gap: 8, position: 'relative' }}>
           <SearchField size="fill" className="flex-1" ariaLabel="Search alerts, ASINs, campaigns" value={search} onChange={setSearch} placeholder="Search alerts, ASINs, campaigns" />
-          <span
-            onClick={() => setFilterOpen(!filterOpen)}
-            className={motion.pressable}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px 16px', border: `1px solid ${filterOpen ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`, borderRadius: 6, font: '500 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', background: filterOpen ? 'hsl(var(--tint))' : 'hsl(var(--card))', flex: 'none', whiteSpace: 'nowrap' as const, transition: 'background 140ms ease-out, border-color 140ms ease-out' }}
-            onMouseEnter={(e) => { if (!filterOpen) e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)'; }}
-            onMouseLeave={(e) => { if (!filterOpen) e.currentTarget.style.background = 'hsl(var(--card))'; }}
+          <FilterButton
+            named
+            align="end"
+            open={filterOpen}
+            onOpenChange={setFilterOpen}
+            count={filterCount}
+            onClearAll={() => { setSearch(''); setPriorityFilters({}); setCategoryFilters({}); setSourceFilters({}); setValueThreshold(''); }}
           >
-            <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M1 3h14M4 8h8M6.5 13h3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
-            Filter{filterCount ? ` (${filterCount})` : ''}
-          </span>
-        </div>
-        {filterOpen && (
-          <div className={motion.popInTop} style={{ position: 'absolute', left: 16, top: 56, width: 270, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, boxShadow: '0 12px 28px rgba(20, 22, 33, .16)', padding: 14, zIndex: 30, maxHeight: 440, overflowY: 'auto' }}>
-            <FilterSection label="Impact value">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 5, border: '1px solid hsl(var(--border))', borderRadius: 6, overflow: 'hidden' }}>
-                {(['>', '<', '='] as const).map((op) => (
-                  <span key={op} onClick={() => setValueOp(op)} className={motion.pressable} style={{ padding: '8px 10px', background: valueOp === op ? 'hsl(var(--tint))' : 'hsl(var(--card))', font: '700 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', transition: 'background 120ms ease-out' }}>{op}</span>
-                ))}
-                <span style={{ width: 1, height: 20, background: 'hsl(var(--border))' }} />
-                <span style={{ paddingLeft: 8, font: '600 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))' }}>$</span>
-                <input aria-label="Minimum value at stake" value={valueThreshold} onChange={(e) => setValueThreshold(e.target.value)} placeholder="1,000" style={{ flex: 1, minWidth: 0, padding: '8px 9px 8px 2px', border: 'none', font: '400 12px/1 Noto Sans,sans-serif', outline: 'none' }} />
-              </div>
-            </FilterSection>
-            <FilterSection label="Category">
+            <FilterFacet label="Impact value">
+              <FilterThreshold ops={['>', '<', '='] as const} op={valueOp} onOpChange={setValueOp} value={valueThreshold} onValueChange={setValueThreshold} ariaLabel="Minimum value at stake" />
+            </FilterFacet>
+            <FilterFacet label="Category">
               {['Catalog', 'Inventory', 'Advertising', 'Profitability', 'Compliance', 'Operations', 'Billing', 'Reviews'].map((k) => (
-                <div key={k} onClick={() => toggleCategory(k)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '4px 6px', margin: '0 -6px', borderRadius: 6 }}>
-                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid hsl(var(--input))', background: categoryFilters[k] ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
-                  <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{k}</span>
-                </div>
+                <FilterOption key={k} label={k} checked={!!categoryFilters[k]} onToggle={() => toggleCategory(k)} />
               ))}
-            </FilterSection>
-            <FilterSection label="Source">
+            </FilterFacet>
+            <FilterFacet label="Source">
               {['Anarix', 'Aan', 'Meeting', 'Slack', 'Workspace', 'Email'].map((k) => (
-                <div key={k} onClick={() => toggleSource(k)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '4px 6px', margin: '0 -6px', borderRadius: 6 }}>
-                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid hsl(var(--input))', background: sourceFilters[k] ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
-                  <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{k}</span>
-                </div>
+                <FilterOption key={k} label={k} checked={!!sourceFilters[k]} onToggle={() => toggleSource(k)} />
               ))}
-            </FilterSection>
-            <FilterSection label="Priority">
+            </FilterFacet>
+            <FilterFacet label="Priority">
               {[['High', 'hsl(var(--destructive))'], ['Medium', 'hsl(var(--primary))'], ['Low', 'hsl(var(--success))']].map(([k, dot]) => (
-                <div key={k} onClick={() => togglePriority(k)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '4px 6px', margin: '0 -6px', borderRadius: 6 }}>
-                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid hsl(var(--input))', background: priorityFilters[k] ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
-                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: dot }} />
-                  <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{k}</span>
-                </div>
+                <FilterOption key={k} label={k} dot={dot} checked={!!priorityFilters[k]} onToggle={() => togglePriority(k)} />
               ))}
-            </FilterSection>
-            <div style={{ height: 1, background: 'hsl(var(--muted))', margin: '13px 0' }} />
-            <span
-              onClick={() => { setSearch(''); setPriorityFilters({}); setCategoryFilters({}); setSourceFilters({}); setValueThreshold(''); }}
-              className={motion.pressable}
-              style={{ display: 'block', textAlign: 'center', padding: 9, borderRadius: 6, border: '1px solid hsl(var(--border))', font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', transition: 'background 140ms ease-out, border-color 140ms ease-out' }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--tint))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.32)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'hsl(var(--border))'; }}
-            >
-              Clear all
-            </span>
-          </div>
-        )}
+            </FilterFacet>
+          </FilterButton>
+        </div>
       </div>
 
       <div className={scrollStyles.sleekScroll} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
@@ -221,16 +189,6 @@ export function AlertListPanel({ selectedAlertId, alertStatusMap, actionedCounts
         />
       )}
     </div>
-  );
-}
-
-function FilterSection({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <>
-      <div style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>{label}</div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginTop: 9 }}>{children}</div>
-      <div style={{ height: 1, background: 'hsl(var(--muted))', margin: '13px 0' }} />
-    </>
   );
 }
 

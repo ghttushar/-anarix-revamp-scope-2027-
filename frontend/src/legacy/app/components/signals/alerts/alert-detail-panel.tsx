@@ -20,6 +20,13 @@ import scrollStyles from './alerts-scroll.module.scss';
 import motion from './motion.module.scss';
 import { Button } from '@/components/ui/button';
 import { BackButton } from '@/components/kit/BackButton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+
+/** The impact report's before / after figures (prototype data). */
+const REPORT_ROWS = [
+  { metric: 'Conversion', before: '6.4%', after: '8.9%', change: '+2.5 pt' },
+  { metric: 'Net profit · 7d', before: '$12,180', after: '$19,420', change: '+$7,240' },
+];
 
 interface Props {
   alert: PrototypeAlert | null;
@@ -301,14 +308,27 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
             <span style={{ font: '500 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>Verified over 7 days on conversion</span>
           </div>
           <div style={{ font: '600 17px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', marginTop: 11 }}>Recovered $7,240</div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 90px 90px', padding: '9px 0', borderBottom: '1px solid hsl(var(--muted))', font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.06em', color: 'hsl(var(--muted-foreground))', marginTop: 14 }}>
-            <div>METRIC</div><div style={{ textAlign: 'right' }}>BEFORE</div><div style={{ textAlign: 'right' }}>AFTER</div><div style={{ textAlign: 'right' }}>CHANGE</div>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 90px 90px', padding: '11px 0', borderBottom: '1px solid hsl(var(--muted))', font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>
-            <div>Conversion</div><div style={{ textAlign: 'right' }}>6.4%</div><div style={{ textAlign: 'right' }}>8.9%</div><div style={{ textAlign: 'right', color: 'hsl(var(--success))', fontWeight: 600 }}>+2.5 pt</div>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 90px 90px', padding: '11px 0', font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>
-            <div>Net profit · 7d</div><div style={{ textAlign: 'right' }}>$12,180</div><div style={{ textAlign: 'right' }}>$19,420</div><div style={{ textAlign: 'right', color: 'hsl(var(--success))', fontWeight: 600 }}>+$7,240</div>
+          <div className="mt-3.5">
+            <Table variant="secondary">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>Metric</TableHead>
+                  <TableHead className="w-[90px] text-right">Before</TableHead>
+                  <TableHead className="w-[90px] text-right">After</TableHead>
+                  <TableHead className="w-[90px] text-right">Change</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {REPORT_ROWS.map((r) => (
+                  <TableRow key={r.metric}>
+                    <TableCell className="text-body">{r.metric}</TableCell>
+                    <TableCell className="text-right text-body">{r.before}</TableCell>
+                    <TableCell className="text-right text-body">{r.after}</TableCell>
+                    <TableCell className="text-right font-semibold text-success">{r.change}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </div>
           <BackButton onClick={onBackToAlerts} className="mt-[18px]">Back to alerts</BackButton>
         </div>

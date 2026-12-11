@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
-import { ArrowRight, ChevronRight, Download } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { SortableTableHead, usePinning } from "@/components/tables/SortableTableHead";
 import { sortRows } from "@/components/tables/sortRows";
 import { TablePagination } from "@/components/tables/TablePagination";
-import { BarChip, BarSegmented, SearchField } from "@/components/bars";
+import { BarChip, BarSegmented, ExportButton, SearchField, type ExportScope } from "@/components/bars";
+import { exportCsv } from "@/lib/exportCsv";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { NameCell } from "@/components/status/StatusBadge";
-import { HistoryEmpty, StatusPill, TriggerMark, downloadCsv } from "./RunMarks";
+import { HistoryEmpty, StatusPill, TriggerMark } from "./RunMarks";
 import { entitiesFor, formatDuration, type EntityStatus, type RuleRun, type RuleTypeInfo, type RunEntity } from "@/data/mockRuleHistory";
 
 type StatusFilter = "all" | EntityStatus;
@@ -122,12 +123,14 @@ export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {
     setPage(1);
   };
 
-  const exportCsv = () => {
+  const exportRows = (scope: ExportScope) => {
     if (!run) return;
-    downloadCsv(
+    const list = scope === "all" ? entities : filtered;
+    exportCsv(
       `${ruleType.label.toLowerCase().replace(/\s+/g, "-")}-run-${format(run.executedAt, "yyyyMMdd-HHmm")}.csv`,
       ["Entity", "Entity ID", "Type", "Campaign", "Previous", "New / action", "Change %", "Status", "Reason"],
-      filtered.map((e) => [e.name, e.id, e.type, e.campaign, e.previous, e.next, e.changePct ?? "", e.status, e.reason])
+      list.map((e) => [e.name, e.id, e.type, e.campaign, e.previous, e.next, e.changePct ?? "", e.status, e.reason]),
+      "entities",
     );
   };
 
@@ -240,10 +243,7 @@ export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {
                   <Switch checked={grouped} onCheckedChange={setGrouped} aria-label="Group by campaign" />
                   Group by campaign
                 </label>
-                <Button variant="outline" size="xs" className="gap-1.5" onClick={exportCsv} disabled={filtered.length === 0}>
-                  <Download className="h-3.5 w-3.5" />
-                  Export
-                </Button>
+                <ExportButton filterCount={(query ? 1 : 0) + (status !== "all" ? 1 : 0) + (type !== "all" ? 1 : 0)} disabled={entities.length === 0} onExport={exportRows} />
               </div>
             </div>
 

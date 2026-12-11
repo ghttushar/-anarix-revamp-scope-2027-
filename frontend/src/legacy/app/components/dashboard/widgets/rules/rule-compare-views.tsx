@@ -2,6 +2,7 @@ import { ArrowDownIcon, ArrowUpIcon, ChartBarIcon, ChartLineIcon, ArrowsLeftRigh
 import { useReducedMotion } from 'motion/react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { METRIC, changePct, formatMetric, metricOf, shortDate, sumDays, verdict, type Day, type MetricId } from './data';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import styles from '../../dashboard.module.scss';
 
 // The five ways to read an A vs B comparison. Both Rules nuggets share them, so a new view shows up in both.
@@ -195,18 +196,18 @@ function BarsView(p: CompareProps) {
 function TableView(p: CompareProps) {
   const t = totalsOf(p);
   return (
-    <div className={styles.rcTableWrap}>
-      <table className={styles.rcTable}>
-        <thead>
-          <tr>
-            <th scope="col">Metric</th>
-            <th scope="col" style={{ color: p.a.color }}>{p.a.label}</th>
-            <th scope="col">{p.b.label}</th>
-            <th scope="col">Change</th>
-            <th scope="col">Winner</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div className={styles.rcGrid}>
+      <Table variant="compact">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Metric</TableHead>
+            <TableHead style={{ color: p.a.color }}>{p.a.label}</TableHead>
+            <TableHead>{p.b.label}</TableHead>
+            <TableHead>Change</TableHead>
+            <TableHead>Winner</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {p.metrics.map((id) => {
             const av = metricOf(t.a, id);
             const bv = metricOf(t.b, id);
@@ -215,17 +216,17 @@ function TableView(p: CompareProps) {
               : p.tone === 'neutral' ? styles.rcWinPlain
                 : v === 'a' ? styles.rcWinGood : styles.rcWinBad;
             return (
-              <tr key={id}>
-                <th scope="row">{METRIC[id].label}</th>
-                <td>{formatMetric(av, id)}</td>
-                <td>{formatMetric(bv, id)}</td>
-                <td><Delta a={av} b={bv} id={id} tone={p.tone} quiet /></td>
-                <td className={winCls}>{v === 'even' ? 'Even' : v === 'a' ? p.a.label : p.b.label}</td>
-              </tr>
+              <TableRow key={id}>
+                <TableCell className="font-medium text-foreground">{METRIC[id].label}</TableCell>
+                <TableCell className="text-foreground">{formatMetric(av, id)}</TableCell>
+                <TableCell className="text-foreground">{formatMetric(bv, id)}</TableCell>
+                <TableCell><Delta a={av} b={bv} id={id} tone={p.tone} quiet /></TableCell>
+                <TableCell className={winCls}>{v === 'even' ? 'Even' : v === 'a' ? p.a.label : p.b.label}</TableCell>
+              </TableRow>
             );
           })}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

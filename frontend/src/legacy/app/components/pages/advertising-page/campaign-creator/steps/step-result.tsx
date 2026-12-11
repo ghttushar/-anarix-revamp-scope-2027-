@@ -1,7 +1,8 @@
 // @ts-nocheck -- ported verbatim from the source repo, which uses looser TS settings
 import { useMemo, useState } from 'react';
 import { MOCK_RULES, formatCurrency, type CcCampaign, type CcDraft, type CcProduct } from '../campaign-creator.types';
-import { BAD, BORDER, CheckIcon, FONT, GOOD, HAIR, SURFACE_MUTED, TextButton, TEXT_FAINT, TEXT_MUTED, TEXT_PRIMARY, WARN, WarningIcon } from '../campaign-creator-ui';
+import { BAD, CheckIcon, FONT, GOOD, TextButton, TEXT_FAINT, TEXT_MUTED, TEXT_PRIMARY, WARN, WarningIcon } from '../campaign-creator-ui';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 type Outcome = 'success' | 'partial' | 'failed';
 
@@ -20,8 +21,6 @@ const OUTCOMES: { id: Outcome; label: string }[] = [
   { id: 'failed', label: 'Failed' },
 ];
 
-export const TH: React.CSSProperties = { textAlign: 'left', padding: '10px 14px', font: `500 12px/1 ${FONT}`, color: TEXT_MUTED, background: SURFACE_MUTED, borderBottom: `1px solid ${BORDER}`, whiteSpace: 'nowrap' };
-export const TD: React.CSSProperties = { padding: '12px 14px', borderBottom: `1px solid ${HAIR}`, verticalAlign: 'top', font: `400 13px/1.45 ${FONT}`, color: TEXT_MUTED };
 
 function adGroupCount(c: CcCampaign) { return c.adGroups.length; }
 function targetCount(c: CcCampaign) { return c.adGroups.reduce((n, ag) => n + ag.targets.length, 0); }
@@ -151,25 +150,25 @@ export default function StepResult({ draft, selectedProducts }: { draft: CcDraft
       {open.length > 0 && (
         <section style={{ marginTop: 28 }}>
           <h2 style={{ margin: '0 0 10px', font: `600 14px/1.3 ${FONT}`, color: TEXT_PRIMARY }}>What needs attention</h2>
-          <div className="ccd-scroll" style={{ border: `1px solid ${BORDER}`, borderRadius: 10, overflow: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0 }}>
-              <thead>
-                <tr>
-                  <th style={TH}>Entity</th><th style={TH}>Error</th><th style={TH}>Reason</th><th style={TH}>Next step</th><th style={{ ...TH, width: 70 }} />
-                </tr>
-              </thead>
-              <tbody>
+          <div data-table-frame>
+            <Table variant="compact">
+              <TableHeader>
+                <TableRow className="bg-card hover:bg-card">
+                  <TableHead>Entity</TableHead><TableHead>Error</TableHead><TableHead>Reason</TableHead><TableHead>Next step</TableHead><TableHead style={{ width: 70 }} aria-label="Action" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {open.map((f) => (
-                  <tr key={f.id}>
-                    <td style={{ ...TD, color: TEXT_PRIMARY, fontWeight: 500 }}>{f.entity}</td>
-                    <td style={{ ...TD, color: BAD, whiteSpace: 'nowrap' }}>{f.error}</td>
-                    <td style={TD}>{f.reason}</td>
-                    <td style={TD}>{f.action}</td>
-                    <td style={{ ...TD, textAlign: 'right' }}>{f.retryable ? <TextButton onClick={() => retry(f.id)}>Retry</TextButton> : <span style={{ color: TEXT_FAINT }}>—</span>}</td>
-                  </tr>
+                  <TableRow key={f.id}>
+                    <TableCell className="whitespace-normal align-top font-medium text-foreground">{f.entity}</TableCell>
+                    <TableCell className="align-top" style={{ color: BAD }}>{f.error}</TableCell>
+                    <TableCell className="whitespace-normal align-top text-muted-foreground">{f.reason}</TableCell>
+                    <TableCell className="whitespace-normal align-top text-muted-foreground">{f.action}</TableCell>
+                    <TableCell className="text-right align-top">{f.retryable ? <TextButton onClick={() => retry(f.id)}>Retry</TextButton> : <span style={{ color: TEXT_FAINT }}>—</span>}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </section>
       )}

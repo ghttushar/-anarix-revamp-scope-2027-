@@ -5,6 +5,7 @@ import { RangeSelect, StripSelect } from '../rules/compare-controls';
 import { RANGE_DAYS, formatMetric, metricOf, type RangeId } from '../rules/data';
 import { performerTotals } from './data';
 import { TOP_OPTIONS, VIZ_OPTIONS, type TopCount, type TopViz } from './top-performers';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import styles from '../../dashboard.module.scss';
 
 // Review poor performing keywords: the same mechanism as Top performers, turned round. Keywords are ranked worst first
@@ -64,32 +65,32 @@ export default function PoorKeywords({ config, onConfig, preview }: WidgetBodyPr
 
       <div className={styles.rcView}>
         {c.viz === 'table' ? (
-          <div className={styles.rcTableWrap}>
-            <table className={`${styles.rcTable} ${styles.tpTable}`}>
-              <thead>
-                <tr>
-                  <th className={styles.tpRank}>#</th>
-                  <th>Keyword</th>
+          <div className={styles.rcGrid}>
+            <Table variant="compact" className="table-fixed">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-10">#</TableHead>
+                  <TableHead>Keyword</TableHead>
                   {(['roas', 'spend'] as PoorMetric[]).map((m) => (
-                    <th key={m} className={styles.tpNum}>{LABEL[m]}{m === c.metric ? ` · ${ORDER[m]}` : ''}</th>
+                    <TableHead key={m} className="w-[132px] whitespace-normal text-right leading-tight">{LABEL[m]}{m === c.metric ? ` · ${ORDER[m]}` : ''}</TableHead>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {rows.map((r, i) => (
-                  <tr key={r.id}>
-                    <td className={styles.tpRank}>{i + 1}</td>
-                    <th scope="row" className={styles.tpWho}>
+                  <TableRow key={r.id}>
+                    <TableCell className="font-semibold text-faint">{i + 1}</TableCell>
+                    <TableCell>
                       <span className={styles.tpName} title={r.name}>{r.name}</span>
                       <span className={styles.tpMeta}><span className={styles.tpId}>ID {r.id}</span> · {r.detail}</span>
-                    </th>
+                    </TableCell>
                     {(['roas', 'spend'] as PoorMetric[]).map((m) => (
-                      <td key={m} className={`${styles.tpNum} ${m === c.metric ? '' : styles.pkOther}`}>{formatMetric(r[m], m)}</td>
+                      <TableCell key={m} className={m === c.metric ? 'text-right font-semibold text-foreground' : 'text-right font-medium text-muted-foreground'}>{formatMetric(r[m], m)}</TableCell>
                     ))}
-                  </tr>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         ) : (
           <div className={styles.rcTableWrap}>

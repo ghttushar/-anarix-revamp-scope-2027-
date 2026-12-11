@@ -10,9 +10,12 @@ interface BarSearchProps {
   /** Placeholder, e.g. "Search campaigns…". */
   placeholder?: string;
   className?: string;
+  /** Opens wider (288px) — table toolbars, whose placeholders name several fields. */
+  wide?: boolean;
   /** Accessible name when the placeholder isn't a good one. */
   ariaLabel?: string;
   autoFocus?: boolean;
+  disabled?: boolean;
   /** "bar" (default): a fixed-width control in a bar. "fill": stretches to its container (panels, pickers, menus). */
   size?: "bar" | "fill";
 }
@@ -21,7 +24,7 @@ interface BarSearchProps {
  * The app's one search box (exported as `SearchField` for use outside bars): an always-open field the height of
  * the bar's chips, with the same well styling. Esc clears it; a ✕ clears it while there's a query.
  */
-export function BarSearch({ value, onChange, placeholder = "Search…", className, ariaLabel, autoFocus, size = "bar" }: BarSearchProps) {
+export function BarSearch({ value, onChange, placeholder = "Search…", className, ariaLabel, autoFocus, disabled, wide, size = "bar" }: BarSearchProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const compact = useBarDensity() === "compact";
   // in a bar: collapsed to a small "Search" pill until clicked, then it widens smoothly (fill-size boxes stay open)
@@ -33,7 +36,7 @@ export function BarSearch({ value, onChange, placeholder = "Search…", classNam
         // A solid outline everywhere (not the chip border, which goes ghost inside kit sheets).
         "group/search relative flex h-[var(--k-control-h)] items-center rounded-md border-2 border-primary/40 bg-control transition-colors",
         "focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15 hover:bg-hover focus-within:hover:bg-control",
-        size === "bar" ? cn("shrink-0 overflow-hidden transition-[width,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none", collapsed ? "w-[104px] cursor-pointer" : compact ? "w-48" : "w-56") : "w-full min-w-0",
+        size === "bar" ? cn("shrink-0 overflow-hidden transition-[width,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none", collapsed ? "w-[104px] cursor-pointer" : wide ? "w-72" : compact ? "w-48" : "w-56") : "w-full min-w-0",
         compact && "h-7",
         className,
       )}
@@ -45,6 +48,7 @@ export function BarSearch({ value, onChange, placeholder = "Search…", classNam
         type="search"
         value={value}
         autoFocus={autoFocus}
+        disabled={disabled}
         aria-label={ariaLabel ?? placeholder.replace(/(\.\.\.|…)$/, "")}
         placeholder={collapsed ? "Search" : placeholder}
         onFocus={() => setFocused(true)}

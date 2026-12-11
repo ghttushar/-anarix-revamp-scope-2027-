@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
-import { FileText, Upload, X } from "lucide-react";
+import { useState } from "react";
+import { FileText, X } from "lucide-react";
+import { UploadMorph } from "@/components/motion/UploadMorph";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -34,8 +35,6 @@ export function AddKeywordModal({ isOpen, onClose, region, onAdd }: AddKeywordMo
   const [channels, setChannels] = useState<TrackerChannel[]>(["amazon", "walmart"]);
   const [note, setNote] = useState<{ tone: "error" | "info"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
-  const [dragOver, setDragOver] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
   const usOnly = region === "US";
   const typing = chips.length > 0 || text.trim().length > 0;
 
@@ -204,24 +203,20 @@ export function AddKeywordModal({ isOpen, onClose, region, onAdd }: AddKeywordMo
                 </button>
               </div>
             ) : (
-              <button
-                type="button"
-                disabled={typing}
-                onClick={() => fileInput.current?.click()}
-                onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-                onDragLeave={() => setDragOver(false)}
-                onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFile(e.dataTransfer.files[0]); }}
-                className={cn(
-                  "flex w-full flex-col items-center gap-1 rounded-md border border-dashed px-4 py-5 text-center transition-colors",
-                  dragOver ? "border-primary/50 bg-selected" : "border-control-border hover:bg-hover",
-                )}
-              >
-                <Upload className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm text-foreground">Upload a CSV of keywords</span>
-                <span className="text-2xs text-muted-foreground">Drop it here or click to browse · one keyword per row</span>
-              </button>
+              // the app's one drop zone (UploadFlowDialog's): only its drop step, as a single CSV is picked here
+              <div aria-disabled={typing || undefined} aria-label="Upload a CSV of keywords">
+                <UploadMorph
+                  phase="drop"
+                  percent={0}
+                  files={[]}
+                  accept=".csv,text/csv"
+                  hint="a CSV with one keyword per row"
+                  onFiles={(files) => pickFile(files[0])}
+                  onCancel={() => {}}
+                  onMore={() => {}}
+                />
+              </div>
             )}
-            <input ref={fileInput} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = ""; }} />
             <button
               type="button"
               className="mt-2 text-2xs text-primary-text hover:underline"

@@ -1,4 +1,5 @@
-import { CaretDownIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
+import { CaretDownIcon } from '@phosphor-icons/react';
+import { SearchField } from '@/components/bars';
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Floating } from '../../controls';
@@ -93,7 +94,7 @@ export default function ItemHealth({ config, onConfig, preview }: WidgetBodyProp
   const band = bandOf(total.score);
   const rows = useMemo(() => picked.map((id) => HEALTH_ITEM[id]).sort((a, b) => healthOf(a) - healthOf(b)), [picked]);
 
-  const searchRef = useRef<HTMLLabelElement>(null);
+  const searchRef = useRef<HTMLDivElement>(null);
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -106,13 +107,12 @@ export default function ItemHealth({ config, onConfig, preview }: WidgetBodyProp
 
   return (
     <div className={styles.ih}>
-      <label ref={searchRef} className={`${styles.rcSearch} ${styles.ihSearch}`}>
-        <MagnifyingGlassIcon size={14} />
-        <input
-          value={q} placeholder="Search items by name or ID" aria-label="Search items" disabled={preview}
-          onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
+      <div ref={searchRef} style={{ flex: 'none' }} onFocus={() => setOpen(true)}>
+        <SearchField
+          size="fill" value={q} placeholder="Search items by name or ID" ariaLabel="Search items" disabled={preview}
+          onChange={(v) => { setQ(v); setOpen(true); }}
         />
-      </label>
+      </div>
       {open && !preview && searchRef.current && (
         <Floating anchor={searchRef.current} onClose={close} label="Pick items" width={searchRef.current.offsetWidth}>
           <ul role="listbox" aria-multiselectable="true" aria-label="Items" className={`${styles.menuList} ${styles.ihResults}`}>

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   Select,
   SelectContent,
@@ -113,74 +114,80 @@ export function AddKeywordTargetModal({ isOpen, onClose, onAdd }: AddKeywordTarg
               </button>
             </div>
 
-            <div className="rounded-lg border border-border">
-              {/* Match Type to Add header */}
-              <div className="grid grid-cols-[1fr_180px_80px_32px] gap-2 px-3 pt-2 pb-1 text-2xs text-muted-foreground font-medium">
-                <span />
-                <span className="text-center">Match Type to Add</span>
-                <span />
-                <span />
-              </div>
-              {/* Column header */}
-              <div className="grid grid-cols-[1fr_60px_60px_60px_80px_32px] gap-2 px-3 py-2 bg-muted text-2xs text-muted-foreground font-medium">
-                <span>Keyword</span>
-                <span className="text-center">Broad</span>
-                <span className="text-center">Exact</span>
-                <span className="text-center">Phrase</span>
-                <span className="text-center">Bid</span>
-                <span />
-              </div>
-
-              {/* Rows */}
-              <div className="max-h-[240px] overflow-y-auto divide-y divide-border">
-                {keywords.map((kw) => (
-                  <div key={kw.id} className="grid grid-cols-[1fr_60px_60px_60px_80px_32px] gap-2 px-3 py-2 items-center">
-                    <Input
-                      value={kw.keyword}
-                      onChange={(e) => updateRow(kw.id, { keyword: e.target.value })}
-                      placeholder="Enter keyword..."
-                      className="h-7 text-xs"
-                    />
-                    <div className="flex justify-center">
-                      <Checkbox
-                        checked={kw.broad}
-                        onCheckedChange={(checked) => updateRow(kw.id, { broad: !!checked })}
-                        className="h-3.5 w-3.5"
-                      />
-                    </div>
-                    <div className="flex justify-center">
-                      <Checkbox
-                        checked={kw.exact}
-                        onCheckedChange={(checked) => updateRow(kw.id, { exact: !!checked })}
-                        className="h-3.5 w-3.5"
-                      />
-                    </div>
-                    <div className="flex justify-center">
-                      <Checkbox
-                        checked={kw.phrase}
-                        onCheckedChange={(checked) => updateRow(kw.id, { phrase: !!checked })}
-                        className="h-3.5 w-3.5"
-                      />
-                    </div>
-                    <Input
-                      type="number"
-                      value={kw.bid}
-                      onChange={(e) => updateRow(kw.id, { bid: e.target.value })}
-                      placeholder="0.00"
-                      step={0.01}
-                      className="h-7 text-xs text-center"
-                    />
-                    <button
-                      onClick={() => removeRow(kw.id)}
-                      className="p-1 hover:bg-hover rounded cursor-pointer"
-                      title="Remove keyword"
-                      disabled={keywords.length <= 1}
-                    >
-                      <Trash2 className="h-3 w-3 text-muted-foreground" />
-                    </button>
-                  </div>
-                ))}
-              </div>
+            <div className="overflow-hidden rounded-lg border border-border">
+              <Table variant="secondary">
+                <TableHeader>
+                  {/* Match Type to Add header */}
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead />
+                    <TableHead colSpan={3} className="text-center">Match Type to Add</TableHead>
+                    <TableHead colSpan={2} />
+                  </TableRow>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead>Keyword</TableHead>
+                    <TableHead className="w-[60px] text-center">Broad</TableHead>
+                    <TableHead className="w-[60px] text-center">Exact</TableHead>
+                    <TableHead className="w-[60px] text-center">Phrase</TableHead>
+                    <TableHead className="w-[88px] text-center">Bid</TableHead>
+                    <TableHead className="w-[40px]" aria-label="Remove" />
+                  </TableRow>
+                </TableHeader>
+                <TableBody empty={null}>
+                  {keywords.map((kw) => (
+                    <TableRow key={kw.id}>
+                      <TableCell>
+                        <Input
+                          value={kw.keyword}
+                          onChange={(e) => updateRow(kw.id, { keyword: e.target.value })}
+                          placeholder="Enter keyword..."
+                          className="h-7 text-xs"
+                        />
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <Checkbox
+                          checked={kw.broad}
+                          onCheckedChange={(checked) => updateRow(kw.id, { broad: !!checked })}
+                          className="h-3.5 w-3.5 align-middle"
+                        />
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <Checkbox
+                          checked={kw.exact}
+                          onCheckedChange={(checked) => updateRow(kw.id, { exact: !!checked })}
+                          className="h-3.5 w-3.5 align-middle"
+                        />
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <Checkbox
+                          checked={kw.phrase}
+                          onCheckedChange={(checked) => updateRow(kw.id, { phrase: !!checked })}
+                          className="h-3.5 w-3.5 align-middle"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Input
+                          type="number"
+                          value={kw.bid}
+                          onChange={(e) => updateRow(kw.id, { bid: e.target.value })}
+                          placeholder="0.00"
+                          step={0.01}
+                          className="h-7 text-xs text-center"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <button
+                          onClick={() => removeRow(kw.id)}
+                          className="p-1 hover:bg-hover rounded cursor-pointer"
+                          title="Remove keyword"
+                          disabled={keywords.length <= 1}
+                        >
+                          <Trash2 className="h-3 w-3 text-muted-foreground" />
+                        </button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
           </div>
         </div>

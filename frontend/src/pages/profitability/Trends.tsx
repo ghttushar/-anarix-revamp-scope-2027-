@@ -8,7 +8,7 @@ import { mockRequest } from "@/lib/mockApi";
 import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { BarChipTrigger, BarFilters, SearchField, ProductSearchPicker } from "@/components/bars";
+import { BarChipTrigger, FilterButton, SearchField, ProductSearchPicker } from "@/components/bars";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { ScatterPlotChart } from "@/components/profitability/ScatterPlotChart";
 import { ProductTrendsModal } from "@/components/profitability/ProductTrendsModal";
@@ -182,7 +182,7 @@ export default function ProfitabilityTrends() {
             />
           }
         >
-          <BarFilters fields={Object.keys(TRENDS_FILTERS)} value={activeFilters} onChange={setActiveFilters} />
+          <FilterButton variant="chip" fields={Object.keys(TRENDS_FILTERS)} value={activeFilters} onChange={setActiveFilters} />
         </AppTaskbar>
 
 
@@ -218,7 +218,6 @@ export default function ProfitabilityTrends() {
                       </SortableTableHead>
                     ))}
                     <SortableTableHead field="total" {...sp} align="right" {...pin("total", "pf-tone-teal pf-head bg-muted text-right min-w-[120px] font-semibold whitespace-nowrap", true)}>Total</SortableTableHead>
-                    <TableHead className="text-center min-w-[90px]">More Info</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -259,15 +258,6 @@ export default function ProfitabilityTrends() {
                         <TableCell {...pin("total", "pf-tone-teal bg-muted text-right font-semibold whitespace-nowrap")}>
                           <span className="pf-text">{formatCurrency(total)}</span>
                         </TableCell>
-                        <TableCell className="text-center">
-                          <button
-                            onClick={() => setDetailProduct(product)}
-                            className="text-xs text-primary-text hover:underline inline-flex items-center gap-1"
-                            title="View full breakdown"
-                          >
-                            More
-                          </button>
-                        </TableCell>
                       </TableRow>
                       </Fragment>
                     );
@@ -291,7 +281,6 @@ export default function ProfitabilityTrends() {
                           )
                         )}
                       </TableCell>
-                      <TableCell />
                     </TableTotalsRow>
                 </TableFooter>
               </Table>

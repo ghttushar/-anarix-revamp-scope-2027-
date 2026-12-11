@@ -17,7 +17,7 @@ import { useEffect } from "react";
 /** Minimal figma-friendly shell: fixed width, plain background, no app chrome. */
 function PanelFrame({ children, width = 380 }: { children: React.ReactNode; width?: number }) {
   return (
-    <div className="min-h-screen w-full bg-muted/40 flex items-start justify-center p-6">
+    <div className="min-h-screen w-full bg-background flex items-start justify-center p-6">
       <div
         className="bg-surface border border-border rounded-lg shadow-sm overflow-hidden"
         style={{ width, height: "min(900px, 90vh)" }}

@@ -1244,48 +1244,8 @@ html[data-view="mobile"] [data-island] {
   box-shadow: inset -1px 0 0 hsl(var(--border) / 0.6);
 }
 
-/* Crosshair hover: the hovered cell's column lights up along with its row; the sorted column is tinted.
+/* Hover is the row only, one very light wash (no column crosshair, no deeper cell). The sorted column is tinted.
    Drawn as a background-image so cells with an opaque background (sticky columns) stay opaque. */
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(1):hover) :is(tbody td:nth-child(1), thead tr:first-child > th:nth-child(1)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(2):hover) :is(tbody td:nth-child(2), thead tr:first-child > th:nth-child(2)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(3):hover) :is(tbody td:nth-child(3), thead tr:first-child > th:nth-child(3)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(4):hover) :is(tbody td:nth-child(4), thead tr:first-child > th:nth-child(4)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(5):hover) :is(tbody td:nth-child(5), thead tr:first-child > th:nth-child(5)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(6):hover) :is(tbody td:nth-child(6), thead tr:first-child > th:nth-child(6)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(7):hover) :is(tbody td:nth-child(7), thead tr:first-child > th:nth-child(7)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(8):hover) :is(tbody td:nth-child(8), thead tr:first-child > th:nth-child(8)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(9):hover) :is(tbody td:nth-child(9), thead tr:first-child > th:nth-child(9)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(10):hover) :is(tbody td:nth-child(10), thead tr:first-child > th:nth-child(10)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(11):hover) :is(tbody td:nth-child(11), thead tr:first-child > th:nth-child(11)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(12):hover) :is(tbody td:nth-child(12), thead tr:first-child > th:nth-child(12)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(13):hover) :is(tbody td:nth-child(13), thead tr:first-child > th:nth-child(13)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(14):hover) :is(tbody td:nth-child(14), thead tr:first-child > th:nth-child(14)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(15):hover) :is(tbody td:nth-child(15), thead tr:first-child > th:nth-child(15)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(16):hover) :is(tbody td:nth-child(16), thead tr:first-child > th:nth-child(16)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(17):hover) :is(tbody td:nth-child(17), thead tr:first-child > th:nth-child(17)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(18):hover) :is(tbody td:nth-child(18), thead tr:first-child > th:nth-child(18)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(19):hover) :is(tbody td:nth-child(19), thead tr:first-child > th:nth-child(19)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(20):hover) :is(tbody td:nth-child(20), thead tr:first-child > th:nth-child(20)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(21):hover) :is(tbody td:nth-child(21), thead tr:first-child > th:nth-child(21)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(22):hover) :is(tbody td:nth-child(22), thead tr:first-child > th:nth-child(22)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(23):hover) :is(tbody td:nth-child(23), thead tr:first-child > th:nth-child(23)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(24):hover) :is(tbody td:nth-child(24), thead tr:first-child > th:nth-child(24)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(25):hover) :is(tbody td:nth-child(25), thead tr:first-child > th:nth-child(25)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(26):hover) :is(tbody td:nth-child(26), thead tr:first-child > th:nth-child(26)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(27):hover) :is(tbody td:nth-child(27), thead tr:first-child > th:nth-child(27)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(28):hover) :is(tbody td:nth-child(28), thead tr:first-child > th:nth-child(28)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(29):hover) :is(tbody td:nth-child(29), thead tr:first-child > th:nth-child(29)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(30):hover) :is(tbody td:nth-child(30), thead tr:first-child > th:nth-child(30)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(31):hover) :is(tbody td:nth-child(31), thead tr:first-child > th:nth-child(31)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(32):hover) :is(tbody td:nth-child(32), thead tr:first-child > th:nth-child(32)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(33):hover) :is(tbody td:nth-child(33), thead tr:first-child > th:nth-child(33)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(34):hover) :is(tbody td:nth-child(34), thead tr:first-child > th:nth-child(34)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(35):hover) :is(tbody td:nth-child(35), thead tr:first-child > th:nth-child(35)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(36):hover) :is(tbody td:nth-child(36), thead tr:first-child > th:nth-child(36)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(37):hover) :is(tbody td:nth-child(37), thead tr:first-child > th:nth-child(37)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(38):hover) :is(tbody td:nth-child(38), thead tr:first-child > th:nth-child(38)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(39):hover) :is(tbody td:nth-child(39), thead tr:first-child > th:nth-child(39)),
-.pulse-table:is([data-variant="primary"],[data-variant="compact"]):has(tbody td:nth-child(40):hover) :is(tbody td:nth-child(40), thead tr:first-child > th:nth-child(40)) { background-image: linear-gradient(hsl(var(--primary) / 0.045), hsl(var(--primary) / 0.045)); }
 .pulse-table:has(thead tr:first-child > th:nth-child(1)[aria-sort]) :is(tbody td:nth-child(1), thead tr:first-child > th:nth-child(1)),
 .pulse-table:has(thead tr:first-child > th:nth-child(2)[aria-sort]) :is(tbody td:nth-child(2), thead tr:first-child > th:nth-child(2)),
 .pulse-table:has(thead tr:first-child > th:nth-child(3)[aria-sort]) :is(tbody td:nth-child(3), thead tr:first-child > th:nth-child(3)),
@@ -1331,10 +1291,7 @@ html[data-view="mobile"] [data-island] {
    sticky cells stay opaque. Selected rows keep their selected fill. */
 [data-kit="pro"] .pulse-table tbody tr:not([data-state="selected"]):not([data-totals]):hover { background-color: transparent; }
 [data-kit="pro"] .pulse-table tbody tr:not([data-state="selected"]):not([data-totals]):hover > td[class*="bg-hover"] { background-color: hsl(var(--card)); }
-[data-kit="pro"] .pulse-table tbody tr:not([data-totals]):hover > td { background-image: linear-gradient(hsl(var(--primary) / 0.045), hsl(var(--primary) / 0.045)); }
-/* The cell under the pointer, where row and column cross, is a step deeper. */
-/* (:not(#_) lifts it above the column rule's :has() specificity.) */
-.pulse-table tbody tr:not(#_) > td:hover { background-image: linear-gradient(hsl(var(--primary) / 0.09), hsl(var(--primary) / 0.09)); }
+[data-kit="pro"] .pulse-table tbody tr:not([data-totals]):hover > td { background-image: linear-gradient(hsl(var(--primary) / 0.025), hsl(var(--primary) / 0.025)); }
 .pulse-table tbody tr[data-totals] td, .pulse-table thead tr[data-totals] td { background-image: none; }
 
 /* ---- Theme switch: the "ink" reveal (lib/theme-transition) ----
@@ -1891,3 +1848,21 @@ html[data-scrolling] main::-webkit-scrollbar-thumb { background: hsl(var(--muted
 :root:not(.dark) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) :is(.text-destructive, .text-danger) { color: #A01E2E; }
 :root:not(.dark) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) .text-muted-foreground { color: #4A5064; }
 :root:not(.dark) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) .text-primary-text { color: #2F42A8; }
+
+/* Notched popups (dialogs, floating panels, toasts): the shape IS the card — the folded corner, no rectangle. The box's
+   own border / ring / box-shadow would draw a square outline around the scoop, so they go; the drop-shadow filter on
+   the box already follows the notched shape. Wins over the pro-kit and dark-mode dialog shadows above. */
+:is(*, .dark *, [data-kit="pro"] *):has(> svg[data-notch-frame]) {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background-color: transparent !important;
+}
+
+/* Controls inside table cells (dropdowns, inputs, date fields) sit white on the row with just their outline — no
+   periwinkle field fill, which turns a column of them into a block of colour. App-wide, every table variant. */
+.pulse-table tbody td :is(button[role="combobox"], input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [data-date-field]) {
+  background-color: hsl(var(--card)) !important;
+  border-color: hsl(var(--input)) !important;
+}
+.pulse-table tbody td :is(button[role="combobox"], input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea):hover { border-color: hsl(var(--primary) / 0.5) !important; }

@@ -13,10 +13,14 @@ import { cn } from "@/lib/utils";
 
 /*
   The app's date pickers, compact: one month (28px days), a short preset rail for ranges, and the choice spelled out
-  in the footer. Three shapes:
-   - DateRangePicker  — a range, as a bar chip (page bars) or a field (forms); DateRangePanel is its popover body.
-   - DatePicker       — one date (Date in, Date out).
-   - DateField        — one date as a "yyyy-MM-dd" string, a drop-in for <input type="date">.
+  in the footer. ONE date picker for the whole app — pick the variant, never build another:
+   - DateRangePicker                 — range with the preset rail (page bars, dashboards); chip or field.
+   - DateRangePicker presets={false} — range, calendar only.
+   - DateComparePicker               — compare: Current / Previous ranges (DateComparePicker.tsx).
+   - DatePicker / DateField          — one date (Date, or a "yyyy-MM-dd" string as a drop-in for <input type="date">).
+   - DateOpenRangePicker             — range whose end can stay open.
+   - DateMultiPicker                 — several separate dates.
+  DateRangePanel is the range popover body shared by the range and compare variants.
 */
 
 export type Range = { from: Date; to: Date };
@@ -103,7 +107,7 @@ export function DateRangePanel({
   return (
     <div className="flex" data-date-range-panel>
       {list.length > 0 && (
-        <div className={cn("shrink-0 border-r border-border p-1", custom ? "w-max min-w-[118px]" : "w-[118px]")} role="listbox" aria-label="Quick ranges">
+        <div className={cn("shrink-0 border-r border-border p-1", custom ? "w-max min-w-[144px]" : "w-[144px]")} role="listbox" aria-label="Quick ranges">
           {list.map((p) => {
             const on = complete ? sameRange(complete, p.get()) : false;
             const divider = !!p.group && !!lastGroup && lastGroup !== p.group;
@@ -332,4 +336,87 @@ export function DateField({
 }: Omit<Parameters<typeof DatePicker>[0], "value" | "onChange"> & { value: string; onChange: (iso: string) => void }) {
   const d = value ? parseISO(value) : undefined;
   return <DatePicker value={d && isValid(d) ? d : undefined} onChange={(n) => onChange(n ? format(n, "yyyy-MM-dd") : "")} {...rest} />;
+}
+
+/** A range whose end can stay open ("runs until you stop it"): a start date, then optionally an end date. */
+export function DateOpenRangePicker({
+  value,
+  onChange,
+  placeholder = "Pick a start date",
+  disabledDays,
+  className,
+  align = "start",
+}: {
+  value: { from?: Date; to?: Date } | undefined;
+  onChange: (r: { from: Date; to?: Date } | undefined) => void;
+  placeholder?: string;
+  disabledDays?: Matcher | Matcher[];
+  className?: string;
+  align?: "start" | "center" | "end";
+}) {
+  const text = value?.from ? `${formatDay(value.from)} – ${value.to ? formatDay(value.to) : "no end date"}` : null;
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <FieldTrigger className={className} placeholder={!text} aria-label="Date range">{text ?? placeholder}</FieldTrigger>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0" align={align}>
+        <Calendar
+          mode="range"
+          selected={value?.from ? { from: value.from, to: value.to } : undefined}
+          onSelect={(r) => onChange(r?.from ? { from: r.from, to: r.to } : undefined)}
+          disabled={disabledDays}
+          defaultMonth={value?.from}
+          initialFocus
+          className="pointer-events-auto"
+        />
+        <div className="flex items-center gap-2 border-t border-border px-2.5 py-2">
+          <span className="min-w-0 flex-1 text-2xs text-muted-foreground">Pick a start, then an end — or leave the end open.</span>
+          {value?.from && <Button variant="text" size="xs" onClick={() => onChange(undefined)}>Clear</Button>}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** Several separate dates (e.g. days a rule skips). The face counts them; the page lists them. */
+export function DateMultiPicker({
+  value,
+  onChange,
+  placeholder = "Select dates",
+  countLabel = (n: number) => `${n} date${n === 1 ? "" : "s"}`,
+  disabled,
+  disabledDays,
+  defaultMonth,
+  className,
+  align = "start",
+}: {
+  value: Date[];
+  onChange: (d: Date[]) => void;
+  placeholder?: string;
+  /** The face once dates are picked ("3 dates excluded"). */
+  countLabel?: (n: number) => string;
+  disabled?: boolean;
+  disabledDays?: Matcher | Matcher[];
+  defaultMonth?: Date;
+  className?: string;
+  align?: "start" | "center" | "end";
+}) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <FieldTrigger className={className} disabled={disabled} placeholder={!value.length}>
+          {value.length ? countLabel(value.length) : placeholder}
+        </FieldTrigger>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0" align={align}>
+        <Calendar mode="multiple" selected={value} onSelect={(d) => onChange(d ?? [])} disabled={disabledDays} defaultMonth={defaultMonth} initialFocus className="pointer-events-auto" />
+        {value.length > 0 && (
+          <div className="flex justify-end border-t border-border px-2.5 py-1.5">
+            <Button variant="text" size="xs" onClick={() => onChange([])}>Clear</Button>
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
 }

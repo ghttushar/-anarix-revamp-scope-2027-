@@ -3,7 +3,7 @@ import { MEETING_LIST, COMPLETED_MEETINGS, type MeetingListItem, type CompletedM
 import { ChevronDownIcon } from '../alerts/icons';
 import scrollStyles from '../alerts/alerts-scroll.module.scss';
 import motion from '../alerts/motion.module.scss';
-import { SearchField } from '@/components/bars';
+import { SearchField, FilterButton, FilterFacet, FilterOption } from '@/components/bars';
 
 interface Props {
   selectedMeetingId: string | null;
@@ -129,54 +129,31 @@ export function MeetingListPanel({ selectedMeetingId, onSelectMeeting, initialFi
       <div style={{ padding: '14px 16px', borderBottom: '1px solid hsl(var(--border))', display: 'flex', flexDirection: 'column', gap: 9, flex: 'none', position: 'relative' }}>
         <div style={{ display: 'flex', gap: 8, position: 'relative' }}>
           <SearchField size="fill" className="flex-1" value={search} onChange={setSearch} placeholder="Search meetings or accounts" />
-          <span
-            onClick={() => setFilterOpen(!filterOpen)}
-            className={motion.pressable}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px 16px', border: `1px solid ${filterOpen ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`, borderRadius: 6, font: '500 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', background: filterOpen ? 'hsl(var(--tint))' : 'hsl(var(--card))', flex: 'none', whiteSpace: 'nowrap' as const, transition: 'background 140ms ease-out, border-color 140ms ease-out' }}
-            onMouseEnter={(e) => { if (!filterOpen) e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)'; }}
-            onMouseLeave={(e) => { if (!filterOpen) e.currentTarget.style.background = 'hsl(var(--card))'; }}
+          <FilterButton
+            named
+            align="end"
+            open={filterOpen}
+            onOpenChange={setFilterOpen}
+            count={filterCount}
+            onClearAll={() => { setSearch(''); setAccountFilters({}); setStatusFilters({}); setDayFilter(null); }}
           >
-            <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M1 3h14M4 8h8M6.5 13h3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
-            Filter{filterCount ? ` (${filterCount})` : ''}
-          </span>
-        </div>
-        {filterOpen && (
-          <div className={motion.popInTop} style={{ position: 'absolute', left: 16, top: 56, width: 250, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, boxShadow: '0 12px 28px rgba(20, 22, 33, .16)', padding: 14, zIndex: 30, maxHeight: 440, overflowY: 'auto' }}>
-            <FilterSection label="Account">
+            <FilterFacet label="Account">
               {ALL_ACCOUNTS.map((k) => (
-                <div key={k} onClick={() => toggleAccount(k)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '4px 6px', margin: '0 -6px', borderRadius: 6 }}>
-                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid hsl(var(--input))', background: accountFilters[k] ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
-                  <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{k}</span>
-                </div>
+                <FilterOption key={k} label={k} checked={!!accountFilters[k]} onToggle={() => toggleAccount(k)} />
               ))}
-            </FilterSection>
-            <FilterSection label="Day">
+            </FilterFacet>
+            <FilterFacet label="Day">
               {GROUP_ORDER.map(({ key, label }) => (
-                <div key={key} onClick={() => setDayFilter((p) => (p === key ? null : key))} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '4px 6px', margin: '0 -6px', borderRadius: 6 }}>
-                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid hsl(var(--input))', background: dayFilter === key ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
-                  <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{label}</span>
-                </div>
+                <FilterOption key={key} label={label} checked={dayFilter === key} onToggle={() => setDayFilter((p) => (p === key ? null : key))} />
               ))}
-            </FilterSection>
-            <FilterSection label="Status">
+            </FilterFacet>
+            <FilterFacet label="Status">
               {['Upcoming', 'Completed'].map((k) => (
-                <div key={k} onClick={() => toggleStatus(k)} className={motion.rowHover} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '4px 6px', margin: '0 -6px', borderRadius: 6 }}>
-                  <span style={{ width: 13, height: 13, borderRadius: 3, border: '1.5px solid hsl(var(--input))', background: statusFilters[k] ? 'hsl(var(--primary))' : 'hsl(var(--card))', flex: 'none', transition: 'background 120ms ease-out' }} />
-                  <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{k}</span>
-                </div>
+                <FilterOption key={k} label={k} checked={!!statusFilters[k]} onToggle={() => toggleStatus(k)} />
               ))}
-            </FilterSection>
-            <span
-              onClick={() => { setSearch(''); setAccountFilters({}); setStatusFilters({}); setDayFilter(null); }}
-              className={motion.pressable}
-              style={{ display: 'block', textAlign: 'center', padding: 9, borderRadius: 6, border: '1px solid hsl(var(--border))', font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', transition: 'background 140ms ease-out, border-color 140ms ease-out' }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--tint))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.32)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'hsl(var(--border))'; }}
-            >
-              Clear all
-            </span>
-          </div>
-        )}
+            </FilterFacet>
+          </FilterButton>
+        </div>
       </div>
 
       <div className={scrollStyles.sleekScroll} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
@@ -251,16 +228,6 @@ export function MeetingListPanel({ selectedMeetingId, onSelectMeeting, initialFi
         })}
       </div>
     </div>
-  );
-}
-
-function FilterSection({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <>
-      <div style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>{label}</div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginTop: 9 }}>{children}</div>
-      <div style={{ height: 1, background: 'hsl(var(--muted))', margin: '13px 0' }} />
-    </>
   );
 }
 

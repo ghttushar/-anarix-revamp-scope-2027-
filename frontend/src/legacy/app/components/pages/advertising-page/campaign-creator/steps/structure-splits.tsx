@@ -1,3 +1,4 @@
+import { Switch as AppSwitch } from '@/components/ui/switch';
 import { useId } from 'react';
 import {
   DEFAULT_SPLITS, autoMatchTypes, MANUAL_STRATEGY_CATALOG, TARGETING_STRATEGY_CATALOG, splitManualTypes, splitOptions, splitProductsIssue,
@@ -15,7 +16,7 @@ const Info = ({ tip }: { tip: string }) => (
 );
 
 function Toggle({ on, labelledBy, onToggle }: { on: boolean; labelledBy: string; onToggle: () => void }) {
-  return <button type="button" role="switch" aria-checked={on} aria-labelledby={labelledBy} className={`ccd-nm-toggle${on ? ' is-on' : ''}`} onClick={onToggle}><i /></button>;
+  return <AppSwitch checked={on} aria-labelledby={labelledBy} className="mt-px" onCheckedChange={() => onToggle()} />;
 }
 
 /** The Targeting page's order, so the summary lists match types the way they were shown. */

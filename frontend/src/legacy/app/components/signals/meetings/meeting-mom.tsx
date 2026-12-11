@@ -9,6 +9,7 @@ import { DetailFooterBar } from '../alerts/detail-footer-bar';
 import scrollStyles from '../alerts/alerts-scroll.module.scss';
 import motion from '../alerts/motion.module.scss';
 import { Button } from '@/components/ui/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 interface Props {
   meetingId: string | null;
@@ -162,11 +163,19 @@ export function MeetingMOM({ meetingId, onGoWorkstation, onBack, initialShareOpe
             <span style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Task items</span>
           </div>
           <div style={{ border: '1px solid hsl(var(--border))', borderRadius: 8, overflow: 'hidden', marginTop: 11 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 170px 100px 110px', padding: '9px 15px', background: 'hsl(var(--muted) / 0.5)', borderBottom: '1px solid hsl(var(--muted))', font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.06em', color: 'hsl(var(--muted-foreground))' }}>
-              <div>TASK</div><div>ASSIGN</div><div>DUE</div><div style={{ textAlign: 'right' }}>STATUS</div>
-            </div>
+            <Table variant="secondary">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="first:pl-[15px]">Task</TableHead>
+                  <TableHead className="w-[170px]">Assign</TableHead>
+                  <TableHead className="w-[100px]">Due</TableHead>
+                  <TableHead className="w-[110px] text-right last:pr-[15px]">Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody empty={null}>
             {tasks.map((t, i) => (
-              <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 170px 100px 110px', padding: '10px 15px', borderBottom: i < tasks.length - 1 ? '1px solid hsl(var(--muted))' : 'none', alignItems: 'center', font: '400 12px/1.4 Noto Sans,sans-serif' }}>
+              <TableRow key={i}>
+                <TableCell className="whitespace-normal first:pl-[15px]">
                 {taskEditCell?.idx === i && taskEditCell.field === 'task' ? (
                   <input
                     autoFocus
@@ -175,11 +184,13 @@ export function MeetingMOM({ meetingId, onGoWorkstation, onBack, initialShareOpe
                     onBlur={() => setTaskEditCell(null)}
                     onKeyDown={(e) => { if (e.key === 'Enter') setTaskEditCell(null); }}
                     className={motion.focusRing}
-                    style={{ minWidth: 0, font: '400 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', border: '1px solid hsl(var(--primary))', borderRadius: 6, padding: '4px 7px', outline: 'none' }}
+                    style={{ width: '100%', minWidth: 0, font: '400 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', border: '1px solid hsl(var(--primary))', borderRadius: 6, padding: '4px 7px', outline: 'none' }}
                   />
                 ) : (
                   <span onClick={() => setTaskEditCell({ idx: i, field: 'task' })} className={motion.rowHover} style={{ color: t.task ? 'hsl(var(--text-body))' : 'hsl(var(--text-faint))', cursor: 'text', padding: '3px 6px', margin: '-3px -6px', borderRadius: 5 }}>{t.task || 'Untitled task'}</span>
                 )}
+                </TableCell>
+                <TableCell className="max-w-[170px]">
                 <span style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span
                     onClick={() => setAssignOpenIdx(assignOpenIdx === i ? null : i)}
@@ -197,6 +208,8 @@ export function MeetingMOM({ meetingId, onGoWorkstation, onBack, initialShareOpe
                     </div>
                   )}
                 </span>
+                </TableCell>
+                <TableCell>
                 {taskEditCell?.idx === i && taskEditCell.field === 'due' ? (
                   <input
                     autoFocus
@@ -205,11 +218,13 @@ export function MeetingMOM({ meetingId, onGoWorkstation, onBack, initialShareOpe
                     onBlur={() => setTaskEditCell(null)}
                     onKeyDown={(e) => { if (e.key === 'Enter') setTaskEditCell(null); }}
                     className={motion.focusRing}
-                    style={{ minWidth: 0, font: '400 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', border: '1px solid hsl(var(--primary))', borderRadius: 6, padding: '4px 7px', outline: 'none' }}
+                    style={{ width: '100%', minWidth: 0, font: '400 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', border: '1px solid hsl(var(--primary))', borderRadius: 6, padding: '4px 7px', outline: 'none' }}
                   />
                 ) : (
                   <span onClick={() => setTaskEditCell({ idx: i, field: 'due' })} className={motion.rowHover} style={{ color: 'hsl(var(--muted-foreground))', cursor: 'pointer', textDecoration: 'underline', textDecorationStyle: 'dotted' as const, textUnderlineOffset: 2, padding: '3px 6px', margin: '-3px -6px', borderRadius: 5 }}>{t.due}</span>
                 )}
+                </TableCell>
+                <TableCell className="last:pr-[15px]">
                 <div style={{ position: 'relative', textAlign: 'right' }}>
                   <span
                     onClick={(e) => { e.stopPropagation(); setStatusOpenIdx(statusOpenIdx === i ? null : i); }}
@@ -237,8 +252,11 @@ export function MeetingMOM({ meetingId, onGoWorkstation, onBack, initialShareOpe
                     </div>
                   )}
                 </div>
-              </div>
+                </TableCell>
+              </TableRow>
             ))}
+              </TableBody>
+            </Table>
             <div onClick={addTask} className={`${motion.pressable} ${motion.rowHover}`} style={{ padding: '11px 15px', borderTop: tasks.length > 0 ? '1px solid hsl(var(--muted))' : 'none', font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))', cursor: 'pointer' }}>+ Add a task</div>
           </div>
         </div>

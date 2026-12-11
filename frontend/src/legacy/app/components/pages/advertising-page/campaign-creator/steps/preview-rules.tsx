@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from '@legacy/shell/legacy-portal';
 import {
-  MOCK_RULES, RULE_SCHEDULE, RULE_TYPES, ruleIncompatibility,
-  type CcCampaign, type CcDraft, type CcProduct, type CcRule, type RuleScope, type RuleType,
+  MOCK_RULES, RULE_SCHEDULE, ruleIncompatibility,
+  type CcCampaign, type CcDraft, type CcProduct, type CcRule,
 } from '../campaign-creator.types';
 import {
-  Checkbox, ChevronRightIcon, FONT, GOOD,
+  ChevronRightIcon, FONT, GOOD,
   TEXT_FAINT, TEXT_MUTED, TEXT_PRIMARY, TextButton,
 } from '../campaign-creator-ui';
-import { SearchField } from '@/components/bars';
 import { Panel } from '../ccd-design';
-import { FIELD } from './preview-targets';
+import { DataTableToolbar } from '@/components/advertising/DataTableToolbar';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableEmpty } from '@/components/kit/EmptyState';
+import { matchesFilters, type FilterGetters, type FilterRule } from '@/lib/tableFilters';
 
 // Section 8.7: attach the new campaigns to existing Rules. A Rule is only ever read here, never created or changed.
 
@@ -25,7 +28,18 @@ export function rulesForCampaign(draft: CcDraft, campaignId: string): string[] {
 /** How many Rules have at least one campaign attached. */
 export const attachedRuleCount = (draft: CcDraft): number => MOCK_RULES.filter((r) => campaignsForRule(draft, r.id).length > 0).length;
 
-const COLS = '28px minmax(190px, 1.6fr) 96px 84px 112px 176px 96px 84px 132px 150px';
+/** The Rules table's filters (the shared toolbar's Filter editor). */
+const RULE_FILTERS: FilterGetters<CcRule> = {
+  'Rule type': (r) => r.type,
+  Status: (r) => r.status,
+  Scope: (r) => r.scope,
+};
+const RULE_FILTER_FIELDS = Object.keys(RULE_FILTERS);
+
+/** The attach checklist's filter: a campaign's product group. */
+const groupOf = (c: CcCampaign) => c.groupName ?? 'Ungrouped';
+const CAMPAIGN_FILTERS: FilterGetters<CcCampaign> = { Group: groupOf };
+const CAMPAIGN_FILTER_FIELDS = Object.keys(CAMPAIGN_FILTERS);
 
 // ── The checklist that opens from "Attach campaigns" ─────────────────────────────────────────
 
@@ -33,9 +47,8 @@ function AttachPopover({ rule, campaigns, selected, anchor, onChange, onClose }:
   rule: CcRule; campaigns: CcCampaign[]; selected: string[]; anchor: DOMRect; onChange: (ids: string[]) => void; onClose: () => void;
 }) {
   const [query, setQuery] = useState('');
-  // Filter by group: a row of the groups under the search bar, opened from the funnel button.
-  const [filterOpen, setFilterOpen] = useState(false);
-  const [groupFilter, setGroupFilter] = useState<string[]>([]);
+  // Filter by group, from the shared toolbar's Filter editor.
+  const [filters, setFilters] = useState<FilterRule[]>([]);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useEffect(() => {
@@ -44,16 +57,8 @@ function AttachPopover({ rule, campaigns, selected, anchor, onChange, onClose }:
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const groupOf = (c: CcCampaign) => c.groupName ?? 'Ungrouped';
-  const groupCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    campaigns.forEach((c) => counts.set(groupOf(c), (counts.get(groupOf(c)) ?? 0) + 1));
-    return Array.from(counts.entries());
-  }, [campaigns]);
-  const toggleGroup = (name: string) => setGroupFilter((prev) => (prev.includes(name) ? prev.filter((x) => x !== name) : [...prev, name]));
-
   const q = query.trim().toLowerCase();
-  const shown = campaigns.filter((c) => (!q || ('anarix_' + c.name).toLowerCase().includes(q)) && (groupFilter.length === 0 || groupFilter.includes(groupOf(c))));
+  const shown = campaigns.filter((c) => (!q || ('anarix_' + c.name).toLowerCase().includes(q)) && matchesFilters(c, filters, CAMPAIGN_FILTERS));
   const toggle = (id: string) => onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
   const width = 360;
   const left = Math.max(8, Math.min(anchor.right - width, window.innerWidth - width - 8));
@@ -74,31 +79,11 @@ function AttachPopover({ rule, campaigns, selected, anchor, onChange, onClose }:
         </div>
 
         <div className="ccd-rl-pop__tools">
-          <span style={{ flex: 1, minWidth: 0, display: 'flex' }}>
-            <SearchField size="fill" value={query} onChange={setQuery} placeholder="Search campaigns" ariaLabel="Search campaigns" />
-          </span>
-          <button
-            type="button" className={`ccd-rl-filterbtn ccd-rl-pop__filter${filterOpen ? ' is-open' : ''}`} aria-expanded={filterOpen} aria-label="Filter campaigns by group"
-            onClick={() => setFilterOpen((v) => !v)}
-          >
-            <FunnelIcon />Filter{groupFilter.length > 0 && <i className="ccd-num">{groupFilter.length}</i>}
-          </button>
+          <DataTableToolbar
+            searchValue={query} onSearchChange={setQuery} searchPlaceholder="Search campaigns"
+            filterFields={CAMPAIGN_FILTER_FIELDS} activeFilters={filters} onFiltersChange={setFilters}
+          />
         </div>
-        {filterOpen && (
-          <div className="ccd-rl-pop__groups" role="group" aria-label="Filter by group">
-            <span className="ccd-rl-pop__groups-title">Group{groupFilter.length > 0 && <button type="button" onClick={() => setGroupFilter([])}>Clear</button>}</span>
-            {groupCounts.map(([name, n]) => {
-              const on = groupFilter.includes(name);
-              return (
-                <button key={name} type="button" role="checkbox" aria-checked={on} className="ccd-rl-pop__group" onClick={() => toggleGroup(name)}>
-                  <Checkbox checked={on} size={15} />
-                  <span title={name}>{name}</span>
-                  <small className="ccd-num">{n}</small>
-                </button>
-              );
-            })}
-          </div>
-        )}
         <div className="ccd-rl-pop__bar">
           <span className="ccd-num">{selected.length} of {campaigns.length} attached</span>
           <span style={{ display: 'inline-flex', gap: 14 }}>
@@ -111,11 +96,11 @@ function AttachPopover({ rule, campaigns, selected, anchor, onChange, onClose }:
           {shown.map((c) => {
             const on = selected.includes(c.id);
             return (
-              <button key={c.id} type="button" role="checkbox" aria-checked={on} onClick={() => toggle(c.id)} className="ccd-row ccd-rl-pop__item">
-                <Checkbox checked={on} size={16} />
+              <label key={c.id} className="ccd-row ccd-rl-pop__item">
+                <Checkbox checked={on} onCheckedChange={() => toggle(c.id)} />
                 <span className="ccd-rl-pop__name" title={c.name}>{c.name}</span>
                 <span className="ccd-rl-group" title={`Group: ${groupOf(c)}`}>{groupOf(c)}</span>
-              </button>
+              </label>
             );
           })}
           {shown.length === 0 && <div style={{ padding: '22px 14px', textAlign: 'center', font: `400 13px/1.5 ${FONT}`, color: TEXT_MUTED }}>No campaigns match.</div>}
@@ -130,66 +115,9 @@ function AttachPopover({ rule, campaigns, selected, anchor, onChange, onClose }:
   );
 }
 
-// ── The one Filters menu: type, status and scope ─────────────────────────────────────────────
+// ── One Rule, read only: a table row, plus its details row when opened ───────────────────────
 
-const FunnelIcon = () => <svg width={13} height={13} viewBox="0 0 16 16" fill="none" aria-hidden><path d="M2.5 3.5h11L9.4 8.4v4l-2.8 1.3V8.4z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>;
-
-function FilterPopover({ anchor, type, status, scope, onType, onStatus, onScope, onReset, onClose }: {
-  anchor: DOMRect; type: RuleType | 'all'; status: 'all' | 'Active' | 'Inactive'; scope: RuleScope | 'all';
-  onType: (v: RuleType | 'all') => void; onStatus: (v: 'all' | 'Active' | 'Inactive') => void; onScope: (v: RuleScope | 'all') => void;
-  onReset: () => void; onClose: () => void;
-}) {
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeRef.current(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-  const width = 280;
-  const left = Math.max(8, Math.min(anchor.left, window.innerWidth - width - 8));
-  const top = Math.min(anchor.bottom + 8, Math.max(8, window.innerHeight - 330));
-  const any = type !== 'all' || status !== 'all' || scope !== 'all';
-
-  return createPortal(
-    <>
-      <div style={{ position: 'fixed', inset: 0, zIndex: 239 }} onMouseDown={onClose} />
-      <div role="dialog" aria-label="Filter Rules" className="ccd-rl-pop ccd-rl-filters" onMouseDown={(e) => e.stopPropagation()} style={{ top, left, width }}>
-        <label className="ccd-rl-filters__field">
-          <span>Rule type</span>
-          <select className="ccd-input" value={type} onChange={(e) => onType(e.target.value as RuleType | 'all')} style={{ ...FIELD, width: '100%' }}>
-            <option value="all">All types</option>
-            {RULE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-          </select>
-        </label>
-        <label className="ccd-rl-filters__field">
-          <span>Status</span>
-          <select className="ccd-input" value={status} onChange={(e) => onStatus(e.target.value as 'all' | 'Active' | 'Inactive')} style={{ ...FIELD, width: '100%' }}>
-            <option value="all">All statuses</option>
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
-          </select>
-        </label>
-        <label className="ccd-rl-filters__field">
-          <span>Scope</span>
-          <select className="ccd-input" value={scope} onChange={(e) => onScope(e.target.value as RuleScope | 'all')} style={{ ...FIELD, width: '100%' }}>
-            <option value="all">All scopes</option>
-            <option value="Campaign">Campaign</option>
-            <option value="Ad group">Ad group</option>
-            <option value="Account">Account</option>
-          </select>
-        </label>
-        <div className="ccd-rl-filters__foot">
-          <button type="button" className="ccd-rl-filters__reset" disabled={!any} onClick={onReset}>Reset filters</button>
-          <button type="button" onClick={onClose} className="ccd-btn ccd-primary" style={{ padding: '8px 18px', border: 'none', borderRadius: 8, color: '#ffffff', font: `600 12.5px/1 ${FONT}`, cursor: 'pointer' }}>Done</button>
-        </div>
-      </div>
-    </>,
-    document.body,
-  );
-}
-
-// ── One Rule, read only ──────────────────────────────────────────────────────────────────────
+const RULE_COLUMNS = 10;
 
 function RuleRow({ rule, attached, total, onAttach }: {
   rule: CcRule; attached: number; total: number; onAttach: (anchor: DOMRect) => void;
@@ -199,25 +127,27 @@ function RuleRow({ rule, attached, total, onAttach }: {
   const active = rule.status === 'Active';
 
   return (
-    <div className="ccd-rl-card">
-      <div className="ccd-rl-row">
-        <button type="button" className="ccd-rl-chev" aria-expanded={open} aria-label={open ? `Hide details of ${rule.name}` : `Show details of ${rule.name}`} onClick={() => setOpen((v) => !v)}>
-          <span style={{ display: 'inline-flex', transform: open ? 'rotate(90deg)' : 'none', transition: 'transform 140ms ease-out' }}><ChevronRightIcon size={11} /></span>
-        </button>
-        <div className="ccd-rl-namecell">
-          <span className="ccd-rl-name">{rule.name}</span>
-        </div>
-        <span className="ccd-rl-cell">{rule.type}</span>
-        <span className="ccd-rl-cell ccd-rl-status"><i style={{ background: active ? GOOD : 'hsl(var(--text-faint))' }} />{rule.status}</span>
-        <span className="ccd-rl-cell">
-          <span className="ccd-rl-linked">{rule.assignedCampaigns} campaigns</span>
-          {attached > 0 && <span className="ccd-rl-new">+{attached} new</span>}
-        </span>
-        <span className="ccd-rl-cell ccd-num">{sched.runFrom} - {sched.runTo}</span>
-        <span className="ccd-rl-cell">{sched.frequency}</span>
-        <span className="ccd-rl-cell ccd-num">{sched.lastRun}</span>
-        <span className="ccd-rl-cell ccd-num">{sched.nextTrigger}</span>
-        <span className="ccd-rl-cell ccd-rl-actioncell">
+    <>
+      <TableRow data-state={open ? 'selected' : undefined}>
+        <TableCell>
+          <button type="button" className="ccd-rl-chev" aria-expanded={open} aria-label={open ? `Hide details of ${rule.name}` : `Show details of ${rule.name}`} onClick={() => setOpen((v) => !v)}>
+            <span style={{ display: 'inline-flex', transform: open ? 'rotate(90deg)' : 'none', transition: 'transform 140ms ease-out' }}><ChevronRightIcon size={11} /></span>
+          </button>
+        </TableCell>
+        <TableCell className="max-w-0"><span className="ccd-rl-name block" title={rule.name}>{rule.name}</span></TableCell>
+        <TableCell>{rule.type}</TableCell>
+        <TableCell><span className="ccd-rl-status-cell"><i style={{ background: active ? GOOD : 'hsl(var(--text-faint))' }} />{rule.status}</span></TableCell>
+        <TableCell>
+          <span className="inline-flex items-center gap-2">
+            <span className="ccd-rl-linked">{rule.assignedCampaigns} campaigns</span>
+            {attached > 0 && <span className="ccd-rl-new">+{attached} new</span>}
+          </span>
+        </TableCell>
+        <TableCell>{sched.runFrom} - {sched.runTo}</TableCell>
+        <TableCell>{sched.frequency}</TableCell>
+        <TableCell>{sched.lastRun}</TableCell>
+        <TableCell>{sched.nextTrigger}</TableCell>
+        <TableCell className="text-right">
           <button
             type="button" className={`ccd-rl-attach${attached > 0 ? ' is-on' : ''}`}
             aria-label={`Attach campaigns to ${rule.name}`}
@@ -230,20 +160,24 @@ function RuleRow({ rule, attached, total, onAttach }: {
               </>
             ) : 'Attach campaigns'}
           </button>
-        </span>
-      </div>
+        </TableCell>
+      </TableRow>
 
       {open && (
-        <dl className="ccd-rl-detail">
-          <div><dt>Description</dt><dd>{rule.description}</dd></div>
-          <div><dt>Conditions</dt><dd>{rule.conditions}</dd></div>
-          <div><dt>Actions</dt><dd>{rule.actions}</dd></div>
-          <div><dt>Scope</dt><dd>{rule.scope}</dd></div>
-          <div><dt>Ad type</dt><dd>{rule.adType}</dd></div>
-          <div><dt>Date created</dt><dd className="ccd-num">{sched.created}</dd></div>
-        </dl>
+        <TableRow className="hover:bg-transparent">
+          <TableCell colSpan={RULE_COLUMNS} className="whitespace-normal p-0">
+            <dl className="ccd-rl-detail">
+              <div><dt>Description</dt><dd>{rule.description}</dd></div>
+              <div><dt>Conditions</dt><dd>{rule.conditions}</dd></div>
+              <div><dt>Actions</dt><dd>{rule.actions}</dd></div>
+              <div><dt>Scope</dt><dd>{rule.scope}</dd></div>
+              <div><dt>Ad type</dt><dd>{rule.adType}</dd></div>
+              <div><dt>Date created</dt><dd className="ccd-num">{sched.created}</dd></div>
+            </dl>
+          </TableCell>
+        </TableRow>
       )}
-    </div>
+    </>
   );
 }
 
@@ -256,11 +190,8 @@ export default function RulesSection({ draft, campaigns, onChange, focusSignal =
 }) {
   const marketplace = draft.marketplace ?? 'amazon';
   const [query, setQuery] = useState('');
-  const [typeFilter, setTypeFilter] = useState<RuleType | 'all'>('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'Active' | 'Inactive'>('all');
-  const [scopeFilter, setScopeFilter] = useState<RuleScope | 'all'>('all');
+  const [filters, setFilters] = useState<FilterRule[]>([]);
   const [popover, setPopover] = useState<{ ruleId: string; anchor: DOMRect } | null>(null);
-  const [filterAnchor, setFilterAnchor] = useState<DOMRect | null>(null);
   // Rules are optional, so the section starts folded away.
   const [expanded, setExpanded] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -278,16 +209,11 @@ export default function RulesSection({ draft, campaigns, onChange, focusSignal =
     if (ruleIncompatibility(r, marketplace) !== null) return false;
     const q = query.trim().toLowerCase();
     if (q && !r.name.toLowerCase().includes(q) && !r.type.toLowerCase().includes(q)) return false;
-    if (typeFilter !== 'all' && r.type !== typeFilter) return false;
-    if (statusFilter !== 'all' && r.status !== statusFilter) return false;
-    if (scopeFilter !== 'all' && r.scope !== scopeFilter) return false;
-    return true;
-  }), [marketplace, query, typeFilter, statusFilter, scopeFilter]);
+    return matchesFilters(r, filters, RULE_FILTERS);
+  }), [marketplace, query, filters]);
 
   const attachedRules = MOCK_RULES.filter((r) => campaignsForRule(draft, r.id).length > 0);
-  const filterCount = (typeFilter !== 'all' ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0) + (scopeFilter !== 'all' ? 1 : 0) + (query.trim() ? 1 : 0);
-  const activeFilters = (typeFilter !== 'all' ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0) + (scopeFilter !== 'all' ? 1 : 0);
-  const clearFilters = () => { setQuery(''); setTypeFilter('all'); setStatusFilter('all'); setScopeFilter('all'); };
+  const clearFilters = () => { setQuery(''); setFilters([]); };
   const setAssignment = (ruleId: string, ids: string[]) => onChange({ ruleAssignments: { ...draft.ruleAssignments, [ruleId]: ids } });
   const open = popover ? MOCK_RULES.find((r) => r.id === popover.ruleId) : undefined;
   // Said in the header even while folded away, so the state of Rules is visible without opening it.
@@ -318,38 +244,39 @@ export default function RulesSection({ draft, campaigns, onChange, focusSignal =
         Attach your new campaigns to the Rules already in your account. Rules can't be created or changed from here.
       </p>
 
-      <div className="ccd-rl-bar">
-        <span style={{ flex: '1 1 220px', maxWidth: 320, display: 'flex' }}>
-          <SearchField size="fill" value={query} onChange={setQuery} placeholder="Search by name or type" ariaLabel="Search Rules" />
-        </span>
-        <button
-          type="button" className="ccd-rl-filterbtn" aria-haspopup="dialog" aria-expanded={filterAnchor !== null}
-          onClick={(e) => setFilterAnchor(filterAnchor ? null : e.currentTarget.getBoundingClientRect())}
-        >
-          <FunnelIcon />Filters{activeFilters > 0 && <i className="ccd-num">{activeFilters}</i>}
-        </button>
-      </div>
+      <DataTableToolbar
+        searchValue={query} onSearchChange={setQuery} searchPlaceholder="Search by name or type"
+        filterFields={RULE_FILTER_FIELDS} activeFilters={filters} onFiltersChange={setFilters}
+      />
 
-      <div className="ccd-scroll ccd-rl-scroll">
-        <div className="ccd-rl" style={{ ['--ccd-rl-cols' as string]: COLS }}>
-          <div className="ccd-rl-head" role="row">
-            <span />
-            <span>Rule name</span><span>Rule type</span><span>Status</span><span>Linked campaigns</span><span>Run between</span><span>Frequency</span><span>Last run</span><span>Next trigger</span><span style={{ textAlign: 'right' }}>Attach</span>
-          </div>
-          {visible.map((r) => (
-            <RuleRow
-              key={r.id} rule={r} attached={campaignsForRule(draft, r.id).length} total={campaigns.length}
-              onAttach={(anchor) => setPopover({ ruleId: r.id, anchor })}
-            />
-          ))}
-          {visible.length === 0 && (
-            <div className="ccd-rl-empty">
-              <strong>No Rules match these filters</strong>
-              <span>Try a different name or type, or clear the filters to see every Rule you can use here.</span>
-              <TextButton onClick={clearFilters}>Clear filters</TextButton>
-            </div>
-          )}
-        </div>
+      <div data-table-frame>
+        <Table variant="compact" className="table-fixed" style={{ minWidth: 1252 }}>
+          <colgroup>
+            <col style={{ width: 40 }} /><col style={{ width: 220 }} /><col style={{ width: 96 }} /><col style={{ width: 96 }} /><col style={{ width: 168 }} /><col style={{ width: 176 }} /><col style={{ width: 96 }} /><col style={{ width: 96 }} /><col style={{ width: 132 }} /><col style={{ width: 172 }} />
+          </colgroup>
+          <TableHeader>
+            <TableRow className="bg-card hover:bg-card">
+              <TableHead aria-label="Details" />
+              <TableHead>Rule name</TableHead><TableHead>Rule type</TableHead><TableHead>Status</TableHead><TableHead>Linked campaigns</TableHead><TableHead>Run between</TableHead><TableHead>Frequency</TableHead><TableHead>Last run</TableHead><TableHead>Next trigger</TableHead><TableHead className="text-right">Attach</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody
+            empty={
+              <TableEmpty
+                colSpan={RULE_COLUMNS} kind="filtered" title="No Rules match these filters"
+                tip="Try a different name or type, or clear the filters to see every Rule you can use here."
+                action={{ label: 'Clear filters', onClick: clearFilters }}
+              />
+            }
+          >
+            {visible.map((r) => (
+              <RuleRow
+                key={r.id} rule={r} attached={campaignsForRule(draft, r.id).length} total={campaigns.length}
+                onAttach={(anchor) => setPopover({ ruleId: r.id, anchor })}
+              />
+            ))}
+          </TableBody>
+        </Table>
       </div>
 
       <div className="ccd-rl-summary">
@@ -371,15 +298,6 @@ export default function RulesSection({ draft, campaigns, onChange, focusSignal =
           </>
         )}
       </div>
-
-      {filterAnchor && (
-        <FilterPopover
-          anchor={filterAnchor} type={typeFilter} status={statusFilter} scope={scopeFilter}
-          onType={setTypeFilter} onStatus={setStatusFilter} onScope={setScopeFilter}
-          onReset={() => { setTypeFilter('all'); setStatusFilter('all'); setScopeFilter('all'); }}
-          onClose={() => setFilterAnchor(null)}
-        />
-      )}
 
       {popover && open && (
         <AttachPopover

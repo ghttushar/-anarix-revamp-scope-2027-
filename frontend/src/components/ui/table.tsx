@@ -10,14 +10,14 @@ import { createTotalsDock, layoutPinnedOrder, layoutStickyColumns, setupResizabl
  *  - hairline rows, no column lines, small caps header labels, tabular numbers
  *  - a fixed-height scroll box: heads stick to its top; totals (<TableFooter data-totals-foot><TableTotalsRow/>)
  *    stick to its bottom with the horizontal scrollbar right under them, so they're always in view
- *  - crosshair hover: the hovered cell's column lights up with its row, and the sorted column is tinted
+ *  - row hover: one very light wash on the row only (no column crosshair); the sorted column is tinted
  *    (CSS in index.css under `.pulse-table`; layered as a background-image so opaque sticky cells stay opaque)
  */
 
 /**
  * Four tables, one design:
  *  - primary   every page's main table: one fixed height (blank rows fill it), column resize / pin, metric colours,
- *              crosshair hover, totals.
+ *              row hover, totals.
  *  - compact   the primary look with the space cut: tighter rows and heads, no column resize / pin. Natural height,
  *              unless its frame says `data-table-fit` (a picker page's twin tables): then it runs to the page's line
  *              like a primary table, blank rows and all.

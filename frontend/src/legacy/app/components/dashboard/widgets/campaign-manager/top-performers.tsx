@@ -4,6 +4,7 @@ import type { WidgetBodyProps, WidgetConfig } from '../../dashboard.types';
 import { RangeSelect, StripSelect } from '../rules/compare-controls';
 import { RANGE_DAYS, formatMetric, type MetricId, type RangeId } from '../rules/data';
 import { LOWEST_FIRST, TOP_LABEL, TOP_METRICS, rankPerformers, type EntityKind } from './data';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import styles from '../../dashboard.module.scss';
 
 // Top performers: the account's campaigns or keywords ranked on one metric, as a table or as bars.
@@ -74,24 +75,28 @@ export default function TopPerformers({ config, onConfig, preview }: WidgetBodyP
 
       <div className={styles.rcView}>
         {c.viz === 'table' ? (
-          <div className={styles.rcTableWrap}>
-            <table className={`${styles.rcTable} ${styles.tpTable}`}>
-              <thead>
-                <tr><th className={styles.tpRank}>#</th><th>{noun}</th><th className={styles.tpNum}>{metricHead}</th></tr>
-              </thead>
-              <tbody>
+          <div className={styles.rcGrid}>
+            <Table variant="compact" className="table-fixed">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-10">#</TableHead>
+                  <TableHead>{noun}</TableHead>
+                  <TableHead className="w-[132px] text-right">{metricHead}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {rows.map((r, i) => (
-                  <tr key={r.id}>
-                    <td className={styles.tpRank}>{i + 1}</td>
-                    <th scope="row" className={styles.tpWho}>
+                  <TableRow key={r.id}>
+                    <TableCell className="font-semibold text-faint">{i + 1}</TableCell>
+                    <TableCell>
                       <span className={styles.tpName} title={r.name}>{r.name}</span>
                       <span className={styles.tpMeta}><span className={styles.tpId}>ID {r.id}</span> · {r.detail}</span>
-                    </th>
-                    <td className={styles.tpNum}>{formatMetric(r.value, c.metric)}</td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="text-right font-semibold text-foreground">{formatMetric(r.value, c.metric)}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         ) : (
           <div className={styles.rcTableWrap}>
