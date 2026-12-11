@@ -58,7 +58,7 @@ export function SortableTableHead({
       className={cn(
         "shrink-0 cursor-pointer rounded p-[3px] transition-all",
         isPinned
-          ? "text-primary opacity-100 hover:bg-primary/10"
+          ? "text-primary-text opacity-100 hover:bg-primary/10"
           : "opacity-100 hover:bg-hover text-muted-foreground/60 hover:text-muted-foreground"
       )}
       title={isPinned ? "Unpin column" : "Pin column"}
@@ -80,7 +80,7 @@ export function SortableTableHead({
 
   return (
     <TableHead
-      className={cn("group/sort relative select-none", isSorted && "text-primary", !className?.includes("pf-head") && metricHeadClass(children), className)}
+      className={cn("group/sort relative select-none", isSorted && "text-primary-text", !className?.includes("pf-head") && metricHeadClass(children), className)}
       style={style}
       aria-sort={isSorted ? (sortDirection === "asc" ? "ascending" : "descending") : undefined}
     >

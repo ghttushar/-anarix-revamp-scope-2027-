@@ -224,7 +224,7 @@ export function AddKeywordModal({ isOpen, onClose, region, onAdd }: AddKeywordMo
             <input ref={fileInput} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = ""; }} />
             <button
               type="button"
-              className="mt-2 text-2xs text-primary hover:underline"
+              className="mt-2 text-2xs text-primary-text hover:underline"
               onClick={() => exportCsv("keyword-tracker-template.csv", ["Keyword"], [["memory foam mattress"], ["queen mattress"]], "template rows")}
             >
               Download the template

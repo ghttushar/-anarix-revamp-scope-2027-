@@ -88,7 +88,7 @@ function MockCard({ value, side, top, className }: { value: string; side?: React
               </div>
               {[0, 1, 2].map((r) => (
                 <div key={r} className="grid grid-cols-[1fr_90px_90px_70px] border-b border-border/60 px-3 py-2 text-xs last:border-0">
-                  <span className="truncate text-primary">{tab.label} · {["Brand Awareness", "Summer Sale", "Holiday Specials"][r]}</span>
+                  <span className="truncate text-primary-text">{tab.label} · {["Brand Awareness", "Summer Sale", "Holiday Specials"][r]}</span>
                   <span className="text-right tabular-nums">${[2847, 1523, 8756][r].toLocaleString()}</span>
                   <span className="text-right tabular-nums">${[12453, 5678, 34521][r].toLocaleString()}</span>
                   <span className="text-right tabular-nums">{["4.37", "3.73", "3.94"][r]}</span>
@@ -185,7 +185,7 @@ function NumberedIndex({ value, onChange }: DemoProps) {
           const a = t.value === value;
           return (
             <T key={t.value} tab={t} value={value} onChange={onChange} className={cn("group flex items-baseline gap-1.5 rounded px-2 py-1 text-[13px]", a ? "bg-tint" : "hover:bg-hover")}>
-              <span className={cn("tabular-nums text-xs font-semibold", a ? "text-primary" : "text-foreground/45")}>{i + 1}</span>
+              <span className={cn("tabular-nums text-xs font-semibold", a ? "text-primary-text" : "text-foreground/45")}>{i + 1}</span>
               <span className={cn(a ? ink : "text-muted-foreground/60 group-hover:text-foreground")}><Steady text={t.label} active={a} /></span>
             </T>
           );
@@ -208,7 +208,7 @@ function FirstLetter({ value, onChange }: DemoProps) {
             <T key={t.value} tab={t} value={value} onChange={onChange} className="group pb-2 text-[13px]">
               <Steady
                 active={a}
-                text={<><span className={a ? "text-primary" : "text-foreground"}>{t.label[0]}</span><span className={a ? ink : "text-muted-foreground/45 group-hover:text-foreground"}>{t.label.slice(1)}</span></>}
+                text={<><span className={a ? "text-primary-text" : "text-foreground"}>{t.label[0]}</span><span className={a ? ink : "text-muted-foreground/45 group-hover:text-foreground"}>{t.label.slice(1)}</span></>}
               />
               {a && <motion.span layoutId="u5" transition={reduce ? { duration: 0 } : glide} className="absolute -bottom-px left-0 right-0 h-[2px] bg-primary" />}
             </T>
@@ -335,7 +335,7 @@ function SpotlightTitle({ value, onChange }: DemoProps) {
         <span className="w-44 shrink-0 truncate text-base font-semibold text-foreground">{cur.label}</span>
         <Strip className="gap-x-3 gap-y-1 pb-0.5">
           {TABS.map((t) => (
-            <T key={t.value} tab={t} value={value} onChange={onChange} className={cn("text-[12px]", t.value === value ? "text-primary" : "text-muted-foreground/55 hover:text-foreground")}>
+            <T key={t.value} tab={t} value={value} onChange={onChange} className={cn("text-[12px]", t.value === value ? "text-primary-text" : "text-muted-foreground/55 hover:text-foreground")}>
               <Steady text={t.label} active={t.value === value} />
             </T>
           ))}
@@ -496,7 +496,7 @@ function CountLed({ value, onChange }: DemoProps) {
               <span className={cn("text-[15px] tabular-nums leading-tight", a ? "font-semibold text-foreground" : "text-foreground/55 group-hover:text-foreground")}>
                 <Steady text={fmt(t.count)} active={a} />
               </span>
-              <span className={cn("text-[11px]", a ? "text-primary" : "text-muted-foreground/60 group-hover:text-muted-foreground")}>{t.label}</span>
+              <span className={cn("text-[11px]", a ? "text-primary-text" : "text-muted-foreground/60 group-hover:text-muted-foreground")}>{t.label}</span>
               {a && <motion.span layoutId="u17" transition={reduce ? { duration: 0 } : glide} className="absolute -bottom-px left-0 right-0 h-[2px] bg-primary" />}
             </T>
           );
@@ -631,7 +631,7 @@ function Demo({ n, name, idea, C }: { n: number; name: string; idea: string; C: 
       className="scroll-mt-6 rounded-2xl border border-border bg-surface p-5 focus-within:ring-2 focus-within:ring-primary/15 focus:outline-none"
     >
       <header className="mb-4 flex items-start gap-3">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tint text-xs font-semibold text-primary">{n}</span>
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tint text-xs font-semibold text-primary-text">{n}</span>
         <div className="min-w-0">
           <h2 className="text-sm font-semibold">{name}</h2>
           <p className="prose-ui text-xs text-muted-foreground">{idea}</p>

@@ -109,7 +109,7 @@ export function PerformanceChart({ data, title = "Performance Overview", showImp
       <div className="rounded-md border border-border bg-popover px-3 py-2 text-xs shadow-md min-w-[260px]">
         <div className="flex items-center justify-between gap-3 pb-1.5 border-b border-border">
           <span className="font-medium text-foreground">{label}</span>
-          <span className="text-primary font-medium">Show Impact</span>
+          <span className="text-primary-text font-medium">Show Impact</span>
         </div>
         <div className="space-y-1 pt-1.5">
           {payload.map((p: any) => {
@@ -148,7 +148,7 @@ export function PerformanceChart({ data, title = "Performance Overview", showImp
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); navigate(`/advertising/impact?date=${encodeURIComponent(label)}`); }}
-          className="mt-2 w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-primary/30 bg-primary/[0.08] px-2 py-1 text-2xs font-medium text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+          className="mt-2 w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-primary/30 bg-primary/[0.08] px-2 py-1 text-2xs font-medium text-primary-text hover:bg-primary/10 transition-colors cursor-pointer"
         >
           <ExternalLink className="h-3 w-3" /> View in Table
         </button>

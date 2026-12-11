@@ -123,7 +123,7 @@ export function DateRangePanel({
                   className={cn(
                     "flex h-6 w-full items-center rounded px-2 text-left text-xs transition-colors duration-press",
                     custom && "whitespace-nowrap",
-                    on ? "bg-tint font-medium text-primary" : "text-foreground hover:bg-hover",
+                    on ? "bg-tint font-medium text-primary-text" : "text-foreground hover:bg-hover",
                   )}
                 >
                   {p.label}
@@ -142,7 +142,7 @@ export function DateRangePanel({
                 onClick={() => setDraft(undefined)}
                 className={cn(
                   "flex h-6 w-full items-center whitespace-nowrap rounded px-2 text-left text-xs transition-colors duration-press",
-                  on ? "bg-tint font-medium text-primary" : "text-foreground hover:bg-hover",
+                  on ? "bg-tint font-medium text-primary-text" : "text-foreground hover:bg-hover",
                 )}
               >
                 Custom Range

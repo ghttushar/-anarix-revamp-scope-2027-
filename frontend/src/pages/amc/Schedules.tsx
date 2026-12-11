@@ -91,7 +91,7 @@ export default function AMCSchedules() {
                     name={
                       <button
                         type="button"
-                        className="text-left font-medium text-foreground hover:text-primary hover:underline"
+                        className="text-left font-medium text-foreground hover:text-primary-text hover:underline"
                         title="Open its settings to run it again"
                         onClick={() => navigate(`/amc/query-execution/${r.instanceId}/${r.workflowId}?executionId=${r.id}&executionType=Schedule`)}
                       >

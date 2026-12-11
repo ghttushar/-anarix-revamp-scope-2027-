@@ -33,7 +33,7 @@ const mockInvites = [
   { id: "inv3", email: "tom@brand.com", role: "Analyst", status: "expired", sentAt: "2025-11-01 09:00" },
 ];
 
-const roleColors: Record<string, string> = { Admin: "bg-primary/10 text-primary", Analyst: "bg-accent/20 text-accent-foreground", Viewer: "bg-muted text-muted-foreground" };
+const roleColors: Record<string, string> = { Admin: "bg-primary/10 text-primary-text", Analyst: "bg-accent/20 text-accent-foreground", Viewer: "bg-muted text-muted-foreground" };
 
 
 const breadcrumbItems = [

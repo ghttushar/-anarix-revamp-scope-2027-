@@ -56,7 +56,7 @@ export default function Login() {
           <Input type="email" autoComplete="email" autoFocus placeholder="name@brand.com" value={email} onChange={(e) => setEmail(e.target.value)} {...softBind(v, "email", email)} />
         </Field>
         <div className="relative">
-          <Link to="/forgot-password" className="absolute right-0 top-0 text-2xs font-medium text-primary hover:underline">
+          <Link to="/forgot-password" className="absolute right-0 top-0 text-2xs font-medium text-primary-text hover:underline">
             Forgot password?
           </Link>
           <Field label="Password" error={v.error("password")}>
@@ -74,7 +74,7 @@ export default function Login() {
       </form>
       <p className="mt-6 text-center text-xs text-muted-foreground">
         New to Anarix?{" "}
-        <Link to="/signup" className="font-medium text-primary hover:underline">
+        <Link to="/signup" className="font-medium text-primary-text hover:underline">
           Create an account
         </Link>
       </p>

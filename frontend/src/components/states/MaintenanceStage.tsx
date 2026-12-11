@@ -91,7 +91,7 @@ function HangOut() {
               className="inline-flex h-8 items-center gap-2 rounded-full border border-border bg-card/90 pl-1.5 pr-3 text-2xs text-muted-foreground shadow-sm backdrop-blur hover:border-primary/40 hover:text-foreground"
             >
               <AanMascot state="idle" size={20} />
-              Changed your mind? <span className="font-medium text-primary">Play</span>
+              Changed your mind? <span className="font-medium text-primary-text">Play</span>
             </motion.button>
           )}
           {phase === "play" && (
@@ -145,7 +145,7 @@ export function MaintenanceStage({ variant = "takeover" }: { variant?: "card" | 
       footnote="Pages are paused for a moment. Nothing you've saved is going anywhere."
     >
       <div className="flex flex-wrap items-center justify-center gap-1.5 text-2xs">
-        <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-primary">
+        <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-primary-text">
           <Check className="h-3 w-3" /> Database
         </span>
         <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5 text-foreground">

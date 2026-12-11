@@ -13,7 +13,7 @@ export function SortGlyph({ active, dir, className }: { active: boolean; dir?: "
       viewBox="0 0 8 8"
       className={cn(
         "h-2.5 w-2.5 shrink-0 transition-transform duration-press ease-ui",
-        on ? "text-primary" : "text-muted-foreground/60",
+        on ? "text-primary-text" : "text-muted-foreground/60",
         on && dir === "desc" && "rotate-180",
         className,
       )}
@@ -46,7 +46,7 @@ export function SortLabel({
       onClick={onClick}
       className={cn(
         "group/sortl inline-flex items-center gap-1 rounded-sm transition-colors duration-press hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        active && "text-primary",
+        active && "text-primary-text",
         align === "right" && "flex-row-reverse",
         className,
       )}

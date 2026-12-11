@@ -139,7 +139,7 @@ export function AanInboxPanel({ standalone = false, focusScenarioId, onlyMorning
                 {approval.length > APPROVAL_PREVIEW && (
                   <button
                     onClick={() => setShowAllApproval((v) => !v)}
-                    className="w-full text-2xs text-primary hover:underline py-1.5"
+                    className="w-full text-2xs text-primary-text hover:underline py-1.5"
                   >
                     {showAllApproval ? "Show fewer" : `Show ${approval.length - APPROVAL_PREVIEW} more`}
                   </button>

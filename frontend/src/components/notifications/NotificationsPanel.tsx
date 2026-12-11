@@ -27,7 +27,7 @@ const typeConfig = {
   success: { icon: CheckCircle2, colorClass: "text-success", bgClass: "bg-success/10" },
   warning: { icon: AlertTriangle, colorClass: "text-warning", bgClass: "bg-warning/10" },
   info: { icon: Clock, colorClass: "text-muted-foreground", bgClass: "bg-muted" },
-  action: { icon: Zap, colorClass: "text-primary", bgClass: "bg-primary/10" },
+  action: { icon: Zap, colorClass: "text-primary-text", bgClass: "bg-primary/10" },
 };
 
 function formatTimeAgo(date: Date): string {
@@ -52,7 +52,7 @@ export function NotificationsPanel() {
         <div className="flex items-center justify-between px-3 py-3">
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
-              <Bell className="h-3.5 w-3.5 text-primary" />
+              <Bell className="h-3.5 w-3.5 text-primary-text" />
             </div>
             <div>
               <h2 className="font-heading text-sm font-semibold text-foreground">Notifications</h2>

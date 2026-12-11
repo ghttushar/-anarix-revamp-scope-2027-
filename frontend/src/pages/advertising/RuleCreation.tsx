@@ -313,7 +313,7 @@ export default function RuleCreation() {
 
                 {/* Info banner */}
                 <div className="flex items-start gap-2 rounded-md border border-primary/20 bg-primary/[0.08] px-3 py-2.5">
-                  <Info className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                  <Info className="h-4 w-4 text-primary-text mt-0.5 shrink-0" />
                   <p className="prose-ui text-xs text-muted-foreground">
                     Define criteria with conditions and actions. Criteria are evaluated in priority order — the first matching criteria's action will be executed.
                   </p>
@@ -412,7 +412,7 @@ function CriteriaBlock({
         {/* Priority: pick its place in the order, or nudge it up / down. */}
         <div className="flex shrink-0 items-center gap-0.5">
           <Select value={String(criteria.priority)} onValueChange={(v) => onMove(Number(v))}>
-            <SelectTrigger className="h-8 w-[58px] gap-1 px-2.5 text-xs font-semibold tabular-nums text-primary" aria-label={`Priority ${criteria.priority} of ${total}`} title="Priority — 1 is checked first">
+            <SelectTrigger className="h-8 w-[58px] gap-1 px-2.5 text-xs font-semibold tabular-nums text-primary-text" aria-label={`Priority ${criteria.priority} of ${total}`} title="Priority — 1 is checked first">
               {criteria.priority}
             </SelectTrigger>
             <SelectContent className="min-w-[58px]">

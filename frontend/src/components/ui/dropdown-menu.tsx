@@ -95,7 +95,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center rounded-[calc((var(--radius)-2px)/2)] px-2 py-1.5 text-sm data-[state=checked]:font-medium data-[state=checked]:text-primary data-[state=checked]:focus:text-primary outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50 focus:bg-hover focus:text-foreground",
+      "relative flex cursor-default select-none items-center rounded-[calc((var(--radius)-2px)/2)] px-2 py-1.5 text-sm data-[state=checked]:font-medium data-[state=checked]:text-primary-text data-[state=checked]:focus:text-primary-text outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50 focus:bg-hover focus:text-foreground",
       className,
     )}
     checked={checked}
@@ -113,7 +113,7 @@ const DropdownMenuRadioItem = React.forwardRef<
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center rounded-[calc((var(--radius)-2px)/2)] px-2 py-1.5 text-sm data-[state=checked]:font-medium data-[state=checked]:text-primary data-[state=checked]:focus:text-primary outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50 focus:bg-hover focus:text-foreground",
+      "relative flex cursor-default select-none items-center rounded-[calc((var(--radius)-2px)/2)] px-2 py-1.5 text-sm data-[state=checked]:font-medium data-[state=checked]:text-primary-text data-[state=checked]:focus:text-primary-text outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50 focus:bg-hover focus:text-foreground",
       className,
     )}
     {...props}

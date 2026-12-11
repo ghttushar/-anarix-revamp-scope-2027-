@@ -89,7 +89,7 @@ export function RegionalTable({ data, searchValue = "", showDeltas = false }: Re
           <TableCell style={ps("sales")} className={cn("text-right font-semibold pf-tone-teal [&_span]:text-[color:var(--pf-accent)]", pc("sales"))}><NumCell value={region.sales} formatted={formatCurrency(region.sales)} id={region.id} metric="sales" /></TableCell>
           <TableCell style={ps("amazonFees")} className={cn("text-right", pc("amazonFees"))}><NumCell value={region.amazonFees} formatted={formatCurrency(region.amazonFees)} id={region.id} metric="amazonFees" /></TableCell>
           <TableCell style={ps("sellableReturns")} className={cn("text-right", pc("sellableReturns"))}><NumCell value={region.sellableReturns} formatted={formatNumber(region.sellableReturns)} id={region.id} metric="sellableReturns" /></TableCell>
-          <TableCell className="text-center"><button type="button" onClick={(e) => { e.stopPropagation(); setMore(region); }} className="text-xs text-primary hover:underline">More</button></TableCell>
+          <TableCell className="text-center"><button type="button" onClick={(e) => { e.stopPropagation(); setMore(region); }} className="text-xs text-primary-text hover:underline">More</button></TableCell>
         </TableRow>
         {hasChildren && isExpanded && region.children!.map((child) => renderRow(child, true))}
       </Fragment>

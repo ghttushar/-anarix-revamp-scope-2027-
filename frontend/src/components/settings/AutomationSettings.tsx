@@ -119,7 +119,7 @@ export function AutomationSettings() {
         meta={`${onCount} of ${ALERT_CATEGORIES.length} on`}
         hint={<>Which situations <AanWord /> brings to your Alerts. Off means silent: it still watches, but won't notify.</>}
         action={
-          <Button variant="text" size="xs" className="shrink-0 text-primary" onClick={() => setAllCategories(!allOn)}>
+          <Button variant="text" size="xs" className="shrink-0 text-primary-text" onClick={() => setAllCategories(!allOn)}>
             {allOn ? "Turn all off" : "Turn all on"}
           </Button>
         }
@@ -137,7 +137,7 @@ export function AutomationSettings() {
                   i % 2 === 1 && "sm:border-l",
                 )}
               >
-                <Icon className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", on ? "text-primary" : "text-muted-foreground")} />
+                <Icon className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", on ? "text-primary-text" : "text-muted-foreground")} />
                 <div className="min-w-0 flex-1">
                   <div className={cn("text-caption font-medium", on ? "text-foreground" : "text-muted-foreground")}>{label}</div>
                   <div className="mt-0.5 text-2xs leading-snug text-muted-foreground">{description}</div>
@@ -161,7 +161,7 @@ export function AutomationSettings() {
             return (
               <li key={p.id} className="px-4 py-2.5">
                 <div className="flex items-start gap-3">
-                  <Zap className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", p.enabled ? "text-primary" : "text-muted-foreground")} />
+                  <Zap className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", p.enabled ? "text-primary-text" : "text-muted-foreground")} />
                   <button
                     type="button"
                     onClick={() => setOpenPolicy(open ? null : p.id)}
@@ -229,7 +229,7 @@ export function AutomationSettings() {
                 const on = !!workspaces[key];
                 return (
                   <li key={key} className="flex items-center gap-2.5 py-1.5">
-                    <Icon className={cn("h-3.5 w-3.5 shrink-0", on ? "text-primary" : "text-muted-foreground")} />
+                    <Icon className={cn("h-3.5 w-3.5 shrink-0", on ? "text-primary-text" : "text-muted-foreground")} />
                     <span className="min-w-0 flex-1 truncate text-caption text-foreground">{name}</span>
                     {on && <span className="text-2xs text-success">Connected</span>}
                     <Button

@@ -51,7 +51,7 @@ export function DaySelector({ selectedDays, onDaysChange, disabled }: DaySelecto
             type="button"
             onClick={selectWeekdays}
             disabled={disabled}
-            className="text-xs text-primary hover:underline disabled:opacity-50"
+            className="text-xs text-primary-text hover:underline disabled:opacity-50"
           >
             Weekdays
           </button>
@@ -60,7 +60,7 @@ export function DaySelector({ selectedDays, onDaysChange, disabled }: DaySelecto
             type="button"
             onClick={selectWeekends}
             disabled={disabled}
-            className="text-xs text-primary hover:underline disabled:opacity-50"
+            className="text-xs text-primary-text hover:underline disabled:opacity-50"
           >
             Weekends
           </button>
@@ -69,7 +69,7 @@ export function DaySelector({ selectedDays, onDaysChange, disabled }: DaySelecto
             type="button"
             onClick={selectAll}
             disabled={disabled}
-            className="text-xs text-primary hover:underline disabled:opacity-50"
+            className="text-xs text-primary-text hover:underline disabled:opacity-50"
           >
             All
           </button>

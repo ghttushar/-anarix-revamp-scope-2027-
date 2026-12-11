@@ -47,7 +47,7 @@ export function TimeSelector({ selectedHours, onHoursChange, disabled }: TimeSel
             type="button"
             onClick={selectAll}
             disabled={disabled}
-            className="text-xs text-primary hover:underline disabled:opacity-50"
+            className="text-xs text-primary-text hover:underline disabled:opacity-50"
           >
             Select All
           </button>
@@ -56,7 +56,7 @@ export function TimeSelector({ selectedHours, onHoursChange, disabled }: TimeSel
             type="button"
             onClick={clearAll}
             disabled={disabled}
-            className="text-xs text-primary hover:underline disabled:opacity-50"
+            className="text-xs text-primary-text hover:underline disabled:opacity-50"
           >
             Clear
           </button>

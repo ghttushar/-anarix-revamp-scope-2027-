@@ -70,7 +70,7 @@ function Timeline({ items }: { items: ReactNode[] }) {
     <ol className="space-y-3">
       {items.map((item, i) => (
         <li key={i} className="flex gap-3">
-          <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-primary/10 text-primary text-2xs font-semibold flex items-center justify-center">
+          <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-primary/10 text-primary-text text-2xs font-semibold flex items-center justify-center">
             {i + 1}
           </span>
           <div className="flex-1 min-w-0 text-sm text-foreground">{item}</div>
@@ -84,7 +84,7 @@ function Section({ title, icon, open, onToggle, children }: { title: string; ico
   return (
     <Collapsible open={open} onOpenChange={onToggle} className="rounded-lg border border-border bg-card">
       <CollapsibleTrigger className="flex w-full items-center gap-2 px-4 py-3 text-sm font-medium text-foreground">
-        <span className="text-primary">{icon}</span>
+        <span className="text-primary-text">{icon}</span>
         <span className="flex-1 text-left">{title}</span>
         <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")} />
       </CollapsibleTrigger>
@@ -281,7 +281,7 @@ export function McpConnectFlow({ open, onOpenChange }: Props) {
                 <div className="space-y-2">
                   {VERIFY_PROMPTS.map(({ id, Icon, title, prompt }) => (
                     <div key={id} className="rounded-lg border border-border bg-card p-3 flex items-start gap-3">
-                      <span className="h-8 w-8 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                      <span className="h-8 w-8 rounded-md bg-primary/10 text-primary-text flex items-center justify-center shrink-0">
                         <Icon className="h-4 w-4" />
                       </span>
                       <div className="flex-1 min-w-0">
@@ -296,7 +296,7 @@ export function McpConnectFlow({ open, onOpenChange }: Props) {
                   ))}
                 </div>
                 <div className="rounded-lg border border-primary/20 bg-primary/[0.08] p-4 flex gap-3">
-                  <Lightbulb className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                  <Lightbulb className="h-4 w-4 text-primary-text shrink-0 mt-0.5" />
                   <div>
                     <p className="text-sm font-medium text-foreground">Your MCP connection is almost complete</p>
                     <p className="text-xs text-muted-foreground mt-1">

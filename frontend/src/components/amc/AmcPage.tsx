@@ -71,7 +71,7 @@ function AmcWelcome({ adsAccountId, status }: { adsAccountId: string; status?: A
   return (
     <div className="flex flex-1 items-center justify-center rounded-lg border border-border bg-card px-6 py-16">
       <div className="flex max-w-md flex-col items-center gap-2 text-center">
-        <span className="mb-1 flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-primary">
+        <span className="mb-1 flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-primary-text">
           <AnxAmc className="h-5 w-5" />
         </span>
         <h2 className="text-lg font-semibold text-foreground">Welcome to AMC</h2>

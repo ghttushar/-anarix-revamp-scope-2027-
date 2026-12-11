@@ -83,9 +83,11 @@ function projected(s: ProfitabilitySummary, m = FORECAST_MULTIPLIER): Profitabil
 type Fig = { key: string; v: number; f: (x: number) => string };
 
 function PeriodRow({
-  row, index, selected, expanded, onSelect, onViewMore, formatCurrency, onPick, onCustom,
+  row, index, selected, expanded, onSelect, onViewMore, formatCurrency, onPick, onCustom, square = false,
 }: {
   row: Row;
+  /** A square card in the 2 × 2 grid (Today, Yesterday, the months); the forecast keeps the wide row. */
+  square?: boolean;
   index: number;
   selected: boolean;
   expanded: boolean;
@@ -133,38 +135,30 @@ function PeriodRow({
   const fig = (v: Fig) => <Count value={v.v} format={v.f} />;
   const { period } = row;
 
-  return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={onSelect}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onSelect())}
-      style={{ ["--pf-i" as string]: index }}
-      data-period={period.key}
-      className={cn(
-        row.tone,
-        "pf-rise pf-lift relative rounded-lg border bg-card overflow-hidden cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        selected
-          ? "border-primary border-l-[3px] shadow-[0_6px_18px_-10px_hsl(var(--primary))]"
-          : "border-border shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
-        row.forecast && !selected && "border-dashed border-primary/40",
-      )}
-    >
-      {/* Header on the same column grid as the figures: the period over GMV · Auth Sales, the date starting where Ad Cost
-          does (so every card's date lines up), View More over Net Profit. */}
-      <div className="grid h-7 grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.35fr)] items-center border-b border-border bg-card text-xs font-semibold text-foreground">
-        <span className="col-span-2 flex min-w-0 items-center gap-2 truncate px-3">
-          {row.forecast && <Sparkles className={cn("h-3 w-3", selected ? "text-primary" : "text-muted-foreground")} />}
-          <span className={cn("truncate", selected && "text-primary")}>{period.label}</span>
-        </span>
-        <span className={cn("col-span-2 flex min-w-0 items-center gap-2 px-3 [&>button]:-ml-1.5 justify-start")} onClick={(e) => e.stopPropagation()}>
-          {period.custom ? (
+  const shell = {
+    role: "button",
+    tabIndex: 0,
+    onClick: onSelect,
+    onKeyDown: (e: React.KeyboardEvent) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onSelect()),
+    style: { ["--pf-i" as string]: index },
+    "data-period": period.key,
+    className: cn(
+      row.tone,
+      "pf-rise pf-lift relative rounded-lg border bg-card overflow-hidden cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      selected
+        ? "border-primary border-l-[3px] shadow-[0_6px_18px_-10px_hsl(var(--primary))]"
+        : "border-border shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
+      row.forecast && !selected && "border-dashed border-primary/40",
+    ),
+  } as const;
+
+  const dateControl = period.custom ? (
             <DateRangePicker
               value={{ from: period.from, to: period.to }}
               onChange={onCustom}
               disabled={{ after: new Date() }}
               align="center"
-              className="h-5 text-xs font-medium border-0 bg-transparent px-1.5 text-primary shadow-none hover:bg-primary/10 hover:text-primary [&_svg]:text-primary"
+              className="h-5 text-xs font-medium border-0 bg-transparent px-1.5 text-primary-text shadow-none hover:bg-primary/10 hover:text-primary-text [&_svg]:text-primary-text"
               label="Range"
             />
           ) : period.pick ? (
@@ -174,7 +168,141 @@ function PeriodRow({
               formatValue={() => row.range}
               disabledDays={{ after: new Date() }}
               align="center"
-              className="h-5 w-auto text-xs font-medium border-0 bg-transparent px-1.5 text-primary shadow-none hover:bg-primary/10 hover:text-primary [&_svg]:text-primary"
+              className="h-5 w-auto text-xs font-medium border-0 bg-transparent px-1.5 text-primary-text shadow-none hover:bg-primary/10 hover:text-primary-text [&_svg]:text-primary-text"
+              aria-label={`${period.label} ${period.pick === "month" ? "month" : "date"}`}
+            />
+          ) : (
+            <span className={cn("flex min-w-0 items-center gap-1.5 truncate whitespace-nowrap font-medium", !selected && "text-muted-foreground")}>
+              <CalendarIcon className="h-3 w-3 shrink-0 opacity-80" />
+              <span className="truncate">{row.range}</span>
+            </span>
+          );
+  const vsLabel = (
+    <AnimatePresence initial={false}>
+      {row.previous && (
+        <motion.span
+          key={row.previous.range}
+          initial={{ opacity: 0, x: -4 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0 }}
+          transition={ui(0.2)}
+          className="min-w-0 truncate whitespace-nowrap text-xs font-medium text-muted-foreground"
+          data-vs
+          title={`vs ${row.previous.range}`}
+        >
+          vs {row.previous.range}
+        </motion.span>
+      )}
+    </AnimatePresence>
+  );
+  const viewMore = (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        onViewMore();
+      }}
+      title="View More"
+      className={cn("flex h-6 min-w-6 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded px-1.5 font-medium transition-colors hover:bg-hover hover:text-primary-text", !selected && "text-muted-foreground")}
+    >
+      {expanded ? <ChevronsRight className="h-3.5 w-3.5" /> : <ChevronsDown className="h-3.5 w-3.5" />}
+      {/* A square card with Compare on needs the header room for "vs …": the label stays for screen readers only. */}
+      <span className={cn(square && row.previous && "sr-only")}>View More</span>
+    </button>
+  );
+
+  if (square) {
+    /** Compare on: the value with the compared one beside it ("$2,010.34 vs $1,980"). Thousands drop the cents. */
+    const vsSide = (v: Fig) => {
+      if (!row.previous) return null;
+      const prev = prevOf(v.key);
+      const text = v.f === formatCurrency && Math.abs(prev) >= 1000 ? formatCurrency(prev, { minimumFractionDigits: 0, maximumFractionDigits: 0 }) : v.f(prev);
+      return (
+        <motion.span key={`vs-${row.previous.range}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={ui(0.2)} className="min-w-0 truncate whitespace-nowrap text-xs">
+          <span className="text-2xs text-muted-foreground">vs </span>
+          <span className="font-medium tabular-nums text-foreground/75">{text}</span>
+        </motion.span>
+      );
+    };
+    /** One figure: label (· change) over value (· compared value). */
+    const cell = (label: string, v: Fig, className: string, valueClass = "text-base") => (
+      <div key={v.key} className={cn("flex min-w-0 flex-col justify-center gap-1", row.previous ? "px-2" : "px-3", className)}>
+        <div className="flex h-4 min-w-0 items-center gap-1.5">
+          <span className="truncate text-xs text-muted-foreground">{label}</span>
+          {pill(v)}
+        </div>
+        <div className="flex min-w-0 items-baseline gap-1">
+          <span className={cn("shrink-0 whitespace-nowrap font-semibold tabular-nums text-foreground", valueClass)}>{fig(v)}</span>
+          {vsSide(v)}
+        </div>
+      </div>
+    );
+    /** Compare off, a count is one compact line (label, value). */
+    const countLine = (label: string, v: Fig, className: string) => (
+      <div key={v.key} className={cn("flex min-w-0 items-center gap-2 px-3", className)}>
+        <span className="min-w-0 truncate text-xs text-muted-foreground">{label}</span>
+        <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-foreground">{fig(v)}</span>
+      </div>
+    );
+    return (
+      <div {...shell} className={cn(shell.className, "flex min-h-0 flex-col")}>
+        <div className="flex h-7 shrink-0 items-center gap-2 border-b border-border px-3 text-xs font-semibold text-foreground">
+          <span className={cn("shrink-0 truncate", selected && "text-primary-text")}>{period.label}</span>
+          <span className="flex min-w-0 flex-1 items-center gap-1.5 [&>button]:-ml-1" onClick={(e) => e.stopPropagation()}>
+            {dateControl}
+            {vsLabel}
+          </span>
+          {viewMore}
+        </div>
+        {/* Three bands: money (2 × 2), counts (2 × 2), then Net Profit on one line across the card. The money rows
+            (label over value) get the most room; the bands stretch to fill the card with Compare on or off. */}
+        <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-[minmax(0,1.45fr)_minmax(0,1.45fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)]">
+          {tiles.slice(0, 4).map((t, i) => cell(t.label, t.fig, cn("border-b border-border", i % 2 === 0 && "border-r"), row.previous ? "text-sm" : "text-base"))}
+          {tiles.slice(4).map((t, i) => {
+            const cls = cn("border-b border-border", i % 2 === 0 && "border-r");
+            return row.previous ? cell(t.label, t.fig, cls, "text-sm") : countLine(t.label, t.fig, cls);
+          })}
+          {/* Net Profit on one line: label, value, compared value, change. */}
+          <div className="col-span-2 flex min-w-0 items-center gap-2.5 px-3">
+            <span className="shrink-0 text-xs text-muted-foreground">{net.label}</span>
+            <span className={cn("shrink-0 whitespace-nowrap text-xl font-semibold leading-7 tabular-nums", net.fig.v < 0 ? "text-destructive" : "text-success")}>
+              {fig(net.fig)}
+            </span>
+            {vsSide(net.fig)}
+            {pill(net.fig)}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div {...shell}>
+      {/* Header on the same column grid as the figures: the period over GMV · Auth Sales, the date starting where Ad Cost
+          does (so every card's date lines up), View More over Net Profit. */}
+      <div className="grid h-7 grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.35fr)] items-center border-b border-border bg-card text-xs font-semibold text-foreground">
+        <span className="col-span-2 flex min-w-0 items-center gap-2 truncate px-3">
+          {row.forecast && <Sparkles className={cn("h-3 w-3", selected ? "text-primary-text" : "text-muted-foreground")} />}
+          <span className={cn("truncate", selected && "text-primary-text")}>{period.label}</span>
+        </span>
+        <span className={cn("col-span-2 flex min-w-0 items-center gap-2 px-3 [&>button]:-ml-1.5 justify-start")} onClick={(e) => e.stopPropagation()}>
+          {period.custom ? (
+            <DateRangePicker
+              value={{ from: period.from, to: period.to }}
+              onChange={onCustom}
+              disabled={{ after: new Date() }}
+              align="center"
+              className="h-5 text-xs font-medium border-0 bg-transparent px-1.5 text-primary-text shadow-none hover:bg-primary/10 hover:text-primary-text [&_svg]:text-primary-text"
+              label="Range"
+            />
+          ) : period.pick ? (
+            <DatePicker
+              value={period.from}
+              onChange={(d) => d && onPick(d)}
+              formatValue={() => row.range}
+              disabledDays={{ after: new Date() }}
+              align="center"
+              className="h-5 w-auto text-xs font-medium border-0 bg-transparent px-1.5 text-primary-text shadow-none hover:bg-primary/10 hover:text-primary-text [&_svg]:text-primary-text"
               aria-label={`${period.label} ${period.pick === "month" ? "month" : "date"}`}
             />
           ) : (
@@ -182,7 +310,7 @@ function PeriodRow({
               {row.forecast ? <Sparkles className="h-3 w-3 shrink-0 opacity-80" /> : <CalendarIcon className="h-3 w-3 shrink-0 opacity-80" />}
               <span className="truncate">{row.range}</span>
               {row.forecast && (
-                <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-px text-2xs font-medium text-primary" title={`${FORECAST_CONFIDENCE}% confidence · ${FORECAST_MULTIPLIER}x the run rate so far`}>{FORECAST_CONFIDENCE}%</span>
+                <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-px text-2xs font-medium text-primary-text" title={`${FORECAST_CONFIDENCE}% confidence · ${FORECAST_MULTIPLIER}x the run rate so far`}>{FORECAST_CONFIDENCE}%</span>
               )}
             </span>
           )}
@@ -209,7 +337,7 @@ function PeriodRow({
               e.stopPropagation();
               onViewMore();
             }}
-            className={cn("flex items-center gap-1 rounded px-1.5 py-px font-medium transition-colors hover:bg-hover hover:text-primary", !selected && "text-muted-foreground")}
+            className={cn("flex items-center gap-1 rounded px-1.5 py-px font-medium transition-colors hover:bg-hover hover:text-primary-text", !selected && "text-muted-foreground")}
           >
             {expanded ? <ChevronsRight className="h-3.5 w-3.5" /> : <ChevronsDown className="h-3.5 w-3.5" />}
             View More
@@ -429,26 +557,34 @@ export function ProfitabilityPeriodBoard({ periodSet, compare, customRange, onCu
     if (k !== "forecast") onPeriodChange?.(k);
   };
 
+  const card = (r: Row, i: number, square: boolean) => (
+    <PeriodRow
+      key={r.period.key}
+      row={r}
+      index={i}
+      square={square}
+      selected={selectedRow.period.key === r.period.key}
+      expanded={expanded === r.period.key}
+      onSelect={() => select(r.period.key)}
+      onViewMore={() => {
+        select(r.period.key);
+        setExpanded((e) => (e === r.period.key ? null : r.period.key));
+      }}
+      formatCurrency={formatCurrency}
+      onPick={(d) => setPicked((prev) => ({ ...prev, [r.period.key]: d }))}
+      onCustom={(range) => onCustomRangeChange?.(range)}
+    />
+  );
+
   return (
     <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-      <div className="min-w-0 space-y-2">
-        {rows.map((r, i) => (
-          <PeriodRow
-            key={r.period.key}
-            row={r}
-            index={i}
-            selected={selectedRow.period.key === r.period.key}
-            expanded={expanded === r.period.key}
-            onSelect={() => select(r.period.key)}
-            onViewMore={() => {
-              select(r.period.key);
-              setExpanded((e) => (e === r.period.key ? null : r.period.key));
-            }}
-            formatCurrency={formatCurrency}
-            onPick={(d) => setPicked((prev) => ({ ...prev, [r.period.key]: d }))}
-            onCustom={(range) => onCustomRangeChange?.(range)}
-          />
-        ))}
+      {/* The four periods as square cards (2 × 2), the forecast as the wide card under them. On xl the column keeps one
+          height (the chart's), so with Compare on, when the forecast drops out, the squares grow into its space. */}
+      <div className="flex min-w-0 flex-col gap-2 xl:h-[34rem]">
+        <div className="grid min-h-0 flex-1 grid-cols-2 gap-2 auto-rows-[minmax(13rem,auto)] xl:auto-rows-fr">
+          {rows.filter((r) => !r.forecast).map((r, i) => card(r, i, true))}
+        </div>
+        {rows.filter((r) => r.forecast).map((r, i) => card(r, 4 + i, false))}
       </div>
       {/* The cards set the row's height; the chart (or breakdown) fills exactly that, whichever card is selected.
           On xl it is taken out of the flow (absolute) so its own content can never make the row taller. */}

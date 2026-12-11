@@ -14,7 +14,7 @@ export function AanPresenceStrip() {
         {message}
       </span>
       {liveMode && (
-        <span className="ml-auto flex items-center gap-1 text-2xs font-semibold uppercase tracking-wider text-primary">
+        <span className="ml-auto flex items-center gap-1 text-2xs font-semibold uppercase tracking-wider text-primary-text">
           <span className="relative flex h-1.5 w-1.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />

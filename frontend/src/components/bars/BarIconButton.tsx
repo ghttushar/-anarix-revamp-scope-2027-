@@ -55,7 +55,7 @@ export const BarIconButton = forwardRef<HTMLButtonElement, Props>(function BarIc
             compact && (name ? "h-7 [&_svg]:size-3.5" : "h-7 w-7 [&_svg]:size-3.5"),
             name && "gap-1.5 px-2 text-xs font-medium",
             "relative text-muted-foreground hover:bg-hover hover:text-foreground data-[state=open]:bg-selected data-[state=open]:text-foreground",
-            active && "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary",
+            active && "bg-primary/10 text-primary-text hover:bg-primary/15 hover:text-primary-text",
             tone === "danger" && active && "bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive",
             className,
           )}
@@ -66,7 +66,7 @@ export const BarIconButton = forwardRef<HTMLButtonElement, Props>(function BarIc
             <span className="whitespace-nowrap">
               {/* like the page bar's chips: the tool's name in grey, what's chosen in primary */}
               <span className={cn(active && value && "text-muted-foreground")}>{name}</span>
-              {active && value && <span className="font-semibold text-primary"> {value}</span>}
+              {active && value && <span className="font-semibold text-primary-text"> {value}</span>}
             </span>
           )}
           {!(name && value) && badge !== undefined && badge !== false && badge !== 0 && (

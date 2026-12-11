@@ -38,7 +38,7 @@ export function RuleDateRange({ value, onChange }: { value: DateRange | undefine
         <div className="flex items-center justify-between gap-3 border-t border-border px-3 py-2 text-2xs text-muted-foreground">
           <span>Pick a start date, then an end date — or leave the end open.</span>
           {value?.from && (
-            <button type="button" className="font-medium text-primary hover:underline" onClick={() => onChange(undefined)}>Clear</button>
+            <button type="button" className="font-medium text-primary-text hover:underline" onClick={() => onChange(undefined)}>Clear</button>
           )}
         </div>
       </PopoverContent>

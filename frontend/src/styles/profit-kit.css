@@ -89,7 +89,8 @@
 
 
 /* Column-group heads: a 2px mood line on top of the header cell (keeps the column divider). */
-.pf-head { box-shadow: inset 0 2px 0 var(--pf-accent), inset -1px 0 0 hsl(var(--border) / 0.6) !important; }
+/* Column heads carry no mood line any more (the user dropped the colour bars): just the column divider. */
+.pf-head { box-shadow: inset -1px 0 0 hsl(var(--border) / 0.6) !important; }
 
 
 @keyframes pf-fade { from { opacity: 0; } to { opacity: 1; } }

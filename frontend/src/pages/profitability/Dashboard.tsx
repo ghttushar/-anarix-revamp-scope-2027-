@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { usePersistentState } from "@/hooks/usePersistentState";
 import { mockRequest } from "@/lib/mockApi";
 import { exportVisibleTable } from "@/lib/exportCsv";
 import { useParams, useNavigate } from "react-router-dom";
@@ -70,6 +71,8 @@ export default function ProfitabilityDashboard() {
   // The period board's set of cards and what each card is compared with (page bar chips; they apply at once).
   const [periodSet, setPeriodSet] = useState<PeriodSetId>("standard");
   const [compare, setCompare] = useState<CompareMode>("off");
+  // The table toolbar's Deltas toggle: each figure's change under it (always on while Compare is on).
+  const [showDeltas, setShowDeltas] = usePersistentState("profitability-dashboard:showDeltas", false);
   const [customRange, setCustomRange] = useState<Range>(() => ({ from: subDays(new Date(), 7), to: subDays(new Date(), 1) }));
   const [tableTab, setTableTab] = useState<"products" | "orders">(initialTab);
 
@@ -210,12 +213,15 @@ export default function ProfitabilityDashboard() {
               sortField={sortField}
               sortDirection={sortDirection}
               onSortChange={(f, d) => { setSortField(f); setSortDirection(d); }}
+              showDeltas={showDeltas || compare !== "off"}
+              onShowDeltasChange={setShowDeltas}
             />
             <ProductsPnLTable
               products={filteredProducts}
               orders={filteredOrders}
               mode={tableTab}
               visibleColumns={columns.filter((c) => c.visible).map((c) => c.id)}
+              showDeltas={showDeltas}
               compare={compare}
               onCogsClick={(product) => setCogsProduct(product)}
               onTrendsClick={(product) => setTrendsProduct(product)}

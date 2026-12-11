@@ -115,7 +115,7 @@ const deleted = () => toast.success("Deleted");
 function HoldSaveSweep() {
   const { p, handlers } = useHold(saved);
   return (
-    <button type="button" {...handlers} className={cn("relative isolate inline-flex h-9 select-none items-center gap-1.5 overflow-hidden rounded-md border border-primary/50 px-4 text-sm font-medium text-primary", p > 0.5 && "text-primary-foreground")}>
+    <button type="button" {...handlers} className={cn("relative isolate inline-flex h-9 select-none items-center gap-1.5 overflow-hidden rounded-md border border-primary/50 px-4 text-sm font-medium text-primary-text", p > 0.5 && "text-primary-foreground")}>
       <span aria-hidden className="absolute inset-y-0 left-0 -z-10 bg-primary" style={{ width: `${p * 100}%` }} />
       {p >= 1 ? <Check className="h-4 w-4" /> : null}
       {p >= 1 ? "Saved" : "Save"}
@@ -206,7 +206,7 @@ function CompareOneTrigger() {
       <PopoverContent className="w-auto p-0" align="start">
         <div className="flex gap-1 border-b border-border p-2">
           {(["cur", "prev"] as const).map((s) => (
-            <button key={s} type="button" onClick={() => setSide(s)} className={cn("rounded-md px-3 py-1.5 text-xs", side === s ? "bg-selected font-medium text-primary" : "text-muted-foreground hover:bg-hover")}>
+            <button key={s} type="button" onClick={() => setSide(s)} className={cn("rounded-md px-3 py-1.5 text-xs", side === s ? "bg-selected font-medium text-primary-text" : "text-muted-foreground hover:bg-hover")}>
               {s === "cur" ? "Impact" : "Previous"} · {formatRange(s === "cur" ? cur : prev)}
             </button>
           ))}
@@ -295,7 +295,7 @@ export default function SystemLab() {
               </Button>
             </Variant>
             <Variant code="A3" name="Text button + mascot" where="Quiet; sits in a sentence or a footer">
-              <Button variant="text" size="sm" className="gap-1.5 px-1 text-primary hover:text-primary">
+              <Button variant="text" size="sm" className="gap-1.5 px-1 text-primary-text hover:text-primary-text">
                 <AanMascot size={18} state="idle" interactive={false} />
                 Ask <AanWord />
               </Button>
@@ -436,7 +436,7 @@ export default function SystemLab() {
             </Variant>
             <Variant code="G2" name="Cancel in primary ink" where="Text in brand colour">
               <div className="flex items-center gap-2">
-                <Button variant="text" size="sm" className="text-primary hover:text-primary/80">Cancel</Button>
+                <Button variant="text" size="sm" className="text-primary-text hover:text-primary/80">Cancel</Button>
                 <Button size="sm">Save</Button>
               </div>
             </Variant>

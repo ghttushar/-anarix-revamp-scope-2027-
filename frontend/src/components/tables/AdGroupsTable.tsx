@@ -14,7 +14,7 @@ export function AdGroupsTable({ rows = mockAdGroups, ...props }: AdTableProps<Ad
       : <span className="text-foreground">{formatCurrency(g[field])}</span>,
   });
   const cells: Record<string, AdCell<AdGroup>> = {
-    name: { cell: (g) => <div className="space-y-1"><span className="text-primary hover:underline">{g.name}</span><StatusLine status={g.status} /></div> },
+    name: { cell: (g) => <div className="space-y-1"><span className="text-primary-text hover:underline">{g.name}</span><StatusLine status={g.status} /></div> },
     campaignName: {
       cell: (g) => (
         <div className="flex items-center gap-2">

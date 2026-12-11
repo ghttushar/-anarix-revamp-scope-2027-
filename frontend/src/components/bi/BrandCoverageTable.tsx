@@ -60,7 +60,7 @@ export function BrandCoverageTable({ rows, yourBrand, compared, onCompare, brand
                 <TableCell className="tabular-nums text-muted-foreground">#{r.rank}</TableCell>
                 <TableCell {...t.pin("brand")}>
                   <span className="flex min-w-0 items-center gap-2">
-                    <Link to={brandHref(r.brand)} className="truncate font-medium text-foreground underline-offset-2 hover:text-primary hover:underline">
+                    <Link to={brandHref(r.brand)} className="truncate font-medium text-foreground underline-offset-2 hover:text-primary-text hover:underline">
                       {r.brand}
                     </Link>
                     {mine && <span className="shrink-0 rounded bg-control px-1.5 py-px text-2xs text-muted-foreground">Your brand</span>}
@@ -81,7 +81,7 @@ export function BrandCoverageTable({ rows, yourBrand, compared, onCompare, brand
                           onClick={() => onCompare(r.brand)}
                           className={cn(
                             "inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs transition-colors",
-                            on ? "bg-selected font-medium text-primary" : "text-muted-foreground hover:bg-hover hover:text-foreground",
+                            on ? "bg-selected font-medium text-primary-text" : "text-muted-foreground hover:bg-hover hover:text-foreground",
                           )}
                         >
                           <GitCompareArrows className="h-3.5 w-3.5" />

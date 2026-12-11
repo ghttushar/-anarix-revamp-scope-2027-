@@ -43,7 +43,7 @@ export const BarChipTrigger = forwardRef<HTMLButtonElement, TriggerProps>(functi
       {icon && <span className={cn("flex shrink-0 text-muted-foreground", compact ? "[&_svg]:h-3 [&_svg]:w-3" : "[&_svg]:h-3.5 [&_svg]:w-3.5")}>{icon}</span>}
       {label && <span className={cn("bar-chip-label shrink-0", empty ? "text-foreground" : "text-muted-foreground")}>{label}</span>}
       {/* A long value (a campaign name) truncates so the bar stays one row; the full text is in the menu. */}
-      {!empty && <span className="min-w-0 max-w-[12rem] truncate font-medium text-primary">{value}</span>}
+      {!empty && <span className="min-w-0 max-w-[12rem] truncate font-medium text-primary-text">{value}</span>}
       {children}
       {!noCaret && <ChevronDown className={cn("shrink-0 text-muted-foreground", compact ? "h-3 w-3" : "h-3.5 w-3.5")} />}
     </button>
@@ -148,7 +148,7 @@ export function BarChip<V extends string = string>(props: BarChipProps<V>) {
                 onClick={() => pick(o)}
                 className={cn(
                   "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-xs transition-colors",
-                  selected ? "text-primary" : "text-foreground/85",
+                  selected ? "text-primary-text" : "text-foreground/85",
                   isDisabled ? "cursor-not-allowed opacity-40" : "hover:bg-hover",
                 )}
               >

@@ -52,7 +52,7 @@ export function ThemeSwitcher() {
               "flex h-12 w-12 items-center justify-center rounded-full transition-colors",
               theme === option.value
                 ? "bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary"
+                : "bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary-text"
             )}
           >
             {option.icon}
@@ -61,7 +61,7 @@ export function ThemeSwitcher() {
             <p
               className={cn(
                 "font-medium",
-                theme === option.value ? "text-primary" : "text-foreground"
+                theme === option.value ? "text-primary-text" : "text-foreground"
               )}
             >
               {option.label}

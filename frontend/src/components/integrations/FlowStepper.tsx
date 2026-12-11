@@ -22,7 +22,7 @@ export function FlowStepper({ steps, current }: { steps: string[]; current: numb
                   isCurrent
                     ? "bg-primary text-primary-foreground border-primary"
                     : isDone
-                    ? "bg-primary/10 text-primary border-primary/40"
+                    ? "bg-primary/10 text-primary-text border-primary/40"
                     : "bg-muted text-muted-foreground border-border"
                 )}
               >

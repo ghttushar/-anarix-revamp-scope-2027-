@@ -215,7 +215,7 @@ function Loading({ region }: { region: Region }) {
         <motion.div {...fade} className="flex flex-col items-center gap-1.5 rounded-2xl bg-card/80 px-6 py-4 shadow-[0_0_40px_20px_hsl(var(--card)/0.8)] backdrop-blur-[2px]">
           <span className="font-heading text-2xl font-semibold tracking-tight text-foreground">{TABLE_LINES[n % TABLE_LINES.length]}</span>
           <span className="flex items-baseline gap-1 text-xs text-muted-foreground">
-            <Odometer pattern="8,888" className="font-medium text-primary" /> rows on the way
+            <Odometer pattern="8,888" className="font-medium text-primary-text" /> rows on the way
           </span>
         </motion.div>
       </div>
@@ -252,7 +252,7 @@ function Empty({ region }: { region: Region }) {
         <GhostChart variant="empty" />
         <span className="absolute left-3 top-2 rounded-full border border-dashed border-border px-2 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">Preview</span>
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 px-4 text-center">
-          <span className="mb-1 flex h-9 w-9 items-center justify-center rounded-xl border border-dashed border-primary/40 bg-card text-primary">
+          <span className="mb-1 flex h-9 w-9 items-center justify-center rounded-xl border border-dashed border-primary/40 bg-card text-primary-text">
             <Plug className="h-4 w-4" />
           </span>
           <span className="font-heading text-xl font-semibold text-foreground">Nothing to plot yet</span>

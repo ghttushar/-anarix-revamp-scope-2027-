@@ -122,7 +122,7 @@ export function ProductThumb({ src, info, className }: { src: string; info: Prod
             href={p.itemId ? LISTING[marketplace](p.itemId) : undefined}
             target="_blank"
             rel="noreferrer noopener"
-            className="group/name flex items-start gap-1 text-sm font-medium leading-snug text-primary hover:underline"
+            className="group/name flex items-start gap-1 text-sm font-medium leading-snug text-primary-text hover:underline"
           >
             <span className="line-clamp-2">{p.name}</span>
             <ExternalLink className="mt-0.5 h-3 w-3 shrink-0 opacity-60 group-hover/name:opacity-100" />

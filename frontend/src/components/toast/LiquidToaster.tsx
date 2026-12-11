@@ -159,7 +159,7 @@ const ICONS: Record<ToastKind, ReactNode> = {
     </span>
   ),
   loading: (
-    <span className="flex h-5 w-5 items-center justify-center text-primary">
+    <span className="flex h-5 w-5 items-center justify-center text-primary-text">
       <Loader2 className="h-3.5 w-3.5 animate-spin" />
     </span>
   ),
@@ -452,7 +452,7 @@ function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: nu
                       tabIndex={0}
                       onClick={(e) => { e.stopPropagation(); go(t.link!.to); }}
                       onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(t.link!.to); } }}
-                      className="inline-flex cursor-pointer items-center gap-0.5 rounded text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex cursor-pointer items-center gap-0.5 rounded text-xs font-semibold text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {t.link.label} <ArrowRight className="h-3 w-3" />
                     </span>
@@ -493,7 +493,7 @@ function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: nu
                     (e.currentTarget as HTMLElement).click();
                   }
                 }}
-                className="shrink-0 self-center rounded-md px-2 py-1 text-xs font-semibold text-primary transition-colors duration-press hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="shrink-0 self-center rounded-md px-2 py-1 text-xs font-semibold text-primary-text transition-colors duration-press hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 data-toast-action
               >
                 {t.action.label}

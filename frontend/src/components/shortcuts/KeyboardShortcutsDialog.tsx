@@ -28,7 +28,7 @@ export function KeyboardShortcutsDialog({
       <DialogContent className="max-w-2xl p-0 gap-0">
         <DialogHeader className="px-6 pt-6 pb-4 border-b border-border">
           <DialogTitle className="flex items-center gap-2 font-heading">
-            <Keyboard className="h-4 w-4 text-primary" />
+            <Keyboard className="h-4 w-4 text-primary-text" />
             Keyboard Shortcuts
           </DialogTitle>
           <DialogDescription>

@@ -64,7 +64,7 @@ export default function ChangePlan({ mode }: { mode: "change" | "downgrade" }) {
                 <ul className="space-y-1.5 mb-4">
                   {p.features.slice(0, 3).map((f) => (
                     <li key={f} className="flex items-start gap-2 text-xs text-muted-foreground">
-                      <Check className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
+                      <Check className="w-3.5 h-3.5 text-primary-text shrink-0 mt-0.5" />
                       <span>{f}</span>
                     </li>
                   ))}

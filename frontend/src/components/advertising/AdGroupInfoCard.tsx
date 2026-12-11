@@ -119,7 +119,7 @@ export function AdGroupInfoCard({ adGroup, onUpdate }: AdGroupInfoCardProps) {
         <span aria-hidden>·</span>
         <span className="truncate">{adGroup.campaignName}</span>
       </span>
-      {dirty && <span className="shrink-0 text-2xs text-primary">Unsaved changes</span>}
+      {dirty && <span className="shrink-0 text-2xs text-primary-text">Unsaved changes</span>}
       <div className="flex-1" />
       <Button type="button" variant="text" size="sm" onClick={() => setEditing(false)} disabled={saving}>
         Cancel

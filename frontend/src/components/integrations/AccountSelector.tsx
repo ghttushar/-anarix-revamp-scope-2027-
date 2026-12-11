@@ -69,7 +69,7 @@ export function AccountSelector({ selected, onChange }: Props) {
                 <button
                   type="button"
                   onClick={() => toggleAll(mp.key)}
-                  className="text-xs text-primary hover:underline"
+                  className="text-xs text-primary-text hover:underline"
                 >
                   {allOn ? "Clear all" : "Select all"}
                 </button>

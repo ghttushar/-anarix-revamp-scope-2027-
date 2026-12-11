@@ -106,7 +106,7 @@ export function AanWorkspaceSidebar() {
                   onClick={() => setActiveFilter(isActive ? "all" : section.id)}
                   className={cn(
                     "flex items-center justify-center h-8 w-8 rounded-md transition-colors cursor-pointer",
-                    isActive ? "bg-selected text-primary" : "text-sidebar-foreground hover:bg-sidebar-accent"
+                    isActive ? "bg-selected text-primary-text" : "text-sidebar-foreground hover:bg-sidebar-accent"
                   )}
                   title={section.label}
                 >
@@ -147,7 +147,7 @@ export function AanWorkspaceSidebar() {
 
       {/* New chat: a nav row, not a big button */}
       <div className="px-2 pb-1">
-        <button onClick={() => startNewConversation()} className={cn(row, "font-medium text-primary hover:bg-sidebar-accent")}>
+        <button onClick={() => startNewConversation()} className={cn(row, "font-medium text-primary-text hover:bg-sidebar-accent")}>
           <Plus className="h-4 w-4 shrink-0" />
           New chat
         </button>
@@ -166,7 +166,7 @@ export function AanWorkspaceSidebar() {
               onClick={() => setActiveFilter(isActive ? "all" : section.id)}
               className={cn(
                 row,
-                isActive ? "bg-selected text-primary border-l-2 border-primary pl-[10px] hover:!bg-selected" : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                isActive ? "bg-selected text-primary-text border-l-2 border-primary pl-[10px] hover:!bg-selected" : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
               )}
             >
               <Icon className="h-4 w-4 shrink-0" />
@@ -232,7 +232,7 @@ export function AanWorkspaceSidebar() {
                             className={cn(
                               "flex flex-col w-full text-left rounded-md px-3 py-1.5 transition-colors cursor-pointer",
                               currentConversation?.id === conv.id
-                                ? "text-primary cursor-default [&>span:first-child]:font-medium"
+                                ? "text-primary-text cursor-default [&>span:first-child]:font-medium"
                                 : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                             )}
                           >
@@ -289,9 +289,9 @@ function StoreSwitcher() {
         {stores.map((st) => (
           <DropdownMenuItem key={st.id} onSelect={() => setCurrentStore(st.id)} className="gap-2 text-xs">
             <MarketplaceMark marketplace={marketplace} size={13} />
-            <span className={cn("min-w-0 flex-1 truncate", currentStore?.id === st.id && "font-medium text-primary")}>{st.name}</span>
+            <span className={cn("min-w-0 flex-1 truncate", currentStore?.id === st.id && "font-medium text-primary-text")}>{st.name}</span>
             <span className="text-2xs text-muted-foreground">{st.region}</span>
-            {currentStore?.id === st.id && <Check className="h-3 w-3 text-primary" />}
+            {currentStore?.id === st.id && <Check className="h-3 w-3 text-primary-text" />}
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />

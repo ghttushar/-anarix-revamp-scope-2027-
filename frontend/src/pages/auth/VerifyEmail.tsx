@@ -86,12 +86,12 @@ export default function VerifyEmail() {
             setWait(30);
             toast.success("New code sent", { description: `To ${pending.email}` });
           }}
-          className="font-medium text-primary hover:underline disabled:cursor-default disabled:text-muted-foreground disabled:no-underline"
+          className="font-medium text-primary-text hover:underline disabled:cursor-default disabled:text-muted-foreground disabled:no-underline"
         >
           {wait > 0 ? `send a new one in ${wait}s` : "send a new code"}
         </button>
         . Wrong email?{" "}
-        <Link to="/signup" className="font-medium text-primary hover:underline">
+        <Link to="/signup" className="font-medium text-primary-text hover:underline">
           Change it
         </Link>
       </p>

@@ -137,7 +137,7 @@ export function ProductTrendsModal({ product: openedWith, isOpen, onClose }: Pro
                     className="-mx-1.5 flex max-w-[560px] items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-sm font-medium text-foreground transition-colors bg-primary/10 hover:bg-primary/15 data-[state=open]:bg-primary/15"
                   >
                     <span className="line-clamp-1">{product.name}</span>
-                    <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-primary" />
+                    <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-primary-text" />
                   </button>
                 </PopoverTrigger>
                 <PopoverContent align="start" className="w-[420px] p-0">
@@ -157,10 +157,10 @@ export function ProductTrendsModal({ product: openedWith, isOpen, onClose }: Pro
                         >
                           <img src={p.image} alt="" className="h-7 w-7 shrink-0 rounded border border-border object-cover" />
                           <span className="flex min-w-0 flex-1 flex-col">
-                            <span className={cn("truncate text-xs", p.id === product.id ? "font-medium text-primary" : "text-foreground")}>{p.name}</span>
+                            <span className={cn("truncate text-xs", p.id === product.id ? "font-medium text-primary-text" : "text-foreground")}>{p.name}</span>
                             <span className="truncate text-2xs text-muted-foreground">{p.itemId} · {p.sku}</span>
                           </span>
-                          {p.id === product.id && <Check className="h-3.5 w-3.5 shrink-0 text-primary" />}
+                          {p.id === product.id && <Check className="h-3.5 w-3.5 shrink-0 text-primary-text" />}
                         </CommandItem>
                       ))}
                     </CommandList>

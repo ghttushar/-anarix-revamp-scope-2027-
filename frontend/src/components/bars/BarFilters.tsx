@@ -78,7 +78,7 @@ export function BarFilters({ fields, value, onChange }: { fields: string[]; valu
             ))}
           </div>
           <div className="flex items-center gap-1 border-t border-border px-1.5 py-1">
-            <button type="button" onClick={() => setDraft((d) => [...d, blank(fields)])} className="flex h-6 items-center gap-1 rounded px-1.5 text-2xs font-medium text-primary hover:bg-hover">
+            <button type="button" onClick={() => setDraft((d) => [...d, blank(fields)])} className="flex h-6 items-center gap-1 rounded px-1.5 text-2xs font-medium text-primary-text hover:bg-hover">
               <Plus className="h-3 w-3" />Add rule
             </button>
             <span className="flex-1" />

@@ -41,7 +41,7 @@ export function ServiceSelector({ selected, onChange }: Props) {
             <div
               className={cn(
                 "h-8 w-8 rounded-md flex items-center justify-center shrink-0",
-                isOn ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
+                isOn ? "bg-primary/15 text-primary-text" : "bg-muted text-muted-foreground"
               )}
             >
               <Icon className="h-4 w-4" />

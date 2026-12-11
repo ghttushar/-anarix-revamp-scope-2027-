@@ -17,7 +17,7 @@ const markTone: Record<CampaignStatus, string> = {
   live: "text-success",
   paused: "text-muted-foreground",
   archived: "text-faint",
-  scheduled: "text-primary",
+  scheduled: "text-primary-text",
   out_of_budget: "text-warning",
   completed: "text-muted-foreground",
 };
@@ -101,7 +101,7 @@ export function splitStatus(status: string): { state: RunState; delivery?: Deliv
 
 export const STATE_LABEL: Record<RunState, string> = { live: "Live", paused: "Paused", archived: "Archived" };
 export const DELIVERY_LABEL: Record<Delivery, string> = { scheduled: "Scheduled", out_of_budget: "Out of budget", completed: "Ended" };
-const DELIVERY_TONE: Record<Delivery, string> = { scheduled: "text-primary", out_of_budget: "text-warning", completed: "text-muted-foreground" };
+const DELIVERY_TONE: Record<Delivery, string> = { scheduled: "text-primary-text", out_of_budget: "text-warning", completed: "text-muted-foreground" };
 const DELIVERY_TIP: Record<Delivery, string> = {
   scheduled: "On, waiting for its start date",
   out_of_budget: "On, but today's budget is spent",
@@ -152,7 +152,7 @@ const TONE_CLASS: Record<MarkTone, string> = {
   neutral: "text-muted-foreground",
   warning: "text-warning",
   danger: "text-destructive",
-  primary: "text-primary",
+  primary: "text-primary-text",
   faint: "text-faint",
 };
 

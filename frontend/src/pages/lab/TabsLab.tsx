@@ -153,7 +153,7 @@ function MenuItem({ tab, active, onPick }: { tab: Tab; active: boolean; onPick: 
       onClick={onPick}
       className={cn(
         "flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs transition-colors duration-press",
-        active ? "bg-tint text-primary" : "text-foreground hover:bg-hover",
+        active ? "bg-tint text-primary-text" : "text-foreground hover:bg-hover",
       )}
     >
       <Icon className="h-3.5 w-3.5 shrink-0 opacity-80" />
@@ -200,7 +200,7 @@ function MockCard({ value, toolbarLeft, header, side, className, children }: { v
               </div>
               {[0, 1, 2].map((r) => (
                 <div key={r} className="grid grid-cols-[1fr_90px_90px_70px] border-b border-border/60 px-3 py-2 text-xs last:border-0">
-                  <span className="truncate text-primary">{tab.short} · {["Brand Awareness", "Summer Sale", "Holiday Specials"][r]}</span>
+                  <span className="truncate text-primary-text">{tab.short} · {["Brand Awareness", "Summer Sale", "Holiday Specials"][r]}</span>
                   <span className="text-right tabular-nums">${[2847, 1523, 8756][r].toLocaleString()}</span>
                   <span className="text-right tabular-nums">${[12453, 5678, 34521][r].toLocaleString()}</span>
                   <span className="text-right tabular-nums">{["4.37", "3.73", "3.94"][r]}</span>
@@ -254,14 +254,14 @@ function LensRail({ value, onChange }: DemoProps) {
                     active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  <Icon className={cn("h-3.5 w-3.5 shrink-0", active && "text-primary")} />
+                  <Icon className={cn("h-3.5 w-3.5 shrink-0", active && "text-primary-text")} />
                   <span
                     className="overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-300 ease-ui"
                     style={{ maxWidth: showLabel ? 160 : 0, opacity: showLabel ? 1 : 0 }}
                   >
                     {t.label}
                   </span>
-                  <span className={cn("tabular-nums text-2xs", active ? "text-primary" : "text-faint")}>
+                  <span className={cn("tabular-nums text-2xs", active ? "text-primary-text" : "text-faint")}>
                     {active ? <RollingNumber value={t.count} /> : t.count > 999 ? `${Math.round(t.count / 100) / 10}k` : t.count}
                   </span>
                 </button>
@@ -318,7 +318,7 @@ function GroupedDial({ value, onChange }: DemoProps) {
                 onClick={() => setOpen(open === g ? null : g)}
                 className="relative z-10 flex h-10 items-center gap-2 rounded-lg px-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Icon className={cn("h-4 w-4", active ? "text-primary" : "text-muted-foreground")} />
+                <Icon className={cn("h-4 w-4", active ? "text-primary-text" : "text-muted-foreground")} />
                 <span className="flex flex-col leading-tight">
                   <span className="text-2xs uppercase tracking-wider text-muted-foreground">{g}</span>
                   <span className={cn("text-xs font-medium", active ? "text-foreground" : "text-muted-foreground")}>
@@ -422,7 +422,7 @@ function TitleSwitcher({ value, onChange }: DemoProps) {
                               onClick={() => { onChange(t.value); setOpen(false); }}
                               className={cn("flex items-start gap-2 rounded-lg p-2 text-left transition-colors duration-press", t.value === value ? "bg-tint" : "hover:bg-hover")}
                             >
-                              <Icon className={cn("mt-0.5 h-3.5 w-3.5", t.value === value ? "text-primary" : "text-muted-foreground")} />
+                              <Icon className={cn("mt-0.5 h-3.5 w-3.5", t.value === value ? "text-primary-text" : "text-muted-foreground")} />
                               <span className="min-w-0">
                                 <span className="flex items-baseline gap-1.5 text-xs font-medium">{t.label}<span className="tabular-nums text-2xs text-faint">{fmt(t.count)}</span></span>
                                 <span className="block truncate text-2xs text-muted-foreground">{t.metric}</span>
@@ -602,7 +602,7 @@ function FolderDeck({ value, onChange }: DemoProps) {
                 active ? "border-border bg-card font-medium text-foreground" : "border-border/70 bg-muted text-muted-foreground hover:text-foreground",
               )}
             >
-              <Icon className={cn("h-3.5 w-3.5 shrink-0", active && "text-primary")} />
+              <Icon className={cn("h-3.5 w-3.5 shrink-0", active && "text-primary-text")} />
               <span className={cn("truncate transition-opacity duration-press", !active && !fan && "opacity-0")}>{t.short}</span>
               <span className={cn("ml-auto tabular-nums text-2xs text-faint", !active && !fan && "opacity-0")}>{t.count > 999 ? `${Math.round(t.count / 100) / 10}k` : t.count}</span>
             </motion.button>
@@ -638,7 +638,7 @@ function DockIcon({ t, mouseX, active, onPick, setRef }: { t: Tab; mouseX: Motio
       style={{ width: size, height: size }}
       className="relative z-10 flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <Icon className={cn("h-[45%] w-[45%]", active ? "text-primary" : "text-muted-foreground")} />
+      <Icon className={cn("h-[45%] w-[45%]", active ? "text-primary-text" : "text-muted-foreground")} />
       <AnimatePresence>
         {hover && (
           <motion.span
@@ -875,7 +875,7 @@ function EdgeRail({ value, onChange }: DemoProps) {
                     aria-selected={active}
                     aria-label={t.label}
                     onClick={() => onChange(t.value)}
-                    className={cn("relative z-10 flex h-7 w-full items-center gap-2.5 rounded-md px-[7px] text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", active ? "text-primary" : "text-muted-foreground hover:text-foreground")}
+                    className={cn("relative z-10 flex h-7 w-full items-center gap-2.5 rounded-md px-[7px] text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", active ? "text-primary-text" : "text-muted-foreground hover:text-foreground")}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" />
                     <span className="flex-1 truncate text-left">{t.label}</span>
@@ -923,7 +923,7 @@ function Demo({ n, name, idea, how, C }: { n: number; name: string; idea: string
       className="scroll-mt-6 rounded-2xl border border-border bg-surface p-5 focus-within:ring-2 focus-within:ring-primary/15 focus:outline-none"
     >
       <header className="mb-4 flex items-start gap-3">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tint text-xs font-semibold text-primary">{n}</span>
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tint text-xs font-semibold text-primary-text">{n}</span>
         <div className="min-w-0">
           <h2 className="text-sm font-semibold">{name}</h2>
           <p className="prose-ui text-xs text-muted-foreground">{idea}</p>

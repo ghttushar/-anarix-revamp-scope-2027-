@@ -318,14 +318,14 @@ function TypeCard({ type, onTemplate, onCustom }: { type: RuleTemplate; onTempla
                 <span className="block truncate text-xs font-medium text-foreground">{t.name}</span>
                 <span className="block truncate text-2xs text-muted-foreground">{t.criteria.length} criteria · {doesWhat(t)}</span>
               </span>
-              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-faint transition-[color,transform] group-hover/t:translate-x-0.5 group-hover/t:text-primary" />
+              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-faint transition-[color,transform] group-hover/t:translate-x-0.5 group-hover/t:text-primary-text" />
             </button>
           ))
         ) : (
           <p className="px-2.5 py-2 text-2xs text-muted-foreground">No templates for this type yet.</p>
         )}
         <div className="my-1 h-px bg-border" />
-        <button type="button" onClick={onCustom} className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs font-medium text-primary transition-colors hover:bg-hover">
+        <button type="button" onClick={onCustom} className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs font-medium text-primary-text transition-colors hover:bg-hover">
           <Plus className="h-3.5 w-3.5" /> Start a custom rule
         </button>
       </PopoverContent>

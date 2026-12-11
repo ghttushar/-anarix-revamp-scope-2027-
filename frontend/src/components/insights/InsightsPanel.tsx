@@ -27,7 +27,7 @@ export function InsightsPanel() {
         <div className="flex items-center justify-between px-3 py-3">
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
-              <Lightbulb className="h-3.5 w-3.5 text-primary" />
+              <Lightbulb className="h-3.5 w-3.5 text-primary-text" />
             </div>
             <div>
               <h2 className="font-heading text-sm font-semibold text-foreground">Insights</h2>

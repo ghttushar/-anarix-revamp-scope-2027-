@@ -41,7 +41,7 @@ export function AppliedRow({ label = "Filtered by", icon: Icon = Filter, onAdd, 
           onClick={onAdd}
           aria-label={addLabel}
           title={addLabel}
-          className="-ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded text-primary transition-colors hover:bg-primary/10"
+          className="-ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded text-primary-text transition-colors hover:bg-primary/10"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>
@@ -76,7 +76,7 @@ export function AppliedChip({ field, operator, value, onEdit, onRemove }: {
       >
         {field && <span className="font-medium text-foreground">{field}</span>}
         {operator && <span className="text-muted-foreground">{operator}</span>}
-        <span className="truncate font-medium text-primary">{value}</span>
+        <span className="truncate font-medium text-primary-text">{value}</span>
       </button>
       <button
         type="button"

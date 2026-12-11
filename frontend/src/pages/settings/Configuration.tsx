@@ -359,7 +359,7 @@ function TargetingActionTab() {
           <button
             type="button"
             onClick={() => setRows((rs) => [...rs, newPair(rs.length)])}
-            className="mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-border text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+            className="mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-border text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary-text"
           >
             <Plus className="h-3.5 w-3.5" />
             Add mapping

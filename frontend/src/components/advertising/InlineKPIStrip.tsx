@@ -139,7 +139,7 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
                     className="-mx-1 flex items-center gap-1 rounded px-1 text-2xs font-medium uppercase tracking-wider text-muted-foreground transition-colors hover:bg-hover hover:text-foreground data-[state=open]:bg-selected data-[state=open]:text-foreground"
                   >
                     {item.label}
-                    <ChevronDown className="h-4 w-4 text-primary" />
+                    <ChevronDown className="h-4 w-4 text-primary-text" />
                   </button>
                 </MetricPicker>
               ) : (

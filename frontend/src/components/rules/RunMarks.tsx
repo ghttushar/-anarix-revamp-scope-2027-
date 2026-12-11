@@ -35,7 +35,7 @@ export function TriggerMark({ trigger }: { trigger: RunTrigger }) {
 export function HistoryEmpty({ title, hint, action, icon }: { title: string; hint: string; action?: ReactNode; icon?: ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
-      <span className="mb-1 flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-primary">
+      <span className="mb-1 flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-primary-text">
         {icon ?? <AnxHistory className="h-5 w-5" />}
       </span>
       <p className="text-sm font-semibold text-foreground">{title}</p>

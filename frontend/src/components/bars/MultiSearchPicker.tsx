@@ -107,7 +107,7 @@ export function MultiSearchPicker({
         >
           <AnxSearch aria-hidden className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           {expanded && selected.length > 0 && (
-            <span className="flex shrink-0 items-center gap-0.5 rounded bg-tint py-0.5 pl-1.5 pr-0.5 text-2xs font-medium text-primary">
+            <span className="flex shrink-0 items-center gap-0.5 rounded bg-tint py-0.5 pl-1.5 pr-0.5 text-2xs font-medium text-primary-text">
               {selected.length} kept
               <button
                 type="button"

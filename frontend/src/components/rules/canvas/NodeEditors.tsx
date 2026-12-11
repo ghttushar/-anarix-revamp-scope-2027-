@@ -75,7 +75,7 @@ function ScopeEditor({ draft, onChange }: EditorProps) {
               onClick={() => toggle(t)}
               className={cn(
                 "h-7 rounded-md border px-2.5 text-xs font-medium transition-colors",
-                sc.adTypes.includes(t) ? "border-primary/40 bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-hover"
+                sc.adTypes.includes(t) ? "border-primary/40 bg-primary/10 text-primary-text" : "border-border text-muted-foreground hover:bg-hover"
               )}
             >
               {t}
@@ -147,7 +147,7 @@ function IfEditor({ draft, onChange }: EditorProps) {
         <Button
           variant="ghost"
           size="xs"
-          className="gap-1 text-primary"
+          className="gap-1 text-primary-text"
           onClick={() => onChange({ ...draft, conditions: [...draft.conditions, { id: uid("c"), metric: "acos", operator: "gt", value: 35 }] })}
         >
           <Plus className="h-3 w-3" /> Add condition
@@ -208,7 +208,7 @@ function ThenEditor({ draft, onChange }: EditorProps) {
           </div>
         );
       })}
-      <Button variant="ghost" size="xs" className="gap-1 text-primary" onClick={() => onChange({ ...draft, actions: [...draft.actions, { id: uid("a"), type: "lower_bid", value: 10, unit: "%" }] })}>
+      <Button variant="ghost" size="xs" className="gap-1 text-primary-text" onClick={() => onChange({ ...draft, actions: [...draft.actions, { id: uid("a"), type: "lower_bid", value: 10, unit: "%" }] })}>
         <Plus className="h-3 w-3" /> Add action
       </Button>
     </div>

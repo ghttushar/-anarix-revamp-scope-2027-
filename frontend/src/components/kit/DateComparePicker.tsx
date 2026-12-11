@@ -59,7 +59,7 @@ export function DateComparePicker({ value, onChange, labels = { current: "Curren
               onClick={() => setSide(s)}
               className={cn(
                 "rounded-md px-3 py-1.5 text-xs transition-colors",
-                side === s ? "bg-selected font-medium text-primary" : "text-muted-foreground hover:bg-hover hover:text-foreground",
+                side === s ? "bg-selected font-medium text-primary-text" : "text-muted-foreground hover:bg-hover hover:text-foreground",
               )}
             >
               {labels[s]} · <span className="tabular-nums">{formatRange(value[s])}</span>

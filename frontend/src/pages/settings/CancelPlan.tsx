@@ -33,7 +33,7 @@ export default function CancelPlan() {
               onClick={() => navigate("/settings/billing/downgrade")}
               className="w-full text-left rounded-xl border border-border bg-card p-5 flex items-center gap-4 hover:border-primary/40 transition-colors"
             >
-              <div className="h-10 w-10 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <div className="h-10 w-10 rounded-md bg-primary/10 text-primary-text flex items-center justify-center shrink-0">
                 <ArrowDown className="h-5 w-5" />
               </div>
               <div className="flex-1 min-w-0">

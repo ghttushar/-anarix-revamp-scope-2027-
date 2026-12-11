@@ -111,8 +111,10 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
     return (
       <>
         {comparing && (
-          <span className="whitespace-nowrap text-xs leading-tight tabular-nums text-muted-foreground">
-            vs {isUnit ? formatNumber(Math.round(prev)) : formatCurrency(prev)}
+          // Same as the KPI cards: a small "vs", the compared value a size up in darker ink.
+          <span className="whitespace-nowrap text-xs leading-tight tabular-nums">
+            <span className="text-2xs text-muted-foreground">vs </span>
+            <span className="font-medium text-foreground/75">{isUnit ? formatNumber(Math.round(prev)) : formatCurrency(prev)}</span>
           </span>
         )}
         <DeltaBadge value={d} />
@@ -262,12 +264,12 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                               product={product}
                               actions={(onCogsClick || onTrendsClick) && <>
                                 {onCogsClick && (
-                                  <button onClick={(e) => { e.stopPropagation(); onCogsClick(product); }} className="text-2xs text-primary hover:underline flex items-center gap-0.5 cursor-pointer">
+                                  <button onClick={(e) => { e.stopPropagation(); onCogsClick(product); }} className="text-2xs text-primary-text hover:underline flex items-center gap-0.5 cursor-pointer">
                                     <ExternalLink className="h-2.5 w-2.5" />Edit COGS
                                   </button>
                                 )}
                                 {onTrendsClick && (
-                                  <button onClick={(e) => { e.stopPropagation(); onTrendsClick(product); }} className="text-2xs text-primary hover:underline flex items-center gap-0.5 cursor-pointer">
+                                  <button onClick={(e) => { e.stopPropagation(); onTrendsClick(product); }} className="text-2xs text-primary-text hover:underline flex items-center gap-0.5 cursor-pointer">
                                     <TrendingUp className="h-2.5 w-2.5" />Trends
                                   </button>
                                 )}
@@ -285,7 +287,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                         ))}
                         <TableCell data-info-col className="text-center">
                           {onMoreClick ? (
-                            <button onClick={(e) => { e.stopPropagation(); onMoreClick(product); }} className="text-xs text-primary hover:underline cursor-pointer">More</button>
+                            <button onClick={(e) => { e.stopPropagation(); onMoreClick(product); }} className="text-xs text-primary-text hover:underline cursor-pointer">More</button>
                           ) : (
                             <span className="text-xs text-muted-foreground">-</span>
                           )}

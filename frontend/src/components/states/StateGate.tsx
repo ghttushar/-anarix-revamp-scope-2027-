@@ -144,11 +144,11 @@ function EmptyBanner() {
           >
             <span className="flex w-full items-center justify-between">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card">{m.icon}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-colors group-hover:text-primary" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-colors group-hover:text-primary-text" />
             </span>
             <span>
               <span className="block text-xs font-medium text-foreground">{m.name}</span>
-              <span className="block text-2xs text-primary">Connect</span>
+              <span className="block text-2xs text-primary-text">Connect</span>
             </span>
           </motion.button>
         ))}

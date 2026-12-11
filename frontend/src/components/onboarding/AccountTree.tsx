@@ -89,7 +89,7 @@ export function AccountTree({
                       </p>
                     </div>
                     {linked && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 py-0.5 pl-2 pr-1 text-2xs font-medium text-primary">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 py-0.5 pl-2 pr-1 text-2xs font-medium text-primary-text">
                         <Link2 className="h-3 w-3" /> Hybrid with {linked.kind === "seller" ? "Seller" : linked.kind === "vendor" ? "Vendor" : "Supplier"}
                         {onUnlink && (
                           <button type="button" onClick={() => onUnlink(acc.key)} className="ml-0.5 rounded-full p-0.5 hover:bg-primary/15" aria-label="Unlink">

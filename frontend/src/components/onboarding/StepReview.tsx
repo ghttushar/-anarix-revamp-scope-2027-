@@ -36,7 +36,7 @@ export function StepReview({ draft, patch, onBack }: { draft: Draft; patch: Patc
     <div className="space-y-6">
       {/* where you land */}
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card px-4 py-3.5">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary-text">
           <Home className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -83,7 +83,7 @@ export function StepReview({ draft, patch, onBack }: { draft: Draft; patch: Patc
                 <p className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{a.name}</p>
                 <KindBadge kind={a.kind} />
                 {linked && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 py-0.5 pl-2 pr-1 text-2xs font-medium text-primary">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 py-0.5 pl-2 pr-1 text-2xs font-medium text-primary-text">
                     <Link2 className="h-3 w-3" /> One brand with {linked.kind === "seller" ? "seller" : linked.kind === "vendor" ? "vendor" : "supplier"}
                     <button type="button" onClick={() => patch({ linked: false })} className="ml-0.5 rounded-full p-0.5 hover:bg-primary/15" aria-label="Keep them separate">
                       <Unlink className="h-3 w-3" />
@@ -107,7 +107,7 @@ export function StepReview({ draft, patch, onBack }: { draft: Draft; patch: Patc
                         on ? "border-primary/40 bg-primary/[0.06] text-foreground" : "border-dashed border-border text-muted-foreground line-through decoration-muted-foreground/50",
                       )}
                     >
-                      {on ? <Check className="h-3 w-3 text-primary" strokeWidth={3} /> : <span className="h-3 w-3" />}
+                      {on ? <Check className="h-3 w-3 text-primary-text" strokeWidth={3} /> : <span className="h-3 w-3" />}
                       {countryName(c.code)}
                       {look && on && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-warning" />}
                       {key === defaultStore && <span className="rounded-full bg-primary px-1.5 text-[10px] font-medium text-primary-foreground">Start</span>}

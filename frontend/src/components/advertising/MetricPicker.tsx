@@ -120,7 +120,7 @@ export function MetricPicker({
                       isCurrent && "bg-selected",
                     )}
                   >
-                    <span className={cn("min-w-0 flex-1 truncate", isCurrent ? "font-medium text-primary" : "text-foreground/90")}>{m.label}</span>
+                    <span className={cn("min-w-0 flex-1 truncate", isCurrent ? "font-medium text-primary-text" : "text-foreground/90")}>{m.label}</span>
                     {card && !isCurrent && (
                       <span className="shrink-0 text-2xs text-faint" title={`On card ${card} — picking it swaps the two cards`}>
                         #{card}

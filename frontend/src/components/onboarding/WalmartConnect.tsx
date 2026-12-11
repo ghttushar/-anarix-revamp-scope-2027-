@@ -206,7 +206,7 @@ function KeysDialog({
     <SetupDialog
       open={open}
       onOpenChange={onOpenChange}
-      icon={<KeyRound className="h-4 w-4 text-primary" />}
+      icon={<KeyRound className="h-4 w-4 text-primary-text" />}
       title="Connect Walmart Canada or Mexico"
       description="Walmart doesn't offer a sign-in here yet, so these connect with a key you create in Seller Center. About two minutes."
     >
@@ -339,7 +339,7 @@ function SupplierCard({ draft, patch }: { draft: Draft; patch: Patch }) {
       <SetupDialog
         open={open}
         onOpenChange={setOpen}
-        icon={<Package className="h-4 w-4 text-primary" />}
+        icon={<Package className="h-4 w-4 text-primary-text" />}
         title="Set up Walmart Supplier One"
         description="Walmart doesn't let apps connect to supplier sales directly, so we set up the data share with you. Just tell us your Supplier ID."
       >
@@ -460,7 +460,7 @@ function AdsCard({ draft, patch }: { draft: Draft; patch: Patch }) {
       <SetupDialog
         open={open}
         onOpenChange={setOpen}
-        icon={<Megaphone className="h-4 w-4 text-primary" />}
+        icon={<Megaphone className="h-4 w-4 text-primary-text" />}
         title="Connect Walmart ads"
         description="Walmart Connect doesn't use a sign-in. An admin in Ad Center gives Anarix access once; it takes a minute."
       >

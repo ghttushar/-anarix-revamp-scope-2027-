@@ -13,14 +13,14 @@ import { AAN_PRESENCE_MESSAGES } from "@/components/aan/autonomous/AanEventsCont
 
 import { AanWord } from "@/components/aan/AanWord";
 const kindMeta: Record<FeedEntry["kind"], { icon: any; color: string; label: string }> = {
-  briefing: { icon: Coffee, color: "text-primary", label: "Prepared" },
+  briefing: { icon: Coffee, color: "text-primary-text", label: "Prepared" },
   listened: { icon: Ear, color: "text-muted-foreground", label: "Listening" },
-  attended: { icon: Video, color: "text-primary", label: "Attending" },
+  attended: { icon: Video, color: "text-primary-text", label: "Attending" },
   detected: { icon: Eye, color: "text-destructive", label: "Detected" },
   recommended: { icon: Sparkles, color: "text-success", label: "Recommended" },
-  executed: { icon: Zap, color: "text-primary", label: "Executed" },
-  policy: { icon: Wrench, color: "text-primary", label: "Policy" },
-  captured: { icon: MessageSquare, color: "text-primary", label: "Captured" },
+  executed: { icon: Zap, color: "text-primary-text", label: "Executed" },
+  policy: { icon: Wrench, color: "text-primary-text", label: "Policy" },
+  captured: { icon: MessageSquare, color: "text-primary-text", label: "Captured" },
 };
 
 export default function AanFeedPage() {
@@ -44,12 +44,12 @@ export default function AanFeedPage() {
             <AanMascot size={42} state={liveMode ? "listening" : "idle"} interactive={false} />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-2xs uppercase tracking-wider font-semibold text-primary"><AanWord /> Feed · Today</div>
+            <div className="text-2xs uppercase tracking-wider font-semibold text-primary-text"><AanWord /> Feed · Today</div>
             <p className="text-xs text-muted-foreground mt-1">
               A chronological log of everything <AanWord /> attended, listened to, detected, recommended, and executed today.
             </p>
             <div className="mt-2 inline-flex items-center gap-2 text-2xs text-foreground/80 rounded-full bg-primary/[0.08] border border-primary/20 px-3 py-1">
-              <Activity className="h-3 w-3 text-primary" />
+              <Activity className="h-3 w-3 text-primary-text" />
               <span>{AAN_PRESENCE_MESSAGES[presenceIndex]}</span>
             </div>
           </div>
@@ -62,7 +62,7 @@ export default function AanFeedPage() {
             <h2 className="font-heading text-sm font-semibold">Timeline</h2>
             <button
               onClick={() => navigate("/settings/appearance#edit-alerts")}
-              className="text-2xs text-primary hover:underline"
+              className="text-2xs text-primary-text hover:underline"
             >
               Edit alerts →
             </button>
@@ -91,7 +91,7 @@ export default function AanFeedPage() {
                     {entry.scenarioId && (
                       <button
                         onClick={() => navigate("/advertising/rules/applied")}
-                        className="mt-1 text-2xs text-primary hover:underline"
+                        className="mt-1 text-2xs text-primary-text hover:underline"
                       >
                         View linked artifact →
                       </button>

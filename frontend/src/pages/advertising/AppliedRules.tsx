@@ -233,7 +233,7 @@ export default function AppliedRules() {
                         status={rule.status}
                         name={
                           <button
-                            className="text-sm font-medium text-primary hover:underline"
+                            className="text-sm font-medium text-primary-text hover:underline"
                             title={rule.status === "draft" ? "Open the draft" : "See every run of this rule"}
                             // One layer deeper: this rule's run history. Drafts never ran, so they open in the editor.
                             onClick={() => navigate(rule.status === "draft" ? `/advertising/rules/edit/${rule.id}` : `/advertising/rules/applied/${rule.id}`)}
@@ -245,7 +245,7 @@ export default function AppliedRules() {
                     </TableCell>
                     <TableCell {...pin("ruleType", "text-muted-foreground")}>{rule.ruleType}</TableCell>
                     <TableCell {...pin("entitiesCount")}>
-                      <button className="text-sm text-primary hover:underline">
+                      <button className="text-sm text-primary-text hover:underline">
                         {rule.entitiesCount} {rule.entityLabel}
                       </button>
                     </TableCell>

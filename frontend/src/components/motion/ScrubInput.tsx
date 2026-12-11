@@ -42,8 +42,8 @@ export function ScrubInput({ value, onChange, step = 1, min, max, pxPerStep = 6,
         aria-label={`Scrub ${rest["aria-label"] ?? "value"}`}
         title="Drag to change · Shift for bigger steps"
         className={cn(
-          "absolute left-1 z-[1] flex h-5 w-4 cursor-ew-resize items-center justify-center rounded text-faint transition-colors hover:bg-hover hover:text-primary",
-          dragging && "bg-primary/10 text-primary"
+          "absolute left-1 z-[1] flex h-5 w-4 cursor-ew-resize items-center justify-center rounded text-faint transition-colors hover:bg-hover hover:text-primary-text",
+          dragging && "bg-primary/10 text-primary-text"
         )}
         onPointerDown={(e) => {
           e.preventDefault();

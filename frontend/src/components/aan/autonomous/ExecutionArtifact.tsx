@@ -52,9 +52,9 @@ function statusPill(lifecycle: AanEvent["lifecycle"]) {
     case "awaiting_approval":
     case "detected":
     case "analyzing":
-      return { label: "I'm waiting on you", tone: "bg-primary/10 text-primary border-primary/30" };
+      return { label: "I'm waiting on you", tone: "bg-primary/10 text-primary-text border-primary/30" };
     case "executing":
-      return { label: "I'm on it", tone: "bg-primary/10 text-primary border-primary/30 animate-pulse" };
+      return { label: "I'm on it", tone: "bg-primary/10 text-primary-text border-primary/30 animate-pulse" };
     case "fulfilled":
       return { label: "I wrapped this up", tone: "bg-success/10 text-success border-success/30" };
     case "rejected":
@@ -121,7 +121,7 @@ function Section({ label, children, right }: { label: string; children: React.Re
   return (
     <section>
       <div className="mb-2 flex items-center justify-between">
-        <div className="text-2xs uppercase tracking-wider font-semibold text-primary">{label}</div>
+        <div className="text-2xs uppercase tracking-wider font-semibold text-primary-text">{label}</div>
         {right}
       </div>
       {children}
@@ -135,7 +135,7 @@ function CollapseSection({ label, defaultOpen = false, badge, children }: { labe
     <Collapsible open={open} onOpenChange={setOpen}>
       <CollapsibleTrigger className="w-full flex items-center justify-between rounded-md border border-border bg-card px-3 py-2 hover:bg-hover transition-colors">
         <div className="flex items-center gap-2">
-          <div className="text-2xs uppercase tracking-wider font-semibold text-primary">{label}</div>
+          <div className="text-2xs uppercase tracking-wider font-semibold text-primary-text">{label}</div>
           {badge}
         </div>
         <ChevronDown className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform", open && "rotate-180")} />
@@ -204,7 +204,7 @@ export function ExecutionArtifact({ event, onClose, onAskAan }: Props) {
             <p className="text-caption text-muted-foreground mt-0.5">{s.marketplace}</p>
           </div>
           <div className="flex items-center gap-0.5 shrink-0">
-            <Button variant="ghost" size="icon" onClick={handleEditAlert} className="h-8 w-8 text-muted-foreground hover:text-primary" title="Edit alert rule">
+            <Button variant="ghost" size="icon" onClick={handleEditAlert} className="h-8 w-8 text-muted-foreground hover:text-primary-text" title="Edit alert rule">
               <Pencil className="h-3.5 w-3.5" />
             </Button>
             <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8">
@@ -237,7 +237,7 @@ export function ExecutionArtifact({ event, onClose, onAskAan }: Props) {
 
             {/* INSIGHT + evidence bars */}
             <Section label="What I noticed" right={s.evidence.length > 3 && (
-              <button onClick={() => setShowAllEvidence(v => !v)} className="text-2xs text-primary hover:underline">
+              <button onClick={() => setShowAllEvidence(v => !v)} className="text-2xs text-primary-text hover:underline">
                 {showAllEvidence ? "Show less" : `Show all ${s.evidence.length}`}
               </button>
             )}>
@@ -258,7 +258,7 @@ export function ExecutionArtifact({ event, onClose, onAskAan }: Props) {
 
             {/* REASONING — collapsible after first */}
             <Section label="My reasoning" right={s.reasoning.length > 1 && (
-              <button onClick={() => setShowAllReasoning(v => !v)} className="text-2xs text-primary hover:underline">
+              <button onClick={() => setShowAllReasoning(v => !v)} className="text-2xs text-primary-text hover:underline">
                 {showAllReasoning ? "Collapse" : `Show my full reasoning (${s.reasoning.length})`}
               </button>
             )}>
@@ -292,7 +292,7 @@ export function ExecutionArtifact({ event, onClose, onAskAan }: Props) {
                     <div className="flex flex-wrap items-center gap-1.5">
                       {s.meetingRef.attendees.map((a) => (
                         <div key={a} className="flex items-center gap-1.5 rounded-full bg-muted pl-0.5 pr-2 py-0.5">
-                          <span className="h-4 w-4 rounded-full bg-primary/15 text-primary text-2xs font-semibold flex items-center justify-center">
+                          <span className="h-4 w-4 rounded-full bg-primary/15 text-primary-text text-2xs font-semibold flex items-center justify-center">
                             {initials(a)}
                           </span>
                           <span className="text-2xs text-foreground/80">{a}</span>
@@ -474,16 +474,16 @@ export function ExecutionArtifact({ event, onClose, onAskAan }: Props) {
                       <Share2 className="h-3 w-3" /> Share this verification
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <button onClick={() => shareTo("Slack")} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-2xs hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors">
+                      <button onClick={() => shareTo("Slack")} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-2xs hover:bg-primary/10 hover:text-primary-text hover:border-primary/30 transition-colors">
                         <Slack className="h-3 w-3" /> Slack
                       </button>
-                      <button onClick={() => shareTo("Teams")} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-2xs hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors">
+                      <button onClick={() => shareTo("Teams")} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-2xs hover:bg-primary/10 hover:text-primary-text hover:border-primary/30 transition-colors">
                         <Video className="h-3 w-3" /> Teams
                       </button>
-                      <button onClick={() => shareTo("Email")} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-2xs hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors">
+                      <button onClick={() => shareTo("Email")} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-2xs hover:bg-primary/10 hover:text-primary-text hover:border-primary/30 transition-colors">
                         <Mail className="h-3 w-3" /> Email
                       </button>
-                      <button onClick={copyLink} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-2xs hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors">
+                      <button onClick={copyLink} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-2xs hover:bg-primary/10 hover:text-primary-text hover:border-primary/30 transition-colors">
                         <LinkIcon className="h-3 w-3" /> Copy link
                       </button>
                     </div>

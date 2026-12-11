@@ -80,7 +80,7 @@ export default function AMCExecutedQueries() {
                       name={
                         <button
                           type="button"
-                          className="text-left font-medium text-foreground hover:text-primary hover:underline"
+                          className="text-left font-medium text-foreground hover:text-primary-text hover:underline"
                           title="Run again with these settings"
                           onClick={() => navigate(`/amc/query-execution/${e.instanceId}/${e.workflowId}?executionId=${e.executionId}&executionType=Once`)}
                         >

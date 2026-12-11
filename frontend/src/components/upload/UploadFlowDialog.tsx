@@ -39,11 +39,11 @@ export interface UploadItem {
 }
 
 const STATUS_META: Record<UploadFileStatus, { label: string; tone: string }> = {
-  validating: { label: "Checking…", tone: "bg-primary/10 text-primary" },
+  validating: { label: "Checking…", tone: "bg-primary/10 text-primary-text" },
   failed: { label: "Failed", tone: "bg-destructive/10 text-destructive" },
-  ready: { label: "Ready", tone: "bg-primary/10 text-primary" },
-  uploading: { label: "Uploading…", tone: "bg-primary/10 text-primary" },
-  processing: { label: "Processing…", tone: "bg-primary/10 text-primary" },
+  ready: { label: "Ready", tone: "bg-primary/10 text-primary-text" },
+  uploading: { label: "Uploading…", tone: "bg-primary/10 text-primary-text" },
+  processing: { label: "Processing…", tone: "bg-primary/10 text-primary-text" },
   applied: { label: "Applied", tone: "bg-success/10 text-success" },
   conflicts: { label: "Applied with conflicts", tone: "bg-warning/10 text-warning" },
 };
@@ -70,8 +70,8 @@ function FileIcon({ status }: { status: UploadFileStatus }) {
   if (status === "failed") return <AlertCircle className="h-4 w-4 text-destructive" />;
   if (status === "applied") return <CheckCircle2 className="h-4 w-4 text-success" />;
   if (status === "conflicts") return <AlertTriangle className="h-4 w-4 text-warning" />;
-  if (status === "processing") return <Loader2 className="h-4 w-4 animate-spin text-primary" />;
-  return <FileText className="h-4 w-4 text-primary" />;
+  if (status === "processing") return <Loader2 className="h-4 w-4 animate-spin text-primary-text" />;
+  return <FileText className="h-4 w-4 text-primary-text" />;
 }
 
 export interface UploadFlowDialogProps {
@@ -364,7 +364,7 @@ export function UploadFlowDialog({
                           {errors.map((e, i) => <li key={i}>{e}</li>)}
                         </ul>
                         {item.errors.length > 3 && (
-                          <button type="button" onClick={() => toggle(item.id)} className="mt-1 inline-flex items-center gap-1 text-2xs font-medium text-primary">
+                          <button type="button" onClick={() => toggle(item.id)} className="mt-1 inline-flex items-center gap-1 text-2xs font-medium text-primary-text">
                             {open ? "Show less" : `Show all ${item.errors.length} issues`}
                             <ChevronDown className={cn("h-3 w-3 transition-transform", open && "rotate-180")} />
                           </button>
@@ -394,7 +394,7 @@ export function UploadFlowDialog({
                           <button
                             type="button"
                             onClick={() => (onDownloadReport ? onDownloadReport(item) : toast.success("Conflict report download started"))}
-                            className="ml-auto inline-flex items-center gap-1 text-2xs font-medium text-primary hover:underline"
+                            className="ml-auto inline-flex items-center gap-1 text-2xs font-medium text-primary-text hover:underline"
                           >
                             <Download className="h-3 w-3" />
                             Download report
@@ -415,7 +415,7 @@ export function UploadFlowDialog({
                           </Table>
                         </div>
                         {conflicts.rows.length > 3 && (
-                          <button type="button" onClick={() => toggle(item.id)} className="mt-1 inline-flex items-center gap-1 text-2xs font-medium text-primary">
+                          <button type="button" onClick={() => toggle(item.id)} className="mt-1 inline-flex items-center gap-1 text-2xs font-medium text-primary-text">
                             {open ? "Show less" : `Show all ${conflicts.rows.length} conflicts`}
                             <ChevronDown className={cn("h-3 w-3 transition-transform", open && "rotate-180")} />
                           </button>

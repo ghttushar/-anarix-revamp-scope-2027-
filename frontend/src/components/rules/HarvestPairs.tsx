@@ -133,7 +133,7 @@ export function HarvestPairs({
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Info className="h-3.5 w-3.5 shrink-0 text-faint" />
           {UNMAPPED} ad groups aren't mapped yet.
-          <button type="button" className="font-medium text-primary hover:underline" onClick={() => toast.info("Global configuration", { description: "Map source and target ad groups there; they show up here as pairs." })}>
+          <button type="button" className="font-medium text-primary-text hover:underline" onClick={() => toast.info("Global configuration", { description: "Map source and target ad groups there; they show up here as pairs." })}>
             Map them in Global configuration
           </button>
         </p>

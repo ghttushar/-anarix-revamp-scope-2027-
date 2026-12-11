@@ -40,7 +40,7 @@ export function HowSteps({ steps }: { steps: ReactNode[] }) {
     <ol className="space-y-2.5">
       {steps.map((s, i) => (
         <li key={i} className="flex items-start gap-2.5 text-xs text-muted-foreground">
-          <span className="mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-medium text-primary">{i + 1}</span>
+          <span className="mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-medium text-primary-text">{i + 1}</span>
           <span>{s}</span>
         </li>
       ))}

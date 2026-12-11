@@ -168,7 +168,7 @@ export function CampaignInfoCard({ campaign, onUpdate }: CampaignInfoCardProps) 
         <span className="text-2xs uppercase tracking-wider text-muted-foreground">Campaign</span>
         <div className="flex items-center gap-1.5">
           <span className="truncate text-sm font-medium text-foreground">{campaign.name}</span>
-          <Badge variant="outline" className="h-4 shrink-0 border-primary/20 bg-primary/[0.08] px-1.5 text-2xs text-primary">{typeLabel}</Badge>
+          <Badge variant="outline" className="h-4 shrink-0 border-primary/20 bg-primary/[0.08] px-1.5 text-2xs text-primary-text">{typeLabel}</Badge>
           <Badge variant="outline" className="h-4 shrink-0 bg-muted px-1.5 text-2xs text-muted-foreground">{targetingLabel}</Badge>
         </div>
       </div>
@@ -211,7 +211,7 @@ export function CampaignInfoCard({ campaign, onUpdate }: CampaignInfoCardProps) 
         <span aria-hidden>·</span>
         <span>{targetingLabel === "AUTO" ? "Auto" : "Manual"} targeting</span>
       </span>
-      {dirty && <span className="shrink-0 text-2xs text-primary">Unsaved changes</span>}
+      {dirty && <span className="shrink-0 text-2xs text-primary-text">Unsaved changes</span>}
       <div className="flex-1" />
       <Button type="button" variant="text" size="sm" onClick={() => setEditing(false)} disabled={saving}>
         Cancel
@@ -386,7 +386,7 @@ export function CampaignInfoCard({ campaign, onUpdate }: CampaignInfoCardProps) 
                             className={cn(
                               "flex h-8 cursor-pointer items-center justify-center gap-2 px-3 text-xs transition-colors duration-200",
                               i > 0 && "border-l border-border",
-                              on ? "bg-selected font-medium text-primary" : "text-muted-foreground hover:bg-hover hover:text-foreground",
+                              on ? "bg-selected font-medium text-primary-text" : "text-muted-foreground hover:bg-hover hover:text-foreground",
                             )}
                           >
                             <RadioGroupItem value={b.value} className="sr-only" />

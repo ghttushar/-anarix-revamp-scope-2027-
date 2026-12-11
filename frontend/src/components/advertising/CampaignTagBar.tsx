@@ -41,7 +41,7 @@ export function CampaignTagBar({ campaignId, isEdit, separator }: CampaignTagBar
         <span
           className={cn(
             "inline-flex min-w-0 items-center gap-1 text-2xs font-medium leading-none",
-            isDraft ? "text-primary" : "text-body",
+            isDraft ? "text-primary-text" : "text-body",
           )}
           title={isDraft ? `${tag} (unsaved)` : tag}
         >
@@ -65,7 +65,7 @@ export function CampaignTagBar({ campaignId, isEdit, separator }: CampaignTagBar
           trigger={
             <button
               type="button"
-              className="inline-flex items-center gap-0.5 rounded px-0.5 text-2xs leading-4 text-muted-foreground transition-colors hover:bg-hover hover:text-primary"
+              className="inline-flex items-center gap-0.5 rounded px-0.5 text-2xs leading-4 text-muted-foreground transition-colors hover:bg-hover hover:text-primary-text"
               title="Add tag"
             >
               <AnxPlus className="h-2.5 w-2.5" />

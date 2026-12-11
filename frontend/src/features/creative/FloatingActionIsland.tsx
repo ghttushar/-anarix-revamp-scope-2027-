@@ -209,7 +209,7 @@ export function FloatingActionIsland() {
                 title="Ask Aan"
               >
                 <span className="-my-1 flex shrink-0">{/* bigger mascot overflows the pill a touch instead of making it taller */}<AanMascot size={38} state="idle" interactive floating layoutId="aan-island-mascot" /></span>
-                <span className="text-xs font-medium text-primary whitespace-nowrap">Ask <AanWord /></span>
+                <span className="text-xs font-medium text-primary-text whitespace-nowrap">Ask <AanWord /></span>
               </button>
             )}
             <GlideTooltipGroup side="top" className="flex items-center gap-0.5">
@@ -254,7 +254,7 @@ export function FloatingActionIsland() {
                   type="button"
                   onClick={() => setShortcutsOpen(true)}
                   title="Keyboard shortcuts — click to rebind"
-                  className="text-xs text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+                  className="text-xs text-muted-foreground hover:text-primary-text transition-colors cursor-pointer"
                 >
                   <kbd className="px-1.5 py-0.5 rounded bg-muted hover:bg-primary/10 font-mono text-2xs transition-colors">⌘K</kbd>
                 </button>

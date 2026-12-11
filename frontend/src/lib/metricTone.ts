@@ -21,7 +21,7 @@ export function metricTone(label: unknown): string | null {
   return null;
 }
 
-/** Classes for a metric column's head: its mood + the 2px mood line. */
+/** Classes for a metric column's head: its mood (the 2px mood line was dropped; heads are plain now). */
 export const metricHeadClass = (label: unknown) => {
   const t = metricTone(label);
   return t ? `${t} pf-head` : "";

@@ -27,14 +27,14 @@ export default function ForgotPassword() {
     return (
       <AuthShell title="Check your inbox" subtitle={<>If an account exists for <span className="font-medium text-foreground">{email}</span>, a reset link is on its way.</>}>
         <div className="flex items-start gap-3 rounded-lg border border-border bg-card p-4">
-          <MailCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+          <MailCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary-text" />
           <p className="text-xs text-muted-foreground">The link works for 30 minutes. Check spam if it isn't there in a minute.</p>
         </div>
         <Button className="mt-5 w-full" variant="outline" onClick={() => setStep("reset")}>
           Open the reset link (prototype)
         </Button>
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          <Link to="/login" className="font-medium text-primary hover:underline">Back to sign in</Link>
+          <Link to="/login" className="font-medium text-primary-text hover:underline">Back to sign in</Link>
         </p>
       </AuthShell>
     );
@@ -90,7 +90,7 @@ export default function ForgotPassword() {
         <Button type="submit" className="w-full" loading={busy}>Send reset link</Button>
       </form>
       <p className="mt-6 text-center text-xs text-muted-foreground">
-        Remembered it? <Link to="/login" className="font-medium text-primary hover:underline">Sign in</Link>
+        Remembered it? <Link to="/login" className="font-medium text-primary-text hover:underline">Sign in</Link>
       </p>
     </AuthShell>
   );

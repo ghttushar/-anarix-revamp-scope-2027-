@@ -253,7 +253,7 @@ export function IntegrationWhatsAppFlow({ open, onOpenChange, editId }: Props) {
                     setOtpError(null);
                     toast.info("Verification code resent");
                   }}
-                  className="text-xs text-primary hover:underline"
+                  className="text-xs text-primary-text hover:underline"
                 >
                   Resend code
                 </button>

@@ -93,7 +93,7 @@ export function UnderlineTabs({ tabs, value, onChange }: UnderlineTabsProps) {
             onClick={() => onChange(tab.value)}
             className={cn(
               "group relative flex h-10 shrink-0 cursor-pointer items-center whitespace-nowrap px-1 text-[13px] outline-none",
-              active ? "text-primary" : "text-sidebar-foreground hover:text-sidebar-accent-foreground",
+              active ? "text-primary-text" : "text-sidebar-foreground hover:text-sidebar-accent-foreground",
             )}
           >
             {/* The hover wash sits inside the tab, so the underline below stays crisp. */}
@@ -109,7 +109,7 @@ export function UnderlineTabs({ tabs, value, onChange }: UnderlineTabsProps) {
                 <span
                   className={cn(
                     "rounded-full px-1.5 text-2xs leading-4 tabular-nums transition-colors",
-                    active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
+                    active ? "bg-primary/10 text-primary-text" : "bg-muted text-muted-foreground",
                   )}
                 >
                   <RollingNumber value={tab.count} />

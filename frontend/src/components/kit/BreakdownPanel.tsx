@@ -56,7 +56,7 @@ function useBreakdown(groups: BreakdownGroup[], defaultOpen: string[] = []) {
 
 function ExpandAll({ allOpen, onClick }: { allOpen: boolean; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-xs font-medium text-primary transition-colors hover:bg-primary/10">
+    <button type="button" onClick={onClick} className="flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-xs font-medium text-primary-text transition-colors hover:bg-primary/10">
       {allOpen ? <ChevronsDownUp className="h-3.5 w-3.5" /> : <ChevronsUpDown className="h-3.5 w-3.5" />}
       {allOpen ? "Collapse all" : "Expand all"}
     </button>

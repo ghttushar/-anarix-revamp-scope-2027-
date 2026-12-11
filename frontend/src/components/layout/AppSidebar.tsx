@@ -265,7 +265,7 @@ export function AppSidebar() {
                 className={cn(
                   "flex items-center gap-2.5 rounded-md mx-1 px-3 py-2 text-sm font-semibold transition-colors",
                   isActive(item.url)
-                    ? "k-nav-active bg-selected text-primary cursor-default hover:!bg-selected hover:!text-primary"
+                    ? "k-nav-active bg-selected text-primary-text font-semibold cursor-default hover:!bg-selected hover:!text-primary-text"
                     : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent"
                 )}
               >
@@ -279,7 +279,7 @@ export function AppSidebar() {
                     to={item.url}
                     className={cn(
                       "flex items-center justify-center rounded-md p-2 transition-colors",
-                      isActive(item.url) ? "bg-primary/10 text-primary cursor-default hover:!bg-primary/10 hover:!text-primary" : "text-sidebar-foreground hover:bg-sidebar-accent"
+                      isActive(item.url) ? "bg-primary/10 text-primary-text cursor-default hover:!bg-primary/10 hover:!text-primary-text" : "text-sidebar-foreground hover:bg-sidebar-accent"
                     )}
                   >
                     <item.icon className="h-4 w-4" />
@@ -316,7 +316,7 @@ export function AppSidebar() {
                                 className={cn(
                                   "flex items-center gap-2.5 rounded-md pl-6 pr-2 py-1.5 text-sm transition-colors",
                                   isActive(item.url)
-                                    ? "bg-selected text-primary border-l-2 border-primary ml-0 pl-[25px] cursor-default hover:!bg-selected hover:!text-primary active:!bg-selected active:!text-primary"
+                                    ? "bg-selected text-primary-text font-semibold border-l-2 border-primary ml-0 pl-[25px] cursor-default hover:!bg-selected hover:!text-primary-text active:!bg-selected active:!text-primary-text"
                                     : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                                 )}
                               >
@@ -365,7 +365,7 @@ export function AppSidebar() {
                 <DropdownMenuTrigger asChild>
                   <button className="flex flex-1 items-center gap-2 rounded-md px-1.5 py-1.5 text-sm hover:bg-sidebar-accent transition-colors min-w-0">
                     <Avatar className="h-7 w-7 shrink-0">
-                      <AvatarFallback className="bg-primary/10 text-primary text-2xs font-semibold">{initials}</AvatarFallback>
+                      <AvatarFallback className="bg-primary/10 text-primary-text text-2xs font-semibold">{initials}</AvatarFallback>
                     </Avatar>
                     <span className="text-sm font-medium text-foreground truncate">{fullName}</span>
                   </button>
@@ -409,7 +409,7 @@ export function AppSidebar() {
                 <DropdownMenuTrigger asChild>
                   <button className="flex items-center justify-center rounded-md p-1.5 hover:bg-sidebar-accent transition-colors">
                     <Avatar className="h-7 w-7">
-                      <AvatarFallback className="bg-primary/10 text-primary text-2xs font-semibold">{initials}</AvatarFallback>
+                      <AvatarFallback className="bg-primary/10 text-primary-text text-2xs font-semibold">{initials}</AvatarFallback>
                     </Avatar>
                   </button>
                 </DropdownMenuTrigger>

@@ -39,7 +39,7 @@ export function MeetingBundleCard({ bundle, onOpenDetails }: Props) {
       {/* Meta strip */}
       <div className="flex items-center gap-1.5 mb-3">
         <span className="h-1.5 w-1.5 rounded-full shrink-0 bg-primary" />
-        <span className="text-2xs uppercase tracking-wider font-semibold text-primary">From meeting</span>
+        <span className="text-2xs uppercase tracking-wider font-semibold text-primary-text">From meeting</span>
         <span className="text-2xs text-muted-foreground/60">·</span>
         <Video className="h-3 w-3 text-muted-foreground" />
         <span className="text-2xs uppercase tracking-wider font-semibold text-muted-foreground truncate">
@@ -62,7 +62,7 @@ export function MeetingBundleCard({ bundle, onOpenDetails }: Props) {
         </div>
 
         <div className="rounded-md border-l-2 border-primary bg-primary/[0.05] px-3 py-2">
-          <div className="text-2xs uppercase tracking-wider font-semibold text-primary mb-0.5">
+          <div className="text-2xs uppercase tracking-wider font-semibold text-primary-text mb-0.5">
             Action items
           </div>
           <div className="text-xs font-semibold text-foreground leading-snug">
@@ -133,7 +133,7 @@ export function MeetingBundleCard({ bundle, onOpenDetails }: Props) {
         </div>
         <button
           onClick={onOpenDetails}
-          className="text-caption text-primary hover:underline inline-flex items-center gap-0.5 font-medium"
+          className="text-caption text-primary-text hover:underline inline-flex items-center gap-0.5 font-medium"
         >
           View more <ArrowRight className="h-3 w-3" />
         </button>

@@ -43,7 +43,7 @@ export function ScatterTooltipCard({ points, tier, x, y, onAskAan, onViewDetails
                   <button
                     type="button"
                     onClick={() => onViewDetails(p)}
-                    className="shrink-0 text-primary hover:underline text-2xs"
+                    className="shrink-0 text-primary-text hover:underline text-2xs"
                   >
                     Details
                   </button>
@@ -68,10 +68,10 @@ export function ScatterTooltipCard({ points, tier, x, y, onAskAan, onViewDetails
             </div>
           </div>
           <div className="mb-2 flex flex-wrap gap-1.5">
-            <span className="rounded-md bg-primary/10 px-2 py-0.5 text-2xs font-medium text-primary">
+            <span className="rounded-md bg-primary/10 px-2 py-0.5 text-2xs font-medium text-primary-text">
               Profit Margin: {head.profitMargin.toFixed(1)}%
             </span>
-            <span className="rounded-md bg-primary/10 px-2 py-0.5 text-2xs font-medium text-primary">
+            <span className="rounded-md bg-primary/10 px-2 py-0.5 text-2xs font-medium text-primary-text">
               Ad Spend: ${head.adSpend.toLocaleString()}
             </span>
           </div>
@@ -89,7 +89,7 @@ export function ScatterTooltipCard({ points, tier, x, y, onAskAan, onViewDetails
             <button
               type="button"
               onClick={() => onAskAan(head)}
-              className="inline-flex items-center gap-1 rounded-md border border-primary bg-transparent px-2 py-1 text-2xs font-medium text-primary hover:bg-primary/[0.06]"
+              className="inline-flex items-center gap-1 rounded-md border border-primary bg-transparent px-2 py-1 text-2xs font-medium text-primary-text hover:bg-primary/[0.06]"
             >
               <AanOutlineIcon className="h-3.5 w-3.5" />
               Ask <AanWord />

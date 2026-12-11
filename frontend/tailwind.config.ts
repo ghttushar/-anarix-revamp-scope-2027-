@@ -64,7 +64,13 @@ export default {
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
+          // Contrast roles (WCAG 2.2 AA): hover fill, readable blue text/links, and the solid selection tint.
+          hover: "hsl(var(--primary-hover))",
+          text: "hsl(var(--primary-text))",
+          tint: "hsl(var(--primary-tint))",
         },
+        // Control outlines (inputs, chips, outline buttons): 3:1 against card, canvas and well.
+        "line-strong": "hsl(var(--line-strong))",
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
           foreground: "hsl(var(--secondary-foreground))",
@@ -72,15 +78,22 @@ export default {
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
+          text: "hsl(var(--destructive-text))",
+          tint: "hsl(var(--destructive-tint))",
         },
         success: {
           DEFAULT: "hsl(var(--success))",
           foreground: "hsl(var(--success-foreground))",
+          tint: "hsl(var(--success-tint))",
         },
         warning: {
           DEFAULT: "hsl(var(--warning))",
           foreground: "hsl(var(--warning-foreground))",
+          graphic: "hsl(var(--warning-graphic))",
+          tint: "hsl(var(--warning-tint))",
         },
+        // Chart series 1-6 + good / bad (colour-blind safe with a ▲▼ / ± mark), all ≥3:1 on the card.
+        chart: { "1": "hsl(var(--chart-1))", "2": "hsl(var(--chart-2))", "3": "hsl(var(--chart-3))", "4": "hsl(var(--chart-4))", "5": "hsl(var(--chart-5))", "6": "hsl(var(--chart-6))", good: "hsl(var(--chart-good))", bad: "hsl(var(--chart-bad))" },
         muted: {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",
@@ -93,6 +106,7 @@ export default {
         highlight: {
           DEFAULT: "hsl(var(--highlight))",
           soft: "hsl(var(--highlight-soft))",
+          text: "hsl(var(--highlight-text))", // coral you can read: #F26E77 itself is 2.9:1 on white
         },
         popover: {
           DEFAULT: "hsl(var(--popover))",

@@ -508,13 +508,13 @@ export function DataTableToolbar({
                         aria-label={`Select all ${selection.total} rows across every page`}
                       />
                       <span>
-                        <RollingNumber value={selection.count} className={cn("font-medium", selection.count > 0 ? "text-primary" : "text-foreground")} />
+                        <RollingNumber value={selection.count} className={cn("font-medium", selection.count > 0 ? "text-primary-text" : "text-foreground")} />
                         {" "}of {selection.total} selected
                       </span>
                     </label>
                   ) : (
                     <span>
-                      <RollingNumber value={selection.count} className={cn("font-medium", selection.count > 0 ? "text-primary" : "text-foreground")} />
+                      <RollingNumber value={selection.count} className={cn("font-medium", selection.count > 0 ? "text-primary-text" : "text-foreground")} />
                       {selection.total !== undefined && <> of {selection.total}</>} selected
                     </span>
                   )}
@@ -526,7 +526,7 @@ export function DataTableToolbar({
             </>
           ) : selection && selection.count > 0 && !selection.actions ? (
             <div className="flex h-8 items-center gap-1 rounded-md bg-primary/[0.08] pl-2.5 pr-1 text-xs">
-              <span className="font-medium text-primary"><RollingNumber value={selection.count} /> selected</span>
+              <span className="font-medium text-primary-text"><RollingNumber value={selection.count} /> selected</span>
               <Button variant="ghost" size="xs" className="h-6 px-2 text-muted-foreground" onClick={selection.onClear}>Clear</Button>
             </div>
           ) : (
@@ -620,7 +620,7 @@ export function DataTableToolbar({
                       onClick={() => handleSortFieldToggle(field.id)}
                       className={cn(
                         "flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs transition-colors cursor-pointer",
-                        isActive ? "bg-primary/10 text-primary" : "text-foreground hover:bg-hover"
+                        isActive ? "bg-primary/10 text-primary-text" : "text-foreground hover:bg-hover"
                       )}
                     >
                       <span>{field.label}</span>
@@ -680,7 +680,7 @@ export function DataTableToolbar({
                         ))}
                       </div>
                       <div className="flex items-center gap-1 border-t border-border px-1.5 py-1">
-                        <button onClick={addFilterRule} className="flex h-6 items-center gap-1 rounded px-1.5 text-2xs font-medium text-primary hover:bg-hover">
+                        <button onClick={addFilterRule} className="flex h-6 items-center gap-1 rounded px-1.5 text-2xs font-medium text-primary-text hover:bg-hover">
                           <Plus className="h-3 w-3" />Add rule
                         </button>
                         <span className="flex-1" />
@@ -701,7 +701,7 @@ export function DataTableToolbar({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-56 p-0">
                 <div className="flex items-center justify-between px-3 py-1 border-b border-border">
-                  <button onClick={onSelectAllColumns} className="text-xs text-primary hover:underline cursor-pointer">Select All</button>
+                  <button onClick={onSelectAllColumns} className="text-xs text-primary-text hover:underline cursor-pointer">Select All</button>
                   <button onClick={onClearAllColumns} className="text-xs text-muted-foreground hover:text-foreground cursor-pointer">Clear All</button>
                 </div>
                 <div className="max-h-[240px] overflow-auto p-1">
@@ -715,7 +715,7 @@ export function DataTableToolbar({
                             <span className="text-foreground">{column.label}</span>
                           </button>
                           <button onClick={() => onPinColumn(column.id)} className="p-0.5 rounded hover:bg-primary/10 cursor-pointer" title="Unpin column">
-                            <PinOff className="h-3 w-3 text-primary" />
+                            <PinOff className="h-3 w-3 text-primary-text" />
                           </button>
                           {dragHandle(column.id, column.label)}
                         </div>

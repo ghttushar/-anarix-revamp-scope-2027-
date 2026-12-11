@@ -46,7 +46,7 @@ export function AanEventCard({ event, onOpenDetails, channelLabel, channel }: Pr
     ? "text-success"
     : isRejected
     ? "text-muted-foreground"
-    : "text-primary";
+    : "text-primary-text";
   const valueLabel = isFulfilled ? "Result" : isRejected ? "Status" : "Value";
   const valueText = isFulfilled
     ? s.fulfillmentNote
@@ -68,7 +68,7 @@ export function AanEventCard({ event, onOpenDetails, channelLabel, channel }: Pr
         {channelLabel && (
           <span className={cn(
             "text-2xs uppercase tracking-wider font-semibold",
-            isMeeting ? "text-primary" : "text-muted-foreground"
+            isMeeting ? "text-primary-text" : "text-muted-foreground"
           )}>
             {channelLabel}
           </span>
@@ -79,10 +79,10 @@ export function AanEventCard({ event, onOpenDetails, channelLabel, channel }: Pr
           {s.domain === "campaign" ? "Advertising" : s.domain === "retail" ? "Listing" : s.domain}
         </span>
         {event.autoApproved && (
-          <span className="ml-auto text-2xs uppercase tracking-wider font-semibold text-primary shrink-0">Auto</span>
+          <span className="ml-auto text-2xs uppercase tracking-wider font-semibold text-primary-text shrink-0">Auto</span>
         )}
         {isExecuting && (
-          <span className="ml-auto text-2xs uppercase tracking-wider font-semibold text-primary shrink-0 animate-pulse">Executing</span>
+          <span className="ml-auto text-2xs uppercase tracking-wider font-semibold text-primary-text shrink-0 animate-pulse">Executing</span>
         )}
       </div>
 
@@ -115,7 +115,7 @@ export function AanEventCard({ event, onOpenDetails, channelLabel, channel }: Pr
         <button
           type="button"
           onClick={onOpenDetails}
-          className="mt-2.5 inline-flex items-center gap-1.5 text-2xs text-primary hover:underline"
+          className="mt-2.5 inline-flex items-center gap-1.5 text-2xs text-primary-text hover:underline"
         >
           <Video className="h-3 w-3" />
           From: {s.meetingRef.title} · {s.meetingRef.actionItems.length} action items
@@ -161,7 +161,7 @@ export function AanEventCard({ event, onOpenDetails, channelLabel, channel }: Pr
         </div>
         <button
           onClick={onOpenDetails}
-          className="text-caption text-primary hover:underline inline-flex items-center gap-0.5 font-medium"
+          className="text-caption text-primary-text hover:underline inline-flex items-center gap-0.5 font-medium"
         >
           View more <ArrowRight className="h-3 w-3" />
         </button>

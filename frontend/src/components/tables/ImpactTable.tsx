@@ -73,10 +73,10 @@ export function ImpactTable({ data, searchQuery = "", selectedIds, onSelectionCh
         <span className="truncate text-right font-medium text-foreground">{fmtVal(impact, format)}</span>
         {showDeltas && (
           <span className={cn(
-            "inline-flex items-center justify-end gap-0.5 text-xs font-medium",
+            "inline-flex items-center justify-end whitespace-nowrap text-[12px] font-semibold leading-4 tabular-nums",
             isNeutral ? "text-muted-foreground" : isPositive ? "text-success" : "text-destructive"
           )}>
-            {!isNeutral && (isPositive ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
+            {isNeutral ? "±" : isPositive ? "+" : "−"}
             {Math.abs(delta).toFixed(1)}%
           </span>
         )}
@@ -174,7 +174,7 @@ export function ImpactTable({ data, searchQuery = "", selectedIds, onSelectionCh
                     </TableCell>
                   )}
                   <TableCell className={cn("sticky z-10 bg-card group-hover:bg-hover group-data-[state=selected]:bg-selected transition-colors", hideSelection ? "left-0" : "left-10")}>
-                    <span className={cn("font-medium", onRowClick && "text-primary hover:underline")}>{item.name}</span>
+                    <span className={cn("font-medium", onRowClick && "text-primary-text hover:underline")}>{item.name}</span>
                   </TableCell>
                   <TableCell style={ps("impactPercentage")} className={cn("text-center", pc("impactPercentage"))}>
                     <Badge variant="outline" className={cn("gap-1", isNeutral ? "border-muted bg-muted text-muted-foreground" : isPositive ? "border-success/30 bg-success/10 text-success" : "border-destructive/30 bg-destructive/10 text-destructive")}>

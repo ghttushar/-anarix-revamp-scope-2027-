@@ -184,7 +184,7 @@ export function CampaignTable({
                           <Input defaultValue={campaign.name} className="h-7 text-xs" onBlur={(e) => onCampaignUpdate?.(campaign.id, { name: e.target.value })} onClick={(e) => e.stopPropagation()} />
                         ) : (
                           <div className="flex items-center gap-1.5">
-                            <span className="max-w-[220px] truncate text-primary hover:underline cursor-pointer" title={campaign.name}>{campaign.name}</span>
+                            <span className="max-w-[220px] truncate text-primary-text hover:underline cursor-pointer" title={campaign.name}>{campaign.name}</span>
                             {(campaign.acos > 30 || campaign.status === "out_of_budget") && (
                               <button
                                 type="button"

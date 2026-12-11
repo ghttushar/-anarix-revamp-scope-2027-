@@ -130,7 +130,7 @@ export default function PanelIndex() {
       <ul className="space-y-1.5">
         {PANEL_ROUTES.map((r) => (
           <li key={r.path}>
-            <a href={r.path} className="text-primary hover:underline text-sm font-mono">{r.path}</a>
+            <a href={r.path} className="text-primary-text hover:underline text-sm font-mono">{r.path}</a>
             <span className="text-xs text-muted-foreground ml-3">{r.label}</span>
           </li>
         ))}

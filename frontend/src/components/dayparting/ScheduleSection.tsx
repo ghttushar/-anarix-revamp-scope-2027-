@@ -150,7 +150,7 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
             <span aria-hidden className="h-5 w-px shrink-0 bg-border" />
             <h2 className="text-sm font-semibold text-foreground">{schedule ? "Schedule settings" : "New schedule"}</h2>
             {schedule && <span className="truncate text-2xs text-muted-foreground">{schedule.id} · {schedule.name}</span>}
-            {dirty && <span className="shrink-0 text-2xs text-primary">Unsaved changes</span>}
+            {dirty && <span className="shrink-0 text-2xs text-primary-text">Unsaved changes</span>}
           </motion.div>
 
           {/* Campaigns: search to pick, picks in a filter-style row. */}
@@ -227,7 +227,7 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
                           type="button"
                           aria-pressed={on}
                           onClick={() => set("days", on ? draft.days.filter((x) => x !== i) : [...draft.days, i].sort())}
-                          className={cn("h-8 w-10 rounded-md border text-xs font-medium transition-colors", on ? "border-primary/40 bg-selected text-primary" : "border-border text-muted-foreground hover:bg-hover")}
+                          className={cn("h-8 w-10 rounded-md border text-xs font-medium transition-colors", on ? "border-primary/40 bg-selected text-primary-text" : "border-border text-muted-foreground hover:bg-hover")}
                         >
                           {d}
                         </button>

@@ -22,8 +22,8 @@ function Keys({ keys, tone = "default" }: { keys: string[]; tone?: "default" | "
           className={cn(
             "inline-flex h-6 min-w-6 items-center justify-center rounded border px-1.5 font-mono text-2xs font-medium leading-none shadow-[0_1px_0_hsl(var(--border))]",
             tone === "default" && "border-border bg-surface text-foreground",
-            tone === "edited" && "border-peri-150 bg-peri-50 text-primary",
-            tone === "live" && "border-primary/40 bg-primary/10 text-primary",
+            tone === "edited" && "border-peri-150 bg-peri-50 text-primary-text",
+            tone === "live" && "border-primary/40 bg-primary/10 text-primary-text",
           )}
         >
           {k}
@@ -100,7 +100,7 @@ function KeyRecorder({
         live.length ? (
           <Keys keys={live} tone="live" />
         ) : (
-          <span className="flex items-center gap-1.5 px-1 text-2xs text-primary">
+          <span className="flex items-center gap-1.5 px-1 text-2xs text-primary-text">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
             Press keys
             <span className="text-muted-foreground">· Esc to cancel</span>
@@ -228,7 +228,7 @@ export function ShortcutEditor({ compact = false }: ShortcutEditorProps) {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="truncate text-sm text-foreground">{s.description}</span>
-                        {edited && <span className="shrink-0 text-2xs text-primary">Edited</span>}
+                        {edited && <span className="shrink-0 text-2xs text-primary-text">Edited</span>}
                       </div>
                       {clash && (
                         <div className="mt-0.5 flex items-center gap-1 text-2xs text-warning">

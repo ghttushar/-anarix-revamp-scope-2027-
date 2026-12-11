@@ -29,7 +29,7 @@ export function KindBadge({ kind, className }: { kind: AccountKind; className?: 
 
 export function HybridBadge({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-px text-2xs font-medium text-primary", className)}>
+    <span className={cn("inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-px text-2xs font-medium text-primary-text", className)}>
       <Link2 className="h-3 w-3" /> Hybrid
     </span>
   );
@@ -207,7 +207,7 @@ export function ConnectCard({
             <span
               className={cn(
                 "absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full ring-2 ring-card",
-                status === "done" ? "bg-success text-white" : "bg-primary/15 text-primary",
+                status === "done" ? "bg-success text-white" : "bg-primary/15 text-primary-text",
               )}
             >
               {status === "done" ? <Check className="h-2.5 w-2.5" strokeWidth={3} /> : <span className="h-1.5 w-1.5 rounded-full bg-primary" />}

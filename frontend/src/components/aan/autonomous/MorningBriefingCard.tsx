@@ -39,7 +39,7 @@ export function MorningBriefingCard() {
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
           <div className="mt-0.5 h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-            <Coffee className="h-4 w-4 text-primary" />
+            <Coffee className="h-4 w-4 text-primary-text" />
           </div>
           <div className="min-w-0">
             <div className="text-2xs font-semibold uppercase tracking-wider text-primary/80">Morning Briefing</div>

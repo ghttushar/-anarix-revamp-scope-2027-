@@ -17,7 +17,7 @@ export function WhatsAppPurposeInfo() {
       <ul className="space-y-2.5">
         {items.map((it) => (
           <li key={it.label} className="flex items-start gap-2.5">
-            <it.icon className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+            <it.icon className="h-4 w-4 text-primary-text shrink-0 mt-0.5" />
             <div>
               <p className="text-xs font-medium text-foreground">{it.label}</p>
               <p className="text-xs text-muted-foreground">{it.text}</p>

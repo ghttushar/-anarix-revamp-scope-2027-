@@ -115,7 +115,7 @@ export function PlanExpiredStage() {
       <ul className="flex items-stretch gap-2" aria-label="Safely kept">
         {TUCKED.map((t) => (
           <li key={t.label} className="flex items-center gap-2 rounded-xl border border-border bg-card/80 px-3 py-2 text-left backdrop-blur">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary-text">
               <Lock className="h-3 w-3" />
             </span>
             <span className="leading-tight">

@@ -11,7 +11,7 @@ import type { ICreatedTable, ILogsData } from "@legacy/interfaces/logs/logs.inte
 import { convertUtcToTimezoneDate } from "@legacy/utils/datetime.utils";
 
 const EXECUTE_ROUTE = { RULE: "/advertising/rules/applied", DAYPARTING_JOB: "/dayparting" } as const;
-const LINK = "text-2xs font-medium text-primary hover:underline";
+const LINK = "text-2xs font-medium text-primary-text hover:underline";
 
 const when = (log: ILogsData) => (log.timestamp ? convertUtcToTimezoneDate(log.timestamp, DATE_FORMAT_17) : null);
 

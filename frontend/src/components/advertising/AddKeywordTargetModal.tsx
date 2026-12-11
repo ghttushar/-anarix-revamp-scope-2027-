@@ -108,7 +108,7 @@ export function AddKeywordTargetModal({ isOpen, onClose, onAdd }: AddKeywordTarg
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <Label className="text-xs">Keywords ({keywords.length})</Label>
-              <button onClick={addRow} className="flex items-center gap-1 text-xs text-primary hover:underline cursor-pointer">
+              <button onClick={addRow} className="flex items-center gap-1 text-xs text-primary-text hover:underline cursor-pointer">
                 <Plus className="h-3 w-3" />Add Row
               </button>
             </div>

@@ -15,8 +15,8 @@ export function CampaignTypeMark({ type, variant = "chip", className }: Campaign
       className={cn(
         "inline-flex shrink-0 items-center whitespace-nowrap text-2xs font-medium leading-none",
         variant === "chip" && "h-4 rounded px-1",
-        variant === "chip" && (auto ? "bg-primary/10 text-primary" : "bg-track text-body"),
-        variant === "text" && (auto ? "text-primary" : "text-muted-foreground"),
+        variant === "chip" && (auto ? "bg-primary/10 text-primary-text" : "bg-track text-body"),
+        variant === "text" && (auto ? "text-primary-text" : "text-muted-foreground"),
         className,
       )}
     >

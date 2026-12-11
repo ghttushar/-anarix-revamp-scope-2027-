@@ -31,14 +31,14 @@ function initials(name: string): string {
 const statusBadge: Record<string, string> = {
   approved: "bg-success/10 text-success border-success/30",
   rejected: "bg-muted text-muted-foreground border-border",
-  pending: "bg-primary/10 text-primary border-primary/30",
+  pending: "bg-primary/10 text-primary-text border-primary/30",
 };
 
 function Section({ label, children, right }: { label: string; children: React.ReactNode; right?: React.ReactNode }) {
   return (
     <section>
       <div className="mb-2 flex items-center justify-between">
-        <div className="text-2xs uppercase tracking-wider font-semibold text-primary">{label}</div>
+        <div className="text-2xs uppercase tracking-wider font-semibold text-primary-text">{label}</div>
         {right}
       </div>
       {children}
@@ -52,7 +52,7 @@ function CollapseSection({ label, defaultOpen = false, badge, children }: { labe
     <Collapsible open={open} onOpenChange={setOpen}>
       <CollapsibleTrigger className="w-full flex items-center justify-between rounded-md border border-border bg-card px-3 py-2 hover:bg-hover transition-colors">
         <div className="flex items-center gap-2">
-          <div className="text-2xs uppercase tracking-wider font-semibold text-primary">{label}</div>
+          <div className="text-2xs uppercase tracking-wider font-semibold text-primary-text">{label}</div>
           {badge}
         </div>
         <ChevronDown className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform", open && "rotate-180")} />
@@ -82,7 +82,7 @@ export function MeetingBundleArtifact({ bundle, onClose }: Props) {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-1">
               <div className="text-2xs uppercase tracking-wider font-semibold text-primary/80"><AanWord /> · From Meeting</div>
-              <span className="text-2xs uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
+              <span className="text-2xs uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded border bg-primary/10 text-primary-text border-primary/30">
                 {pendingCount > 0 ? `${pendingCount} waiting on you` : "All resolved"}
               </span>
             </div>
@@ -121,7 +121,7 @@ export function MeetingBundleArtifact({ bundle, onClose }: Props) {
               <ul className="grid grid-cols-2 gap-1.5">
                 {bundle.participants.map((p) => (
                   <li key={p.name} className="flex items-center gap-2.5 rounded-md bg-muted/30 px-2.5 py-1.5">
-                    <span className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center text-2xs font-semibold text-primary shrink-0">
+                    <span className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center text-2xs font-semibold text-primary-text shrink-0">
                       {initials(p.name)}
                     </span>
                     <div className="min-w-0">
@@ -149,7 +149,7 @@ export function MeetingBundleArtifact({ bundle, onClose }: Props) {
             {/* Action items */}
             <Section
               label={`Action items · ${total}`}
-              right={pendingCount > 0 ? <span className="text-2xs text-primary font-semibold">{pendingCount} pending</span> : null}
+              right={pendingCount > 0 ? <span className="text-2xs text-primary-text font-semibold">{pendingCount} pending</span> : null}
             >
               <ul className="space-y-2">
                 {bundle.actionItems.map((it) => {
@@ -214,16 +214,16 @@ export function MeetingBundleArtifact({ bundle, onClose }: Props) {
                       <Share2 className="h-3 w-3" /> Share meeting summary
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <button onClick={() => shareTo("Slack")} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-2xs hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors">
+                      <button onClick={() => shareTo("Slack")} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-2xs hover:bg-primary/10 hover:text-primary-text hover:border-primary/30 transition-colors">
                         <Slack className="h-3 w-3" /> Slack
                       </button>
-                      <button onClick={() => shareTo("Teams")} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-2xs hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors">
+                      <button onClick={() => shareTo("Teams")} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-2xs hover:bg-primary/10 hover:text-primary-text hover:border-primary/30 transition-colors">
                         <Video className="h-3 w-3" /> Teams
                       </button>
-                      <button onClick={() => shareTo("Email")} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-2xs hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors">
+                      <button onClick={() => shareTo("Email")} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-2xs hover:bg-primary/10 hover:text-primary-text hover:border-primary/30 transition-colors">
                         <Mail className="h-3 w-3" /> Email
                       </button>
-                      <button onClick={copyLink} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-2xs hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors">
+                      <button onClick={copyLink} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-2xs hover:bg-primary/10 hover:text-primary-text hover:border-primary/30 transition-colors">
                         <LinkIcon className="h-3 w-3" /> Copy link
                       </button>
                     </div>

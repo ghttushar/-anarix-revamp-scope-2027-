@@ -34,7 +34,7 @@ const NumberField = React.forwardRef<HTMLInputElement, React.ComponentProps<"inp
     el.focus();
   };
   const btn =
-    "flex h-1/2 w-4 items-center justify-center text-muted-foreground transition-colors duration-press hover:bg-hover hover:text-foreground active:text-primary";
+    "flex h-1/2 w-4 items-center justify-center text-muted-foreground transition-colors duration-press hover:bg-hover hover:text-foreground active:text-primary-text";
   return (
     <span className={cn("group/num relative flex w-full", wrap)} data-number-field>
       <input type="number" ref={setRef} className={cn(BASE, "pr-6", own)} {...props} />

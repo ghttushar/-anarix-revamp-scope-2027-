@@ -216,7 +216,7 @@ export function TicTacToe({ onLine }: { onLine?: (line: string) => void }) {
           <AanWord className="text-highlight" /> {score.aan} · you {score.you} · draws {score.draw}
         </span>
         {over ? (
-          <button type="button" onClick={again} className="flex h-7 items-center gap-1 rounded-md px-2 font-medium text-primary hover:bg-hover">
+          <button type="button" onClick={again} className="flex h-7 items-center gap-1 rounded-md px-2 font-medium text-primary-text hover:bg-hover">
             <RotateCcw className="h-3 w-3" /> Play again
           </button>
         ) : (

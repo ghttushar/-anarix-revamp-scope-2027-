@@ -10,16 +10,16 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "k-primary bg-primary text-primary-foreground hover:brightness-95",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        default: "k-primary bg-primary text-primary-foreground hover:bg-primary-hover",
+        destructive: "bg-destructive text-destructive-foreground hover:brightness-95",
         outline: "border border-input bg-field hover:bg-hover hover:text-foreground",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-hover hover:text-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-primary-text underline-offset-4 hover:underline",
         /** Text button: Cancel / Back everywhere. No fill, no edge; quiet ink that darkens on hover. */
         text: "bg-transparent text-muted-foreground hover:text-foreground active:scale-100",
         /** Primary-outline ghost: a transparent button with a primary edge and text (the page bar's store switcher). */
-        "primary-ghost": "border border-primary/55 bg-transparent text-primary hover:bg-primary/[0.07] hover:border-primary data-[state=open]:bg-primary/10 data-[state=open]:border-primary",
+        "primary-ghost": "border border-primary bg-transparent text-primary-text hover:bg-primary-tint data-[state=open]:bg-primary-tint",
       },
       size: {
         default: "h-10 px-4 py-2",

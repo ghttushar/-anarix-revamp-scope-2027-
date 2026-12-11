@@ -22,7 +22,7 @@ export function MeetingActionsCard({ defaultOpen = false }: { defaultOpen?: bool
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center gap-2 px-3 py-2.5 text-left hover:bg-hover rounded-lg"
       >
-        <Video className="h-3.5 w-3.5 text-primary shrink-0" />
+        <Video className="h-3.5 w-3.5 text-primary-text shrink-0" />
         <div className="flex-1 min-w-0">
           <div className="text-xs font-medium text-foreground truncate">Action items from your last meeting</div>
           <div className="text-2xs text-muted-foreground truncate">{MEETING.title} · {MEETING.when}</div>

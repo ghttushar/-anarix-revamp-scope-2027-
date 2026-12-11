@@ -41,7 +41,7 @@ export function MetricSelector({ selectedMetrics, onToggle, maxMetrics }: Metric
                 className={cn(
                   "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors",
                   isSelected
-                    ? "bg-primary/10 font-medium text-primary"
+                    ? "bg-primary/10 font-medium text-primary-text"
                     : "text-muted-foreground hover:bg-hover hover:text-foreground",
                   isDisabled && "cursor-not-allowed opacity-50"
                 )}

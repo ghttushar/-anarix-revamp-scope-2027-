@@ -67,7 +67,7 @@ export function MatchTypeAdjust({ value, onChange }: { value: MatchAdjustments; 
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-medium text-foreground">Match type bid adjustment</p>
         {!isDefault && (
-          <button type="button" className="text-2xs font-medium text-primary hover:underline" onClick={() => onChange(DEFAULT_MATCH_ADJUST)}>
+          <button type="button" className="text-2xs font-medium text-primary-text hover:underline" onClick={() => onChange(DEFAULT_MATCH_ADJUST)}>
             Reset to defaults
           </button>
         )}

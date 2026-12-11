@@ -86,7 +86,7 @@ export function ProductDetails({ product, actions, className }: { product: Produ
         rel="noreferrer"
         onClick={(e) => e.stopPropagation()}
         title={product.name}
-        className="truncate text-xs font-medium text-primary hover:underline"
+        className="truncate text-xs font-medium text-primary-text hover:underline"
       >
         {product.name}
       </a>

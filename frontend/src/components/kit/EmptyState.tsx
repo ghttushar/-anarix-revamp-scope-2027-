@@ -40,7 +40,7 @@ export function EmptyState({ kind = "empty", title, tip, query, action, secondar
   const heading = title ?? (kind === "no-results" && query ? `No matches for “${query}”` : d.title);
   return (
     <div className={cn("flex flex-col items-center justify-center gap-1.5 text-center", compact ? "px-4 py-8" : "px-6 py-14", className)} role={kind === "error" ? "alert" : "status"} data-empty-state={kind}>
-      <span className={cn("mb-1 flex h-10 w-10 items-center justify-center rounded-xl", kind === "error" ? "bg-destructive/10 text-destructive" : "bg-tint text-primary")}>{icon ?? d.icon}</span>
+      <span className={cn("mb-1 flex h-10 w-10 items-center justify-center rounded-xl", kind === "error" ? "bg-destructive/10 text-destructive" : "bg-tint text-primary-text")}>{icon ?? d.icon}</span>
       <p className="text-sm font-semibold text-foreground">{heading}</p>
       <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">{tip ?? d.tip}</p>
       {(action || secondary) && (

@@ -160,7 +160,7 @@ export function PnLParameterTable({ data, weeks, showDeltas = false }: PnLParame
                 {row.parameter}
               </span>
               {share !== null && (
-                <span className="rounded bg-hover px-1.5 py-px text-2xs font-medium tabular-nums text-primary" title={bottomLine ? "Margin on sales" : "Share of sales"}>
+                <span className="rounded bg-hover px-1.5 py-px text-2xs font-medium tabular-nums text-primary-text" title={bottomLine ? "Margin on sales" : "Share of sales"}>
                   {share}% {bottomLine ? "margin" : "of sales"}
                 </span>
               )}

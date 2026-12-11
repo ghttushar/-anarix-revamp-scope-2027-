@@ -69,7 +69,7 @@ export function ImpactLineChart({ items, previous, impact, metrics: allMetrics, 
           <span
             className={
               point.period === "impact"
-                ? "text-primary font-medium"
+                ? "text-primary-text font-medium"
                 : "text-muted-foreground"
             }
           >

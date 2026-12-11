@@ -249,7 +249,7 @@ export default function Kit() {
                   {[["live", "Brand Awareness · Q1 2026", "$2,847.32", "$12,453.87", "4.37"], ["paused", "Summer Sale Campaign", "$1,523.45", "$5,678.90", "3.73"], ["out_of_budget", "Competitor Targeting", "$748.08", "$3,777.10", "5.05"]].map(([st, name, sp, sa, ro]) => (
                     <TableRow key={name} className="group">
                       <TableCell><StatusBadge status={st as never} /></TableCell>
-                      <TableCell className="font-medium text-primary">{name}</TableCell>
+                      <TableCell className="font-medium text-primary-text">{name}</TableCell>
                       <TableCell className="text-right">{sp}</TableCell><TableCell className="text-right">{sa}</TableCell><TableCell className="text-right">{ro}</TableCell>
                     </TableRow>
                   ))}

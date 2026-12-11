@@ -224,7 +224,7 @@ function RuleList({ f, title = true, className }: { f: FS; title?: boolean; clas
             {editing === r.id ? (
               <div className="flex items-center gap-1">
                 <div className="min-w-0 flex-1"><RuleEditor rule={r} autoFocus onChange={(v) => f.update(r.id, v)} /></div>
-                <button type="button" onClick={() => setEditing(null)} className={cn("h-6 rounded px-1.5 text-2xs font-medium text-primary hover:bg-primary/10", FOCUS)}>Done</button>
+                <button type="button" onClick={() => setEditing(null)} className={cn("h-6 rounded px-1.5 text-2xs font-medium text-primary-text hover:bg-primary/10", FOCUS)}>Done</button>
               </div>
             ) : (
               <div className="flex items-center gap-2 text-xs">
@@ -436,7 +436,7 @@ function Phrase({ rule, f, children }: { rule: Rule; f: FS; children: ReactNode 
         <button
           type="button"
           className={cn(
-            "rounded-sm text-foreground underline decoration-border decoration-dotted underline-offset-4 transition-colors duration-press hover:decoration-primary data-[state=open]:text-primary data-[state=open]:decoration-primary",
+            "rounded-sm text-foreground underline decoration-border decoration-dotted underline-offset-4 transition-colors duration-press hover:decoration-primary data-[state=open]:text-primary-text data-[state=open]:decoration-primary",
             FOCUS,
           )}
         >
@@ -449,7 +449,7 @@ function Phrase({ rule, f, children }: { rule: Rule; f: FS; children: ReactNode 
           <button type="button" onClick={() => { f.remove(rule.id); setOpen(false); }} className={cn("rounded px-1.5 py-0.5 text-2xs font-medium text-muted-foreground hover:bg-hover hover:text-foreground", FOCUS)}>
             Remove
           </button>
-          <button type="button" onClick={() => setOpen(false)} className={cn("rounded px-1.5 py-0.5 text-2xs font-medium text-primary hover:bg-primary/10", FOCUS)}>Done</button>
+          <button type="button" onClick={() => setOpen(false)} className={cn("rounded px-1.5 py-0.5 text-2xs font-medium text-primary-text hover:bg-primary/10", FOCUS)}>Done</button>
         </div>
       </PopoverContent>
     </Popover>
@@ -497,7 +497,7 @@ function HeadMark({ rule, f }: { rule: Rule; f: FS }) {
           type="button"
           aria-label={`Filtered: ${ruleText(rule)}. Edit or remove`}
           title={ruleText(rule)}
-          className={cn("flex h-4 w-4 items-center justify-center rounded bg-primary/10 text-primary transition-colors duration-press hover:bg-primary/20 data-[state=open]:bg-primary data-[state=open]:text-primary-foreground", FOCUS)}
+          className={cn("flex h-4 w-4 items-center justify-center rounded bg-primary/10 text-primary-text transition-colors duration-press hover:bg-primary/20 data-[state=open]:bg-primary data-[state=open]:text-primary-foreground", FOCUS)}
         >
           <AnxFilter className="h-2.5 w-2.5" />
         </button>
@@ -616,7 +616,7 @@ function StackedDeck({ f }: { f: FS }) {
             onClick={h.togglePin}
             className={cn(
               "relative z-20 flex h-7 w-full items-center justify-center gap-1.5 rounded-lg border text-xs font-medium transition-colors duration-press",
-              n ? "border-primary/25 bg-card text-primary hover:bg-primary/5" : "border-border bg-card text-muted-foreground",
+              n ? "border-primary/25 bg-card text-primary-text hover:bg-primary/5" : "border-border bg-card text-muted-foreground",
               FOCUS,
             )}
           >
@@ -796,7 +796,7 @@ function SideTab({ f }: { f: FS }) {
             aria-label={n ? `${n} filters applied. Show them` : "No filters applied"}
             className={cn(
               "absolute right-full top-14 flex w-6 flex-col items-center gap-1.5 rounded-l-md border border-r-0 border-border py-2 text-2xs font-medium transition-colors duration-press",
-              h.open ? "bg-card text-primary" : "bg-surface text-muted-foreground hover:text-foreground",
+              h.open ? "bg-card text-primary-text" : "bg-surface text-muted-foreground hover:text-foreground",
               FOCUS,
             )}
           >
@@ -858,7 +858,7 @@ function Ticker({ f }: { f: FS }) {
               aria-label={n ? `${n} filters applied: ${f.rules.map(ruleText).join(", ")}. Show all` : "No filters applied"}
               className={cn("flex h-7 w-52 shrink-0 items-center gap-2 rounded-full border border-border bg-card pl-1 pr-2.5 text-xs transition-colors duration-press hover:bg-hover data-[state=open]:bg-selected", FOCUS)}
             >
-              <span className={cn("flex h-5 min-w-[20px] items-center justify-center gap-1 rounded-full px-1.5 text-2xs font-semibold tabular-nums", n ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground")}>
+              <span className={cn("flex h-5 min-w-[20px] items-center justify-center gap-1 rounded-full px-1.5 text-2xs font-semibold tabular-nums", n ? "bg-primary/10 text-primary-text" : "bg-muted text-muted-foreground")}>
                 <AnxFilter aria-hidden className="h-2.5 w-2.5" />{n}
               </span>
               <span aria-hidden className="relative h-4 min-w-0 flex-1 overflow-hidden text-left">
@@ -986,7 +986,7 @@ function TotalsDock({ f }: { f: FS }) {
               onClick={() => setOpen((o) => !o)}
               className={cn(
                 "flex h-6 items-center gap-1 rounded-md px-1.5 text-xs font-medium transition-colors duration-press",
-                n ? "text-primary hover:bg-primary/10" : "text-muted-foreground hover:bg-hover",
+                n ? "text-primary-text hover:bg-primary/10" : "text-muted-foreground hover:bg-hover",
                 open && "bg-primary/10",
                 FOCUS,
               )}
@@ -1034,7 +1034,7 @@ function Demo({ n, name, idea, how, C }: { n: number; name: string; idea: string
   return (
     <section id={`option-${n}`} tabIndex={-1} className="scroll-mt-6 rounded-2xl border border-border bg-surface p-5 focus:outline-none">
       <header className="mb-4 flex items-start gap-3">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tint text-xs font-semibold text-primary">{n}</span>
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tint text-xs font-semibold text-primary-text">{n}</span>
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold">{name}</h2>
           <p className="prose-ui text-xs text-muted-foreground">{idea}</p>

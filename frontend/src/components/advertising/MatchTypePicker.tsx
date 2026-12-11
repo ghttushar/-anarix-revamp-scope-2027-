@@ -56,7 +56,7 @@ export function MatchTypePicker({ value, onChange }: MatchTypePickerProps) {
               aria-pressed={state.selected}
               className={cn(
                 "h-full px-2 text-2xs font-semibold uppercase tracking-wide transition-colors",
-                state.selected ? "bg-primary/10 text-primary" : "bg-surface text-muted-foreground hover:text-foreground",
+                state.selected ? "bg-primary/10 text-primary-text" : "bg-surface text-muted-foreground hover:text-foreground",
               )}
             >
               {mt}

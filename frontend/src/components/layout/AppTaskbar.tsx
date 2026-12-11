@@ -213,7 +213,7 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
                 <span key={i} className="flex min-w-0 items-center gap-1">
                   {i > 0 && <ChevronRight className="h-2.5 w-2.5 shrink-0 text-faint" />}
                   {c.href && !last ? (
-                    <Link to={c.href} title={c.label} className="min-w-0 max-w-[12rem] truncate rounded px-0.5 text-faint transition-colors hover:text-primary">{c.label}</Link>
+                    <Link to={c.href} title={c.label} className="min-w-0 max-w-[12rem] truncate rounded px-0.5 text-faint transition-colors hover:text-primary-text">{c.label}</Link>
                   ) : (
                     <span title={c.label} aria-current={last ? "page" : undefined} className={cn("min-w-0 max-w-[20rem] truncate px-0.5", last ? "font-medium text-muted-foreground" : "text-faint")}>{c.label}</span>
                   )}
@@ -275,7 +275,7 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
             {stores.map((st) => (
               <DropdownMenuItem key={st.id} onSelect={() => setCurrentStore(st.id)} className="gap-2 text-xs">
                 <MarketplaceMark marketplace={marketplace} size={13} />
-                <span className={cn("min-w-0 flex-1 truncate", currentStore?.id === st.id && "font-medium text-primary")}>{st.name}</span>
+                <span className={cn("min-w-0 flex-1 truncate", currentStore?.id === st.id && "font-medium text-primary-text")}>{st.name}</span>
                 {st.status !== "connected" && (
                   <span className="text-2xs text-muted-foreground">{st.status === "syncing" ? "Syncing…" : "Needs attention"}</span>
                 )}
@@ -303,7 +303,7 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon-sm" aria-label="Ask Aan" onClick={() => openAan()}>
-                  <AanGlyph className="h-4 w-4 text-primary" staticEyes />
+                  <AanGlyph className="h-4 w-4 text-primary-text" staticEyes />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="text-xs">Ask <AanWord /></TooltipContent>

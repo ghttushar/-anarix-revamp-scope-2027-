@@ -47,7 +47,7 @@ export function AmazonConnect({ draft, patch }: { draft: Draft; patch: Patch }) 
       ))}
       {both && (
         <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary-text">
             <Link2 className="h-4 w-4" />
           </span>
           <div className="min-w-0 flex-1">
@@ -160,7 +160,7 @@ function AdminTip() {
   const { user, workspace } = useSession();
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-muted/50 px-4 py-3">
-      <ShieldCheck className="h-4 w-4 shrink-0 text-primary" />
+      <ShieldCheck className="h-4 w-4 shrink-0 text-primary-text" />
       <p className="min-w-0 flex-1 text-xs text-muted-foreground">
         <span className="font-medium text-foreground">Sign in as the account owner or an admin.</span> Amazon only lets them approve apps. We only read data; nothing gets changed.
       </p>

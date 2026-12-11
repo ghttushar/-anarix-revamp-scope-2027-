@@ -44,7 +44,7 @@ export function CampaignList({ names, className }: { names: string[]; className?
   return (
     <span className={cn("flex max-w-[260px] items-center gap-1.5", className)} title={names.join("\n")}>
       <span className="truncate text-foreground">{names[0] ?? "—"}</span>
-      {names.length > 1 && <span className="shrink-0 rounded bg-hover px-1.5 py-px text-2xs font-medium tabular-nums text-primary">+{names.length - 1}</span>}
+      {names.length > 1 && <span className="shrink-0 rounded bg-hover px-1.5 py-px text-2xs font-medium tabular-nums text-primary-text">+{names.length - 1}</span>}
     </span>
   );
 }
@@ -101,7 +101,7 @@ export function ScheduledJobsTable({ schedules, onPauseResume, onDelete, empty }
             <TableRow key={s.id} className="group">
               <TableCell><ToneMark status={s.status} label={statusLabel(s.status)} /></TableCell>
               <TableCell>
-                <button type="button" className="max-w-[260px] truncate text-left text-sm font-medium text-primary hover:underline" title="See every job this schedule ran" onClick={() => navigate(`/dayparting/scheduled/${s.id}`)}>
+                <button type="button" className="max-w-[260px] truncate text-left text-sm font-medium text-primary-text hover:underline" title="See every job this schedule ran" onClick={() => navigate(`/dayparting/scheduled/${s.id}`)}>
                   {s.name}
                 </button>
               </TableCell>

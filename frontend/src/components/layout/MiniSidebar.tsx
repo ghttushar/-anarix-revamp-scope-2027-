@@ -61,7 +61,7 @@ export function MiniSidebar() {
                   className={cn(
                     "flex items-center justify-center h-8 w-8 rounded-md transition-colors",
                     currentPath.startsWith(item.url)
-                      ? "bg-primary/10 text-primary"
+                      ? "bg-primary/10 text-primary-text"
                       : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent"
                   )}
                 >
@@ -84,7 +84,7 @@ export function MiniSidebar() {
                     className={cn(
                       "flex items-center justify-center h-8 w-8 rounded-md transition-colors",
                       isGroupActive
-                        ? "bg-primary/10 text-primary"
+                        ? "bg-primary/10 text-primary-text"
                         : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent"
                     )}
                     onMouseEnter={() => handleMouseEnter(group.label)}
@@ -103,7 +103,7 @@ export function MiniSidebar() {
       {/* Footer */}
       <div className="shrink-0 border-t border-border/30 py-2 flex flex-col items-center gap-2">
         <Avatar className="h-7 w-7">
-          <AvatarFallback className="bg-primary/10 text-primary text-2xs font-semibold">JD</AvatarFallback>
+          <AvatarFallback className="bg-primary/10 text-primary-text text-2xs font-semibold">JD</AvatarFallback>
         </Avatar>
       </div>
 

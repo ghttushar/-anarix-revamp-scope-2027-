@@ -283,7 +283,7 @@ export function GeographyMap({ selectedRegion, onRegionSelect }: GeographyMapPro
                           <span className="pf-ping pf-ping-late absolute inset-0 rounded-full bg-[#fb6972]/30" />
                         </>
                       )}
-                      <MapPin className={`relative h-3 w-3 ${selectedRegion === code ? "text-[#fb6972]" : "text-primary"}`} />
+                      <MapPin className={`relative h-3 w-3 ${selectedRegion === code ? "text-[#fb6972]" : "text-primary-text"}`} />
                     </span>
                     <span className="text-xs font-medium text-foreground">{data.name}</span>
                   </div>

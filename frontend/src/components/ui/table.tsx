@@ -290,7 +290,7 @@ const TableBody = React.forwardRef<HTMLTableSectionElement, TableBodyProps>(({ c
         ? empty ?? (
             <tr data-empty-row>
               <td colSpan={100} className="px-6 py-10 text-center">
-                <span className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-tint text-primary">
+                <span className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-tint text-primary-text">
                   <SearchX className="h-4 w-4" aria-hidden />
                 </span>
                 <p className="text-sm font-semibold text-foreground">Nothing to show here</p>
@@ -368,8 +368,8 @@ const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<
     <th
       ref={ref}
       className={cn(
-        "h-10 px-2 py-2 first:pl-3 last:pr-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap [&:has([role=checkbox])]:pr-2",
-        // a metric column wears its mood as a 2px line on top (lib/metricTone), unless the table set one itself
+        "h-10 px-2 py-2 first:pl-3 last:pr-3 text-left align-middle type-caps text-muted-foreground whitespace-nowrap [&:has([role=checkbox])]:pr-2",
+        // a metric column carries its mood class (lib/metricTone; no colour bar on the head any more), unless the table set one
         coloured && !className?.includes("pf-head") && metricHeadClass(props.children),
         className,
       )}

@@ -134,10 +134,10 @@ function StageTrack({ pct }: { pct: number }) {
             <span
               className={cn(
                 "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-2xs transition-colors",
-                done ? "border-primary/30 bg-primary/10 text-primary" : active ? "border-primary/40 bg-card text-foreground" : "border-border bg-card/60 text-muted-foreground",
+                done ? "border-primary/30 bg-primary/10 text-primary-text" : active ? "border-primary/40 bg-card text-foreground" : "border-border bg-card/60 text-muted-foreground",
               )}
             >
-              {done ? <Check className="h-3 w-3" /> : active ? <Loader2 className="h-3 w-3 animate-spin text-primary" /> : <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/40" />}
+              {done ? <Check className="h-3 w-3" /> : active ? <Loader2 className="h-3 w-3 animate-spin text-primary-text" /> : <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/40" />}
               {s.label}
             </span>
           </li>

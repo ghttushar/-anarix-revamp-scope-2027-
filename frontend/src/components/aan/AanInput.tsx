@@ -363,7 +363,7 @@ export function AanInput({ compact = false }: { compact?: boolean } = {}) {
                   className="group inline-flex max-w-full items-center gap-2 text-left"
                 >
                   <span className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground/70 shrink-0">Suggested</span>
-                  <span className="text-xs font-medium text-primary group-hover:underline truncate">
+                  <span className="text-xs font-medium text-primary-text group-hover:underline truncate">
                     {PROMPT_SUGGESTIONS[suggestionIndex]}
                   </span>
                 </button>
@@ -468,7 +468,7 @@ export function AanInput({ compact = false }: { compact?: boolean } = {}) {
                         <div className="text-xs font-medium">{model.name}</div>
                         <div className="text-2xs text-muted-foreground">{model.description}</div>
                       </div>
-                      {isSelected && <Check className="h-3.5 w-3.5 text-primary shrink-0" />}
+                      {isSelected && <Check className="h-3.5 w-3.5 text-primary-text shrink-0" />}
                     </button>
                   );
                 })}

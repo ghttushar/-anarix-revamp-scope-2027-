@@ -94,7 +94,7 @@ export function TagPopover({
         {query.trim() && !exactMatch && (
           <button
             onClick={handleCreate}
-            className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-primary hover:bg-primary/10 cursor-pointer mb-0.5"
+            className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-primary-text hover:bg-primary/10 cursor-pointer mb-0.5"
           >
             <Plus className="h-3 w-3" />
             Create "{query.trim()}"

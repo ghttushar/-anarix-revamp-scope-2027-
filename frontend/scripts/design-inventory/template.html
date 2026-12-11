@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Colours &amp; type inventory · Anarix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700&family=Righteous&display=swap" rel="stylesheet" />
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#F7F7FA;--card:#fff;--fg:#0F1020;--body:#3D424B;--mut:#646A76;--faint:#9AA0AB;--bd:#E2E4EE;--line:#ECEEF1;--pri:#4A62D9;--tint:#EFF1FD;--well:#EEF0F6;--r:14px}
+*{box-sizing:border-box}
+html{font-size:14px}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 14px/1.45 "Noto Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Satoshi,"Noto Sans",sans-serif;margin:0}
+button,select,input{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:rgba(247,247,250,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
+.top-in{display:flex;align-items:center;gap:10px;padding:10px 20px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand h1{font-size:18px;font-weight:700}
+.brand span{color:var(--mut);font-size:12px}
+.ctl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.search{height:32px;width:240px;border-radius:10px;border:0;background:var(--well);padding:0 10px;outline:none}
+.search:focus{box-shadow:0 0 0 2px var(--pri)}
+select{height:32px;border-radius:10px;border:1px solid var(--bd);background:#fff;padding:0 8px;max-width:260px}
+.seg{display:inline-flex;background:var(--well);border-radius:10px;padding:2px}
+.seg button{border:0;background:transparent;height:28px;padding:0 10px;border-radius:8px;cursor:pointer;color:var(--mut);font-size:12px}
+.seg button.on{background:#fff;color:var(--fg);box-shadow:0 1px 2px rgba(16,24,40,.08)}
+label.chk{display:flex;gap:5px;align-items:center;cursor:pointer}
+.layout{display:grid;grid-template-columns:232px 1fr;gap:20px;padding:20px;max-width:1680px;margin:0 auto}
+nav{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 92px);overflow:auto;background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:10px}
+nav h4{margin:10px 8px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);font-weight:600}
+nav a{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;color:var(--body);text-decoration:none;font-size:13px}
+nav a:hover{background:var(--tint)}
+nav a b{font-weight:500;color:var(--faint);font-size:11px}
+main{min-width:0}
+.intro{background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:16px 18px;margin-bottom:16px;color:var(--body);font-size:13px}
+.intro p{margin:4px 0}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stat{background:var(--well);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--mut)}
+.stat b{color:var(--fg);font-size:14px;margin-right:4px}
+section.blk{background:#fff;border:1px solid var(--bd);border-radius:var(--r);margin-bottom:16px;overflow:hidden}
+.blk>header{padding:14px 18px 10px;border-bottom:1px solid var(--line)}
+.blk>header h2{font-size:16px;font-weight:700}
+.blk>header p{margin:3px 0 0;color:var(--mut);font-size:12px}
+.fam{padding:6px 18px;background:#FAFAFC;border-bottom:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:600}
+.row{display:grid;align-items:center;gap:12px;padding:8px 18px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:hover{background:#FBFBFE}
+.row.open{background:var(--tint)}
+.c-row{grid-template-columns:var(--swcols) minmax(200px,1.3fr) minmax(170px,1fr) minmax(120px,.8fr) 64px minmax(220px,1.6fr)}
+.t-row{grid-template-columns:minmax(220px,1.6fr) minmax(170px,1fr) 150px 64px minmax(220px,1.6fr)}
+.head{cursor:default;background:#fff;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.04em;font-weight:600;position:sticky;top:53px;z-index:2}
+.head:hover{background:#fff}
+.sw{width:64px;height:34px;border-radius:8px;position:relative;overflow:hidden;border:1px solid rgba(15,16,32,.08)}
+.sw.chk::before{content:"";position:absolute;inset:0;background:conic-gradient(#ddd 25%,#fff 0 50%,#ddd 0 75%,#fff 0) 0 0/10px 10px}
+.sw.dk{border-color:rgba(255,255,255,.1)}
+.sw.dk.chk::before{background:conic-gradient(#2a2a33 25%,#1b1b22 0 50%,#2a2a33 0 75%,#1b1b22 0) 0 0/10px 10px}
+.sw i{position:absolute;inset:0}
+.sw.na{display:grid;place-items:center;color:var(--faint);font-size:11px;background:var(--well)}
+.swc{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.swc small{font:500 10.5px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--mut);white-space:nowrap}
+.nm{font:500 12.5px ui-monospace,SFMono-Regular,Consolas,monospace;word-break:break-all;color:var(--fg)}
+.sub{font-size:11.5px;color:var(--mut);margin-top:2px;word-break:break-word}
+.tag{display:inline-block;font:500 10.5px "Noto Sans",sans-serif;padding:1px 6px;border-radius:6px;background:var(--well);color:var(--mut);margin:3px 4px 0 0}
+.tag.warn{background:#FFF4E5;color:#9A5B00}
+.tag.dk{background:#20212B;color:#C6C9DD}
+.vals{font:12px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--body)}
+.vals div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vals em{font-style:normal;color:var(--faint);margin-right:4px}
+.cnt{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.where{display:flex;flex-wrap:wrap;gap:4px}
+.pg{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--well);color:var(--body);white-space:nowrap}
+.pg.shell{background:var(--tint);color:var(--pri);font-weight:500}
+.pg.dead{background:#F4F4F6;color:var(--faint)}
+.more{font-size:11px;color:var(--mut);padding:2px 4px}
+.detail{padding:12px 18px 16px 18px;background:#FCFCFE;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:16px;cursor:default}
+.detail h5{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+.detail .full{grid-column:1/-1}
+.files{font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--body);max-height:360px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.files .f{color:var(--fg);font-weight:600}
+.files .ln{color:var(--mut)}
+.files .cx{color:var(--faint)}
+.files .sf{font-family:"Noto Sans",sans-serif;font-size:10.5px;color:var(--pri);margin-left:6px}
+.sample{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.empty{padding:16px 18px;color:var(--faint);font-size:13px}
+.pagecard{border-bottom:1px solid var(--line);padding:12px 18px}
+.pagecard h3{font-size:14px;font-weight:700;display:flex;gap:8px;align-items:baseline;cursor:pointer}
+.pagecard h3 small{font:400 12px "Noto Sans",sans-serif;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chipc{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:3px 7px 3px 3px;font:11px ui-monospace,monospace;background:#fff}
+.chipc .d{width:18px;height:18px;border-radius:5px;border:1px solid rgba(0,0,0,.08)}
+.chipc .d2{margin-left:-8px}
+.chipc b{font-family:"Noto Sans";font-weight:500;color:var(--faint)}
+.lab{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;margin-top:10px;font-weight:600}
+.defaults{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;padding:14px 18px}
+.def{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--body)}
+.def b{display:block;color:var(--fg);font-size:13px;margin-bottom:2px}
+@media (max-width:1100px){.layout{grid-template-columns:1fr}nav{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <div class="brand"><h1>Colours &amp; type inventory</h1><span id="gen"></span></div>
+  <input id="q" class="search" placeholder="Search a colour, hex, class, size, file, page…" />
+  <div class="ctl">Mode <div class="seg" id="mode"><button data-m="both" class="on">Both</button><button data-m="light">Light</button><button data-m="dark">Dark</button></div></div>
+  <div class="ctl">Page <select id="page"></select></div>
+  <label class="ctl chk"><input type="checkbox" id="withShell" checked />incl. app shell</label>
+  <div class="ctl">Surface <select id="surf"></select></div>
+</div></div>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<script>
+const DATA = /*__DATA__*/null;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const F = DATA.files, R = DATA.routes, CTX = DATA.ctx;
+const SHELL = -1, DEAD = -2;
+const routeLabel = (i) => i === SHELL ? "App shell (every page)" : i === DEAD ? "Not on any page (unused code)" : R[i][0];
+const state = { q: "", mode: "both", page: "all", surf: "all", withShell: true, open: new Set() };
+
+/* ---------- precompute where each item lives ---------- */
+function prep(it) {
+  const pages = new Set(), surf = new Set(), files = new Set();
+  let shell = false, dead = false;
+  for (const [f] of it.u) {
+    files.add(f);
+    const [, pg, sh, sf] = F[f];
+    sf.forEach((s) => surf.add(s));
+    if (sh) shell = true;
+    pg.forEach((p) => pages.add(p));
+    if (!sh && !pg.length) dead = true;
+  }
+  it._pages = pages; it._shell = shell; it._dead = dead; it._surf = surf; it._files = files;
+  it._hay = (it.name || it.label || "") + " " + (it.l?.hex || "") + " " + (it.d?.hex || "") + " " + (it.rawL || "") + " " + (it.rawD || "") + " " + (it.tags || []).join(" ") + " " + (it.fam || "") + " " + (it.px != null ? it.px + "px" : "");
+}
+DATA.colors.forEach(prep); DATA.type.forEach(prep); DATA.combos.forEach((c) => { c.label = `${c.size ? "text-" + c.size : "inherited size"} + ${c.weight ? "font-" + c.weight : "inherited weight"}${c.family ? " + font-" + c.family : ""}`; prep(c); });
+
+function usesFiltered(it) {
+  return it.u.filter(([f]) => {
+    const [, pg, sh, sf] = F[f];
+    if (state.surf !== "all" && !sf.includes(state.surf)) return false;
+    if (state.page === "all") return true;
+    const p = +state.page;
+    if (p === SHELL) return !!sh;
+    if (p === DEAD) return !sh && !pg.length;
+    return pg.includes(p) || (state.withShell && sh);
+  });
+}
+function visible(it) {
+  if (state.q) {
+    const q = state.q.toLowerCase();
+    const inFiles = [...it._files].some((f) => F[f][0].toLowerCase().includes(q));
+    const inPages = [...it._pages].some((p) => R[p][0].toLowerCase().includes(q));
+    if (!it._hay.toLowerCase().includes(q) && !inFiles && !inPages) return false;
+  }
+  if (state.page === "all" && state.surf === "all") return true;
+  return usesFiltered(it).length > 0;
+}
+
+/* ---------- pieces ---------- */
+function swatch(v, dark) {
+  if (!v) return `<div class="swc"><div class="sw na">—</div><small>${dark ? "n/a" : "n/a"}</small></div>`;
+  const a = /· \d+%/.test(v.hex) || /rgba\([^)]*,0(\.\d+)?\)$/.test(v.css);
+  return `<div class="swc"><div class="sw ${dark ? "dk" : ""} ${a ? "chk" : ""}" style="background:${dark ? DATA.bg.cardD?.css || "#1b1b22" : "#fff"}"><i style="background:${esc(v.css)}"></i></div><small>${esc(v.hex)}</small></div>`;
+}
+function whereChips(it, max = 6) {
+  const out = [];
+  if (it._shell) out.push(`<span class="pg shell">Every page · app shell</span>`);
+  const ps = [...it._pages].sort((a, b) => R[a][0].localeCompare(R[b][0]));
+  ps.slice(0, max).forEach((p) => out.push(`<span class="pg">${esc(R[p][0])}</span>`));
+  if (ps.length > max) out.push(`<span class="more">+${ps.length - max} pages</span>`);
+  if (it._dead && !ps.length && !it._shell) out.push(`<span class="pg dead">Not on any page</span>`);
+  else if (it._dead) out.push(`<span class="pg dead">+ unused code</span>`);
+  return `<div class="where">${out.join("")}</div>`;
+}
+function detail(it) {
+  const uses = usesFiltered(it);
+  const byFile = new Map();
+  uses.forEach(([f, l, c]) => { if (!byFile.has(f)) byFile.set(f, []); byFile.get(f).push([l, CTX[c]]); });
+  const files = [...byFile.entries()].sort((a, b) => F[a[0]][0].localeCompare(F[b[0]][0])).map(([f, ls]) =>
+    `<div><span class="f">${esc(F[f][0])}</span><span class="sf">${esc(F[f][3].join(" · "))}</span><br>` +
+    ls.map(([l, c]) => `&nbsp;&nbsp;<span class="ln">line ${l}</span>${c ? ` <span class="cx">${esc(c)}</span>` : ""}`).join("<br>") + `</div>`).join("");
+  const ps = [...it._pages].sort((a, b) => R[a][0].localeCompare(R[b][0]));
+  const extra = [];
+  if (it.defs) extra.push(`<div class="full"><h5>Defined in</h5><div class="files">${it.defs.map(([f, l, sel, v]) => `<div><span class="f">${esc(F[f][0])}</span> <span class="ln">line ${l}</span> <span class="cx">${esc(sel)}</span><br>&nbsp;&nbsp;${esc(v)}</div>`).join("")}</div></div>`);
+  if (it.through && Object.keys(it.through).length) extra.push(`<div class="full"><h5>Used through</h5><div class="chips">${Object.entries(it.through).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span class="chipc" style="padding-left:7px">${esc(k)} <b>${n}</b></span>`).join("")}</div></div>`);
+  if (it.props) extra.push(`<div><h5>Used as</h5><div class="chips">${Object.entries(it.props).map(([k, n]) => `<span class="chipc" style="padding-left:7px">${esc(k)} <b>${n}</b></span>`).join("")}${Object.entries(it.variants || {}).map(([k, n]) => `<span class="chipc" style="padding-left:7px">${esc(k)}: <b>${n}</b></span>`).join("")}</div></div>`);
+  return `<div class="detail">
+    <div><h5>Pages (${ps.length}${it._shell ? " + every page via the app shell" : ""})</h5><div class="where">${it._shell ? `<span class="pg shell">Every page · app shell</span>` : ""}${ps.map((p) => `<span class="pg">${esc(R[p][0])}</span>`).join("")}${it._dead ? `<span class="pg dead">Not on any page (unused code)</span>` : ""}</div></div>
+    <div><h5>Surfaces</h5><div class="where">${[...it._surf].sort().map((s) => `<span class="pg">${esc(s)}</span>`).join("")}</div></div>
+    ${extra.join("")}
+    <div class="full"><h5>Every use (${uses.length}${uses.length !== it.u.length ? ` of ${it.u.length}, filtered` : ""}) · ${byFile.size} files</h5><div class="files">${files || "—"}</div></div>
+  </div>`;
+}
+
+/* ---------- colour sections ---------- */
+const swcols = () => state.mode === "both" ? "72px 72px" : "72px";
+function colorRow(it, id) {
+  const sws = (state.mode !== "dark" ? swatch(it.l, false) : "") + (state.mode !== "light" ? swatch(it.d, true) : "");
+  const tags = (it.tags || []).map((t) => `<span class="tag ${/off-palette/.test(t) ? "warn" : ""}">${esc(t)}</span>`).join("")
+    + (it.fixed ? `<span class="tag">hard-coded · same in both modes</span>` : "") + (it.darkOnly ? `<span class="tag dk">dark-mode rule only</span>` : "") + (it.dyn ? `<span class="tag">depends on context</span>` : "");
+  let vals = "";
+  if (it.g === "var" || it.g === "shadow" || (it.g === "ref" && it.rawL)) vals = `<div><em>L</em>${esc(it.rawL)}</div><div><em>D</em>${esc(it.rawD)}</div>${it.rawNp ? `<div><em>ported</em>${esc(it.rawNp)}</div>` : ""}`;
+  else if (it.expr) vals = `<div>${esc(it.expr)}</div>${it.tokVar ? `<div><em>var</em>${esc(it.tokVar)}</div>` : ""}`;
+  else vals = `<div>${esc(it.l?.hex || "")}</div><div>${esc(it.d?.hex && it.d.hex !== it.l?.hex ? it.d.hex : "")}</div>`;
+  const used = it.props ? Object.entries(it.props).sort((a, b) => b[1] - a[1]).map(([k]) => k).join(" · ") : (it.through ? Object.keys(it.through).slice(0, 3).join(" · ") + (Object.keys(it.through).length > 3 ? " …" : "") : CTX[it.u[0]?.[2]] || "");
+  const n = (state.page === "all" && state.surf === "all") ? it.u.length : usesFiltered(it).length;
+  return `<div class="row c-row ${state.open.has(id) ? "open" : ""}" data-id="${id}">${sws}<div><div class="nm">${esc(it.name)}</div>${tags}</div><div class="vals">${vals}</div><div class="sub">${esc(used)}</div><div class="cnt">${n}</div>${whereChips(it)}</div>${state.open.has(id) ? detail(it) : ""}`;
+}
+const COLOR_SECTIONS = [
+  { id: "c-var", title: "Theme tokens (CSS variables)", desc: "Every colour variable the app defines, with its value in light and dark mode (as the app resolves it, Pro kit on). Uses = every class or code reference that paints with it.", f: (c) => c.g === "var", group: (c) => c.fam },
+  { id: "c-class", title: "Colour classes", desc: "Every Tailwind colour class in the code (bg-, text-, border-, ring-, fill-, stroke-, from-/to-, shadow-, divide-, placeholder-…), with opacity steps listed separately.", f: (c) => c.g === "class", group: (c) => c.fam },
+  { id: "c-ref", title: "Token references in code", desc: "Colours set from code rather than a class: hsl(var(--x) / a) in inline styles, charts and SVGs, bare var(--x) and colour-mix() expressions.", f: (c) => c.g === "ref", group: (c) => c.fam },
+  { id: "c-lit", title: "Colours written directly in code", desc: "Hex, rgb() / hsl() literals and named colours. These do not follow the theme, so they look the same in light and dark mode unless the rule itself is dark-only.", f: (c) => c.g === "literal", group: (c) => c.fam },
+  { id: "c-shadow", title: "Shadows & gradients with colour", desc: "Variables whose value is a shadow or gradient that carries colours.", f: (c) => c.g === "shadow", group: () => "" },
+];
+const FAM_ORDER = ["semantic", "status", "sidebar", "peri", "haze", "grey", "info", "danger", "positive", "caution", "chart", "aan", "ccd", "pf", "keywords", "tailwind-default", "arbitrary", "hsl(var())", "var()", "expression", "hex", "literal", "named"];
+const FAM_LABEL = { semantic: "Semantic (surfaces, text, lines, brand)", status: "Status", sidebar: "Sidebar", peri: "Periwinkle", haze: "Haze", grey: "Grey", info: "Info", danger: "Danger", positive: "Positive", caution: "Caution", chart: "Chart series", aan: "Aan", ccd: "Campaign Creator (ported)", pf: "Profitability tones", keywords: "Keywords (white, black, transparent, current)", "tailwind-default": "Tailwind default palette (outside the Periwinkle palette)", arbitrary: "Arbitrary values", "hsl(var())": "hsl(var(--token) / alpha)", "var()": "var(--token)", expression: "Expressions", hex: "Hex", literal: "rgb() / hsl() literals", named: "Named colours" };
+
+/* ---------- type sections ---------- */
+function typeRow(it, id) {
+  const st = [];
+  if (it.px) st.push(`font-size:${Math.min(it.px, 40)}px`);
+  if (it.weight) st.push(`font-weight:${String(it.weight).replace(/[^\d\w]/g, "")}`);
+  if (it.family && !/var\(/.test(it.family)) st.push(`font-family:${esc(it.family.replace(/"/g, "'"))}`);
+  if (it.ls && it.ls !== "normal" && !/var|calc/.test(it.ls)) st.push(`letter-spacing:${esc(it.ls)}`);
+  if (it.cat === "style" && /uppercase|lowercase|capitalize/.test(it.label)) st.push(`text-transform:${it.label.match(/uppercase|lowercase|capitalize/)[0]}`);
+  if (it.cat === "style" && /italic/.test(it.label) && !/not-/.test(it.label)) st.push("font-style:italic");
+  if (it.cat === "style" && /underline|line-through/.test(it.label)) st.push(`text-decoration:${it.label.match(/underline|line-through/)[0]}`);
+  const sample = `<div class="sample" style="${st.join(";")}">Revenue grew 12.4% · Ag</div>`;
+  const facts = [];
+  if (it.px != null) facts.push(`${+(+it.px).toFixed(2)}px`);
+  if (it.lh != null && it.lh !== "") facts.push(`line ${typeof it.lh === "number" ? +it.lh.toFixed(2) + "px" : it.lh}`);
+  if (it.cat === "weight" && it.weight) facts.push(`weight ${it.weight}`);
+  if (it.cat === "family" && it.family) facts.push(it.family);
+  if (it.cat === "tracking" && it.ls) facts.push(`tracking ${it.ls}`);
+  if (it.w && !it.cat) facts.push(`weight ${it.w}`);
+  const tags = `<span class="tag">${it.src === "class" ? "class" : it.src === "css" ? "stylesheet / CSS-in-TS" : it.src === "inline" ? "inline style / prop" : "combination"}</span>${it.dyn ? `<span class="tag">${esc(it.note)}</span>` : ""}`;
+  const n = (state.page === "all" && state.surf === "all") ? it.u.length : usesFiltered(it).length;
+  return `<div class="row t-row ${state.open.has(id) ? "open" : ""}" data-id="${id}"><div><div class="nm">${esc(it.label)}</div>${tags}${sample}</div><div class="vals">${facts.map((f) => `<div>${esc(f)}</div>`).join("")}</div><div class="sub">${esc([...it._surf].slice(0, 4).join(" · "))}</div><div class="cnt">${n}</div>${whereChips(it)}</div>${state.open.has(id) ? detail(it) : ""}`;
+}
+const pxSort = (a, b) => (a.px ?? 999) - (b.px ?? 999) || a.label.localeCompare(b.label);
+const W = { thin: 100, extralight: 200, light: 300, normal: 400, medium: 500, semibold: 600, bold: 700, extrabold: 800, black: 900 };
+const wNum = (it) => parseInt(it.weight) || W[(it.label.match(/font-(\w+)/) || [])[1]] || 0;
+const TYPE_SECTIONS = [
+  { id: "t-family", title: "Font families", desc: "Fonts set by class, stylesheet or inline style.", f: (t) => t.cat === "family" },
+  { id: "t-size", title: "Font sizes", desc: "Every font size, smallest first, with its rendered px (18px root; the ported Campaign Creator uses an 11px --np-rem). Inline numbers are px.", f: (t) => t.cat === "size", sort: pxSort },
+  { id: "t-weight", title: "Font weights", desc: "Every font weight, lightest first.", f: (t) => t.cat === "weight", sort: (a, b) => wNum(a) - wNum(b) },
+  { id: "t-leading", title: "Line heights", desc: "Explicit line heights (sizes also carry their own line height, shown in Font sizes).", f: (t) => t.cat === "leading" },
+  { id: "t-tracking", title: "Letter spacing", desc: "", f: (t) => t.cat === "tracking" },
+  { id: "t-style", title: "Styles & case", desc: "Italic, uppercase / capitalize, underline, numeric styles, truncate.", f: (t) => t.cat === "style" },
+];
+
+/* ---------- render ---------- */
+let REG = [];
+function render() {
+  REG = [];
+  document.documentElement.style.setProperty("--swcols", swcols());
+  const reg = (it, fn) => { REG.push([it, fn]); return REG.length - 1; };
+  const main = [], nav = [];
+  const dflt = DATA.body, dk = DATA.bodyDark;
+  main.push(`<div class="intro"><p>Every colour and every type style in the app's code, with where each one is used: page, popup, toast, panel, menu, chart, settings, onboarding, auth, the ported Campaign Creator, and code that never renders. Light and dark values come from the running app with the Pro kit on (<code>data-kit="${esc(DATA.kit)}"</code>). Click any row to see every file and line.</p>
+  <p>"Every page · app shell" means the file belongs to the layout (sidebar, page bar, action island, Aan, toasts, popups mounted at the root), so it shows on every page.</p>
+  <div class="stats"><span class="stat"><b>${DATA.colors.length}</b>colour entries</span><span class="stat"><b>${DATA.colors.filter((c) => c.g !== "var" && c.g !== "shadow").reduce((a, c) => a + c.u.length, 0)}</b>colour uses</span><span class="stat"><b>${DATA.type.length}</b>type styles</span><span class="stat"><b>${DATA.type.reduce((a, c) => a + c.u.length, 0)}</b>type uses</span><span class="stat"><b>${R.length}</b>pages</span><span class="stat"><b>${F.length}</b>files scanned</span></div></div>`);
+  nav.push(`<h4>Colours</h4>`);
+  for (const s of COLOR_SECTIONS) {
+    const items = DATA.colors.filter(s.f).filter(visible);
+    nav.push(`<a href="#${s.id}">${s.title}<b>${items.length}</b></a>`);
+    const groups = new Map();
+    items.forEach((it) => { const g = s.group(it); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(it); });
+    const keys = [...groups.keys()].sort((a, b) => ((FAM_ORDER.indexOf(a) + 1 || 99) - (FAM_ORDER.indexOf(b) + 1 || 99)) || a.localeCompare(b));
+    let body = "";
+    for (const k of keys) {
+      const arr = groups.get(k).sort((a, b) => b.u.length - a.u.length || a.name.localeCompare(b.name));
+      if (s.id === "c-class" || s.id === "c-var") arr.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      if (k) body += `<div class="fam">${esc(FAM_LABEL[k] || k)} · ${arr.length}</div>`;
+      body += arr.map((it) => colorRow(it, reg(it, colorRow))).join("");
+    }
+    main.push(`<section class="blk" id="${s.id}"><header><h2>${s.title}</h2><p>${s.desc}</p></header><div class="row c-row head">${state.mode !== "dark" ? "<div>Light</div>" : ""}${state.mode !== "light" ? "<div>Dark</div>" : ""}<div>Name</div><div>Value</div><div>Used as</div><div style="text-align:right">Uses</div><div>Where</div></div>${body || `<div class="empty">Nothing matches.</div>`}</section>`);
+  }
+  nav.push(`<h4>Type</h4><a href="#t-default">Defaults<b></b></a>`);
+  main.push(`<section class="blk" id="t-default"><header><h2>Type defaults</h2><p>What text gets when nothing sets it.</p></header><div class="defaults">
+    <div class="def"><b>Root (html)</b>${esc(DATA.rootPx)}px · rem base for every Tailwind size</div>
+    <div class="def"><b>Body text</b>${esc(dflt.fontSize)} / ${esc(dflt.lineHeight)} · ${esc(dflt.fontFamily)} · 400</div>
+    <div class="def"><b>Headings h1–h6</b>${esc(dflt.h?.fontFamily)} · weight ${esc(dflt.h?.fontWeight)}</div>
+    <div class="def"><b>Body colour</b>light ${esc(dflt.color)} · dark ${esc(dk.color)}</div>
+    <div class="def"><b>Page background</b>light ${esc(DATA.bg.l?.hex)} · dark ${esc(DATA.bg.d?.hex)}</div>
+    <div class="def"><b>Ported pages (.np-scope)</b>11px --np-rem · line 1.5 · Noto Sans</div></div></section>`);
+  for (const s of TYPE_SECTIONS) {
+    const items = DATA.type.filter(s.f).filter(visible).sort(s.sort || ((a, b) => b.u.length - a.u.length));
+    nav.push(`<a href="#${s.id}">${s.title}<b>${items.length}</b></a>`);
+    main.push(`<section class="blk" id="${s.id}"><header><h2>${s.title}</h2><p>${s.desc}</p></header><div class="row t-row head"><div>Style &amp; sample</div><div>Renders as</div><div>Surfaces</div><div style="text-align:right">Uses</div><div>Where</div></div>${items.map((it) => typeRow(it, reg(it, typeRow))).join("") || `<div class="empty">Nothing matches.</div>`}</section>`);
+  }
+  const combos = DATA.combos.filter(visible).sort((a, b) => a.px - b.px || (parseInt(a.w) || 400) - (parseInt(b.w) || 400));
+  nav.push(`<a href="#t-combo">Size × weight combinations<b>${combos.length}</b></a>`);
+  main.push(`<section class="blk" id="t-combo"><header><h2>Size × weight combinations</h2><p>Size and weight classes that sit on the same element (one className). "Inherited" means the element takes it from its parent.</p></header><div class="row t-row head"><div>Combination &amp; sample</div><div>Renders as</div><div>Surfaces</div><div style="text-align:right">Uses</div><div>Where</div></div>${combos.map((c) => typeRow({ ...c, weight: parseInt(c.w) || 400, family: c.fam, src: "combo", cat: "" }, reg(c, (x, id) => typeRow({ ...x, weight: parseInt(x.w) || 400, family: x.fam, src: "combo", cat: "" }, id)))).join("")}</section>`);
+
+  // pages
+  nav.push(`<h4>Pages</h4><a href="#p-pages">By page<b>${R.length + 2}</b></a>`);
+  main.push(pagesSection());
+  $("#main").innerHTML = main.join("");
+  $("#nav").innerHTML = nav.join("");
+}
+function pagesSection() {
+  const by = new Map();
+  const put = (p, it, kind) => { if (!by.has(p)) by.set(p, { c: new Map(), t: new Map() }); const m = by.get(p)[kind]; m.set(it, (m.get(it) || 0) + 1); };
+  for (const it of DATA.colors) for (const [f] of it.u) { const [, pg, sh] = F[f]; if (sh) put(SHELL, it, "c"); pg.forEach((p) => put(p, it, "c")); if (!sh && !pg.length) put(DEAD, it, "c"); }
+  for (const it of DATA.type) for (const [f] of it.u) { const [, pg, sh] = F[f]; if (sh) put(SHELL, it, "t"); pg.forEach((p) => put(p, it, "t")); if (!sh && !pg.length) put(DEAD, it, "t"); }
+  const order = [SHELL, ...R.map((_, i) => i).sort((a, b) => R[a][0].localeCompare(R[b][0])), DEAD];
+  const q = state.q.toLowerCase();
+  const cards = order.filter((p) => !q || routeLabel(p).toLowerCase().includes(q) || (p >= 0 && R[p][1].toLowerCase().includes(q))).map((p) => {
+    const e = by.get(p) || { c: new Map(), t: new Map() };
+    const cs = [...e.c.entries()].filter(([it]) => it.g !== "shadow" && it.g !== "var").sort((a, b) => b[1] - a[1]);
+    const ts = [...e.t.entries()];
+    const sizes = ts.filter(([it]) => it.cat === "size").sort((a, b) => (a[0].px ?? 999) - (b[0].px ?? 999));
+    const weights = ts.filter(([it]) => it.cat === "weight").sort((a, b) => wNum(a[0]) - wNum(b[0]));
+    const fams = ts.filter(([it]) => it.cat === "family" || it.cat === "style" || it.cat === "leading" || it.cat === "tracking");
+    const chip = ([it, n]) => `<span class="chipc">${state.mode !== "dark" ? `<span class="d" style="background:${esc(it.l?.css || "transparent")}"></span>` : ""}${state.mode !== "light" ? `<span class="d ${state.mode === "both" ? "d2" : ""}" style="background:${esc(it.d?.css || "transparent")}"></span>` : ""}${esc(it.name)} <b>${n}</b></span>`;
+    const tchip = ([it, n]) => `<span class="chipc" style="padding-left:7px">${esc(it.label)}${it.px ? ` · ${+(+it.px).toFixed(1)}px` : ""} <b>${n}</b></span>`;
+    const sub = p >= 0 ? `${esc(R[p][1])} · ${esc(F[R[p][2]][0])}` : p === SHELL ? "sidebar, page bar, action island, Aan, toasts, root popups: on every page" : "files no route imports";
+    return `<div class="pagecard"><h3>${esc(routeLabel(p))} <small>${sub}</small></h3>
+      <div class="lab">Colours · ${cs.length}</div><div class="chips">${cs.map(chip).join("") || "—"}</div>
+      <div class="lab">Font sizes · ${sizes.length}</div><div class="chips">${sizes.map(tchip).join("") || "—"}</div>
+      <div class="lab">Weights · ${weights.length}</div><div class="chips">${weights.map(tchip).join("") || "—"}</div>
+      <div class="lab">Families, line height, spacing, styles · ${fams.length}</div><div class="chips">${fams.map(tchip).join("") || "—"}</div></div>`;
+  }).join("");
+  return `<section class="blk" id="p-pages"><header><h2>By page</h2><p>Each page's own colours (classes, code references and hard-coded values; the tokens behind them are in Theme tokens) and type (its route file and everything it imports). App-shell items are listed once, under "App shell (every page)". Numbers are uses.</p></header>${cards}</section>`;
+}
+
+/* ---------- controls ---------- */
+$("#gen").textContent = "generated " + new Date(DATA.generated).toLocaleString();
+$("#page").innerHTML = `<option value="all">All pages</option><option value="${SHELL}">App shell (every page)</option>` + R.map((r, i) => [r[0], i]).sort((a, b) => a[0].localeCompare(b[0])).map(([p, i]) => `<option value="${i}">${esc(p)}</option>`).join("") + `<option value="${DEAD}">Not on any page (unused code)</option>`;
+const SURF = new Set(); F.forEach((f) => f[3].forEach((s) => SURF.add(s)));
+$("#surf").innerHTML = `<option value="all">All surfaces</option>` + [...SURF].sort().map((s) => `<option>${esc(s)}</option>`).join("");
+let t; $("#q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value.trim(); state.open.clear(); render(); }, 160); });
+$("#mode").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; state.mode = b.dataset.m; document.querySelectorAll("#mode button").forEach((x) => x.classList.toggle("on", x === b)); render(); });
+$("#page").addEventListener("change", (e) => { state.page = e.target.value; state.open.clear(); render(); });
+$("#surf").addEventListener("change", (e) => { state.surf = e.target.value; state.open.clear(); render(); });
+$("#withShell").addEventListener("change", (e) => { state.withShell = e.target.checked; render(); });
+$("#main").addEventListener("click", (e) => {
+  const row = e.target.closest(".row[data-id]"); if (!row) return;
+  const id = +row.dataset.id; const [it, fn] = REG[id];
+  if (state.open.has(id)) { state.open.delete(id); row.classList.remove("open"); if (row.nextElementSibling?.classList.contains("detail")) row.nextElementSibling.remove(); }
+  else { state.open.add(id); row.classList.add("open"); row.insertAdjacentHTML("afterend", detail(it)); }
+});
+render();
+</script>
+</body>
+</html>

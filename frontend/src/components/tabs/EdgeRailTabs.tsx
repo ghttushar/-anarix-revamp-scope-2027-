@@ -74,7 +74,7 @@ export function EdgeRailTabs<V extends string>({
             onClick={() => onChange(tab.value)}
             className={cn(
               "relative flex h-full items-center gap-1.5 whitespace-nowrap rounded px-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              active ? "text-primary" : "text-muted-foreground hover:text-foreground",
+              active ? "text-primary-text" : "text-muted-foreground hover:text-foreground",
             )}
           >
             {active && <motion.span layoutId="edge-rail-pill" className="absolute inset-0 rounded bg-tint" transition={t} />}

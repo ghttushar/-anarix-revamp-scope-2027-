@@ -239,7 +239,7 @@ export default function ProfitabilityTrends() {
                               actions={
                                 <button
                                   onClick={() => setTrendsProduct(product)}
-                                  className="inline-flex items-center gap-0.5 text-2xs text-primary hover:underline"
+                                  className="inline-flex items-center gap-0.5 text-2xs text-primary-text hover:underline"
                                 >
                                   <TrendingUp className="h-2.5 w-2.5" />
                                   Trends
@@ -262,7 +262,7 @@ export default function ProfitabilityTrends() {
                         <TableCell className="text-center">
                           <button
                             onClick={() => setDetailProduct(product)}
-                            className="text-xs text-primary hover:underline inline-flex items-center gap-1"
+                            className="text-xs text-primary-text hover:underline inline-flex items-center gap-1"
                             title="View full breakdown"
                           >
                             More

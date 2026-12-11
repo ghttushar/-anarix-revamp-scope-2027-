@@ -91,7 +91,7 @@ export function MarketplaceHoverPopup({
               className={cn(
                 "flex items-center gap-2.5 rounded-md px-3 py-2.5 min-h-11 text-sm w-full text-left transition-colors",
                 currentAccountId === acc.id
-                  ? "bg-primary/10 text-primary font-medium"
+                  ? "bg-primary/10 text-primary-text font-medium"
                   : "text-popover-foreground hover:bg-hover hover:text-foreground"
               )}
             >
