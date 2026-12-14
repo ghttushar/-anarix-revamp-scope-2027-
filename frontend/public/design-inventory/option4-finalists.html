@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anarix · Option 4: two finalists · Profitability dashboard</title>
+<style>
+  :root { --ui-bg:#F5F6F8; --ui-ink:#14161C; --ui-mute:#5E6472; --ui-line:#DADDE4; --brand:#4A62D9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 13px/1.45 "Inter", "Segoe UI", system-ui, sans-serif; background:var(--ui-bg); color:var(--ui-ink); }
+  header.top { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:16px; padding:12px 20px; background:#fff; border-bottom:1px solid var(--ui-line); }
+  header.top h1 { margin:0; font-size:16px; font-weight:650; }
+  header.top p { margin:0; color:var(--ui-mute); }
+  .seg { margin-left:auto; display:flex; border:1px solid var(--ui-line); border-radius:8px; overflow:hidden; }
+  .seg button { border:0; background:#fff; padding:6px 12px; font:inherit; cursor:pointer; color:var(--ui-mute); }
+  .seg button[aria-pressed="true"] { background:var(--brand); color:#fff; }
+  .wrap { display:grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 57px); }
+  nav.list { border-right:1px solid var(--ui-line); background:#fff; padding:10px; overflow:auto; max-height:calc(100vh - 57px); position:sticky; top:57px; }
+  nav.list button { display:flex; width:100%; align-items:center; gap:10px; padding:7px 8px; border:1px solid transparent; border-radius:8px; background:none; font:inherit; text-align:left; cursor:pointer; color:var(--ui-ink); }
+  nav.list button:hover { background:#F1F2F5; }
+  nav.list button[aria-current="true"] { border-color:var(--brand); background:#F3F5FE; }
+  nav.list .num { flex:none; width:20px; color:var(--ui-mute); font-variant-numeric:tabular-nums; font-size:12px; }
+  .sw { display:flex; border-radius:5px; overflow:hidden; border:1px solid rgba(0,0,0,.12); flex:none; }
+  .sw i { width:11px; height:22px; display:block; }
+  nav.list .nm { flex:1; display:flex; flex-direction:column; min-width:0; }
+  nav.list .nm b { font-weight:600; }
+  nav.list .nm small { color:var(--ui-mute); white-space:normal; overflow:hidden; text-overflow:ellipsis; font-size:11px; }
+  main { padding:18px 20px 40px; }
+  .intro { display:flex; align-items:baseline; gap:12px; margin-bottom:12px; }
+  .intro h2 { margin:0; font-size:20px; }
+  .intro span { color:var(--ui-mute); }
+  .vizbar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 12px; }
+  .vizbar > span { font-weight:600; color:var(--ui-mute); font-size:12px; margin-right:4px; }
+  .vizbar button { display:flex; align-items:center; gap:7px; padding:5px 9px; border:1px solid var(--ui-line); border-radius:8px; background:#fff; font:inherit; font-size:12px; cursor:pointer; }
+  .vizbar button[aria-pressed="true"] { border-color:var(--brand); background:#F3F5FE; font-weight:600; }
+  .vizbar i { display:inline-block; width:9px; height:9px; border-radius:50%; }
+  .vizbar em { font-style:normal; display:flex; gap:2px; padding-left:4px; border-left:1px solid var(--ui-line); }
+  .panes { display:grid; grid-template-columns: 1fr 1fr; gap:18px; }
+  .panes.one { grid-template-columns: 1fr; max-width: 1100px; }
+  .panes.one .pane[hidden] { display:none; }
+  .pane > .cap { display:flex; justify-content:space-between; align-items:center; margin:0 0 6px; color:var(--ui-mute); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  .pal { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:8px; }
+  .pal div { border-radius:9px; border:1px solid rgba(0,0,0,.1); height:64px; padding:7px 9px; display:flex; flex-direction:column; justify-content:flex-end; font-size:11px; }
+  .pal b { font-weight:650; } .pal code { font-size:10.5px; opacity:.85; }
+  .tokens { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .tok { display:flex; align-items:center; gap:6px; padding:3px 7px 3px 3px; background:#fff; border:1px solid var(--ui-line); border-radius:6px; font-size:11px; }
+  .tok i { width:16px; height:16px; border-radius:4px; border:1px solid rgba(0,0,0,.12); }
+  .tok code { color:var(--ui-mute); }
+  .checks { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .chk { font-size:11px; padding:2px 7px; border-radius:999px; background:#E7F5EE; color:#155E39; }
+  .chk.bad { background:#FBE7EA; color:#A01E2E; }
+
+  /* ---------- the mini Profitability dashboard (every colour from the pane's variables) ---------- */
+  .app { --primary:#4A62D9; display:grid; grid-template-columns: 128px 1fr; min-height: 600px; border-radius:12px; overflow:hidden; background:var(--bg); color:var(--text); border:1px solid rgba(0,0,0,.08); font-size:11px; }
+  .side { background:var(--card); border-right:1px solid var(--line); padding:12px 8px; display:flex; flex-direction:column; gap:2px; }
+  .logo { display:flex; align-items:center; gap:6px; font-weight:700; font-size:13px; padding:0 6px 10px; }
+  .logo svg { width:18px; height:14px; }
+  .grp { color:var(--muted); font-size:9.5px; text-transform:uppercase; letter-spacing:.06em; padding:8px 6px 3px; }
+  .it { padding:6px 8px; border-radius:7px; color:var(--body); display:flex; align-items:center; gap:7px; }
+  .it::before { content:""; width:10px; height:10px; border-radius:3px; border:1.5px solid currentColor; opacity:.7; }
+  .it.on { background:var(--sec); color:var(--ptext); font-weight:600; box-shadow: inset 3px 0 0 var(--primary); }
+  .it.on::before { opacity:1; border-color:var(--primary); background:var(--primary); }
+  .body { padding:12px; display:flex; flex-direction:column; gap:10px; min-width:0; overflow:hidden; }
+  .banner { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; background:var(--card); border:1px solid var(--line); }
+  .banner .dot { width:22px; height:22px; border-radius:6px; background:#F26E77; flex:none; }
+  .banner b { font-size:11.5px; }
+  .banner small { color:var(--muted); display:block; }
+  .btn { margin-left:auto; background:var(--primary); color:#fff; border-radius:7px; padding:5px 10px; font-weight:600; font-size:10.5px; }
+  .bar { display:flex; gap:6px; padding:6px; border-radius:10px; background:var(--card); border:1px solid var(--line); }
+  .chip { border:1px solid var(--line); border-radius:7px; padding:3px 8px; color:var(--body); background:var(--card); }
+  .chip b { color:var(--ptext); font-weight:600; }
+  .chip.on { border-color:var(--sec2); background:var(--sec); }
+  .chip.r { margin-left:auto; }
+  .h { font-weight:650; font-size:12px; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr 0.8fr; gap:8px; }
+  .pc { background:var(--card); border:1px solid var(--line); border-radius:9px; overflow:hidden; }
+  .pc .hd { white-space:nowrap; gap:6px; display:flex; justify-content:space-between; padding:5px 8px; border-bottom:1px solid var(--line); font-weight:600; font-size:10.5px; }
+  .pc .hd span:last-child { color:var(--muted); font-weight:500; }
+  .pc .m { display:grid; grid-template-columns:1fr 1fr; }
+  .pc .m div { font-size:9.5px; overflow:hidden; text-overflow:ellipsis; padding:4px 8px; border-bottom:1px solid var(--line); color:var(--muted); font-size:10px; white-space:nowrap; }
+  .pc .m div:nth-child(odd) { border-right:1px solid var(--line); }
+  .pc .m div b { color:var(--text); font-weight:600; margin-left:3px; }
+  .pc .np { white-space:nowrap; padding:6px 8px; color:var(--muted); font-size:10px; }
+  .pc .np b { color:var(--pos); font-size:14px; font-weight:650; margin-left:4px; }
+  .pc.sel { border-color:var(--primary); box-shadow:0 0 0 1px var(--primary), 0 10px 26px -14px var(--primary); }
+  .pc.sel .hd { color:var(--ptext); }
+  .pc.sel .hd span:first-child::before { content:"● "; color:var(--primary); }
+  .pc.sel .hd { background:var(--sec); }
+  .chart { grid-row: span 2; background:var(--card); border:1px solid var(--line); border-radius:9px; padding:8px; display:flex; flex-direction:column; gap:6px; }
+  .chart .ct { display:flex; flex-direction:column; gap:2px; color:var(--muted); font-size:10px; }
+  .chart svg { flex:1; width:100%; }
+  .tabs { display:flex; gap:14px; border-bottom:1px solid var(--line); padding:0 2px; }
+  .tabs span { padding:4px 0; color:var(--muted); }
+  .tabs span.on { color:var(--ptext); font-weight:600; box-shadow: inset 0 -2px 0 var(--primary); }
+  .tbl { background:var(--card); border:1px solid var(--line); border-radius:9px; overflow:hidden; }
+  table { width:100%; border-collapse:collapse; font-size:10.5px; }
+  th { background:var(--head); color:var(--body); text-align:right; font-weight:600; font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; padding:6px 8px; }
+  th:first-child, td:first-child { text-align:left; }
+  td { padding:6px 8px; border-top:1px solid var(--line); text-align:right; color:var(--body); font-variant-numeric:tabular-nums; }
+  td:first-child { color:var(--text); font-weight:550; }
+  td small { display:block; color:var(--muted); font-weight:400; }
+  tr.hov td { background:var(--hover); }
+  tr.sel td { background:var(--sec); }
+  tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--primary); }
+  tfoot td { background:var(--head); color:var(--text); font-weight:650; }
+  .new { background:var(--acc); color:#fff; border-radius:999px; padding:1px 6px; font-size:9px; font-weight:600; margin-left:4px; }
+  .adot { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--acc); margin-right:5px; vertical-align:1px; }
+  .lg { display:inline-block; width:8px; height:3px; border-radius:2px; vertical-align:2px; margin:0 3px 0 6px; }
+  .pos { color:var(--pos); } .neg { color:var(--neg); }
+  th.sort { color:var(--ptext); } th.sort::after { content:" ↓"; }
+  td.key { color:var(--text); font-weight:600; }
+  .tbar { display:flex; align-items:center; gap:8px; padding:6px 8px; border-bottom:1px solid var(--line); }
+  .search { display:flex; align-items:center; gap:5px; width:150px; padding:3px 8px; border:2px solid var(--sec2); border-radius:7px; color:var(--muted); background:var(--card); }
+  .search::before { content:""; width:7px; height:7px; border:1.5px solid currentColor; border-radius:50%; }
+  .tact { margin-left:auto; display:flex; gap:10px; color:var(--muted); }
+  .tact b { color:var(--ptext); font-weight:600; }
+  .kpitag { font-size:9px; font-weight:600; color:var(--ptext); background:var(--sec); border-radius:999px; padding:1px 6px; }
+  .hl { display:grid; grid-template-columns:repeat(3,1fr); gap:0; background:var(--card); border:1px solid var(--line); border-radius:9px; overflow:hidden; }
+  .hl > div { padding:8px 10px; display:flex; flex-direction:column; gap:5px; }
+  .hl > div + div { border-left:1px solid var(--line); }
+  .hl .t { display:flex; justify-content:space-between; color:var(--muted); font-size:10px; }
+  .hl .v { font-size:13px; font-weight:650; color:var(--text); }
+  .hl .pill { font-size:9px; font-weight:600; padding:1px 6px; border-radius:999px; }
+  .hl .track { height:5px; border-radius:3px; background:var(--sec); overflow:hidden; }
+  .hl .track i { display:block; height:100%; border-radius:3px; }
+  .hl .bars { display:flex; align-items:flex-end; gap:2px; height:22px; }
+  .hl .bars i { flex:1; border-radius:2px 2px 0 0; }
+  .g { color:var(--goodText); background:var(--goodTint); } .w { color:var(--warnText); background:var(--warnTint); } .b { color:var(--badText); background:var(--badTint); }
+  .pos { color:var(--goodText) !important; } .neg { color:var(--badText) !important; }
+  tfoot .pos { color:var(--goodDeep, var(--goodText)) !important; }
+  .st { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; }
+  /* 1h elevation tiers: selected card + chart float highest, bars/banner sit lowest */
+  .app.tiers .bar, .app.tiers .banner { box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 2px 6px -2px rgba(16,24,40,.08) !important; }
+  .app.tiers .chart { box-shadow: 0 2px 4px rgba(16,24,40,.06), 0 24px 48px -18px rgba(30,40,80,.28) !important; }
+  .app.tiers .pc.sel { box-shadow: 0 0 0 2px var(--primary), 0 2px 4px rgba(16,24,40,.06), 0 28px 52px -18px rgba(74,98,217,.38) !important; transform: translateY(-2px); }
+  .app.dark.tiers .bar, .app.dark.tiers .banner { box-shadow: 0 1px 2px rgba(0,0,0,.5) !important; }
+  .app.dark.tiers .chart { box-shadow: 0 2px 4px rgba(0,0,0,.5), 0 26px 50px -18px rgba(0,0,0,.9) !important; }
+  .app.dark.tiers .pc.sel { box-shadow: 0 0 0 2px var(--primary), 0 26px 50px -16px rgba(74,98,217,.5) !important; }
+  /* floating: no borders on cards, only the layered shadow */
+  .app.float .pc, .app.float .chart, .app.float .tbl, .app.float .bar, .app.float .banner, .app.float .hl { border-color:transparent !important; box-shadow: var(--float) !important; }
+  .app.float .side { border-right-color:transparent; box-shadow: var(--float); position:relative; z-index:1; }
+  .app.float .pc.sel { box-shadow: 0 0 0 2px var(--primary), var(--float) !important; }
+  .app .body { padding:16px; gap:14px; }
+  .app .grid { gap:12px; }
+  /* the anarix.ai "charm" layer: faint primary washes + a hairline inner rim on cards */
+  .app { background-image: radial-gradient(900px 300px at 30% -8%, var(--wash), transparent 70%); }
+  .app.dark .pc, .app.dark .chart, .app.dark .tbl, .app.dark .bar, .app.dark .banner { box-shadow: inset 0 0 0 1px rgba(167,174,242,.07); }
+  .app.dark .pc.sel { box-shadow: 0 0 0 1px var(--primary), 0 0 28px -8px rgba(112,134,245,.55); }
+  tfoot .pos { color:var(--pos-on-sec); }
+  .note { margin-top:18px; color:var(--ui-mute); max-width:920px; }
+  .note b { color:var(--ui-ink); }
+  @media (max-width: 1560px) { .panes { grid-template-columns:1fr; max-width:1100px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Option 4 · two finalists</h1>
+    <p>Both use the periwinkle secondary for table head and totals too. Red / yellow / green are the data-viz colours, tuned separately for light and dark.</p>
+  </div>
+  <div class="seg" role="group" aria-label="View">
+    <button data-view="both" aria-pressed="true">Light + Dark</button>
+    <button data-view="light" aria-pressed="false">Light</button>
+    <button data-view="dark" aria-pressed="false">Dark</button>
+  </div>
+</header>
+<div class="wrap">
+  <nav class="list" id="list" aria-label="Options"></nav>
+  <main>
+    <div class="intro"><h2 id="name"></h2><span id="desc"></span></div>
+    <div class="vizbar" id="vizbar"><span>Data-viz colours</span></div>
+    <div class="panes" id="panes">
+      <section class="pane" data-mode="light"><div class="cap"><span>Light</span><span>↑ ↓ to switch option</span></div><div class="pal"></div><div class="slot"></div><div class="tokens"></div><div class="checks"></div></section>
+      <section class="pane" data-mode="dark"><div class="cap"><span>Dark</span><span></span></div><div class="pal"></div><div class="slot"></div><div class="tokens"></div><div class="checks"></div></section>
+    </div>
+    <p class="note"><b>Data-viz colours.</b> Pick a set from the row above the panes; each button shows its light dots, then its dark dots. Marks (bars, dots, progress) use the main tone; numbers and labels use a text tone that passes 4.5:1; pills sit on a soft tint of the mark. Yellow is never the only signal: its pill or label always says what it means.</p>
+  </main>
+</div>
+
+<template id="app">
+  <div class="app">
+    <aside class="side">
+      <div class="logo"><svg viewBox="0 0 24 18"><path d="M2 16 9 3l4 7-3 6z" fill="#4A62D9"/><path d="M11 16 16 7l6 9z" fill="#F26E77"/></svg>Anarix</div>
+      <div class="grp">Marketplace</div><div class="it">Walmart</div>
+      <div class="grp">Profitability</div>
+      <div class="it on">Dashboard</div><div class="it">Trends</div><div class="it">Profit &amp; Loss</div><div class="it">Geographical</div>
+      <div class="grp">More</div><div class="it">Advertising</div><div class="it">Catalog</div><div class="it">Rules</div>
+    </aside>
+    <div class="body">
+      <div class="banner"><span class="dot"></span><div><b>Connect Claude &amp; ChatGPT to Aan</b> <span class="new">New</span><small>Real marketplace intelligence through MCP</small></div><span class="btn">Connect MCP</span></div>
+      <div class="bar"><span class="chip on">Periods <b>Day &amp; month</b></span><span class="chip"><span class="adot"></span>Compare</span><span class="chip r">Demo Store US</span></div>
+      <div class="h">Performance by period</div>
+      <div class="grid">
+        <div class="pc sel"><div class="hd"><span>Today <span class="kpitag">In chart</span></span><span>Dec 14</span></div><div class="m"><div>GMV<b>$1,886</b></div><div>Ad Cost<b>$120</b></div><div>Orders<b>11</b></div><div>Units<b>18</b></div></div><div class="np">Net Profit<b>$1,068.02</b></div></div>
+        <div class="pc"><div class="hd"><span>Yesterday</span><span>Dec 13</span></div><div class="m"><div>GMV<b>$2,965</b></div><div>Ad Cost<b>$225</b></div><div>Orders<b>19</b></div><div>Units<b>28</b></div></div><div class="np">Net Profit<b>$1,630.68</b></div></div>
+        <div class="chart"><div class="ct"><span>Today · Last 30 days</span><span><i class="lg" style="background:var(--primary)"></i>GMV <i class="lg" style="background:var(--pos)"></i>Profit <i class="lg" style="background:var(--acc)"></i>Ad cost</span></div>
+          <svg viewBox="0 0 200 150" preserveAspectRatio="none"><g stroke="var(--line)" stroke-width=".6"><line x1="0" y1="30" x2="200" y2="30"/><line x1="0" y1="70" x2="200" y2="70"/><line x1="0" y1="110" x2="200" y2="110"/></g>
+            <path d="M0 90 C20 60 30 40 45 70 S70 30 85 45 110 20 125 40 150 25 165 55 190 20 200 80 V150 H0Z" fill="var(--primary)" opacity=".12"/>
+            <path d="M0 90 C20 60 30 40 45 70 S70 30 85 45 110 20 125 40 150 25 165 55 190 20 200 80" fill="none" stroke="var(--primary)" stroke-width="1.6"/>
+            <path d="M0 120 C20 100 30 95 45 110 S70 85 85 95 110 80 125 92 150 82 165 100 190 78 200 115" fill="none" stroke="var(--pos)" stroke-width="1.6"/><path d="M0 135 C25 128 40 131 60 126 S95 133 115 124 150 129 170 121 190 127 200 123" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="3 2"/></svg></div>
+        <div class="pc"><div class="hd"><span>This month</span><span>Dec 1 – 14</span></div><div class="m"><div>GMV<b>$39,556</b></div><div>Ad Cost<b>$2,655</b></div><div>Orders<b>249</b></div><div>Units<b>384</b></div></div><div class="np">Net Profit<b>$22,448.52</b></div></div>
+        <div class="pc"><div class="hd"><span>Last month</span><span>Nov 1 – 30</span></div><div class="m"><div>GMV<b>$88,553</b></div><div>Ad Cost<b>$6,448</b></div><div>Orders<b>547</b></div><div>Units<b>854</b></div></div><div class="np">Net Profit<b>$49,572.85</b></div></div>
+      </div>
+      <div class="hl">
+        <div><div class="t"><span>ACoS vs target</span><span class="pill g">On track</span></div><div class="v">18.4% <small style="color:var(--goodText);font-weight:600;font-size:10px">▼ 2.1 pts</small></div><div class="track"><i style="width:62%;background:var(--good)"></i></div></div>
+        <div><div class="t"><span>Budget pacing</span><span class="pill w">Ahead</span></div><div class="v">78% <small style="color:var(--muted);font-weight:500;font-size:10px">by noon</small></div><div class="track"><i style="width:78%;background:var(--warn)"></i></div></div>
+        <div><div class="t"><span>Profit by day</span><span class="pill b">2 loss days</span></div><div class="bars"><i style="height:60%;background:var(--good)"></i><i style="height:72%;background:var(--good)"></i><i style="height:30%;background:var(--bad)"></i><i style="height:80%;background:var(--good)"></i><i style="height:55%;background:var(--good)"></i><i style="height:18%;background:var(--bad)"></i><i style="height:90%;background:var(--good)"></i><i style="height:66%;background:var(--good)"></i><i style="height:74%;background:var(--good)"></i><i style="height:85%;background:var(--good)"></i></div></div>
+      </div>
+      <div class="tabs"><span class="on">Products</span><span>Orders</span></div>
+      <div class="tbl"><div class="tbar"><span class="search">Search</span><span class="tact"><span>Group by</span><span><b>Filter · 2</b></span><span>Export</span></span></div><table>
+        <thead><tr><th>Product / Category</th><th>Units</th><th>GMV</th><th>Auth Sales</th><th class="sort">Net Profit</th></tr></thead>
+        <tbody>
+          <tr><td><span class="st" style="background:var(--good)"></span>NapQueen 5 Inch<small>B0BDR255S</small></td><td>50</td><td>$7,999.50</td><td>$7,359.54</td><td class="pos key">$1,204.10</td></tr>
+          <tr class="hov"><td><span class="st" style="background:var(--warn)"></span>NapQueen 6 Inch<small>B0BDR255T · hover</small></td><td>87</td><td>$15,659.13</td><td>$14,406.40</td><td class="pos key">$2,310.77</td></tr>
+          <tr class="sel"><td><span class="st" style="background:var(--good)"></span>NapQueen Maxima 8"<small>B0BDR255U · selected</small></td><td>124</td><td>$43,398.76</td><td>$39,926.86</td><td class="pos key">$6,512.04</td></tr>
+          <tr><td><span class="st" style="background:var(--bad)"></span>NapQueen Twin Mattress<small>B0BDR255V</small></td><td>161</td><td>$30,589.39</td><td>$28,141.32</td><td class="neg key">−$412.66</td></tr>
+        </tbody>
+        <tfoot><tr><td>Total (30 products)</td><td>2,293</td><td>$1,430,488</td><td>$1,316,049</td><td class="pos key">$214,573</td></tr></tfoot>
+      </table></div>
+    </div>
+  </div>
+</template>
+
+<script>
+const THEMES = [["1 · No outline (original)","Page = card colour; cards lifted by shadow only, no edge ring",["#FFFFFF","#FFFFFF","#E4E4E7","#E7EBFA","#E7EBFA","#B3BDEF","#18181B","#3F3F46","#5F5F69"],["#141C24","#141C24","#222E39","#26314E","#26314E","#3C4B80","#EDEEF3","#C3C9D2","#9AA4B2"],4],["1a · Ambient","One wide, soft halo all round; calm and flat-ish",["#FFFFFF","#FFFFFF","#E4E4E7","#E7EBFA","#E7EBFA","#B3BDEF","#18181B","#3F3F46","#5F5F69"],["#141C24","#141C24","#222E39","#26314E","#26314E","#3C4B80","#EDEEF3","#C3C9D2","#9AA4B2"],5],["1b · Layered","Five stacked small shadows, plus a hairline edge in the shadow colour so the top and sides never merge into the page",["#FFFFFF","#FFFFFF","#E4E4E7","#E7EBFA","#E7EBFA","#B3BDEF","#18181B","#3F3F46","#5F5F69"],["#141C24","#141C24","#222E39","#26314E","#26314E","#3C4B80","#EDEEF3","#C3C9D2","#9AA4B2"],6],["1b · Layered, halo edge","1b with no outline: a soft 2px glow-shadow all round lifts the top and sides off the page",["#FFFFFF","#FFFFFF","#E4E4E7","#E7EBFA","#E7EBFA","#B3BDEF","#18181B","#3F3F46","#5F5F69"],["#141C24","#141C24","#222E39","#26314E","#26314E","#3C4B80","#EDEEF3","#C3C9D2","#9AA4B2"],14],["1i · Layered, tight","1b pulled in: short, close shadows plus a hairline edge in the shadow colour",["#FFFFFF","#FFFFFF","#E4E4E7","#E7EBFA","#E7EBFA","#B3BDEF","#18181B","#3F3F46","#5F5F69"],["#141C24","#141C24","#222E39","#26314E","#26314E","#3C4B80","#EDEEF3","#C3C9D2","#9AA4B2"],13],["1c · High float","Tight contact shadow + a long, far drop: cards hover high",["#FFFFFF","#FFFFFF","#E4E4E7","#E7EBFA","#E7EBFA","#B3BDEF","#18181B","#3F3F46","#5F5F69"],["#141C24","#141C24","#222E39","#26314E","#26314E","#3C4B80","#EDEEF3","#C3C9D2","#9AA4B2"],7],["1d · Brand glow","The drop is tinted with the primary, so depth feels on-brand",["#FFFFFF","#FFFFFF","#E4E4E7","#E7EBFA","#E7EBFA","#B3BDEF","#18181B","#3F3F46","#5F5F69"],["#141C24","#141C24","#222E39","#26314E","#26314E","#3C4B80","#EDEEF3","#C3C9D2","#9AA4B2"],8],["1e · Paper stack","Each card has two sheets peeking underneath: layered, physical",["#FFFFFF","#FFFFFF","#E4E4E7","#E7EBFA","#E7EBFA","#B3BDEF","#18181B","#3F3F46","#5F5F69"],["#141C24","#141C24","#222E39","#26314E","#26314E","#3C4B80","#EDEEF3","#C3C9D2","#9AA4B2"],9],["1f · Soft clay","A lit top edge and a shaded bottom inside the card, plus a drop: rounded 3D",["#FFFFFF","#FFFFFF","#E4E4E7","#E7EBFA","#E7EBFA","#B3BDEF","#18181B","#3F3F46","#5F5F69"],["#141C24","#141C24","#222E39","#26314E","#26314E","#3C4B80","#EDEEF3","#C3C9D2","#9AA4B2"],10],["1g · Directional","Light from the top-left, shadow falls bottom-right",["#FFFFFF","#FFFFFF","#E4E4E7","#E7EBFA","#E7EBFA","#B3BDEF","#18181B","#3F3F46","#5F5F69"],["#141C24","#141C24","#222E39","#26314E","#26314E","#3C4B80","#EDEEF3","#C3C9D2","#9AA4B2"],11],["1h · Elevation tiers","Height follows importance: selected card and chart highest, controls lowest",["#FFFFFF","#FFFFFF","#E4E4E7","#E7EBFA","#E7EBFA","#B3BDEF","#18181B","#3F3F46","#5F5F69"],["#141C24","#141C24","#222E39","#26314E","#26314E","#3C4B80","#EDEEF3","#C3C9D2","#9AA4B2"],12],["2 · Zinc + Strong Periwinkle","Grey page, white cards with a hairline border",["#F4F4F5","#FFFFFF","#E4E4E7","#E7EBFA","#E7EBFA","#B3BDEF","#18181B","#3F3F46","#5F5F69"],["#0E151B","#141C24","#222E39","#26314E","#26314E","#3C4B80","#EDEEF3","#C3C9D2","#9AA4B2"],0]];
+const FIXED = {
+  light: { ptext:"#3A4FC4", pos:"#1A7346", posOnSec:"#155E39", neg:"#C8323F" },
+  dark:  { ptext:"#8EA0FF", pos:"#4CC38A", posOnSec:"#4CC38A", neg:"#F07C8A" },
+};
+const KEYS = ["bg","card","line","head","sec","sec2","text","body","muted"];
+const SH = {
+  light: ["","0 0 0 1px rgba(16,24,40,.04), 0 1px 2px rgba(16,24,40,.05), 0 6px 16px -8px rgba(16,24,40,.10)","0 0 0 1px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06), 0 12px 28px -10px rgba(30,40,80,.16), 0 28px 56px -28px rgba(30,40,80,.18)","0 0 0 1px rgba(16,24,40,.04), 0 2px 4px rgba(16,24,40,.06), 0 20px 40px -12px rgba(30,40,80,.22), 0 44px 80px -36px rgba(30,40,80,.28)","0 1px 3px rgba(16,24,40,.07), 0 12px 28px -10px rgba(30,40,80,.18), 0 28px 56px -28px rgba(30,40,80,.20)","0 1px 2px rgba(16,24,40,.05), 0 8px 28px -6px rgba(16,24,40,.12)","0 0 0 1px rgba(30,40,80,.07), 0 -1px 2px rgba(30,40,80,.03), 0 1px 1px rgba(30,40,80,.05), 0 2px 2px rgba(30,40,80,.05), 0 4px 4px rgba(30,40,80,.05), 0 8px 8px rgba(30,40,80,.05), 0 16px 16px rgba(30,40,80,.05)","0 1px 3px rgba(16,24,40,.08), 0 32px 64px -22px rgba(30,40,80,.32)","0 1px 3px rgba(30,40,80,.07), 0 18px 40px -16px rgba(74,98,217,.34)","0 1px 2px rgba(16,24,40,.08), 0 7px 0 -4px var(--card), 0 7px 2px -3px rgba(16,24,40,.12), 0 14px 0 -8px var(--card), 0 14px 3px -7px rgba(16,24,40,.09)","inset 0 1px 0 rgba(255,255,255,.9), inset 0 -3px 0 rgba(30,40,80,.045), 0 2px 4px rgba(16,24,40,.06), 0 16px 30px -12px rgba(30,40,80,.22)","1px 2px 3px rgba(16,24,40,.07), 10px 14px 28px -10px rgba(30,40,80,.24)","0 1px 2px rgba(16,24,40,.06), 0 8px 20px -8px rgba(30,40,80,.16)","0 0 0 1px rgba(30,40,80,.08), 0 1px 1px rgba(30,40,80,.05), 0 2px 2px rgba(30,40,80,.04), 0 3px 4px rgba(30,40,80,.035), 0 6px 8px -2px rgba(30,40,80,.04)","0 0 2px rgba(30,40,80,.10), 0 0 8px rgba(30,40,80,.05), 0 1px 1px rgba(30,40,80,.05), 0 2px 2px rgba(30,40,80,.05), 0 4px 4px rgba(30,40,80,.05), 0 6px 6px rgba(30,40,80,.05), 0 8px 8px rgba(30,40,80,.05)"],
+  dark: ["","0 0 0 1px rgba(167,174,242,.06), 0 6px 16px -8px rgba(0,0,0,.6)","0 0 0 1px rgba(167,174,242,.08), 0 1px 0 rgba(255,255,255,.04) inset, 0 14px 30px -10px rgba(0,0,0,.75), 0 30px 60px -30px rgba(0,0,0,.8)","0 0 0 1px rgba(167,174,242,.10), 0 1px 0 rgba(255,255,255,.05) inset, 0 22px 44px -12px rgba(0,0,0,.85), 0 48px 90px -36px rgba(0,0,0,.9)","0 2px 4px rgba(0,0,0,.5), 0 16px 34px -10px rgba(0,0,0,.8), 0 34px 64px -30px rgba(0,0,0,.85)","0 1px 2px rgba(0,0,0,.5), 0 10px 30px -6px rgba(0,0,0,.7)","0 0 0 1px rgba(0,0,0,.5), 0 -1px 2px rgba(0,0,0,.2), 0 1px 1px rgba(0,0,0,.25), 0 2px 2px rgba(0,0,0,.25), 0 4px 4px rgba(0,0,0,.25), 0 8px 8px rgba(0,0,0,.25), 0 16px 16px rgba(0,0,0,.25)","0 1px 3px rgba(0,0,0,.6), 0 34px 64px -20px rgba(0,0,0,.9)","0 1px 3px rgba(0,0,0,.6), 0 18px 44px -14px rgba(74,98,217,.45)","0 1px 2px rgba(0,0,0,.6), 0 7px 0 -4px #19222C, 0 7px 2px -3px rgba(0,0,0,.6), 0 14px 0 -8px #17202A, 0 14px 3px -7px rgba(0,0,0,.55)","inset 0 1px 0 rgba(255,255,255,.07), inset 0 -3px 0 rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.5), 0 18px 32px -12px rgba(0,0,0,.85)","1px 2px 3px rgba(0,0,0,.55), 12px 16px 30px -10px rgba(0,0,0,.85)","0 1px 2px rgba(0,0,0,.5), 0 10px 22px -8px rgba(0,0,0,.75)","0 0 0 1px rgba(0,0,0,.5), 0 1px 1px rgba(0,0,0,.3), 0 2px 2px rgba(0,0,0,.25), 0 3px 4px rgba(0,0,0,.22), 0 6px 8px -2px rgba(0,0,0,.25)","0 0 2px rgba(0,0,0,.7), 0 0 8px rgba(0,0,0,.35), 0 1px 1px rgba(0,0,0,.25), 0 2px 2px rgba(0,0,0,.25), 0 4px 4px rgba(0,0,0,.25), 0 6px 6px rgba(0,0,0,.25), 0 8px 8px rgba(0,0,0,.25)"]
+};
+const VIZSETS = [["H · Vivid","Clean, saturated green and a true red that is clearly not Aan coral",{"good":"#16A05A","goodText":"#14874D","goodDeep":"#0F7A43","warn":"#EA930C","warnText":"#A35A00","bad":"#E03A3E","badText":"#CF2F35","badDeep":"#BF2A30"},{"good":"#34C274","goodText":"#34C274","warn":"#E8A33C","warnText":"#E8A33C","bad":"#F0524F","badText":"#F0524F"}],["A · Soft","What you saw last",{"good":"#3E9E6B","goodText":"#1F7848","warn":"#DDA235","warnText":"#8F6110","bad":"#E0656F","badText":"#BF3A45"},{"good":"#5DAE86","goodText":"#5DAE86","warn":"#D3A651","warnText":"#D3A651","bad":"#E0848D","badText":"#E0848D"}],["B · Sage & terracotta","Earthy, muted, editorial",{"good":"#5E9C76","goodText":"#3B7553","warn":"#D1A046","warnText":"#86601A","bad":"#D26A5C","badText":"#A8483B"},{"good":"#7DB592","goodText":"#8CBF9F","warn":"#D6B06A","warnText":"#D6B06A","bad":"#DB8A7E","badText":"#E09588"}],["C · Jewel","Emerald, amber, rose: rich but clear",{"good":"#12976C","goodText":"#0E7655","warn":"#E09B1A","warnText":"#8F5D00","bad":"#E0475F","badText":"#C02F47"},{"good":"#3FB58A","goodText":"#4CBC93","warn":"#E3B04B","warnText":"#E3B04B","bad":"#EE7489","badText":"#F08497"}],["D · Pastel","Light marks, darker text only where words sit",{"good":"#7BC59B","goodText":"#1F7848","warn":"#F0C266","warnText":"#8F6110","bad":"#F0909A","badText":"#BF3A45"},{"good":"#6FA88A","goodText":"#86BA9E","warn":"#C9A464","warnText":"#D2AF72","bad":"#D98C94","badText":"#E19AA1"}],["E · Brand","Teal, amber and Aan coral: matches the logo",{"good":"#1D9A8A","goodText":"#12766A","warn":"#DA9E2F","warnText":"#8F6110","bad":"#F26E77","badText":"#C23B47"},{"good":"#4DB8A9","goodText":"#5CC0B2","warn":"#DDAE5A","warnText":"#DDAE5A","bad":"#F28A92","badText":"#F28A92"}],["F · Cool calm","Blue-leaning green, gold, crimson; sits quietly next to the primary",{"good":"#3A9E8F","goodText":"#1B7266","warn":"#D4A73E","warnText":"#86651A","bad":"#D65A6A","badText":"#B03A4B"},{"good":"#5FB3A6","goodText":"#6CBAAE","warn":"#CDAA5E","warnText":"#CDAA5E","bad":"#DC8592","badText":"#E0929E"}],["G · Classic","Familiar traffic-light green, orange, red",{"good":"#22A05A","goodText":"#137838","warn":"#EA930C","warnText":"#B45309","bad":"#E5484D","badText":"#C62A2F"},{"good":"#46B57A","goodText":"#52BC84","warn":"#E8A33C","warnText":"#E8A33C","bad":"#E8696E","badText":"#EC7A7F"}]];
+let curViz = 0;
+const VIZ = {
+  light: { good:"#3E9E6B", goodText:"#1F7848", goodTint:"#E6F4EC", warn:"#DDA235", warnText:"#8F6110", warnTint:"#FCF2DD", bad:"#E0656F", badText:"#BF3A45", badTint:"#FCEAEC" },
+  dark:  { good:"#5DAE86", goodText:"#5DAE86", goodTint:"#1B3228", warn:"#D3A651", warnText:"#D3A651", warnTint:"#352C1B", bad:"#E0848D", badText:"#E0848D", badTint:"#3A2429" }
+};
+const ACC = { light:"#F26E77", dark:"#F26E77" };
+const LABEL = { bg:"Background", card:"Card", line:"Line", head:"Table head", sec:"Secondary", sec2:"Secondary 2", text:"Text", body:"Body", muted:"Muted" };
+
+const h2r=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const lin=c=>c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4;
+const Y=h=>{const[r,g,b]=h2r(h).map(lin);return .2126*r+.7152*g+.0722*b};
+const cr=(a,b)=>{const x=Y(a),y=Y(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const lab=h=>{const[r,g,b]=h2r(h).map(lin);const X=(.4124*r+.3576*g+.1805*b)/.95047,YY=.2126*r+.7152*g+.0722*b,Z=(.0193*r+.1192*g+.9505*b)/1.08883;const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;return[116*f(YY)-16,500*(f(X)-f(YY)),200*(f(YY)-f(Z))]};
+const dE=(a,b)=>{const p=lab(a),q=lab(b);return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])};
+// hover: a half step from card toward the highlight
+const mix=(a,b,t)=>"#"+h2r(a).map((v,i)=>Math.round((v+(h2r(b)[i]-v)*t)*255).toString(16).padStart(2,"0")).join("");
+
+const list=document.getElementById("list"), panes=document.getElementById("panes"), tpl=document.getElementById("app");
+document.querySelectorAll(".pane .slot").forEach(s=>s.appendChild(tpl.content.cloneNode(true)));
+
+THEMES.forEach(([name,desc,l,d],i)=>{
+  const b=document.createElement("button");
+  b.innerHTML=`<span class="num">${i+1}</span><span class="sw">${[l[0],l[4],d[0],d[4]].map(c=>`<i style="background:${c}"></i>`).join("")}</span><span class="nm"><b>${name}</b><small>${desc}</small></span>`;
+  b.onclick=()=>show(i);
+  list.appendChild(b);
+});
+
+let cur=0;
+const vizbar=document.getElementById("vizbar");
+VIZSETS.forEach(([n,d,l,k],j)=>{const b=document.createElement("button");b.title=d;b.innerHTML=[l.good,l.warn,l.bad].map(c=>"<i style=\"background:"+c+"\"></i>").join("")+"<em>"+[k.good,k.warn,k.bad].map(c=>"<i style=\"background:"+c+"\"></i>").join("")+"</em>"+n;b.onclick=()=>{curViz=j;show(cur)};vizbar.appendChild(b)});
+function show(i){
+  cur=i; const [name,desc,l,d,lvl]=THEMES[i];
+  document.getElementById("name").textContent=`${i+1}. ${name}`;
+  document.getElementById("desc").textContent=desc;
+  [...list.children].forEach((b,j)=>b.setAttribute("aria-current",j===i));
+  for(const [mode,v] of [["light",l],["dark",d]]){
+    const pane=panes.querySelector(`[data-mode=${mode}]`), app=pane.querySelector(".app"), fx=FIXED[mode];
+    const c=Object.fromEntries(KEYS.map((k,j)=>[k,v[j]]));
+    KEYS.forEach(k=>app.style.setProperty("--"+k,c[k])); app.style.setProperty("--acc",ACC[mode]); app.style.setProperty("--primary","#4A62D9"); app.style.setProperty("--wash",mode==="dark"?"rgba(103,124,228,.10)":"rgba(74,98,217,.05)"); app.classList.toggle("dark",mode==="dark"); app.style.setProperty("--float",SH[mode][lvl]); app.classList.toggle("float",lvl>0); app.classList.toggle("tiers",lvl===12); const vs=VIZSETS[curViz][mode==="dark"?3:2]; const t=mode==="dark"?.16:.12; VIZ[mode]={goodDeep:vs.goodText,badDeep:vs.badText,...vs,goodTint:mix(c.card,vs.good,t),warnTint:mix(c.card,vs.warn,t),badTint:mix(c.card,vs.bad,t)}; const V=VIZ[mode]; for(const k in V) app.style.setProperty("--"+k,V[k]);
+    app.style.setProperty("--ptext",fx.ptext); app.style.setProperty("--pos",fx.pos); app.style.setProperty("--pos-on-sec",fx.posOnSec); app.style.setProperty("--neg",fx.neg);
+    app.style.setProperty("--hover",mix(c.card,c.sec,.5));
+    const ink=h=>Y(h)>0.35?"#10131A":"#FFFFFF";
+    pane.querySelector(".pal").innerHTML=[["Primary","#4A62D9"],["Secondary",c.sec],["Secondary 2",c.sec2],["Accent",ACC[mode]],["Background",c.bg],["Card",c.card],["Table head = Secondary",c.head],["Good",VIZ[mode].good],["Warning",VIZ[mode].warn],["Bad",VIZ[mode].bad]].map(([n,h])=>`<div style="background:${h};color:${ink(h)}"><b>${n}</b><code>${h}</code></div>`).join("");
+    pane.querySelector(".tokens").innerHTML=KEYS.filter(k=>!["bg","card","sec","sec2","head"].includes(k)).map(k=>`<span class="tok"><i style="background:${c[k]}"></i>${LABEL[k]} <code>${c[k]}</code></span>`).join("")
+;
+    const checks=[
+      ["Muted on secondary",cr(c.muted,c.sec),4.5],["Muted on head",cr(c.muted,c.head),4.5],["Muted on card",cr(c.muted,c.card),4.5],
+      ["Blue text on secondary",cr(fx.ptext,c.sec),4.5],["Green text on head",cr(VIZ[mode].goodDeep,c.head),4.5],["Green text on card",cr(VIZ[mode].goodText,c.card),4.5],["Yellow text on card",cr(VIZ[mode].warnText,c.card),4.5],["Red text on card",cr(VIZ[mode].badText,c.card),4.5],["Yellow mark on card",cr(VIZ[mode].warn,c.card),2.2],
+    ];
+    const diff=[];
+    pane.querySelector(".checks").innerHTML=checks.map(([n,r,min])=>`<span class="chk ${r<min?"bad":""}">${n} ${r.toFixed(2)}:1</span>`).join("")
+      +diff.map(([n,e,min])=>`<span class="chk ${e<min?"bad":""}" title="CIELAB ΔE; about 2.3 is just noticeable">${n} ΔE ${e.toFixed(1)}</span>`).join("");
+  }
+  history.replaceState(null,"","#"+(i+1)); [...vizbar.querySelectorAll("button")].forEach((b,j)=>b.setAttribute("aria-pressed",j===curViz));
+}
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  const v=b.dataset.view; panes.classList.toggle("one",v!=="both");
+  panes.querySelectorAll(".pane").forEach(p=>p.hidden= v!=="both" && p.dataset.mode!==v);
+});
+addEventListener("keydown",e=>{ if(e.key==="ArrowDown"){e.preventDefault();show((cur+1)%THEMES.length)} if(e.key==="ArrowUp"){e.preventDefault();show((cur+THEMES.length-1)%THEMES.length)} });
+show(Math.min(THEMES.length-1,Math.max(0,(parseInt(location.hash.slice(1))||1)-1)));
+</script>
+</body>
+</html>

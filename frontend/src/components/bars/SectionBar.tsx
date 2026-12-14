@@ -20,7 +20,7 @@ export function SectionBar({ title, context, children, className }: {
   return (
     <div data-section-bar className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-2", className)}>
       <div className="flex min-w-0 items-baseline gap-2">
-        <h2 className="truncate text-sm font-semibold text-foreground">{title}</h2>
+        <h2 className="truncate font-heading text-base font-semibold text-foreground">{title}</h2>
         {context && <span className="truncate text-xs text-muted-foreground">{context}</span>}
       </div>
       {children && <div className="flex flex-wrap items-center justify-end gap-2">{children}</div>}

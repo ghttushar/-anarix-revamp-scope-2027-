@@ -34,7 +34,7 @@ export function BarSearch({ value, onChange, placeholder = "Search…", classNam
     <div
       className={cn(
         // A solid outline everywhere (not the chip border, which goes ghost inside kit sheets).
-        "group/search relative flex h-[var(--k-control-h)] items-center rounded-md border-2 border-primary/40 bg-control transition-colors",
+        "group/search relative flex h-[var(--k-control-h)] items-center rounded-md border-2 border-[hsl(var(--secondary-line))] bg-control transition-colors",
         "focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15 hover:bg-hover focus-within:hover:bg-control",
         size === "bar" ? cn("shrink-0 overflow-hidden transition-[width,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none", collapsed ? "w-[104px] cursor-pointer" : wide ? "w-72" : compact ? "w-48" : "w-56") : "w-full min-w-0",
         compact && "h-7",

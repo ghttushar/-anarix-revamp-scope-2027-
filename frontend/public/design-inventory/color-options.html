@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anarix · 20 colour options · Profitability dashboard</title>
+<style>
+  :root { --ui-bg:#F5F6F8; --ui-ink:#14161C; --ui-mute:#5E6472; --ui-line:#DADDE4; --brand:#4A62D9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 13px/1.45 "Inter", "Segoe UI", system-ui, sans-serif; background:var(--ui-bg); color:var(--ui-ink); }
+  header.top { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:16px; padding:12px 20px; background:#fff; border-bottom:1px solid var(--ui-line); }
+  header.top h1 { margin:0; font-size:16px; font-weight:650; }
+  header.top p { margin:0; color:var(--ui-mute); }
+  .seg { margin-left:auto; display:flex; border:1px solid var(--ui-line); border-radius:8px; overflow:hidden; }
+  .seg button { border:0; background:#fff; padding:6px 12px; font:inherit; cursor:pointer; color:var(--ui-mute); }
+  .seg button[aria-pressed="true"] { background:var(--brand); color:#fff; }
+  .wrap { display:grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 57px); }
+  nav.list { border-right:1px solid var(--ui-line); background:#fff; padding:10px; overflow:auto; max-height:calc(100vh - 57px); position:sticky; top:57px; }
+  nav.list button { display:flex; width:100%; align-items:center; gap:10px; padding:7px 8px; border:1px solid transparent; border-radius:8px; background:none; font:inherit; text-align:left; cursor:pointer; color:var(--ui-ink); }
+  nav.list button:hover { background:#F1F2F5; }
+  nav.list button[aria-current="true"] { border-color:var(--brand); background:#F3F5FE; }
+  nav.list .num { flex:none; width:20px; color:var(--ui-mute); font-variant-numeric:tabular-nums; font-size:12px; }
+  .sw { display:flex; border-radius:5px; overflow:hidden; border:1px solid rgba(0,0,0,.12); flex:none; }
+  .sw i { width:11px; height:22px; display:block; }
+  nav.list .nm { flex:1; display:flex; flex-direction:column; min-width:0; }
+  nav.list .nm b { font-weight:600; }
+  nav.list .nm small { color:var(--ui-mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:11px; }
+  main { padding:18px 20px 40px; }
+  .intro { display:flex; align-items:baseline; gap:12px; margin-bottom:12px; }
+  .intro h2 { margin:0; font-size:20px; }
+  .intro span { color:var(--ui-mute); }
+  .panes { display:grid; grid-template-columns: 1fr 1fr; gap:18px; }
+  .panes.one { grid-template-columns: 1fr; max-width: 1100px; }
+  .panes.one .pane[hidden] { display:none; }
+  .pane > .cap { display:flex; justify-content:space-between; align-items:center; margin:0 0 6px; color:var(--ui-mute); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  .pal { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:8px; }
+  .pal div { border-radius:9px; border:1px solid rgba(0,0,0,.1); height:64px; padding:7px 9px; display:flex; flex-direction:column; justify-content:flex-end; font-size:11px; }
+  .pal b { font-weight:650; } .pal code { font-size:10.5px; opacity:.85; }
+  .tokens { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .tok { display:flex; align-items:center; gap:6px; padding:3px 7px 3px 3px; background:#fff; border:1px solid var(--ui-line); border-radius:6px; font-size:11px; }
+  .tok i { width:16px; height:16px; border-radius:4px; border:1px solid rgba(0,0,0,.12); }
+  .tok code { color:var(--ui-mute); }
+  .checks { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .chk { font-size:11px; padding:2px 7px; border-radius:999px; background:#E7F5EE; color:#155E39; }
+  .chk.bad { background:#FBE7EA; color:#A01E2E; }
+
+  /* ---------- the mini Profitability dashboard (every colour from the pane's variables) ---------- */
+  .app { --primary:#4A62D9; display:grid; grid-template-columns: 128px 1fr; min-height: 600px; border-radius:12px; overflow:hidden; background:var(--bg); color:var(--text); border:1px solid rgba(0,0,0,.08); font-size:11px; }
+  .side { background:var(--card); border-right:1px solid var(--line); padding:12px 8px; display:flex; flex-direction:column; gap:2px; }
+  .logo { display:flex; align-items:center; gap:6px; font-weight:700; font-size:13px; padding:0 6px 10px; }
+  .logo svg { width:18px; height:14px; }
+  .grp { color:var(--muted); font-size:9.5px; text-transform:uppercase; letter-spacing:.06em; padding:8px 6px 3px; }
+  .it { padding:6px 8px; border-radius:7px; color:var(--body); display:flex; align-items:center; gap:7px; }
+  .it::before { content:""; width:10px; height:10px; border-radius:3px; border:1.5px solid currentColor; opacity:.7; }
+  .it.on { background:var(--sec); color:var(--ptext); font-weight:600; }
+  .body { padding:12px; display:flex; flex-direction:column; gap:10px; min-width:0; overflow:hidden; }
+  .banner { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; background:var(--card); border:1px solid var(--line); }
+  .banner .dot { width:22px; height:22px; border-radius:6px; background:#F26E77; flex:none; }
+  .banner b { font-size:11.5px; }
+  .banner small { color:var(--muted); display:block; }
+  .btn { margin-left:auto; background:var(--primary); color:#fff; border-radius:7px; padding:5px 10px; font-weight:600; font-size:10.5px; }
+  .bar { display:flex; gap:6px; padding:6px; border-radius:10px; background:var(--card); border:1px solid var(--line); }
+  .chip { border:1px solid var(--line); border-radius:7px; padding:3px 8px; color:var(--body); background:var(--card); }
+  .chip b { color:var(--ptext); font-weight:600; }
+  .chip.r { margin-left:auto; }
+  .h { font-weight:650; font-size:12px; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr 0.8fr; gap:8px; }
+  .pc { background:var(--card); border:1px solid var(--line); border-radius:9px; overflow:hidden; }
+  .pc .hd { white-space:nowrap; gap:6px; display:flex; justify-content:space-between; padding:5px 8px; border-bottom:1px solid var(--line); font-weight:600; font-size:10.5px; }
+  .pc .hd span:last-child { color:var(--muted); font-weight:500; }
+  .pc .m { display:grid; grid-template-columns:1fr 1fr; }
+  .pc .m div { font-size:9.5px; overflow:hidden; text-overflow:ellipsis; padding:4px 8px; border-bottom:1px solid var(--line); color:var(--muted); font-size:10px; white-space:nowrap; }
+  .pc .m div:nth-child(odd) { border-right:1px solid var(--line); }
+  .pc .m div b { color:var(--text); font-weight:600; margin-left:3px; }
+  .pc .np { white-space:nowrap; padding:6px 8px; color:var(--muted); font-size:10px; }
+  .pc .np b { color:var(--pos); font-size:14px; font-weight:650; margin-left:4px; }
+  .pc.sel { background:var(--sec); border-color:var(--primary); box-shadow:0 0 0 1px var(--primary); }
+  .pc.sel .hd { color:var(--ptext); }
+  .pc.sel .hd span:first-child::before { content:"● "; color:var(--primary); }
+  .pc.sel .np b { color:var(--pos-on-sec); }
+  .chart { grid-row: span 2; background:var(--card); border:1px solid var(--line); border-radius:9px; padding:8px; display:flex; flex-direction:column; gap:6px; }
+  .chart .ct { display:flex; flex-direction:column; gap:2px; color:var(--muted); font-size:10px; }
+  .chart svg { flex:1; width:100%; }
+  .tabs { display:flex; gap:14px; border-bottom:1px solid var(--line); padding:0 2px; }
+  .tabs span { padding:4px 0; color:var(--muted); }
+  .tabs span.on { color:var(--ptext); font-weight:600; box-shadow: inset 0 -2px 0 var(--primary); }
+  .tbl { background:var(--card); border:1px solid var(--line); border-radius:9px; overflow:hidden; }
+  table { width:100%; border-collapse:collapse; font-size:10.5px; }
+  th { background:var(--sec); color:var(--body); text-align:right; font-weight:600; font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; padding:6px 8px; }
+  th:first-child, td:first-child { text-align:left; }
+  td { padding:6px 8px; border-top:1px solid var(--line); text-align:right; color:var(--body); font-variant-numeric:tabular-nums; }
+  td:first-child { color:var(--text); font-weight:550; }
+  td small { display:block; color:var(--muted); font-weight:400; }
+  tr.hov td { background:var(--hover); }
+  tr.sel td { background:var(--sec); }
+  tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--primary); }
+  tfoot td { background:var(--sec); color:var(--text); font-weight:650; }
+  .new { background:var(--acc); color:#fff; border-radius:999px; padding:1px 6px; font-size:9px; font-weight:600; margin-left:4px; }
+  .adot { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--acc); margin-right:5px; vertical-align:1px; }
+  .lg { display:inline-block; width:8px; height:3px; border-radius:2px; vertical-align:2px; margin:0 3px 0 6px; }
+  .pos { color:var(--pos); } .neg { color:var(--neg); }
+  tfoot .pos, tr.sel .pos { color:var(--pos-on-sec); }
+  .note { margin-top:18px; color:var(--ui-mute); max-width:920px; }
+  .note b { color:var(--ui-ink); }
+  @media (max-width: 1560px) { .panes { grid-template-columns:1fr; max-width:1100px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>20 colour options · Profitability dashboard</h1>
+    <p>Primary stays #4A62D9. One <b>highlight colour</b> is used everywhere: table head, totals, selected row, selected KPI card, active nav.</p>
+  </div>
+  <div class="seg" role="group" aria-label="View">
+    <button data-view="both" aria-pressed="true">Light + Dark</button>
+    <button data-view="light" aria-pressed="false">Light</button>
+    <button data-view="dark" aria-pressed="false">Dark</button>
+  </div>
+</header>
+<div class="wrap">
+  <nav class="list" id="list" aria-label="Options"></nav>
+  <main>
+    <div class="intro"><h2 id="name"></h2><span id="desc"></span></div>
+    <div class="panes" id="panes">
+      <section class="pane" data-mode="light"><div class="cap"><span>Light</span><span>↑ ↓ to switch option</span></div><div class="pal"></div><div class="slot"></div><div class="tokens"></div><div class="checks"></div></section>
+      <section class="pane" data-mode="dark"><div class="cap"><span>Dark</span><span></span></div><div class="pal"></div><div class="slot"></div><div class="tokens"></div><div class="checks"></div></section>
+    </div>
+    <p class="note"><b>How to read it.</b> Every pane uses only six colours plus the fixed blue: page, card, line, <b>highlight</b>, text and muted text. The green pills under each pane are live WCAG checks: text on the highlight and on cards must be ≥ 4.5:1, and the highlight must be visibly different from both the page and the cards. <b>#1 Anarix Slate</b> is the dark mode of anarix.ai (page #0E151B, card #141C24, raised #1F2933, line #222E39, text #EDEEF3, muted #8D97A5), with a light mode built to match its slate-teal feel.</p>
+  </main>
+</div>
+
+<template id="app">
+  <div class="app">
+    <aside class="side">
+      <div class="logo"><svg viewBox="0 0 24 18"><path d="M2 16 9 3l4 7-3 6z" fill="#4A62D9"/><path d="M11 16 16 7l6 9z" fill="#F26E77"/></svg>Anarix</div>
+      <div class="grp">Marketplace</div><div class="it">Walmart</div>
+      <div class="grp">Profitability</div>
+      <div class="it on">Dashboard</div><div class="it">Trends</div><div class="it">Profit &amp; Loss</div><div class="it">Geographical</div>
+      <div class="grp">More</div><div class="it">Advertising</div><div class="it">Catalog</div><div class="it">Rules</div>
+    </aside>
+    <div class="body">
+      <div class="banner"><span class="dot"></span><div><b>Connect Claude &amp; ChatGPT to Aan</b> <span class="new">New</span><small>Real marketplace intelligence through MCP</small></div><span class="btn">Connect MCP</span></div>
+      <div class="bar"><span class="chip">Periods <b>Day &amp; month</b></span><span class="chip"><span class="adot"></span>Compare</span><span class="chip r">Demo Store US</span></div>
+      <div class="h">Performance by period</div>
+      <div class="grid">
+        <div class="pc sel"><div class="hd"><span>Today</span><span>Dec 14</span></div><div class="m"><div>GMV<b>$1,886</b></div><div>Ad Cost<b>$120</b></div><div>Orders<b>11</b></div><div>Units<b>18</b></div></div><div class="np">Net Profit<b>$1,068.02</b></div></div>
+        <div class="pc"><div class="hd"><span>Yesterday</span><span>Dec 13</span></div><div class="m"><div>GMV<b>$2,965</b></div><div>Ad Cost<b>$225</b></div><div>Orders<b>19</b></div><div>Units<b>28</b></div></div><div class="np">Net Profit<b>$1,630.68</b></div></div>
+        <div class="chart"><div class="ct"><span>Today · Last 30 days</span><span><i class="lg" style="background:var(--primary)"></i>GMV <i class="lg" style="background:var(--pos)"></i>Profit <i class="lg" style="background:var(--acc)"></i>Ad cost</span></div>
+          <svg viewBox="0 0 200 150" preserveAspectRatio="none"><g stroke="var(--line)" stroke-width=".6"><line x1="0" y1="30" x2="200" y2="30"/><line x1="0" y1="70" x2="200" y2="70"/><line x1="0" y1="110" x2="200" y2="110"/></g>
+            <path d="M0 90 C20 60 30 40 45 70 S70 30 85 45 110 20 125 40 150 25 165 55 190 20 200 80 V150 H0Z" fill="var(--primary)" opacity=".12"/>
+            <path d="M0 90 C20 60 30 40 45 70 S70 30 85 45 110 20 125 40 150 25 165 55 190 20 200 80" fill="none" stroke="var(--primary)" stroke-width="1.6"/>
+            <path d="M0 120 C20 100 30 95 45 110 S70 85 85 95 110 80 125 92 150 82 165 100 190 78 200 115" fill="none" stroke="var(--pos)" stroke-width="1.6"/><path d="M0 135 C25 128 40 131 60 126 S95 133 115 124 150 129 170 121 190 127 200 123" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="3 2"/></svg></div>
+        <div class="pc"><div class="hd"><span>This month</span><span>Dec 1 – 14</span></div><div class="m"><div>GMV<b>$39,556</b></div><div>Ad Cost<b>$2,655</b></div><div>Orders<b>249</b></div><div>Units<b>384</b></div></div><div class="np">Net Profit<b>$22,448.52</b></div></div>
+        <div class="pc"><div class="hd"><span>Last month</span><span>Nov 1 – 30</span></div><div class="m"><div>GMV<b>$88,553</b></div><div>Ad Cost<b>$6,448</b></div><div>Orders<b>547</b></div><div>Units<b>854</b></div></div><div class="np">Net Profit<b>$49,572.85</b></div></div>
+      </div>
+      <div class="tabs"><span class="on">Products</span><span>Orders</span></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Product / Category</th><th>Units</th><th>GMV</th><th>Auth Sales</th><th>Net Profit</th></tr></thead>
+        <tbody>
+          <tr><td>NapQueen 5 Inch<small>B0BDR255S</small></td><td>50</td><td>$7,999.50</td><td>$7,359.54</td><td class="pos">$1,204.10</td></tr>
+          <tr class="hov"><td>NapQueen 6 Inch<small>B0BDR255T · hover</small></td><td>87</td><td>$15,659.13</td><td>$14,406.40</td><td class="pos">$2,310.77</td></tr>
+          <tr class="sel"><td>NapQueen Maxima 8"<small>B0BDR255U · selected</small></td><td>124</td><td>$43,398.76</td><td>$39,926.86</td><td class="pos">$6,512.04</td></tr>
+          <tr><td>NapQueen Twin Mattress<small>B0BDR255V</small></td><td>161</td><td>$30,589.39</td><td>$28,141.32</td><td class="neg">−$412.66</td></tr>
+        </tbody>
+        <tfoot><tr><td>Total (30 products)</td><td>2,293</td><td>$1,430,488</td><td>$1,316,049</td><td class="pos">$214,573</td></tr></tfoot>
+      </table></div>
+    </div>
+  </div>
+</template>
+
+<script>
+const THEMES = [["Anarix Slate","Matches anarix.ai: deep slate-teal navy, not black",["#EDF1F4","#FFFFFF","#D3DBE3","#E3E8FB","#0E151B","#33404C","#5B6875","#7D8CEB"],["#0E151B","#141C24","#222E39","#1F2933","#EDEEF3","#C3C9D2","#8D97A5","#7D8CEB"]],["Current","What the app uses today (for reference)",["#E6E8EE","#FFFFFF","#CDD2E0","#D5DCF2","#0F1020","#3A3F4D","#5A6072","#8A97EE"],["#0A0B10","#1A1B23","#33364A","#30344A","#ECEEFF","#C6C9DD","#9A9FB8","#ABB5F2"]],["Ice","Crisp cool blue-white, faint blue highlight",["#EEF2F8","#FFFFFF","#D6DEEB","#DDE7FB","#0D1526","#344055","#56627A","#38A3D1"],["#0B111C","#111A28","#22304A","#1A2740","#EAF0FA","#C2CCDD","#8E9AB0","#5CC1EC"]],["Neutral Grey","No tint at all: the blue is the only colour",["#EEEEF0","#FFFFFF","#D9D9DE","#E4E9FC","#111114","#3D3D44","#5E5E66","#F26E77"],["#0F0F11","#18181B","#2A2A2F","#232327","#EDEDEF","#C8C8CE","#9A9AA3","#F58A92"]],["Warm Stone","Warm off-white greys, calm and editorial",["#F1EFEC","#FFFFFF","#DEDAD4","#E6EAFB","#1A1714","#433E38","#67605A","#D98A4E"],["#13110F","#1C1A17","#2E2A26","#282420","#F0EDE8","#CFC9C1","#A39B91","#E9A06A"]],["Mist Teal","Soft blue-green greys",["#EAF1F1","#FFFFFF","#CFDEDF","#D4EAEB","#0D1A1B","#2F4344","#526768","#1D9A92"],["#0B1415","#111D1F","#203335","#19292B","#E8F2F2","#BFD0D1","#8AA3A4","#3CC0B4"]],["Lilac","Brand lilac family, gentle violet tint",["#EFEFF7","#FFFFFF","#DADCEF","#E2E4FB","#12132A","#3A3C55","#5B5E78","#9B7BE0"],["#0E0E18","#161624","#2A2B42","#22233A","#EDEDFB","#C8C9E0","#9A9CB8","#B39AF0"]],["Sky","Airy daylight blue",["#EAF2FA","#FFFFFF","#CFE0F0","#D5E7FA","#0A1A2B","#2E4258","#50657C","#2FA4D9"],["#08121D","#0E1B2A","#1D3249","#16283D","#E6F0FB","#BDD0E4","#869CB4","#5ABFEB"]],["Graphite","Cool neutral grey, slightly blue",["#E9EBEE","#FFFFFF","#D3D7DD","#E1E7FA","#15181D","#3C424B","#5D646E","#E08A3C"],["#121417","#1A1D21","#2C3036","#24282D","#ECEEF1","#C5CAD1","#979EA8","#EFA45E"]],["Ink Navy","Deep navy dark, crisp blue-grey light",["#EBEEF5","#FFFFFF","#D2D8E6","#DAE2F6","#0B1220","#313B50","#545F75","#F26E77"],["#070B14","#0D1320","#1C2538","#151D2E","#E9EDF6","#C0C8D8","#8C96AA","#F58A92"]],["Porcelain","Near-white, almost no tint",["#F4F4F2","#FFFFFF","#E0E0DC","#E8ECFC","#161616","#3E3E3C","#61615D","#C9A227"],["#111111","#1A1A19","#2D2D2B","#252524","#EEEEEC","#C9C9C5","#9C9C97","#DDBA4A"]],["Sage","Quiet green-grey",["#EEF1EC","#FFFFFF","#D6DDD2","#DCE8D6","#141A12","#3A4436","#5C6758","#5E9E6E"],["#0F130E","#171C15","#283024","#21281E","#ECF0E9","#C6CEC1","#97A192","#7DBB8C"]],["Paper","White canvas, light grey highlight",["#FAFAFB","#FFFFFF","#E3E4E8","#E9EDFC","#111218","#3B3D45","#5D6069","#8B6CE0"],["#0C0C0E","#121215","#26262B","#1C1C21","#EEEEF1","#C9C9D0","#9B9BA5","#A68CF0"]],["Midnight Indigo","Rich indigo dark, soft indigo light",["#ECEDF8","#FFFFFF","#D4D6EE","#DDDFF8","#0E0F24","#34365A","#55587C","#C06AD8"],["#0B0B1A","#121329","#24264A","#1B1D3A","#ECEDFB","#C4C6E4","#9396BE","#D58BEA"]],["Oat","Creamy warm paper",["#F3EFE8","#FFFDF9","#E2DACD","#ECE1CD","#1D1912","#463F33","#6A6253","#B5703A"],["#15120D","#1E1A14","#322C22","#2A251C","#F2ECE2","#D2C9B9","#A69C8A","#D08B55"]],["Steel","Blue-grey metal",["#E7EBEF","#FFFFFF","#CED5DD","#D3DCE7","#10161D","#364049","#525D68","#3E8FB0"],["#0D1218","#141A21","#253039","#1E2730","#EAEFF4","#C2CBD4","#919CA8","#62AECC"]],["Frost","Clean saturated pale blue",["#EFF3FA","#FFFFFF","#D5DFF0","#DDE8FF","#0C1530","#33415E","#536182","#22B8CF"],["#0A1022","#101830","#213058","#19254A","#E9EFFF","#C0CCEA","#8E9BC2","#4FD0E4"]],["Zinc","Pure mono, high contrast",["#F4F4F5","#FFFFFF","#E4E4E7","#E2E2E7","#18181B","#3F3F46","#5F5F69","#F26E77"],["#09090B","#18181B","#27272A","#27272A","#FAFAFA","#D4D4D8","#A1A1AA","#F58A92"]],["Blush","Warm rose-grey, pairs with the coral mascot",["#F2EEEF","#FFFFFF","#E0D7D9","#F5E1E5","#1C1416","#45393C","#6A5A5E","#F26E77"],["#140F11","#1D1619","#31262A","#2A2024","#F2ECEE","#D3C6CA","#A6959A","#F58A92"]],["Deep Ocean","Blue-teal depth",["#E8F0F3","#FFFFFF","#CCDCE3","#D0E5ED","#0A1A21","#2D434D","#4F6670","#E0975A"],["#061218","#0B1B23","#1A323D","#132833","#E5F1F5","#BBD1D9","#84A1AD","#F0AE74"]]];
+const FIXED = {
+  light: { ptext:"#3A4FC4", pos:"#1A7346", posOnSec:"#155E39", neg:"#C8323F" },
+  dark:  { ptext:"#8EA0FF", pos:"#4CC38A", posOnSec:"#4CC38A", neg:"#F07C8A" },
+};
+const KEYS = ["bg","card","line","sec","text","body","muted","acc"];
+const LABEL = { bg:"Background", card:"Card", line:"Line", sec:"Secondary", text:"Text", body:"Body", muted:"Muted", acc:"Accent" };
+
+const h2r=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const lin=c=>c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4;
+const Y=h=>{const[r,g,b]=h2r(h).map(lin);return .2126*r+.7152*g+.0722*b};
+const cr=(a,b)=>{const x=Y(a),y=Y(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const lab=h=>{const[r,g,b]=h2r(h).map(lin);const X=(.4124*r+.3576*g+.1805*b)/.95047,YY=.2126*r+.7152*g+.0722*b,Z=(.0193*r+.1192*g+.9505*b)/1.08883;const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;return[116*f(YY)-16,500*(f(X)-f(YY)),200*(f(YY)-f(Z))]};
+const dE=(a,b)=>{const p=lab(a),q=lab(b);return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])};
+// hover: a half step from card toward the highlight
+const mix=(a,b,t)=>"#"+h2r(a).map((v,i)=>Math.round((v+(h2r(b)[i]-v)*t)*255).toString(16).padStart(2,"0")).join("");
+
+const list=document.getElementById("list"), panes=document.getElementById("panes"), tpl=document.getElementById("app");
+document.querySelectorAll(".pane .slot").forEach(s=>s.appendChild(tpl.content.cloneNode(true)));
+
+THEMES.forEach(([name,desc,l,d],i)=>{
+  const b=document.createElement("button");
+  b.innerHTML=`<span class="num">${i+1}</span><span class="sw">${[l[0],l[3],d[0],d[3]].map(c=>`<i style="background:${c}"></i>`).join("")}</span><span class="nm"><b>${name}</b><small>${desc}</small></span>`;
+  b.onclick=()=>show(i);
+  list.appendChild(b);
+});
+
+let cur=0;
+function show(i){
+  cur=i; const [name,desc,l,d]=THEMES[i];
+  document.getElementById("name").textContent=`${i+1}. ${name}`;
+  document.getElementById("desc").textContent=desc;
+  [...list.children].forEach((b,j)=>b.setAttribute("aria-current",j===i));
+  for(const [mode,v] of [["light",l],["dark",d]]){
+    const pane=panes.querySelector(`[data-mode=${mode}]`), app=pane.querySelector(".app"), fx=FIXED[mode];
+    const c=Object.fromEntries(KEYS.map((k,j)=>[k,v[j]]));
+    KEYS.forEach(k=>app.style.setProperty("--"+k,c[k]));
+    app.style.setProperty("--ptext",fx.ptext); app.style.setProperty("--pos",fx.pos); app.style.setProperty("--pos-on-sec",fx.posOnSec); app.style.setProperty("--neg",fx.neg);
+    app.style.setProperty("--hover",mix(c.card,c.sec,.45));
+    const ink=h=>Y(h)>0.35?"#10131A":"#FFFFFF";
+    pane.querySelector(".pal").innerHTML=[["Primary","#4A62D9"],["Secondary",c.sec],["Accent",c.acc],["Background",c.bg],["Card",c.card]].map(([n,h])=>`<div style="background:${h};color:${ink(h)}"><b>${n}</b><code>${h}</code></div>`).join("");
+    pane.querySelector(".tokens").innerHTML=KEYS.filter(k=>!["bg","card","sec","acc"].includes(k)).map(k=>`<span class="tok"><i style="background:${c[k]}"></i>${LABEL[k]} <code>${c[k]}</code></span>`).join("")
+;
+    const checks=[
+      ["Muted on highlight",cr(c.muted,c.sec),4.5],["Muted on card",cr(c.muted,c.card),4.5],["Text on highlight",cr(c.text,c.sec),4.5],
+      ["Blue text on highlight",cr(fx.ptext,c.sec),4.5],["Green on highlight",cr(fx.posOnSec,c.sec),4.5],
+    ];
+    const diff=[["Highlight ≠ page",dE(c.sec,c.bg),6],["Highlight ≠ card",dE(c.sec,c.card),5]];
+    pane.querySelector(".checks").innerHTML=checks.map(([n,r,min])=>`<span class="chk ${r<min?"bad":""}">${n} ${r.toFixed(2)}:1</span>`).join("")
+      +diff.map(([n,e,min])=>`<span class="chk ${e<min?"bad":""}" title="CIELAB ΔE; about 2.3 is just noticeable">${n} ΔE ${e.toFixed(1)}</span>`).join("");
+  }
+  history.replaceState(null,"","#"+(i+1));
+}
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  const v=b.dataset.view; panes.classList.toggle("one",v!=="both");
+  panes.querySelectorAll(".pane").forEach(p=>p.hidden= v!=="both" && p.dataset.mode!==v);
+});
+addEventListener("keydown",e=>{ if(e.key==="ArrowDown"){e.preventDefault();show((cur+1)%THEMES.length)} if(e.key==="ArrowUp"){e.preventDefault();show((cur+THEMES.length-1)%THEMES.length)} });
+show(Math.min(THEMES.length-1,Math.max(0,(parseInt(location.hash.slice(1))||1)-1)));
+</script>
+</body>
+</html>

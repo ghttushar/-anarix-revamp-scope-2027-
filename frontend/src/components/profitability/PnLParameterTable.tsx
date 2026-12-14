@@ -133,13 +133,9 @@ export function PnLParameterTable({ data, weeks, showDeltas = false }: PnLParame
               tone && top && "pf-bar",
             )}
           >
-            <div className="relative flex items-center gap-2" style={{ paddingLeft: `${row.indent * 22}px` }}>
-              {!top && (
-                // tree guide: a vertical rule down the children, with a tick into each row
-                <span aria-hidden className="pointer-events-none absolute inset-y-[-0.5rem] border-l border-border" style={{ left: `${row.indent * 22 - 13}px`, bottom: lastChild ? "50%" : undefined }}>
-                  <span className="absolute left-0 top-1/2 w-2 border-t border-border" />
-                </span>
-              )}
+            {/* Clean indent, no tree lines: each level steps in by the chevron + gap (28px), so a child's chevron sits
+                right under its parent's label and every label of one level shares one left edge. */}
+            <div className="flex items-center gap-2" style={{ paddingLeft: `${row.indent * 28}px` }}>
               {hasChildren ? (
                 <button
                   onClick={() => toggleRow(row.id)}

@@ -16,7 +16,7 @@ const typeConfig: Record<
   report: { icon: BarChart3, label: "Report", color: "text-primary-text" },
   audit: { icon: Search, label: "Audit", color: "text-warning" },
   bid_change: { icon: Zap, label: "Bid Change", color: "text-success" },
-  campaign_edit: { icon: FileText, label: "Campaign Edit", color: "text-accent" },
+  campaign_edit: { icon: FileText, label: "Campaign Edit", color: "text-highlight-text" },
   rule: { icon: Zap, label: "Rule", color: "text-primary-text" },
 };
 

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { SearchX } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -190,6 +191,7 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
         <div className="pulse-scroll relative w-full overflow-auto" data-table-scroll data-variant={variant}>
           <table ref={setRef} data-variant={variant} className={cn("pulse-table w-full caption-bottom border-collapse text-xs", className)} {...props} />
         </div>
+        {(variant === "primary" || variant === "compact") && <OutsideScrollRail tableRef={innerRef} />}
       </TableVariantContext.Provider>
     );
   },
@@ -395,3 +397,93 @@ const TableCaption = React.forwardRef<HTMLTableCaptionElement, React.HTMLAttribu
 TableCaption.displayName = "TableCaption";
 
 export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableTotalsRow, TableCell, TableCaption };
+
+/**
+ * The vertical scrollbar, outside the table: a thin rail just past the card's right edge (in the page gutter), running
+ * the length of the rows (below the column heads, above the totals). The scroll box's own vertical bar is hidden
+ * (data-outside-rail in index.css); the sideways bar stays under the totals. Drag the thumb or click the rail.
+ */
+function OutsideScrollRail({ tableRef }: { tableRef: React.RefObject<HTMLTableElement | null> }) {
+  const [g, setG] = React.useState<null | { left: number; clipTop: number; clipH: number; trackOffset: number; trackH: number; thumbTop: number; thumbH: number }>(null);
+  const boxRef = React.useRef<HTMLElement | null>(null);
+  const geo = React.useRef(g);
+  geo.current = g;
+
+  React.useEffect(() => {
+    const table = tableRef.current;
+    const box = table?.parentElement as HTMLElement | null;
+    if (!table || !box || box.closest("[data-floating-panel]")) return;
+    boxRef.current = box;
+    box.setAttribute("data-outside-rail", "");
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const max = box.scrollHeight - box.clientHeight;
+      const r = box.getBoundingClientRect();
+      const frame = (box.closest("[data-table-frame]") as HTMLElement | null) ?? box;
+      const fr = frame.getBoundingClientRect();
+      if (max <= 1 || r.height === 0 || r.bottom < 0 || r.top > window.innerHeight) return setG(null);
+      const head = table.tHead?.getBoundingClientRect().height ?? 0;
+      const foot = table.tFoot?.getBoundingClientRect().height ?? 0;
+      const trackTop = r.top + head + 4;
+      const trackH = Math.max(24, box.clientHeight - head - foot - 8);
+      const thumbH = Math.max(28, (trackH * box.clientHeight) / box.scrollHeight);
+      const thumbTop = ((trackH - thumbH) * box.scrollTop) / max;
+      // Clipped to the visible screen so it never floats over the page bar when the table is half scrolled away.
+      const clipTop = Math.max(trackTop, 0);
+      const clipBottom = Math.min(trackTop + trackH, window.innerHeight);
+      if (clipBottom - clipTop < 8) return setG(null);
+      const left = fr.right + 5 + 6 <= window.innerWidth ? fr.right + 5 : fr.right - 9;
+      setG({ left, clipTop, clipH: clipBottom - clipTop, trackOffset: trackTop - clipTop, trackH, thumbTop, thumbH });
+    };
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(measure); };
+    schedule();
+    box.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("scroll", schedule, true);
+    window.addEventListener("resize", schedule);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    ro?.observe(box);
+    ro?.observe(table);
+    return () => {
+      cancelAnimationFrame(raf);
+      box.removeEventListener("scroll", schedule);
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+      ro?.disconnect();
+      box.removeAttribute("data-outside-rail");
+    };
+  }, [tableRef]);
+
+  const onThumbDown = (e: React.PointerEvent) => {
+    const box = boxRef.current;
+    const cur = geo.current;
+    if (!box || !cur) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const startY = e.clientY;
+    const startScroll = box.scrollTop;
+    const ratio = (box.scrollHeight - box.clientHeight) / Math.max(1, cur.trackH - cur.thumbH);
+    const move = (ev: PointerEvent) => { box.scrollTop = startScroll + (ev.clientY - startY) * ratio; };
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); document.documentElement.removeAttribute("data-rail-drag"); };
+    document.documentElement.setAttribute("data-rail-drag", "");
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+  const onTrackDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const box = boxRef.current;
+    const cur = geo.current;
+    if (!box || !cur) return;
+    const y = e.clientY - e.currentTarget.getBoundingClientRect().top;
+    box.scrollBy({ top: (y < cur.thumbTop ? -1 : 1) * box.clientHeight * 0.9, behavior: "smooth" });
+  };
+
+  if (!g || typeof document === "undefined") return null;
+  return createPortal(
+    <div data-table-rail aria-hidden style={{ position: "fixed", left: g.left, top: g.clipTop, width: 6, height: g.clipH, overflow: "hidden", zIndex: 30 }}>
+      <div onPointerDown={onTrackDown} style={{ position: "absolute", top: g.trackOffset, left: 0, width: 6, height: g.trackH }} className="cursor-pointer rounded-full">
+        <div onPointerDown={onThumbDown} style={{ position: "absolute", top: g.thumbTop, left: 0, width: 6, height: g.thumbH }} className="rounded-full bg-muted-foreground/35 transition-colors hover:bg-muted-foreground/60" />
+      </div>
+    </div>,
+    document.body,
+  );
+}

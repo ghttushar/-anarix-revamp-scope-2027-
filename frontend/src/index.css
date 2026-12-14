@@ -45,7 +45,7 @@
     --haze-125: 230 27% 94%; /* #ECEDF4 */
     --haze-150: 230 26% 93%; /* #E9EAF2 */
     --haze-175: 230 26% 92%; /* #E5E7F0 */
-    --haze-200: 230 25% 91%; /* #E2E4EE */
+    --haze-200: 240 5.9% 90%; /* #E4E4E7 · Zinc */
     --haze-225: 230 25% 90%; /* #DFE1EC */
     --haze-250: 230 23% 88%; /* #D9DCE7 */
     --haze-300: 230 22% 86%; /* #D3D6E3 */
@@ -110,8 +110,8 @@
     --coral-600: 355 83% 65%; /* #F05E6A — Aan deep */
     /* ==== end Periwinkle palette ==== */
     /* Light Mode - Periwinkle System 01 */
-    --background: 222.9 21.2% 93.5%; /* #EBEDF2: the app canvas, a neutral grey unlike the periwinkle in-card fills */
-    --foreground: 236.5 36.2% 9.2%; /* #0F1020 */
+    --background: 0 0% 100%; /* #FFFFFF · halo + vivid */
+    --foreground: 240 5.9% 10%; /* #18181B · Zinc */
 
     --card: 0 0% 100%; /* #FFFFFF */
     /* Component surfaces (inputs, panels, dialogs, menus). In light mode the page colour (--background) is the page's
@@ -119,48 +119,49 @@
     --surface: 0 0% 100%; /* #FFFFFF */
     /* Interaction states get their own periwinkle tints, so nothing interactive reads as a patch of page background
        (which made hover / selected / open states look disabled). Dark mode keeps its old values. */
-    --hover: 225 30.8% 94.9%;           /* #EEF0F6 */
-    --selected: 227.4 76% 95.1%;       /* #E9EDFC */
+    --hover: 228 71.4% 97.3%; /* #F3F5FD · option 4 */
+    --selected: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
     --control: 0 0% 100%;          /* #FFFFFF */
-    --control-border: 224.4 11.3% 53.1%; /* #7A8195 */
-    --card-foreground: 236.5 36.2% 9.2%; /* #0F1020 */
+    --control-border: 240 3.8% 46.1%; /* #71717A · Zinc */
+    --card-foreground: 240 5.9% 10%; /* #18181B · Zinc */
 
     --popover: 0 0% 100%; /* #FFFFFF */
-    --popover-foreground: 236.5 36.2% 9.2%; /* #0F1020 */
+    --popover-foreground: 240 5.9% 10%; /* #18181B · Zinc */
 
-    --primary: 229.9 65.3% 57.1%; /* #4A62D9 */
+    --primary: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
     /* Chart series (lib/constants/metrics.ts SERIES_COLORS) */
-    --chart-1: 229.9 65.3% 57.1%; /* #4A62D9 */
+    --chart-1: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
     --chart-2: 175.6 65.3% 32.7%; /* #1D8A82 */
     --chart-3: 355.5 63.6% 59%; /* #D9545E */
     --chart-4: 252.9 58.6% 61.2%; /* #7B62D6 */
     --chart-5: 39.6 100% 36.3%; /* #B97A00 */
-    --primary-foreground: 0 0% 100%; /* #FFFFFF */
+    --primary-foreground: 0 0% 100%; /* #FFFFFF · option 4 */
 
     --secondary: 234 30% 24%; /* #2A2D4F - Ink Blue */
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 226.4 52.4% 91.8%; /* #DFE4F5: in-card fills (wells, tracks, chips), a periwinkle tint (outline 3.06:1, muted text 4.9:1) */
-    --table-head: 226.4 52.4% 91.8%; /* #DFE4F5: primary table heads and totals share the in-card periwinkle (--muted) */
-    --muted-foreground: 225 11.8% 40%; /* #5A6072 */
+    --muted: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
+    --table-head: 227.4 65.5% 94.3%; /* #E7EBFA · halo + vivid */
+    --secondary-line: 230 65.2% 82%; /* #B3BDEF · option 4 */
+    --muted-foreground: 240 5% 39.2%; /* #5F5F69 · Zinc */
 
-    --accent: 231.5 73.2% 81%; /* #ABB5F2 */
-    --highlight: 355.9 83.5% 69%; /* #F26E77 */
+    --accent: 355.9 83.5% 69%; /* #F26E77 · option 4 */
+    --highlight: 355.9 83.5% 69%; /* #F26E77 · option 4 */
     --highlight-soft: 356 90% 97%; /* #FEF1F2 */
-    --accent-foreground: 236.5 36.2% 9.2%; /* #0F1020 */
+    --accent-foreground: 236.5 36.2% 9.2%; /* #0F1020 · option 4 */
 
-    --destructive: 354.8 60% 49%; /* #C8323F */
+    --destructive: 357.8 63% 49.8%; /* #CF2F35 · halo + vivid */
     --destructive-foreground: 0 0% 100%; /* #FFFFFF */
 
-    --success: 150 63.2% 27.6%; /* #1A7346 */
+    --success: 149.7 74.2% 30.4%; /* #14874D · halo + vivid */
     --success-foreground: 0 0% 100%; /* #FFFFFF */
 
-    --warning: 39.1 100% 27.1%; /* #8A5A00 */
+    --warning: 33.1 100% 32%; /* #A35A00 · halo + vivid */
     --warning-foreground: 0 0% 100%; /* #FFFFFF */
 
-    --border: 224.2 23.5% 84.1%; /* #CDD2E0 */
-    --input: 224.4 11.3% 53.1%; /* #7A8195 */
-    --ring: 229.9 65.3% 57.1%; /* #4A62D9 */
+    --border: 240 5.9% 90%; /* #E4E4E7 · Zinc */
+    --input: 240 3.8% 46.1%; /* #71717A · Zinc */
+    --ring: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
 
     --radius: 24px;      /* cards, panels, dialogs (squircle) */
     --radius-md: 10px;   /* controls: buttons, inputs, chips (circle corners inside cards) */
@@ -173,13 +174,13 @@
 
     /* Sidebar - Light */
     --sidebar-background: 0 0% 100%; /* #FFFFFF */
-    --sidebar-foreground: 225 11.8% 40%; /* #5A6072 */
-    --sidebar-primary: 229.9 65.3% 57.1%; /* #4A62D9 */
-    --sidebar-primary-foreground: 0 0% 100%; /* #FFFFFF */
-    --sidebar-accent: 225 30.8% 94.9%; /* #EEF0F6 */
-    --sidebar-accent-foreground: 240 53% 9%;
-    --sidebar-border: 224.2 23.5% 84.1%; /* #CDD2E0 */
-    --sidebar-ring: 229.9 65.3% 57.1%; /* #4A62D9 */
+    --sidebar-foreground: 240 5% 39.2%; /* #5F5F69 · Zinc */
+    --sidebar-primary: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
+    --sidebar-primary-foreground: 0 0% 100%; /* #FFFFFF · option 4 */
+    --sidebar-accent: 228 71.4% 97.3%; /* #F3F5FD · option 4 */
+    --sidebar-accent-foreground: 240 5.9% 10%; /* #18181B · Zinc */
+    --sidebar-border: 240 5.9% 90%; /* #E4E4E7 · Zinc */
+    --sidebar-ring: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
 
     /* Typography */
     --font-heading: 'Satoshi', system-ui, sans-serif;
@@ -191,111 +192,112 @@
     --aan-gradient-mid: 239 84% 67%;   /* #6366F1 Indigo-500 */
     --aan-gradient-end: 217 91% 60%;   /* #3B82F6 Blue-500 */
     /* Contrast system (WCAG 2.2 AA): roles added for the retune */
-    --primary-hover: 230.5 56.3% 51.6%; /* #3E54C9 */
+    --primary-hover: 230.5 56.3% 51.6%; /* #3E54C9 · option 4 */
     --primary-text: 230.9 54.3% 49.8%; /* #3A4FC4 */
-    --primary-tint: 227.4 76% 95.1%; /* #E9EDFC */
+    --primary-tint: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
     --highlight-text: 354.7 53.4% 49.6%; /* #C23B47 */
-    --destructive-text: 352.6 67.4% 42.2%; /* #B42335 */
-    --destructive-tint: 351 71.4% 94.5%; /* #FBE7EA */
-    --success-tint: 144.7 43.6% 92.4%; /* #E3F4EA */
-    --warning-graphic: 39.7 100% 39.4%; /* #C98500 */
-    --warning-tint: 38.2 89.2% 92.7%; /* #FDF1DC */
-    --line-strong: 224.4 11.3% 53.1%; /* #7A8195 */
-    --field: 226.4 52.4% 91.8%; /* #DFE4F5: in-card fills (wells, tracks, chips), a periwinkle tint (outline 3.06:1, muted text 4.9:1) */
-    --track: 226.4 52.4% 91.8%; /* #DFE4F5: in-card fills (wells, tracks, chips), a periwinkle tint (outline 3.06:1, muted text 4.9:1) */
-    --text-body: 224.2 14.1% 26.5%; /* #3A3F4D */
-    --text-faint: 224.4 11.3% 53.1%; /* #7A8195 */
-    --line-2: 223.6 25.6% 91.6%; /* #E4E7EF */
-    --tint: 227.4 76% 95.1%; /* #E9EDFC */
-    --tint-line: 229.9 65.3% 57.1%; /* #4A62D9 */
-    --chart-6: 224.4 11.2% 47.3%; /* #6B7286 */
-    --chart-good: 144.6 45.3% 33.7%; /* #2F7D4F */
-    --chart-bad: 354.8 60% 49%; /* #C8323F */
+    --destructive-text: 357.8 63% 49.8%; /* #CF2F35 · halo + vivid */
+    --destructive-tint: 357 71.4% 94.5%; /* #FBE7E8 · halo + vivid */
+    --success-tint: 148.2 43.6% 92.4%; /* #E3F4EB · halo + vivid */
+    --warning-graphic: 36.5 90.2% 48.2%; /* #EA930C · halo + vivid */
+    --warning-tint: 36.9 81.3% 93.7%; /* #FCF2E2 · halo + vivid */
+    --line-strong: 240 3.8% 46.1%; /* #71717A · Zinc */
+    --field: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
+    --track: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
+    --text-body: 240 5.3% 26.1%; /* #3F3F46 · Zinc */
+    --text-faint: 240 3.8% 46.1%; /* #71717A · Zinc */
+    --line-2: 240 6.7% 94.1%; /* #EFEFF1 · Zinc */
+    --tint: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
+    --tint-line: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
+    --chart-6: 240 3.8% 46.1%; /* #71717A · Zinc */
+    --chart-good: 149.6 75.8% 35.7%; /* #16A05A · halo + vivid */
+    --chart-bad: 358.6 72.8% 55.3%; /* #E03A3E · halo + vivid */
   }
 
   .dark {
     /* Dark Mode - neutral grey (kept by choice; light mode follows Periwinkle System 01) */
-    --background: 230 23.1% 5.1%; /* #0A0B10 */
-    --foreground: 233.7 100% 96.3%; /* #ECEEFF */
+    --background: 210 28.6% 11%; /* #141C24 · halo + vivid */
+    --foreground: 230 20% 94.1%; /* #EDEEF3 · option 4 */
 
-    --card: 233.3 14.8% 12%; /* #1A1B23 */
-    --surface: 233.3 14.8% 12%; /* #1A1B23 */
-    --hover: 232.9 18.7% 17.8%;          /* #252736 */
-    --selected: 230.6 27.6% 22.7%; /* #2A2F4A */
-    --control: 233.3 14.8% 12%;        /* #1A1B23 */
-    --control-border: 230 14.2% 49.8%; /* #6D7391 */
-    --card-foreground: 233.7 100% 96.3%; /* #ECEEFF */
+    --card: 210 28.6% 11%; /* #141C24 · option 4 */
+    --surface: 210 28.6% 11%; /* #141C24 · option 4 */
+    --hover: 218.6 32.6% 16.9%; /* #1D2739 · option 4 */
+    --selected: 223.5 34.5% 22.7%; /* #26314E · option 4 */
+    --control: 210 28.6% 11%; /* #141C24 · option 4 */
+    --control-border: 212.3 10.8% 47.1%; /* #6B7785 · option 4 */
+    --card-foreground: 230 20% 94.1%; /* #EDEEF3 · option 4 */
 
-    --popover: 234 13.9% 14.1%; /* #1F2029 */
-    --popover-foreground: 233.7 100% 96.3%; /* #ECEEFF */
+    --popover: 210 24.4% 16.1%; /* #1F2933 · option 4 */
+    --popover-foreground: 230 20% 94.1%; /* #EDEEF3 · option 4 */
 
-    --primary: 230.1 86.9% 70%; /* #7086F5 */
-    --chart-1: 230.1 86.9% 70%; /* #7086F5 */
+    --primary: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
+    --chart-1: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
     --chart-2: 174.5 52.4% 49.4%; /* #3CC0B4 */
     --chart-3: 355.9 79.7% 71%; /* #F07A82 */
     --chart-4: 254.4 76.9% 74.5%; /* #A48CF0 */
     --chart-5: 38.9 76.7% 56.3%; /* #E5A93A */
-    --primary-foreground: 231.4 18.9% 7.3%; /* #0F1016 */
+    --primary-foreground: 0 0% 100%; /* #FFFFFF · option 4 */
 
     --secondary: 234 30% 28%;
     --secondary-foreground: 240 100% 97%;
 
-    --muted: 230.8 15.3% 16.7%; /* #242631 */
-    --table-head: 229.7 21.1% 23.9%; /* #30344A */
-    --muted-foreground: 230 17.4% 66.3%; /* #9A9FB8 */
+    --muted: 223.5 34.5% 22.7%; /* #26314E · option 4 */
+    --table-head: 223.5 34.5% 22.7%; /* #26314E · halo + vivid */
+    --secondary-line: 226.8 36.2% 36.9%; /* #3C4B80 · option 4 */
+    --muted-foreground: 215 13.5% 65.1%; /* #9AA4B2 · option 4 */
 
-    --accent: 231.5 73.2% 81%; /* #ABB5F2 */
-    --highlight: 355.9 83.5% 69%; /* #F26E77 */
+    --accent: 355.9 83.5% 69%; /* #F26E77 · option 4 */
+    --highlight: 355.9 83.5% 69%; /* #F26E77 · option 4 */
     --highlight-soft: 356 32% 17%; /* #391D20 */
-    --accent-foreground: 231.4 18.9% 7.3%; /* #0F1016 */
+    --accent-foreground: 236.5 36.2% 9.2%; /* #0F1020 · option 4 */
 
-    --destructive: 352.8 79.5% 71.4%; /* #F07C8A */
+    --destructive: 1.1 84.3% 62.5%; /* #F0524F · halo + vivid */
     --destructive-foreground: 231.4 18.9% 7.3%; /* #0F1016 */
 
-    --success: 151.3 49.8% 53.1%; /* #4CC38A */
+    --success: 147 57.7% 48.2%; /* #34C274 · halo + vivid */
     --success-foreground: 231.4 18.9% 7.3%; /* #0F1016 */
 
-    --warning: 38.9 76.7% 56.3%; /* #E5A93A */
+    --warning: 35.9 78.9% 57.3%; /* #E8A33C · halo + vivid */
     --warning-foreground: 231.4 18.9% 7.3%; /* #0F1016 */
 
-    --border: 232.2 18.4% 24.5%; /* #33364A */
-    --input: 230 14.2% 49.8%; /* #6D7391 */
-    --ring: 230.1 86.9% 70%; /* #7086F5 */
+    --border: 208.7 25.3% 17.8%; /* #222E39 · option 4 */
+    --input: 212.3 10.8% 47.1%; /* #6B7785 · option 4 */
+    --ring: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
 
     /* Sidebar - Dark */
-    --sidebar-background: 233.3 14.8% 12%; /* #1A1B23 */
-    --sidebar-foreground: 230 17.4% 66.3%; /* #9A9FB8 */
-    --sidebar-primary: 230.1 86.9% 70%; /* #7086F5 */
-    --sidebar-primary-foreground: 231.4 18.9% 7.3%; /* #0F1016 */
-    --sidebar-accent: 232.9 18.7% 17.8%; /* #252736 */
-    --sidebar-accent-foreground: 240 100% 97%;
-    --sidebar-border: 232.2 18.4% 24.5%; /* #33364A */
-    --sidebar-ring: 230.1 86.9% 70%; /* #7086F5 */
+    --sidebar-background: 210 28.6% 11%; /* #141C24 · option 4 */
+    --sidebar-foreground: 215 13.5% 65.1%; /* #9AA4B2 · option 4 */
+    --sidebar-primary: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
+    --sidebar-primary-foreground: 0 0% 100%; /* #FFFFFF · option 4 */
+    --sidebar-accent: 218.6 32.6% 16.9%; /* #1D2739 · option 4 */
+    --sidebar-accent-foreground: 230 20% 94.1%; /* #EDEEF3 · option 4 */
+    --sidebar-border: 208.7 25.3% 17.8%; /* #222E39 · option 4 */
+    --sidebar-ring: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
     /* Contrast system (WCAG 2.2 AA): roles added for the retune */
-    --primary-hover: 230.6 87.8% 74.3%; /* #8496F7 */
+    --primary-hover: 230.5 56.3% 51.6%; /* #3E54C9 · option 4 */
     --primary-text: 230.4 100% 77.8%; /* #8EA0FF */
-    --primary-tint: 230.3 29% 21%; /* #262B45 */
+    --primary-tint: 223.5 34.5% 22.7%; /* #26314E · option 4 */
     --highlight-text: 355.9 83.5% 69%; /* #F26E77 */
-    --destructive-text: 352.8 79.5% 71.4%; /* #F07C8A */
-    --destructive-tint: 343.8 28.9% 17.6%; /* #3A2027 */
-    --success-tint: 151.3 29.1% 15.5%; /* #1C3328 */
-    --warning-graphic: 38.9 76.7% 56.3%; /* #E5A93A */
-    --warning-tint: 39.4 38.1% 16.5%; /* #3A2F1A */
-    --line-strong: 230 14.2% 49.8%; /* #6D7391 */
-    --field: 230.8 15.3% 16.7%; /* #242631 */
-    --track: 230.8 15.3% 16.7%; /* #242631 */
-    --text-body: 232.2 25.3% 82.2%; /* #C6C9DD */
-    --text-faint: 229.1 13.6% 52.4%; /* #757B96 */
-    --line-2: 232.5 17% 18.4%; /* #272937 */
-    --tint: 230.3 29% 21%; /* #262B45 */
-    --tint-line: 230.1 86.9% 70%; /* #7086F5 */
-    --chart-6: 228 17.4% 66.3%; /* #9AA0B8 */
-    --chart-good: 151.3 49.8% 53.1%; /* #4CC38A */
-    --chart-bad: 352.8 79.5% 71.4%; /* #F07C8A */
-    --positive-500: 151.3 49.8% 53.1%; /* #4CC38A */
-    --positive-600: 151.3 49.8% 53.1%; /* #4CC38A */
-    --danger-500: 352.8 79.5% 71.4%; /* #F07C8A */
-    --danger-600: 352.8 79.5% 71.4%; /* #F07C8A */
+    --destructive-text: 1.1 84.3% 62.5%; /* #F0524F · halo + vivid */
+    --destructive-tint: 340 19.6% 18%; /* #37252B · halo + vivid */
+    --success-tint: 168 37.5% 15.7%; /* #193731 · halo + vivid */
+    --warning-graphic: 35.9 78.9% 57.3%; /* #E8A33C · halo + vivid */
+    --warning-tint: 42.9 14.9% 18.4%; /* #363228 · halo + vivid */
+    --line-strong: 212.3 10.8% 47.1%; /* #6B7785 · option 4 */
+    --field: 223.5 34.5% 22.7%; /* #26314E · option 4 */
+    --track: 223.5 34.5% 22.7%; /* #26314E · option 4 */
+    --text-body: 216 14.3% 79.4%; /* #C3C9D2 · option 4 */
+    --text-faint: 212.3 10.8% 47.1%; /* #6B7785 · option 4 */
+    --line-2: 211.6 26.8% 13.9%; /* #1A232D · option 4 */
+    --tint: 223.5 34.5% 22.7%; /* #26314E · option 4 */
+    --tint-line: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
+    --chart-6: 215 13.5% 65.1%; /* #9AA4B2 · option 4 */
+    --chart-good: 147 57.7% 48.2%; /* #34C274 · halo + vivid */
+    --chart-bad: 1.1 84.3% 62.5%; /* #F0524F · halo + vivid */
+    --positive-500: 147 57.7% 48.2%; /* #34C274 · halo + vivid */
+    --positive-600: 147 57.7% 48.2%; /* #34C274 · halo + vivid */
+    --danger-500: 1.1 84.3% 62.5%; /* #F0524F · halo + vivid */
+    --danger-600: 1.1 84.3% 62.5%; /* #F0524F · halo + vivid */
     --info-500: 230.4 100% 77.8%; /* #8EA0FF */
     --info-700: 230.4 100% 77.8%; /* #8EA0FF */
   }
@@ -320,33 +322,33 @@
    States are real periwinkle steps that read on white and never equal the canvas. ==== */
 @layer base {
   [data-kit="pro"] {
-    --background: 222.9 21.2% 93.5%;         /* #EBEDF2: the app canvas, a neutral grey unlike the periwinkle in-card fills */
+    --background: 0 0% 100%; /* #FFFFFF · halo + vivid */
     --radius: 24px;                      /* squircle cards / panels 24 · menus 20 · circle controls 10 · small parts 7 */
     --radius-md: 10px;
     --radius-sm: 7px;
     --radius-panel: 20px;
     /* Text: four tones like the website's app mockups (and dark mode), not two. */
-    --muted-foreground: 225 11.8% 40%;      /* #5A6072 */
-    --text-body: 224.2 14.1% 26.5%;            /* #3A3F4D */
-    --text-faint: 224.4 11.3% 53.1%;            /* #7A8195 */
-    --line-2: 223.6 25.6% 91.6%;               /* #E4E7EF */
-    --tint: 227.4 76% 95.1%;                 /* #E9EDFC */
-    --tint-line: 229.9 65.3% 57.1%;            /* #4A62D9 */
-    --k-shadow-card: 0 1px 2px rgb(20 22 33 / 0.04), 0 24px 48px -28px rgb(20 22 60 / 0.28);
+    --muted-foreground: 240 5% 39.2%; /* #5F5F69 · Zinc */
+    --text-body: 240 5.3% 26.1%; /* #3F3F46 · Zinc */
+    --text-faint: 240 3.8% 46.1%; /* #71717A · Zinc */
+    --line-2: 240 6.7% 94.1%; /* #EFEFF1 · Zinc */
+    --tint: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
+    --tint-line: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
+    --k-shadow-card: 0 0 2px rgb(30 40 80 / 0.10), 0 0 8px rgb(30 40 80 / 0.05), 0 1px 1px rgb(30 40 80 / 0.05), 0 2px 2px rgb(30 40 80 / 0.05), 0 4px 4px rgb(30 40 80 / 0.05), 0 6px 6px rgb(30 40 80 / 0.05), 0 8px 8px rgb(30 40 80 / 0.05); /* halo edge + layered drop: page and card share one colour, depth alone separates them */
     /* Motion */
     --dur-micro: 160ms;
     --dur-ui: 320ms;
     --ease-arrive: var(--motion-ease);   /* was its own curve; every UI transition shares --motion-ease now */
     --ease-out-soft: var(--motion-ease);
-    --field: 226.4 52.4% 91.8%;            /* #DFE4F5: in-card fills (wells, tracks, chips), a periwinkle tint (outline 3.06:1, muted text 4.9:1) */
-    --input: 224.4 11.3% 53.1%;            /* #7A8195 */
-    --track: 226.4 52.4% 91.8%; /* #DFE4F5: in-card fills (wells, tracks, chips), a periwinkle tint (outline 3.06:1, muted text 4.9:1) */
-    --hover: 225 30.8% 94.9%;            /* #EEF0F6 */
-    --selected: 227.4 76% 95.1%; /* #E9EDFC */
-    --sidebar-accent: 225 30.8% 94.9%; /* #EEF0F6 */
+    --field: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
+    --input: 240 3.8% 46.1%; /* #71717A · Zinc */
+    --track: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
+    --hover: 228 71.4% 97.3%; /* #F3F5FD · option 4 */
+    --selected: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
+    --sidebar-accent: 228 71.4% 97.3%; /* #F3F5FD · option 4 */
     --control: 0 0% 100%;            /* #FFFFFF */
-    --control-border: 224.4 11.3% 53.1%;   /* #7A8195 */
-    --border: 224.2 23.5% 84.1%;           /* #CDD2E0 */
+    --control-border: 240 3.8% 46.1%; /* #71717A · Zinc */
+    --border: 240 5.9% 90%; /* #E4E4E7 · Zinc */
     --k-control-h: 30px;
     --k-shadow-e1: 0 1px 0 hsl(var(--haze-200));
     --k-shadow-e2: 0 12px 28px -10px rgb(15 16 32 / 0.22), 0 0 0 1px hsl(var(--haze-200));
@@ -369,75 +371,75 @@
   }
   .dark[data-kit="pro"],
   .dark [data-kit="pro"] {
-    --background: 230 23.1% 5.1%;            /* #0A0B10 */
-    --muted-foreground: 230 17.4% 66.3%; /* #9A9FB8 */
-    --text-body: 232.2 25.3% 82.2%;            /* #C6C9DD */
-    --text-faint: 229.1 13.6% 52.4%;           /* #757B96 */
-    --line-2: 232.5 17% 18.4%; /* #272937 */
-    --tint: 230.3 29% 21%; /* #262B45 */
-    --tint-line: 230.1 86.9% 70%; /* #7086F5 */
-    --k-shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 24px 48px -28px rgb(0 0 0 / 0.6);
-    --field: 230.8 15.3% 16.7%; /* #242631 */
-    --input: 230 14.2% 49.8%; /* #6D7391 */
-    --track: 230.8 15.3% 16.7%; /* #242631 */
-    --hover: 232.9 18.7% 17.8%;                /* #252736 */
-    --selected: 230.6 27.6% 22.7%; /* #2A2F4A */
-    --sidebar-accent: 232.9 18.7% 17.8%; /* #252736 */
-    --muted: 230.8 15.3% 16.7%;                /* #242631 */
-    --control: 233.3 14.8% 12%; /* #1A1B23 */
-    --control-border: 230 14.2% 49.8%; /* #6D7391 */
-    --border: 232.2 18.4% 24.5%; /* #33364A */
+    --background: 210 28.6% 11%; /* #141C24 · halo + vivid */
+    --muted-foreground: 215 13.5% 65.1%; /* #9AA4B2 · option 4 */
+    --text-body: 216 14.3% 79.4%; /* #C3C9D2 · option 4 */
+    --text-faint: 212.3 10.8% 47.1%; /* #6B7785 · option 4 */
+    --line-2: 211.6 26.8% 13.9%; /* #1A232D · option 4 */
+    --tint: 223.5 34.5% 22.7%; /* #26314E · option 4 */
+    --tint-line: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
+    --k-shadow-card: 0 0 2px rgb(0 0 0 / 0.7), 0 0 8px rgb(0 0 0 / 0.35), 0 1px 1px rgb(0 0 0 / 0.25), 0 2px 2px rgb(0 0 0 / 0.25), 0 4px 4px rgb(0 0 0 / 0.25), 0 6px 6px rgb(0 0 0 / 0.25), 0 8px 8px rgb(0 0 0 / 0.25); /* halo edge + layered drop: page and card share one colour, depth alone separates them */
+    --field: 223.5 34.5% 22.7%; /* #26314E · option 4 */
+    --input: 212.3 10.8% 47.1%; /* #6B7785 · option 4 */
+    --track: 223.5 34.5% 22.7%; /* #26314E · option 4 */
+    --hover: 218.6 32.6% 16.9%; /* #1D2739 · option 4 */
+    --selected: 223.5 34.5% 22.7%; /* #26314E · option 4 */
+    --sidebar-accent: 218.6 32.6% 16.9%; /* #1D2739 · option 4 */
+    --muted: 223.5 34.5% 22.7%; /* #26314E · option 4 */
+    --control: 210 28.6% 11%; /* #141C24 · option 4 */
+    --control-border: 212.3 10.8% 47.1%; /* #6B7785 · option 4 */
+    --border: 208.7 25.3% 17.8%; /* #222E39 · option 4 */
     --k-shadow-e1: 0 1px 0 hsl(240 12% 18%);
     --k-shadow-e2: 0 12px 28px -10px rgb(0 0 0 / 0.6), 0 0 0 1px hsl(var(--primary) / 0.4), 0 0 24px -10px hsl(var(--primary) / 0.35); /* floating surfaces get the action island's rim (primary / 40) in the dark */
     --k-shadow-island: 0 12px 28px -10px rgb(0 0 0 / 0.6), 0 0 0 1px hsl(240 12% 20%); /* the island stays plain until it's picked up */
     --k-shadow-e3: 0 28px 56px -16px rgb(0 0 0 / 0.7), 0 0 0 1px hsl(240 12% 20%);
     /* Contrast system (WCAG 2.2 AA): roles added for the retune */
-    --foreground: 233.7 100% 96.3%; /* #ECEEFF */
-    --card: 233.3 14.8% 12%; /* #1A1B23 */
-    --surface: 233.3 14.8% 12%; /* #1A1B23 */
-    --popover: 234 13.9% 14.1%; /* #1F2029 */
-    --card-foreground: 233.7 100% 96.3%; /* #ECEEFF */
-    --popover-foreground: 233.7 100% 96.3%; /* #ECEEFF */
-    --primary: 230.1 86.9% 70%; /* #7086F5 */
-    --primary-foreground: 231.4 18.9% 7.3%; /* #0F1016 */
-    --primary-hover: 230.6 87.8% 74.3%; /* #8496F7 */
+    --foreground: 230 20% 94.1%; /* #EDEEF3 · option 4 */
+    --card: 210 28.6% 11%; /* #141C24 · option 4 */
+    --surface: 210 28.6% 11%; /* #141C24 · option 4 */
+    --popover: 210 24.4% 16.1%; /* #1F2933 · option 4 */
+    --card-foreground: 230 20% 94.1%; /* #EDEEF3 · option 4 */
+    --popover-foreground: 230 20% 94.1%; /* #EDEEF3 · option 4 */
+    --primary: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
+    --primary-foreground: 0 0% 100%; /* #FFFFFF · option 4 */
+    --primary-hover: 230.5 56.3% 51.6%; /* #3E54C9 · option 4 */
     --primary-text: 230.4 100% 77.8%; /* #8EA0FF */
-    --primary-tint: 230.3 29% 21%; /* #262B45 */
-    --accent: 231.5 73.2% 81%; /* #ABB5F2 */
-    --accent-foreground: 231.4 18.9% 7.3%; /* #0F1016 */
-    --highlight: 355.9 83.5% 69%; /* #F26E77 */
+    --primary-tint: 223.5 34.5% 22.7%; /* #26314E · option 4 */
+    --accent: 355.9 83.5% 69%; /* #F26E77 · option 4 */
+    --accent-foreground: 236.5 36.2% 9.2%; /* #0F1020 · option 4 */
+    --highlight: 355.9 83.5% 69%; /* #F26E77 · option 4 */
     --highlight-text: 355.9 83.5% 69%; /* #F26E77 */
-    --destructive: 352.8 79.5% 71.4%; /* #F07C8A */
+    --destructive: 1.1 84.3% 62.5%; /* #F0524F · halo + vivid */
     --destructive-foreground: 231.4 18.9% 7.3%; /* #0F1016 */
-    --destructive-text: 352.8 79.5% 71.4%; /* #F07C8A */
-    --destructive-tint: 343.8 28.9% 17.6%; /* #3A2027 */
-    --success: 151.3 49.8% 53.1%; /* #4CC38A */
+    --destructive-text: 1.1 84.3% 62.5%; /* #F0524F · halo + vivid */
+    --destructive-tint: 340 19.6% 18%; /* #37252B · halo + vivid */
+    --success: 147 57.7% 48.2%; /* #34C274 · halo + vivid */
     --success-foreground: 231.4 18.9% 7.3%; /* #0F1016 */
-    --success-tint: 151.3 29.1% 15.5%; /* #1C3328 */
-    --warning: 38.9 76.7% 56.3%; /* #E5A93A */
+    --success-tint: 168 37.5% 15.7%; /* #193731 · halo + vivid */
+    --warning: 35.9 78.9% 57.3%; /* #E8A33C · halo + vivid */
     --warning-foreground: 231.4 18.9% 7.3%; /* #0F1016 */
-    --warning-graphic: 38.9 76.7% 56.3%; /* #E5A93A */
-    --warning-tint: 39.4 38.1% 16.5%; /* #3A2F1A */
-    --line-strong: 230 14.2% 49.8%; /* #6D7391 */
-    --ring: 230.1 86.9% 70%; /* #7086F5 */
-    --sidebar-background: 233.3 14.8% 12%; /* #1A1B23 */
-    --sidebar-foreground: 230 17.4% 66.3%; /* #9A9FB8 */
-    --sidebar-primary: 230.1 86.9% 70%; /* #7086F5 */
-    --sidebar-primary-foreground: 231.4 18.9% 7.3%; /* #0F1016 */
-    --sidebar-border: 232.2 18.4% 24.5%; /* #33364A */
-    --sidebar-ring: 230.1 86.9% 70%; /* #7086F5 */
-    --chart-1: 230.1 86.9% 70%; /* #7086F5 */
+    --warning-graphic: 35.9 78.9% 57.3%; /* #E8A33C · halo + vivid */
+    --warning-tint: 42.9 14.9% 18.4%; /* #363228 · halo + vivid */
+    --line-strong: 212.3 10.8% 47.1%; /* #6B7785 · option 4 */
+    --ring: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
+    --sidebar-background: 210 28.6% 11%; /* #141C24 · option 4 */
+    --sidebar-foreground: 215 13.5% 65.1%; /* #9AA4B2 · option 4 */
+    --sidebar-primary: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
+    --sidebar-primary-foreground: 0 0% 100%; /* #FFFFFF · option 4 */
+    --sidebar-border: 208.7 25.3% 17.8%; /* #222E39 · option 4 */
+    --sidebar-ring: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
+    --chart-1: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
     --chart-2: 174.5 52.4% 49.4%; /* #3CC0B4 */
     --chart-3: 355.9 79.7% 71%; /* #F07A82 */
     --chart-4: 254.4 76.9% 74.5%; /* #A48CF0 */
     --chart-5: 38.9 76.7% 56.3%; /* #E5A93A */
-    --chart-6: 228 17.4% 66.3%; /* #9AA0B8 */
-    --chart-good: 151.3 49.8% 53.1%; /* #4CC38A */
-    --chart-bad: 352.8 79.5% 71.4%; /* #F07C8A */
-    --positive-500: 151.3 49.8% 53.1%; /* #4CC38A */
-    --positive-600: 151.3 49.8% 53.1%; /* #4CC38A */
-    --danger-500: 352.8 79.5% 71.4%; /* #F07C8A */
-    --danger-600: 352.8 79.5% 71.4%; /* #F07C8A */
+    --chart-6: 215 13.5% 65.1%; /* #9AA4B2 · option 4 */
+    --chart-good: 147 57.7% 48.2%; /* #34C274 · halo + vivid */
+    --chart-bad: 1.1 84.3% 62.5%; /* #F0524F · halo + vivid */
+    --positive-500: 147 57.7% 48.2%; /* #34C274 · halo + vivid */
+    --positive-600: 147 57.7% 48.2%; /* #34C274 · halo + vivid */
+    --danger-500: 1.1 84.3% 62.5%; /* #F0524F · halo + vivid */
+    --danger-600: 1.1 84.3% 62.5%; /* #F0524F · halo + vivid */
     --info-500: 230.4 100% 77.8%; /* #8EA0FF */
     --info-700: 230.4 100% 77.8%; /* #8EA0FF */
   }
@@ -1819,6 +1821,10 @@ table thead tr > th {
 
 /* Developer › Surface shadows off: the page's own surfaces go flat (tables, charts, KPI and section cards, light and
    dark). Menus, popovers, dialogs, toasts and the action island are portaled outside <main> and keep their shadows. */
+/* Floating surfaces: the page is the card colour, so page-level surfaces drop their border and float on the halo-edge
+   shadow (--k-shadow-card). Only the outermost surface floats (nested ones stay flat); a pressed/selected card keeps its
+   own ring. With surface shadows off the borders come back. */
+html:not([data-surface-shadows="off"]) main :is(.bg-card, .bg-surface, [data-table-frame], [data-chart-card], [data-kpi-chart], [data-app-taskbar]):not(button, input, [data-edit-mode], [aria-pressed="true"], :is(.bg-card, .bg-surface, [data-table-frame], [data-chart-card], [data-kpi-chart], [data-app-taskbar]) *) { border-color: transparent; box-shadow: var(--k-shadow-card); }
 html[data-surface-shadows="off"] { --k-shadow-card: none; }
 html[data-surface-shadows="off"] main :is(.bg-card, .bg-surface, [data-table-frame], [data-chart-card], [data-kpi-chart], [data-app-taskbar]):not(button, input, [data-edit-mode]) { box-shadow: none !important; }
 
@@ -1838,16 +1844,27 @@ html[data-scrolling] main::-webkit-scrollbar-thumb { background: hsl(var(--muted
 }
 .pulse-table:is([data-variant="primary"],[data-variant="compact"]) > thead > tr { background-color: transparent; }
 [data-table-frame] .pulse-scroll[data-table-scroll]:is([data-variant="primary"],[data-variant="compact"]):not([data-floating-panel] *) {
-  margin-inline: 10px; width: calc(100% - 20px); border-radius: 10px;
+  margin-inline: 0; width: 100%; border-radius: 0;
 }
+/* The table runs edge to edge inside its card; the card clips it to its own rounded corners. */
+[data-table-frame]:has(> .pulse-scroll[data-table-scroll], > * > .pulse-scroll[data-table-scroll]) { overflow: hidden; }
 /* The totals row (and its screen-bottom dock copy) wears the head's fill, so the table is framed top and bottom alike.
    On the light fill the coloured figures step one shade darker to keep AA (>= 4.5:1). */
 .pulse-table:is([data-variant="primary"],[data-variant="compact"]) > tfoot > tr[data-totals] > td,
 [data-totals-dock] td { background-color: hsl(var(--table-head)) !important; }
-:root:not(.dark) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) .text-success { color: #155E39; }
-:root:not(.dark) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) :is(.text-destructive, .text-danger) { color: #A01E2E; }
+:root:not(.dark) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) .text-success { color: #0F7A43; }
+:root:not(.dark) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) :is(.text-destructive, .text-danger) { color: #BF2A30; }
 :root:not(.dark) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) .text-muted-foreground { color: #4A5064; }
 :root:not(.dark) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) .text-primary-text { color: #2F42A8; }
+
+/* Column heads, every table variant: labels in full-strength text (black in light, near-white in dark), not muted.
+   Primary-coloured bits (active sort, links) keep their colour. */
+.pulse-table > thead > tr > th,
+.pulse-table > thead > tr > th :is(span, div, button, a, p, label):not([class*="text-primary"]) { color: hsl(var(--foreground)) !important; }
+/* The head band and the totals row have slightly rounded ends (6px). Tables use border-collapse (no cell radius), so
+   the end cells are clipped instead. */
+:is(.pulse-table:not([data-variant="plain"]) > thead > tr:first-child > th, .pulse-table > tfoot > tr[data-totals] > td, [data-totals-dock] td):first-child { clip-path: inset(0 round 6px 0 0 6px); }
+:is(.pulse-table:not([data-variant="plain"]) > thead > tr:first-child > th, .pulse-table > tfoot > tr[data-totals] > td, [data-totals-dock] td):last-child { clip-path: inset(0 round 0 6px 6px 0); }
 
 /* Notched popups (dialogs, floating panels, toasts): the shape IS the card — the folded corner, no rectangle. The box's
    own border / ring / box-shadow would draw a square outline around the scoop, so they go; the drop-shadow filter on
@@ -1866,3 +1883,12 @@ html[data-scrolling] main::-webkit-scrollbar-thumb { background: hsl(var(--muted
   border-color: hsl(var(--input)) !important;
 }
 .pulse-table tbody td :is(button[role="combobox"], input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea):hover { border-color: hsl(var(--primary) / 0.5) !important; }
+
+/* Tables draw their vertical scrollbar outside the card (OutsideScrollRail in ui/table.tsx), so the box hides its own
+   vertical bar and keeps only the sideways one. Standard scrollbar props go back to auto so the webkit rules apply. */
+.pulse-scroll[data-outside-rail] { scrollbar-width: auto; scrollbar-color: auto; }
+.pulse-scroll[data-outside-rail]::-webkit-scrollbar { width: 0; height: 6px; }
+.pulse-scroll[data-outside-rail]::-webkit-scrollbar-track { background: transparent; }
+.pulse-scroll[data-outside-rail]::-webkit-scrollbar-thumb { background: hsl(var(--muted-foreground) / 0.35); border-radius: 3px; }
+.pulse-scroll[data-outside-rail]::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.6); }
+html[data-rail-drag] { user-select: none; cursor: grabbing; }

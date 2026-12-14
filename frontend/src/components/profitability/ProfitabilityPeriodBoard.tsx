@@ -138,6 +138,7 @@ function PeriodRow({
   const shell = {
     role: "button",
     tabIndex: 0,
+    "aria-pressed": selected,
     onClick: onSelect,
     onKeyDown: (e: React.KeyboardEvent) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onSelect()),
     style: { ["--pf-i" as string]: index },
@@ -145,10 +146,14 @@ function PeriodRow({
     className: cn(
       row.tone,
       "pf-rise pf-lift relative rounded-lg border bg-card overflow-hidden cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      // Selected = the card the chart shows: a solid primary header band with white text and dot, a 2.5px blue outline
+      // (border + ring, no layout shift) and a blue glow. The body stays white so its grid lines keep reading.
       selected
-        ? "border-primary border-l-[3px] shadow-[0_6px_18px_-10px_hsl(var(--primary))]"
-        : "border-border shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
+        ? "border-primary ring-[1.5px] ring-primary shadow-[0_12px_28px_-12px_hsl(var(--primary)/0.55)] [&_[data-card-head]]:border-primary [&_[data-card-head]]:bg-primary [&_[data-card-head]]:text-primary-foreground [&_[data-card-head]_*]:!text-primary-foreground [&_[data-card-head]_button]:!rounded-md [&_[data-card-head]_button]:!h-6 [&_[data-card-head]_button]:!py-0 [&_[data-card-head]_button]:!border-0 [&_[data-card-head]_button]:!shadow-none [&_[data-card-head]_button]:!bg-white/[0.16] [&_[data-card-head]_button:hover]:!bg-white/[0.26]"
+        : "border-border shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:border-[hsl(var(--input))] [&:hover_[data-card-head]]:bg-hover",
       row.forecast && !selected && "border-dashed border-primary/40",
+      // The forecast stays dashed when selected: a 1px dashed outline (short dashes) over the border instead of the solid ring.
+      row.forecast && selected && "border-transparent ring-0 outline-dashed outline-1 -outline-offset-1 outline-primary",
     ),
   } as const;
 
@@ -253,7 +258,8 @@ function PeriodRow({
     );
     return (
       <div {...shell} className={cn(shell.className, "flex min-h-0 flex-col")}>
-        <div className="flex h-7 shrink-0 items-center gap-2 border-b border-border px-3 text-xs font-semibold text-foreground">
+        <div data-card-head className="flex h-7 shrink-0 items-center gap-2 border-b border-border px-3 text-xs font-semibold text-foreground transition-colors">
+          {selected && <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-foreground" />}
           <span className={cn("shrink-0 truncate", selected && "text-primary-text")}>{period.label}</span>
           <span className="flex min-w-0 flex-1 items-center gap-1.5 [&>button]:-ml-1" onClick={(e) => e.stopPropagation()}>
             {dateControl}
@@ -271,7 +277,7 @@ function PeriodRow({
           {/* Net Profit on one line: label, value, compared value, change. */}
           <div className="col-span-2 flex min-w-0 items-center gap-2.5 px-3">
             <span className="shrink-0 text-xs text-muted-foreground">{net.label}</span>
-            <span className={cn("shrink-0 whitespace-nowrap text-xl font-semibold leading-7 tabular-nums", net.fig.v < 0 ? "text-destructive" : "text-success")}>
+            <span className={cn("shrink-0 whitespace-nowrap font-heading text-2xl font-semibold leading-7 tabular-nums", net.fig.v < 0 ? "text-destructive" : "text-success")}>
               {fig(net.fig)}
             </span>
             {vsSide(net.fig)}
@@ -286,8 +292,9 @@ function PeriodRow({
     <div {...shell}>
       {/* Header on the same column grid as the figures: the period over GMV · Auth Sales, the date starting where Ad Cost
           does (so every card's date lines up), View More over Net Profit. */}
-      <div className="grid h-7 grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.35fr)] items-center border-b border-border bg-card text-xs font-semibold text-foreground">
+      <div data-card-head className="grid h-7 grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.35fr)] items-center border-b border-border bg-card text-xs font-semibold text-foreground transition-colors">
         <span className="col-span-2 flex min-w-0 items-center gap-2 truncate px-3">
+          {selected && <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-foreground" />}
           {row.forecast && <Sparkles className={cn("h-3 w-3", selected ? "text-primary-text" : "text-muted-foreground")} />}
           <span className={cn("truncate", selected && "text-primary-text")}>{period.label}</span>
         </span>
@@ -360,7 +367,7 @@ function PeriodRow({
             <span className="truncate text-xs text-muted-foreground">{net.label}</span>
             {pill(net.fig)}
           </span>
-          <span className={cn("truncate whitespace-nowrap text-xl font-semibold leading-7 tabular-nums", net.fig.v < 0 ? "text-destructive" : "text-success")}>
+          <span className={cn("truncate whitespace-nowrap font-heading text-2xl font-semibold leading-7 tabular-nums", net.fig.v < 0 ? "text-destructive" : "text-success")}>
             {fig(net.fig)}
           </span>
           {row.previous && <span className="h-7 min-w-0">{was(net.fig, "text-xl leading-7")}</span>}

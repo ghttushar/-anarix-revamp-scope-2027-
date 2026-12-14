@@ -150,7 +150,7 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
               )}
             </div>
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-xl font-semibold tabular-nums tracking-tight text-foreground leading-tight">
+              <span className="font-heading text-2xl font-semibold tabular-nums tracking-tight text-foreground leading-tight">
                 <CountUpValue value={item.value} format={item.format} />
               </span>
               <div
