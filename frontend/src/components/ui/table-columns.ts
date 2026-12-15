@@ -427,7 +427,9 @@ export function createHeadDock(table: HTMLTableElement) {
     if (!dock || !inner || !head || !scroller) return;
     const box = scroller.getBoundingClientRect();
     const top = ceiling();
-    const real = head.getBoundingClientRect();
+    // The first head cell, not the thead: head cells are sticky inside a table that scrolls on its own, so they report
+    // where they are actually drawn (the thead box scrolls away with the rows and would turn a second head on).
+    const real = (head.rows[0]?.cells[0] ?? head).getBoundingClientRect();
     const dockH = dock.offsetHeight || real.height;
     // on while the real head is above the line and there are still rows below it
     const on = box.width > 0 && real.top < top - 0.5 && box.bottom > top + dockH + 48;

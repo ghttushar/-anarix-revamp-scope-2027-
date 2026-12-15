@@ -382,7 +382,7 @@ function RowsTable({ title, note, aside, head, tips, empty, addLabel, onAdd, chi
           </tbody>
         </table>
       </div>
-      <Button type="button" variant="text" size="sm" className="mt-1.5 h-7 gap-1 px-1.5 text-xs" onClick={onAdd}>
+      <Button type="button" variant="text" size="sm" className="mt-1.5 h-7 gap-1 px-1.5 text-xs text-primary hover:text-primary" onClick={onAdd}>
         <Plus className="h-3.5 w-3.5" />{addLabel}
       </Button>
     </div>

@@ -382,7 +382,7 @@ function ScatterCanvas({
                 r={c.r}
                 fill={color}
                 fillOpacity={selected ? 1 : c.count > 1 ? 0.9 : 0.78}
-                stroke={selected ? "hsl(var(--primary))" : "white"}
+                stroke={selected ? "#2E3440" : "white"}
                 strokeWidth={selected ? 2 : 1}
               />
               {c.count > 1 && (

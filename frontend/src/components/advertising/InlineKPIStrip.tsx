@@ -16,6 +16,8 @@ interface KPIItem {
   previousValue: number;
   format: "currency" | "number" | "percentage" | "decimal";
   accentColor?: string;
+  /** The line key's colour when the metric isn't one of the ad metrics (e.g. a COGS series). */
+  color?: string;
 }
 
 interface AvailableMetric {
@@ -36,6 +38,8 @@ interface InlineKPIStripProps {
    *  the label), since the KPIs pick what the chart below them draws. "zone": the dense kit row for a
    *  kit Workspace zone. */
   variant?: "cards" | "zone";
+  /** What the delta compares against ("previous 7 days" by default; a page with its own range passes its own). */
+  compareLabel?: string;
 }
 
 function formatValue(value: number, format: string): string {
@@ -82,7 +86,7 @@ const seriesOf = (label: string) => METRIC_CONFIGS.find((m) => m.label === label
 
 const keyOf = (metrics: AvailableMetric[] | undefined, label: string) => metrics?.find((m) => m.label === label)?.key;
 
-export function InlineKPIStrip({ items, availableMetrics, onMetricChange, variant = "cards" }: InlineKPIStripProps) {
+export function InlineKPIStrip({ items, availableMetrics, onMetricChange, variant = "cards", compareLabel = "previous 7 days" }: InlineKPIStripProps) {
   const isSwappable = !!(availableMetrics && onMetricChange);
   const zone = variant === "zone";
 
@@ -96,7 +100,7 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
         const isPositive = delta > 0;
         const isNeutral = delta === 0;
         const series = seriesOf(item.label);
-        const color = series?.color ?? "hsl(var(--primary))";
+        const color = item.color ?? series?.color ?? "hsl(var(--primary))";
 
         const cardContent = (
           <div
@@ -156,7 +160,7 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
                   "flex items-center gap-0.5 text-2xs font-medium tabular-nums shrink-0",
                   zone ? (isNeutral ? "text-muted-foreground" : "text-foreground/70") : "rounded-full bg-muted px-1.5 py-0.5 text-muted-foreground",
                 )}
-                title={`${isNeutral ? "No change" : isPositive ? "Up" : "Down"} vs the previous 7 days`}
+                title={`${isNeutral ? "No change" : isPositive ? "Up" : "Down"} vs the ${compareLabel}`}
               >
                 {isNeutral ? (
                   <Minus className="h-3 w-3" />
@@ -169,7 +173,7 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
               </div>
             </div>
             <span className="text-2xs text-faint">
-              Prev 7 days: {formatPrevValue(item.previousValue, item.format)}
+              {compareLabel.replace(/^previous/, "Prev")}: {formatPrevValue(item.previousValue, item.format)}
             </span>
           </div>
         );

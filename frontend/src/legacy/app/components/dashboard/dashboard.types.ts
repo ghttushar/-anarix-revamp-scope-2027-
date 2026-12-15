@@ -15,7 +15,8 @@ export type InsightKind =
   | 'rev-rating' | 'rev-negative' | 'rev-themes' | 'rev-returns' | 'rev-velocity'
   | 'health-account' | 'health-violations' | 'health-cases'
   | 'rules-activity' | 'rules-attention'
-  | 'work-tasks' | 'work-meetings' | 'work-alert-categories';
+  | 'work-tasks' | 'work-meetings' | 'work-alert-categories'
+  | 'cogs-by-product' | 'cogs-cost-mix' | 'cogs-inventory-age';
 
 /** The library drawing a nugget without its own art uses, by the shape of what it shows. */
 export type ArtShape = 'list' | 'stats' | 'gauge' | 'split' | 'heat' | 'feed';
@@ -26,7 +27,7 @@ export type ArtShape = 'list' | 'stats' | 'gauge' | 'split' | 'heat' | 'feed';
  */
 export type WidgetCategory =
   | 'Signals' | 'Rules' | 'Campaign Manager' | 'Catalog' | 'Inventory' | 'Pricing' | 'Profitability'
-  | 'Market intelligence' | 'Reviews' | 'Account health';
+  | 'COGS' | 'Market intelligence' | 'Reviews' | 'Account health';
 
 export interface CategoryMeta {
   id: WidgetCategory;

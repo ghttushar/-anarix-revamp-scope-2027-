@@ -96,9 +96,9 @@ export function MeasurePhase({ lab, productId, isWalmart }: { lab: LabState; pro
               <XAxis dataKey="day" {...AXIS} interval={3} />
               <YAxis {...VALUE_AXIS} tickFormatter={(v: number) => m.fmt(v, money)} />
               <Tooltip contentStyle={chartTooltipStyle} cursor={CURSOR_LINE} formatter={(v: number) => [m.fmt(v, money), m.label]} />
-              <ReferenceLine x="D+1" stroke="hsl(var(--primary))" strokeDasharray="4 4" label={{ value: "Images live", position: "insideTopRight", fontSize: 11, fill: "hsl(var(--primary))" }} />
-              <Line dataKey={metric} {...lineSeries("hsl(var(--primary))")} connectNulls={false} />
-              {collecting && <Line dataKey="early" {...lineSeries("hsl(var(--primary))")} strokeDasharray="4 4" connectNulls={false} />}
+              <ReferenceLine x="D+1" stroke="#5E6B7A" strokeDasharray="4 4" label={{ value: "Images live", position: "insideTopRight", fontSize: 11, fill: "#5E6B7A" }} />
+              <Line dataKey={metric} {...lineSeries("#6D4BC3")} connectNulls={false} />
+              {collecting && <Line dataKey="early" {...lineSeries("#6D4BC3")} strokeDasharray="4 4" connectNulls={false} />}
             </LineChart>
           </ResponsiveContainer>
         </div>

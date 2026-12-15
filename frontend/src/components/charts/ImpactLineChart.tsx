@@ -141,14 +141,14 @@ export function ImpactLineChart({ items, previous, impact, metrics: allMetrics, 
             yAxisId={hasLeft ? "left" : "right"}
             x1={impactStartLabel}
             x2={impactEndLabel}
-            fill="hsl(var(--primary))"
+            fill="#6D4BC3"
             fillOpacity={0.06}
           />
         )}
         <Tooltip content={<CustomTooltip />} cursor={CURSOR_LINE} />
         {metrics.map((m) => {
           const opt = optionFor(m);
-          const color = opt?.color || "hsl(var(--primary))";
+          const color = opt?.color || "#6D4BC3";
           const yAxisId = isRatio(m) ? "right" : "left";
           return [
             <Line
@@ -191,7 +191,7 @@ export function ImpactLegend({ metrics }: { metrics: ImpactMetricKey[] }) {
       <ChartLegend
         items={metrics.map((m) => {
           const o = IMPACT_METRIC_OPTIONS.find((x) => x.key === m);
-          return { key: m, label: o?.label ?? m, color: o?.color ?? "hsl(var(--primary))" };
+          return { key: m, label: o?.label ?? m, color: o?.color ?? "#6D4BC3" };
         })}
       />
       <span className="flex items-center gap-3 pt-2 text-2xs text-muted-foreground">

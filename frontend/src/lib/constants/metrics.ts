@@ -1,46 +1,56 @@
 /**
- * One color per metric, used by every chart, picker dot and legend in the app. A metric keeps its color everywhere
- * (Ad Spend is the same blue on Campaign Manager, Impact Analysis and Glance). Real color values, not CSS variables,
- * so exports (PNG) and canvases draw them too.
+ * Graph colours. Never the app's own colours (primary, secondary, accent) and never red, yellow or green: those mean
+ * status. Solid hues only, checked for colour-blind separation (dataviz validate_palette, light and dark surfaces).
  */
+export const VIZ = {
+  violet: "#6D4BC3",
+  teal: "#0D9494",
+  orange: "#DD6B2C",
+  magenta: "#B83B7E",
+  azure: "#2B8CC4",
+  sienna: "#A0522D",
+  amethyst: "#8E5CD9",
+  ocean: "#0B7FA8",
+  deepTeal: "#0E6B6B",
+  sky: "#4FA3D1",
+  orchid: "#A34FA8",
+  copper: "#C4783F",
+  slate: "#5E6B7A",
+} as const;
+
+/** One hue, light to dark, for magnitude (ages, buckets). */
+export const VIZ_SEQUENTIAL = ["#CFC3EF", "#A994E0", "#8668CF", "#6D4BC3", "#4A2F91"] as const;
+
+/** One colour per metric, used by every chart, picker dot and legend in the app; a metric keeps its colour everywhere. */
 export const METRIC_COLORS = {
   // Advertising
-  adSpend: "hsl(229, 65%, 57%)",
-  adSales: "hsl(152, 55%, 40%)",
-  roas: "hsl(38, 90%, 50%)",
-  impressions: "hsl(230, 29%, 66%)",
-  clicks: "hsl(199, 78%, 48%)",
-  ctr: "hsl(262, 52%, 62%)",
-  cpc: "hsl(234, 30%, 30%)",
-  acos: "hsl(0, 72%, 56%)",
-  orders: "hsl(173, 58%, 39%)",
-  units: "hsl(199, 70%, 55%)",
-  cvr: "hsl(285, 50%, 58%)",
-  aov: "hsl(20, 78%, 55%)",
+  adSpend: VIZ.violet,
+  adSales: VIZ.teal,
+  roas: VIZ.orange,
+  impressions: VIZ.ocean,
+  clicks: VIZ.azure,
+  ctr: VIZ.amethyst,
+  cpc: VIZ.sienna,
+  acos: VIZ.magenta,
+  orders: VIZ.deepTeal,
+  units: VIZ.sky,
+  cvr: VIZ.orchid,
+  aov: VIZ.copper,
   // Profitability
-  gmv: "hsl(229, 65%, 57%)",
-  authSales: "hsl(173, 58%, 39%)",
-  netProfit: "hsl(152, 55%, 40%)",
-  adCost: "hsl(38, 90%, 50%)",
-  cogs: "hsl(262, 52%, 62%)",
-  estPayout: "hsl(199, 78%, 48%)",
-  returns: "hsl(20, 78%, 55%)",
-  cancelled: "hsl(330, 58%, 55%)",
+  gmv: VIZ.violet,
+  authSales: VIZ.teal,
+  netProfit: VIZ.azure,
+  adCost: VIZ.orange,
+  cogs: VIZ.amethyst,
+  estPayout: VIZ.ocean,
+  returns: VIZ.magenta,
+  cancelled: VIZ.sienna,
 } as const;
 
 export type ColoredMetric = keyof typeof METRIC_COLORS;
 
 /** For series that are not a named metric (brands, products, tiers): pick in this order. */
-export const SERIES_COLORS = [
-  "hsl(229, 65%, 57%)",
-  "hsl(173, 58%, 39%)",
-  "hsl(38, 90%, 50%)",
-  "hsl(330, 58%, 55%)",
-  "hsl(262, 52%, 62%)",
-  "hsl(199, 78%, 48%)",
-  "hsl(152, 55%, 40%)",
-  "hsl(20, 78%, 55%)",
-] as const;
+export const SERIES_COLORS = [VIZ.violet, VIZ.teal, VIZ.orange, VIZ.magenta, VIZ.azure, VIZ.sienna, VIZ.amethyst, VIZ.ocean] as const;
 
 /** The most series a chart shows at once; metric pickers cap at this. */
 export const MAX_CHART_SERIES = 4;

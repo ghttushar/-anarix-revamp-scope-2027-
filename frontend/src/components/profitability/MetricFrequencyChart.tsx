@@ -28,19 +28,8 @@ export const METRIC_DEFS: { key: MetricKey; label: string; format: "currency" | 
   { key: "cancelled",  label: "Cancelled",    format: "number",   color: METRIC_COLORS.cancelled },
 ];
 
-/** Profitability's mood colours (profit-kit.css): net profit mint, sales lilac, costs peach, fees/ads rose. */
-const PF_COLORS: Record<MetricKey, string> = {
-  gmv: "hsl(229, 65%, 57%)",
-  authSales: "hsl(214, 80%, 58%)",
-  netProfit: "hsl(162, 52%, 38%)",
-  adCost: "hsl(350, 58%, 56%)",
-  cogs: "hsl(33, 80%, 52%)",
-  estPayout: "hsl(262, 52%, 62%)",
-  orders: "hsl(199, 70%, 50%)",
-  units: "hsl(173, 58%, 39%)",
-  returns: "hsl(20, 78%, 55%)",
-  cancelled: "hsl(330, 52%, 58%)",
-};
+/** Graph colours from the app registry (never the theme colours or red/yellow/green): lib/constants/metrics.ts. */
+const PF_COLORS: Record<MetricKey, string> = Object.fromEntries(METRIC_DEFS.map((d) => [d.key, d.color])) as Record<MetricKey, string>;
 const colorOf = (m: MetricKey) => PF_COLORS[m];
 /** Series draw in one after another. */
 const drawIn = (i: number) => ({ isAnimationActive: true, animationDuration: 900, animationBegin: i * 140, animationEasing: "ease-out" as const });

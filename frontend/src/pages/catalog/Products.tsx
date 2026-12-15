@@ -15,6 +15,9 @@ import { CogsUploadButton } from "@/components/cogs/CogsActions";
 import { useCogs } from "@/components/cogs/CogsStore";
 import { cogsSkuOfProduct } from "@/data/mockCogs";
 import type { CogsMethod } from "@/types/cogs";
+import type { CatalogProduct } from "@/types/catalog";
+import { FilterButton, MultiSearchPicker } from "@/components/bars";
+import { matchesFilters, type FilterGetters, type FilterRule } from "@/lib/tableFilters";
 const COLUMN_DEFS = [
   { id: "reviews", label: "Reviews", visible: true },
   { id: "inventoryCount", label: "Inventory", visible: true },
@@ -42,7 +45,17 @@ const SORTABLE_FIELDS = [
   { id: "adSpend", label: "Ad Spend" },
 ];
 
-const FILTER_FIELDS = ["Product Name", "Item ID", "SKU", "Status", "Price", "COGS"];
+/** The page bar's Filter: each field and how to read it off a product. */
+const CATALOG_FILTERS: FilterGetters<CatalogProduct> = {
+  "Product Name": (p) => p.name,
+  "Item ID": (p) => p.itemId,
+  SKU: (p) => p.sku,
+  Status: (p) => p.status,
+  Price: (p) => p.price,
+  COGS: (p) => p.cogs,
+  Inventory: (p) => p.inventoryCount,
+  "Ad Spend": (p) => p.adSpend,
+};
 
 
 const breadcrumbItems = [
@@ -53,7 +66,7 @@ export default function CatalogProducts() {
   const viewKey = useLocation().pathname; // this view's saved state (§15)
   const [searchQuery, setSearchQuery] = usePersistentState(`${viewKey}:searchQuery`, "");
   const [columns, setColumns] = useState(COLUMN_DEFS);
-  const [activeFilters, setActiveFilters] = usePersistentState<any[]>(`${viewKey}:activeFilters`, []);
+  const [activeFilters, setActiveFilters] = usePersistentState<FilterRule[]>(`${viewKey}:activeFilters`, []);
   const [showDeltas, setShowDeltas] = usePersistentState(`${viewKey}:showDeltas`, false);
   const [sortField, setSortField] = usePersistentState<string | null>(`${viewKey}:sortField`, null);
   const [sortDirection, setSortDirection] = usePersistentState<"asc" | "desc">(`${viewKey}:sortDirection`, "asc");
@@ -65,7 +78,7 @@ export default function CatalogProducts() {
   const { setMethods } = useCogs();
   // The search is multi-select: tick products to keep them (nothing ticked = all).
   const picks = useSearchPicks(catalogProducts, (p) => ({ id: p.id, name: p.name, image: p.image, meta: [{ label: "ID", value: p.itemId }, { label: "SKU", value: p.sku }] }), "products");
-  const listed = picks.apply(catalogProducts);
+  const listed = picks.apply(catalogProducts).filter((p) => activeFilters.length === 0 || matchesFilters(p, activeFilters, CATALOG_FILTERS));
   const tickedHere = listed.filter((p) => ticked.has(p.id));
   const none = tickedHere.length === 0;
   const setMethod = async (m: CogsMethod) => {
@@ -82,20 +95,32 @@ export default function CatalogProducts() {
           title="Products Catalog"
           subtitle="Every product, its price, its cost and what's left in stock"
         />
-        <AppTaskbar showDateRange showRunButton onRun={() => mockRequest()} />
+        {/* Search and Filter belong to the page: they sit in the page bar, and what's applied lists on its second line. */}
+        <AppTaskbar
+          showDateRange
+          showRunButton
+          onRun={() => mockRequest()}
+          searchSlot={
+            <MultiSearchPicker
+              items={picks.picker.items}
+              selected={picks.picker.selected}
+              onChange={picks.picker.onChange}
+              noun="products"
+              placeholder="Search products…"
+            />
+          }
+        >
+          <FilterButton variant="chip" fields={Object.keys(CATALOG_FILTERS)} value={activeFilters} onChange={setActiveFilters} />
+        </AppTaskbar>
 
         <DataTableToolbar
-          picker={picks.picker}
+          hideSearch
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
-          searchPlaceholder="Search by Product Name / ID / SKU..."
           columns={columns}
           onColumnToggle={(id) => setColumns((prev) => prev.map((c) => c.id === id ? { ...c, visible: !c.visible } : c))}
           onSelectAllColumns={() => setColumns((prev) => prev.map((c) => ({ ...c, visible: true })))}
           onClearAllColumns={() => setColumns((prev) => prev.map((c) => ({ ...c, visible: false })))}
-          activeFilters={activeFilters}
-          onFiltersChange={setActiveFilters}
-          filterFields={FILTER_FIELDS}
           onDownload={() => exportVisibleTable(null, "products.csv", "products")}
           showDeltas={showDeltas}
           onShowDeltasChange={setShowDeltas}

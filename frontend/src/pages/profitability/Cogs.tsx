@@ -10,17 +10,19 @@ import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { BarChip } from "@/components/bars";
 import { CogsUploadButton } from "@/components/cogs/CogsActions";
 import { useCogs } from "@/components/cogs/CogsStore";
-import { DailyCogsChart, DailyCogsTable, FLAG_ORDER, InventoryValueTable, NeedsAttentionTable, useValuation } from "@/components/cogs/CogsReports";
+import { DailyCogsTable, FLAG_ORDER, InventoryValueTable, NeedsAttentionTable, useValuation } from "@/components/cogs/CogsReports";
 import { skuOf } from "@/components/cogs/shared";
 import { SkuCostEditor } from "@/components/cogs/SkuCostEditor";
+import { CogsTrendChart, TREND_SERIES } from "@/components/cogs/CogsCharts";
+import { InlineKPIStrip } from "@/components/advertising/InlineKPIStrip";
+import { VIZ } from "@/lib/constants/metrics";
+import type { SkuPricing } from "@/types/cogs";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { exportVisibleTable } from "@/lib/exportCsv";
 import { FLAG_LABEL, TODAY, addDays, dailyCogs, isoOf, needsAttention } from "@/lib/cogs";
 import { mockRequest } from "@/lib/mockApi";
-import { metricTone } from "@/lib/metricTone";
 import { toast } from "@/lib/toast";
-import { cn } from "@/lib/utils";
 import type { CogsFlag, CogsMethod } from "@/types/cogs";
 
 /*
@@ -34,8 +36,40 @@ type FlagView = "ALL" | CogsFlag;
 
 const MAX_DAYS = 366;
 
+type KpiKey = "net" | "cogs" | "returns" | "shrinkage" | "units" | "unpriced" | "avg";
+const trendColor = (k: string) => TREND_SERIES.find((x) => x.key === k)?.color;
+const KPI_METRICS: { key: KpiKey; label: string; format: "currency" | "number"; color?: string }[] = [
+  { key: "net", label: "Net COGS", format: "currency", color: trendColor("net") },
+  { key: "cogs", label: "COGS", format: "currency", color: trendColor("cogs") },
+  { key: "returns", label: "Returns credited", format: "currency", color: trendColor("returns") },
+  { key: "shrinkage", label: "Shrinkage", format: "currency", color: trendColor("shrinkage") },
+  { key: "units", label: "Units sold", format: "number", color: VIZ.sky },
+  { key: "unpriced", label: "Units missing a cost", format: "number", color: VIZ.sienna },
+  { key: "avg", label: "Avg unit cost", format: "currency", color: VIZ.copper },
+];
+
+/** The range's COGS figures (the KPI strip), from the priced lines. */
+function summarize(pricing: Record<string, SkuPricing>, from: string, to: string): Record<KpiKey, number> {
+  const r: Record<KpiKey, number> = { net: 0, cogs: 0, returns: 0, shrinkage: 0, units: 0, unpriced: 0, avg: 0 };
+  for (const p of Object.values(pricing)) {
+    for (const l of p.lines) {
+      if (l.event.date < from || l.event.date > to) continue;
+      if (l.cls === "SHRINKAGE") r.shrinkage += l.amount;
+      else if (l.amount >= 0) r.cogs += l.amount;
+      else r.returns += -l.amount;
+      if (l.cls === "COGS" && l.event.type === "SALE") {
+        r.units += l.units;
+        if (l.flag) r.unpriced += l.units;
+      }
+    }
+  }
+  r.net = r.cogs - r.returns + r.shrinkage;
+  r.avg = r.units ? r.cogs / r.units : 0;
+  return r;
+}
+
 export default function ProfitabilityCogs() {
-  const { pricing } = useCogs();
+  const { pricing: allPricing } = useCogs();
   const { formatCurrency } = useCurrency();
   const [params, setParams] = useSearchParams();
   const [tab, setTab] = usePersistentState<Tab>("/profitability/cogs:tab", "attention");
@@ -69,30 +103,31 @@ export default function ProfitabilityCogs() {
     return `${sku} ${s?.name ?? ""} ${s?.itemId ?? ""}`.toLowerCase().includes(q);
   };
 
+  // The page search narrows everything on the page: KPIs, charts and the reports.
+  const pricing = useMemo(() => {
+    if (!search.trim()) return allPricing;
+    return Object.fromEntries(Object.entries(allPricing).filter(([sku]) => matches(sku))) as Record<string, SkuPricing>;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allPricing, search]);
+  const prevFrom = addDays(from, -days);
+  const prevTo = addDays(from, -1);
+  const kpiNow = useMemo(() => (tooLong ? null : summarize(pricing, from, to)), [pricing, from, to, tooLong]);
+  const kpiPrev = useMemo(() => (tooLong ? null : summarize(pricing, prevFrom, prevTo)), [pricing, prevFrom, prevTo, tooLong]);
+  const [kpiKeys, setKpiKeys] = usePersistentState<KpiKey[]>("/profitability/cogs:kpis", ["net", "cogs", "returns", "shrinkage", "unpriced"]);
+
   const attentionAll = useMemo(() => (tooLong ? [] : needsAttention(pricing, from, to)), [pricing, from, to, tooLong]);
-  const attentionSearched = attentionAll.filter((r) => matches(r.sku));
+  const attentionSearched = attentionAll;
   const attention = attentionSearched.filter((r) => flagView === "ALL" || r.flag === flagView);
   const daily = useMemo(() => (tooLong ? [] : dailyCogs(pricing, from, to)), [pricing, from, to, tooLong]);
   const valuation = useValuation(search);
-  const valuationAll = useValuation("");
-  const dailySearched = useMemo(() => {
-    if (tooLong || !search.trim()) return daily;
-    const skus = Object.keys(pricing).filter(matches);
-    return dailyCogs(pricing, from, to, skus.length ? skus : ["—"]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [daily, search, pricing, from, to, tooLong]);
 
   // The SKU asked for may have nothing flagged: show its editor above the table instead.
   const openWithoutRow = openSku && tab === "attention" && !attention.some((r) => r.sku === openSku) ? openSku : null;
 
-  const totals = {
-    cogs: daily.reduce((n, r) => n + r.cogs - r.returns, 0),
-    shrinkage: daily.reduce((n, r) => n + r.shrinkage, 0),
-    flaggedSkus: new Set(attentionAll.map((r) => r.sku)).size,
-    flaggedUnits: attentionAll.reduce((n, r) => n + r.units, 0),
-    stock: valuationAll.reduce((n, r) => n + r.value, 0),
-    stockUnits: valuationAll.reduce((n, r) => n + r.left, 0),
-  };
+  const kpiItems = kpiKeys.map((k) => {
+    const m = KPI_METRICS.find((x) => x.key === k)!;
+    return { label: m.label, value: kpiNow?.[k] ?? 0, previousValue: kpiPrev?.[k] ?? 0, format: m.format, color: m.color };
+  });
 
   const flagCount = (f: CogsFlag) => attentionSearched.filter((r) => r.flag === f).length;
 
@@ -102,6 +137,7 @@ export default function ProfitabilityCogs() {
         <PageHeader title="Profitability" accent="COGS" subtitle="What your products cost, and every sale still missing a cost" />
 
         <AppTaskbar
+          search={{ value: search, onChange: setSearch, placeholder: "Search products, SKUs or item IDs…" }}
           showDateRange
           dateRangeOverride={range}
           onDateRangeOverrideChange={setRange}
@@ -109,10 +145,9 @@ export default function ProfitabilityCogs() {
           onRun={() => mockRequest()}
         >
           <BarChip<CogsMethod>
-            label="New products use"
+            label="Default cost method"
             value={defaultMethod}
             onChange={(v) => { setDefaultMethod(v); toast.success(`New products start on ${v === "FIFO" ? "FIFO" : "Period"}`, { description: "Products you already set up keep their method." }); }}
-            heading="Default cost method"
             options={[
               { value: "PERIOD", label: "Period", description: "One cost from a date until the next" },
               { value: "FIFO", label: "FIFO", description: "Each shipment's own cost, oldest sold first" },
@@ -127,21 +162,16 @@ export default function ProfitabilityCogs() {
           </div>
         )}
 
-        {/* Four totals for the range: what went out, what's still on the shelf, what needs fixing, what was lost. */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Tile label="Net COGS" value={formatCurrency(totals.cogs)} sub={`${days} days · after returns`} tone={metricTone("COGS")} />
-          <Tile label="Inventory value" value={formatCurrency(totals.stock)} sub={`${totals.stockUnits.toLocaleString()} units left in FIFO batches`} tone={metricTone("Stock")} onClick={() => setTab("valuation")} />
-          <Tile
-            label="Needs attention"
-            value={`${totals.flaggedSkus} product${totals.flaggedSkus === 1 ? "" : "s"}`}
-            sub={totals.flaggedSkus ? `${totals.flaggedUnits.toLocaleString()} units priced at 0 or estimated` : "Every sale has a cost"}
-            alert={totals.flaggedSkus > 0}
-            onClick={() => setTab("attention")}
+        {/* KPIs and the trend are one card, as on Campaign Manager: each KPI can be swapped for another COGS metric. */}
+        <div data-kpi-chart className="overflow-hidden rounded-lg border border-border bg-card">
+          <InlineKPIStrip
+            items={kpiItems}
+            compareLabel={`previous ${days} days`}
+            availableMetrics={KPI_METRICS.map((m) => ({ key: m.key, label: m.label, format: m.format, value: kpiNow?.[m.key] }))}
+            onMetricChange={(i, key) => setKpiKeys((prev) => prev.map((k, j) => (j === i ? (key as KpiKey) : k)))}
           />
-          <Tile label="Shrinkage" value={formatCurrency(totals.shrinkage)} sub="Damaged returns, written off" tone={metricTone("Returns")} />
+          <CogsTrendChart rows={tooLong ? [] : daily} context={`${days} days${search.trim() ? " · searched products" : " · all products"}`} className="rounded-none border-0 border-t" />
         </div>
-
-        <DailyCogsChart rows={tooLong ? [] : daily} context={`${days} days · all products`} />
 
         <UnderlineTabs
           sticky
@@ -156,9 +186,9 @@ export default function ProfitabilityCogs() {
 
         <div className="space-y-3">
           <DataTableToolbar
+            hideSearch
             searchValue={search}
             onSearchChange={setSearch}
-            searchPlaceholder="Search by product, SKU or item ID..."
             view={tab === "attention" ? {
               value: flagView,
               onChange: (v) => setFlagView(v as FlagView),
@@ -179,32 +209,10 @@ export default function ProfitabilityCogs() {
             <NeedsAttentionTable rows={attention} openSku={openSku} onOpenSku={setOpenSku} filtered={!!search.trim() || flagView !== "ALL"} onClearSearch={() => { setSearch(""); setFlagView("ALL"); }} />
           )}
           {tab === "valuation" && <InventoryValueTable rows={valuation} filtered={!!search.trim()} onClearSearch={() => setSearch("")} />}
-          {tab === "daily" && <DailyCogsTable rows={tooLong ? [] : dailySearched} />}
+          {tab === "daily" && <DailyCogsTable rows={tooLong ? [] : daily} />}
         </div>
       </div>
     </AppLayout>
-  );
-}
-
-function Tile({ label, value, sub, tone, alert, onClick }: { label: string; value: string; sub: string; tone?: string | null; alert?: boolean; onClick?: () => void }) {
-  const Comp = onClick ? "button" : "div";
-  return (
-    <Comp
-      type={onClick ? "button" : undefined}
-      onClick={onClick}
-      className={cn(
-        "flex flex-col gap-1 rounded-lg border border-border bg-card px-4 py-3 text-left transition-colors",
-        tone,
-        onClick && "hover:border-primary/30 hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-      )}
-    >
-      <span className="flex items-center gap-1.5 text-2xs font-medium uppercase tracking-wider text-muted-foreground">
-        <span className={cn("h-1.5 w-1.5 rounded-full", alert ? "bg-destructive" : "bg-[var(--pf-accent,hsl(var(--muted-foreground)))]")} aria-hidden />
-        {label}
-      </span>
-      <span className="text-xl font-semibold tabular-nums text-foreground">{value}</span>
-      <span className="text-2xs text-muted-foreground">{sub}</span>
-    </Comp>
   );
 }
 

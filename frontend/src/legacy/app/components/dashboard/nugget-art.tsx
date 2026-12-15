@@ -451,6 +451,7 @@ const AREA: Record<WidgetCategory, string> = {
   Inventory: s.artAreaInventory,
   Pricing: s.artAreaPricing,
   Profitability: s.artAreaProfit,
+  COGS: s.artAreaProfit,
   'Market intelligence': s.artAreaMarket,
   Reviews: s.artAreaReviews,
   'Account health': s.artAreaHealth,

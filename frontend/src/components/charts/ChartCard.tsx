@@ -148,8 +148,9 @@ export function ChartLegend({ items, onToggle, className }: { items: LegendItem[
             {...(toggle ? { type: "button" as const, role: "switch", "aria-checked": on, onClick: () => toggle(it.key), title: on ? `Hide ${it.label}` : `Show ${it.label}` } : {})}
             className={cn(
               "inline-flex items-center gap-1.5 rounded px-1 py-0.5 text-2xs transition-colors",
-              on ? "text-foreground/80" : "text-muted-foreground/70",
-              toggle && "hover:bg-hover hover:text-foreground",
+              // Legend names wear the primary text colour (the swatch carries the series colour); a hidden series fades.
+              on ? "text-primary-text" : "text-primary-text/45",
+              toggle && "hover:bg-hover",
             )}
           >
             <span

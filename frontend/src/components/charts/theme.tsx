@@ -29,9 +29,9 @@ export const GRID = {
 } as const;
 
 /** The hover guide for line and area charts (pass to <Tooltip cursor={…} />). */
-export const CURSOR_LINE = { stroke: "hsl(var(--primary))", strokeOpacity: 0.45, strokeWidth: 1, strokeDasharray: "4 4" };
+export const CURSOR_LINE = { stroke: "#5E6B7A", strokeOpacity: 0.45, strokeWidth: 1, strokeDasharray: "4 4" };
 /** The hover band for bar charts. */
-export const CURSOR_BAND = { fill: "hsl(var(--primary))", fillOpacity: 0.07 };
+export const CURSOR_BAND = { fill: "#5E6B7A", fillOpacity: 0.07 };
 
 /** Every series draws in the same way. */
 const DRAW_IN = { isAnimationActive: true, animationDuration: 900, animationEasing: "ease-out" as const };

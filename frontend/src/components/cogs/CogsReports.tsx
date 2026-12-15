@@ -1,12 +1,9 @@
 import { Fragment, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ChevronRight, Wrench } from "lucide-react";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableTotalsRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { TableEmpty } from "@/components/kit/EmptyState";
-import { ChartCard } from "@/components/charts/ChartCard";
-import { AXIS, CURSOR_BAND, ChartTooltip, GRID, VALUE_AXIS, barSeries, compactCurrency, lineSeries } from "@/components/charts/theme";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { EVENT_LABEL, METHOD_LABEL, batchesOf, fmtDate, settingsOf, unitCost, type AttentionRow, type DailyRow } from "@/lib/cogs";
 import { metricHeadClass } from "@/lib/metricTone";
@@ -297,42 +294,3 @@ export function DailyCogsTable({ rows }: { rows: DailyRow[] }) {
   );
 }
 
-const SERIES = [
-  { key: "cogs", label: "COGS", color: "hsl(var(--caution-600))" },
-  { key: "shrinkage", label: "Shrinkage", color: "hsl(284 30% 52%)" },
-  { key: "returnsNeg", label: "Returns credited", color: "hsl(284 36% 78%)" },
-  { key: "net", label: "Net COGS", color: "hsl(var(--primary))" },
-];
-
-export function DailyCogsChart({ rows, context }: { rows: DailyRow[]; context: string }) {
-  const { formatCurrency } = useCurrency();
-  // Returns credit cost back, so they draw below the line. Days with no events stay at 0 (never joined over).
-  const data = rows.map((r) => ({ ...r, returnsNeg: -r.returns, label: fmtDate(r.date, false) }));
-  return (
-    <ChartCard
-      title="Daily COGS"
-      context={context}
-      info="Net COGS = COGS − returns credited + shrinkage. Days without a sale or return are 0."
-      height={240}
-      legend={SERIES.map((s) => ({ key: s.key, label: s.label, color: s.color }))}
-    >
-      {({ height }) => (
-        <ResponsiveContainer width="100%" height={height}>
-          <ComposedChart data={data} stackOffset="sign" margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-            <CartesianGrid {...GRID} />
-            <XAxis {...AXIS} dataKey="label" minTickGap={24} />
-            <YAxis {...VALUE_AXIS} tickFormatter={compactCurrency} />
-            <Tooltip
-              cursor={CURSOR_BAND}
-              content={<ChartTooltip nameOf={(k: string) => SERIES.find((s) => s.key === k)?.label ?? k} valueOf={(_k: string, v: number) => formatCurrency(Math.abs(v))} />}
-            />
-            <Bar dataKey="cogs" stackId="c" {...barSeries(SERIES[0].color)} />
-            <Bar dataKey="shrinkage" stackId="c" {...barSeries(SERIES[1].color)} />
-            <Bar dataKey="returnsNeg" stackId="c" {...barSeries(SERIES[2].color)} />
-            <Line dataKey="net" {...lineSeries(SERIES[3].color)} />
-          </ComposedChart>
-        </ResponsiveContainer>
-      )}
-    </ChartCard>
-  );
-}
