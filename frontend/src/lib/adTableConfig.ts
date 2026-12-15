@@ -75,7 +75,8 @@ export const AD_COLUMNS: Record<AdTab, AdColumnMeta[]> = {
   ],
   "search-terms": [
     l("searchTerm", "Search Term", { fixed: true, width: "min-w-[200px]" }),
-    l("keyword", "Keyword", { width: "min-w-[150px]" }),
+    // The keyword or ASIN target the search term matched (the old app's "Targeting" column, right after Search Term).
+    l("targeting", "Targeting", { width: "min-w-[180px]" }),
     l("matchType", "Match Type", { width: "w-24" }),
     l("adGroupName", "Ad Group", { width: "min-w-[150px]" }),
     l("campaignName", "Campaign", { width: "min-w-[180px]" }),
@@ -102,7 +103,7 @@ export const FILTER_FIELDS: Record<AdTab, string[]> = {
   "product-ads": ["Status", "Delivery", "Product Name", "SKU", "Ad Group", "Campaign", "Impressions", "Ad Spend"],
   keywords: ["Status", "Delivery", "Keyword", "Match Type", "Ad Group", "Campaign", "Bid", "Impressions", "Ad Spend"],
   "product-targeting": ["Status", "Delivery", "Target", "Type", "Ad Group", "Campaign", "Bid", "Impressions", "Ad Spend", "ROAS", "ACOS"],
-  "search-terms": ["Search Term", "Keyword", "Match Type", "Ad Group", "Campaign", "Impressions", "Clicks", "Ad Spend"],
+  "search-terms": ["Search Term", "Targeting", "Match Type", "Ad Group", "Campaign", "Impressions", "Clicks", "Ad Spend"],
   "page-type": ["Page Type", "Bid Modifier", "Impressions", "Ad Spend", "ROAS", "ACOS"],
   platform: ["Platform", "Bid Modifier", "Impressions", "Ad Spend", "ROAS", "ACOS"],
 };
@@ -141,7 +142,7 @@ export const FILTER_GETTERS: Record<AdTab, FilterGetters<any>> = {
     Impressions: (r) => r.impressions, "Ad Spend": (r) => r.adSpend, ROAS: (r) => r.roas, ACOS: (r) => r.acos,
   },
   "search-terms": {
-    "Search Term": (r) => r.searchTerm, Keyword: (r) => r.keyword, "Match Type": (r) => r.matchType,
+    "Search Term": (r) => r.searchTerm, Targeting: (r) => r.targeting, "Match Type": (r) => r.matchType,
     "Ad Group": (r) => r.adGroupName, Campaign: (r) => r.campaignName, Impressions: (r) => r.impressions,
     Clicks: (r) => r.clicks, "Ad Spend": (r) => r.adSpend,
   },

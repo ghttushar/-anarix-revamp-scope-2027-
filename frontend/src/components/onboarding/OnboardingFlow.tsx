@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { AnarixLogo } from "@/components/branding/AnarixLogo";
-import { StepIndicator, DisabledReason } from "@/components/kit";
+import { StepIndicator, ReasonMark, WithReason } from "@/components/kit";
 import { Button } from "@/components/ui/button";
 import { AanSays } from "@/components/states/AanSays";
 import { useAccounts } from "@/contexts/AccountContext";
@@ -208,10 +208,11 @@ export function OnboardingFlow({ mode = "onboard", preset }: { mode?: "onboard" 
           </div>
           <StepIndicator current={idx + 1} total={steps.length} label={STEP_LABEL[step]} className="w-[240px]" />
           <div className="flex items-center justify-end gap-3">
-            <DisabledReason id="onb-why" reason={blocked} />
-            <Button onClick={next} disabled={!!blocked} loading={finishing} aria-describedby={blocked ? "onb-why" : undefined}>
-              {nextLabel} {step !== "review" && <ArrowRight className="h-4 w-4" />}
-            </Button>
+            <WithReason reason={blocked}>
+              <Button onClick={next} disabled={!!blocked} loading={finishing}>
+                <ReasonMark show={!!blocked} />{nextLabel} {step !== "review" && <ArrowRight className="h-4 w-4" />}
+              </Button>
+            </WithReason>
           </div>
         </div>
       </footer>

@@ -32,7 +32,7 @@ export function adPickerItems(level: AdLevel, campaigns: Campaign[] = []): Picke
     case "product-targeting":
       return mockProductTargets.map((t) => ({ id: t.id, name: t.targetLabel, meta: [{ label: t.targetType.toUpperCase(), value: t.targetValue }, { label: "Ad group", value: t.adGroupName }], keywords: t.campaignName }));
     case "search-terms":
-      return mockSearchTerms.map((s) => ({ id: s.id, name: s.searchTerm, meta: [{ label: "Keyword", value: s.keyword }, { value: cap(s.matchType) }], keywords: `${s.productName} ${s.campaignName}` }));
+      return mockSearchTerms.map((s) => ({ id: s.id, name: s.searchTerm, meta: [{ label: "Targeting", value: s.targeting }, { value: cap(s.matchType) }], keywords: `${s.productName} ${s.campaignName}` }));
     case "page-type":
       return mockPageTypes.map((p) => ({ id: p.id, name: p.pageType }));
     case "platform":

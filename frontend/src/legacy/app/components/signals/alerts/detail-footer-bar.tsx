@@ -11,7 +11,7 @@ export function DetailFooterBar({ children }: { children: ReactNode }) {
       style={{
         flex: 'none',
         height: 60,
-        background: 'rgba(255, 255, 255, 0.82)',
+        background: 'hsl(var(--card) / 0.82)',
         backdropFilter: 'blur(14px) saturate(180%)',
         WebkitBackdropFilter: 'blur(14px) saturate(180%)',
         borderTop: '1px solid rgba(230, 232, 236, 0.7)',

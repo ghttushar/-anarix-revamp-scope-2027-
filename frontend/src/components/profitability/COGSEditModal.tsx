@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { mockRequest } from "@/lib/mockApi";
-import { DisabledReason } from "@/components/kit/DisabledReason";
+import { ReasonMark, WithReason } from "@/components/kit/DisabledHint";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -26,6 +26,7 @@ interface COGSEditModalProps {
 export function COGSEditModal({ product, isOpen, onClose, onSave }: COGSEditModalProps) {
   const { formatCurrency } = useCurrency();
   const [cogsValue, setCogsValue] = useState("");
+  const cogsWhy = !cogsValue ? "Enter the new cost to save" : parseFloat(cogsValue) < 0 ? "Cost can't be below zero" : null;
 
   const handleOpen = () => {
     if (product) setCogsValue(product.cogs.toString());
@@ -83,11 +84,12 @@ export function COGSEditModal({ product, isOpen, onClose, onSave }: COGSEditModa
           </div>
         </div>
         <DialogFooter className="items-center sm:space-x-0 gap-2">
-          <DisabledReason id="cogs-why" className="mr-auto" reason={!cogsValue ? "Enter the new cost to save" : parseFloat(cogsValue) < 0 ? "Cost can't be below zero" : null} />
           <Button variant="text" onClick={onClose}>Cancel</Button>
-          <HoldButton tone="primary" size="default" doneLabel="COGS saved" onConfirm={async () => { await mockRequest(); handleSave(); }} disabled={!cogsValue || parseFloat(cogsValue) < 0} aria-describedby="cogs-why">
-            Save COGS
-          </HoldButton>
+          <WithReason reason={cogsWhy}>
+            <HoldButton tone="primary" size="default" doneLabel="COGS saved" onConfirm={async () => { await mockRequest(); handleSave(); }} disabled={Boolean(cogsWhy)}>
+              <ReasonMark show={Boolean(cogsWhy)} />Save COGS
+            </HoldButton>
+          </WithReason>
         </DialogFooter>
       </DialogContent>
     </Dialog>

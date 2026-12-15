@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { DisabledReason } from "@/components/kit/DisabledReason";
+import { ReasonMark, WithReason } from "@/components/kit/DisabledHint";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { BackButton } from "@/components/kit/BackButton";
@@ -292,19 +292,21 @@ export function IntegrationWhatsAppFlow({ open, onOpenChange, editId }: Props) {
           ) : (
             <BackButton size="default" onClick={goBack} />
           )}
-          <DisabledReason id="wa-why" className="ml-auto" reason={canContinue ? null : why} />
+          <WithReason reason={canContinue ? null : why} className="ml-auto">
           {step === "accounts" && editing ? (
-            <HoldButton tone="primary" size="default" onConfirm={goNext} disabled={!canContinue} aria-describedby={canContinue ? undefined : "wa-why"}>
-              Save changes
+            <HoldButton tone="primary" size="default" onConfirm={goNext} disabled={!canContinue}>
+              <ReasonMark show={!canContinue} />Save changes
             </HoldButton>
           ) : (
-            <Button onClick={goNext} disabled={!canContinue} aria-describedby={canContinue ? undefined : "wa-why"}>
+            <Button onClick={goNext} disabled={!canContinue}>
+              <ReasonMark show={!canContinue} />
               {step === "phone" && "Send code"}
               {step === "otp" && "Verify"}
               {step === "services" && "Continue"}
               {step === "accounts" && "Finish"}
             </Button>
           )}
+          </WithReason>
         </div>
       </DialogContent>
     </Dialog>

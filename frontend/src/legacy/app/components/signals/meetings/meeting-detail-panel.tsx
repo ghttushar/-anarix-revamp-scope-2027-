@@ -40,7 +40,7 @@ export function MeetingDetailPanel({ meetingId, onCreatePresentation, onFilterCa
     const completedToday = COMPLETED_MEETINGS.filter((m) => m.dateLabel.startsWith('Today'));
 
     return (
-      <div style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'hidden' }}>
+      <div style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, overflow: 'hidden' }}>
         <ConnectedEmptyHero
           title="Your meetings."
           subtitle="Here's a quick overview of your meetings. Click a category to filter the list."
@@ -61,7 +61,7 @@ export function MeetingDetailPanel({ meetingId, onCreatePresentation, onFilterCa
 
 
   return (
-    <div style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
     <div key={meetingId} className={`${scrollStyles.sleekScroll} ${motion.contentFadeIn}`} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
       {/* Header */}
       <div style={{ padding: '20px 24px', borderBottom: '1px solid hsl(var(--muted))' }}>

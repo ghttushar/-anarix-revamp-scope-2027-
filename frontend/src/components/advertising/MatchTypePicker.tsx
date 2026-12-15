@@ -18,11 +18,13 @@ export interface MatchTypesValue {
 interface MatchTypePickerProps {
   value: MatchTypesValue;
   onChange?: (next: MatchTypesValue) => void;
+  /** "types": only the toggles (the Match Type to Add column); "bids": only a bid per match type (the Bid column); "all": both joined. */
+  part?: "all" | "types" | "bids";
 }
 
 const ORDER: MatchType[] = ["broad", "exact", "phrase"];
 
-export function MatchTypePicker({ value, onChange }: MatchTypePickerProps) {
+export function MatchTypePicker({ value, onChange, part = "all" }: MatchTypePickerProps) {
   const { currencyConfig } = useCurrency();
   const symbol = currencyConfig.symbol;
 
@@ -35,6 +37,40 @@ export function MatchTypePicker({ value, onChange }: MatchTypePickerProps) {
     if (!onChange) return;
     onChange({ ...value, [mt]: { ...value[mt], bid } });
   };
+
+  // The Bid column: one bid per match type, labelled; an unticked match type keeps its bid but greys out.
+  if (part === "bids") {
+    return (
+      <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+        {ORDER.map((mt) => {
+          const state = value[mt];
+          return (
+            <label
+              key={mt}
+              title={state.selected ? `${mt} bid` : `Tick ${mt} under Match Type to Add to set its bid`}
+              className={cn(
+                "flex h-7 items-center rounded-md border pl-1.5 transition-colors",
+                state.selected ? "border-primary/40 bg-surface" : "border-border bg-muted/30 opacity-60",
+              )}
+            >
+              <span className="select-none text-2xs font-semibold uppercase text-muted-foreground">{mt[0]}</span>
+              <span className="ml-1 select-none text-2xs text-muted-foreground">{symbol}</span>
+              <Input
+                type="number"
+                value={state.bid}
+                step={0.01}
+                min={0}
+                disabled={!state.selected}
+                aria-label={`${mt} bid`}
+                onChange={(e) => setBid(mt, Math.max(0, parseFloat(e.target.value) || 0))}
+                className="h-6 w-14 border-0 bg-transparent px-1 text-xs tabular-nums shadow-none focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-100"
+              />
+            </label>
+          );
+        })}
+      </div>
+    );
+  }
 
   // One line: three joined chips (toggle + bid), so a row stays one control tall.
   return (
@@ -61,7 +97,7 @@ export function MatchTypePicker({ value, onChange }: MatchTypePickerProps) {
             >
               {mt}
             </button>
-            <div className={cn("flex h-full items-center border-l pl-1.5", state.selected ? "border-primary/30 bg-surface" : "border-border bg-muted/30 opacity-60")}>
+            {part === "all" && <div className={cn("flex h-full items-center border-l pl-1.5", state.selected ? "border-primary/30 bg-surface" : "border-border bg-muted/30 opacity-60")}>
               <span className="select-none text-2xs text-muted-foreground">{symbol}</span>
               <Input
                 type="number"
@@ -72,7 +108,7 @@ export function MatchTypePicker({ value, onChange }: MatchTypePickerProps) {
                 onChange={(e) => setBid(mt, parseFloat(e.target.value) || 0)}
                 className="h-6 w-14 border-0 bg-transparent px-1 text-xs tabular-nums shadow-none focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-100"
               />
-            </div>
+            </div>}
           </div>
         );
       })}

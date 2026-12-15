@@ -7,7 +7,7 @@ import { DateRangePicker, type Range } from "@/components/kit/DatePicker";
 import { Field } from "@/components/kit/Field";
 import { EmptyState, TableEmpty } from "@/components/kit/EmptyState";
 import { StepFooter } from "@/components/kit/StepFooter";
-import { DisabledReason } from "@/components/kit/DisabledReason";
+import { ReasonMark, WithReason } from "@/components/kit/DisabledHint";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -250,10 +250,11 @@ export default function AMCQueryExecution() {
                     <SelectField id="amc-group" label="Group" info="The group the campaigns are filed under in the path-to-conversion results" value={group} onChange={setGroup} options={AMC_GROUPS[campaignType].map((g) => ({ value: g, label: g }))} />
                   </div>
                 )}
-                <Button size="xs" onClick={addCampaigns} disabled={nothingNew} aria-describedby={nothingNew ? "amc-add-why" : undefined}>
-                  Add
-                </Button>
-                <DisabledReason id="amc-add-why" reason={nothingNew ? (picked.length ? "These campaigns are already included" : "Pick campaigns to add") : null} className="h-8" />
+                <WithReason reason={nothingNew ? (picked.length ? "These campaigns are already included" : "Pick campaigns to add") : null}>
+                  <Button size="xs" onClick={addCampaigns} disabled={nothingNew}>
+                    <ReasonMark show={nothingNew} />Add
+                  </Button>
+                </WithReason>
               </div>
 
               <div>

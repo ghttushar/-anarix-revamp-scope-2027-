@@ -1,4 +1,5 @@
 import { TargetingAction } from "@/types/advertising";
+import { catalogProducts } from "@/data/mockCatalog";
 
 export const mockTargetingActions: TargetingAction[] = [
   {
@@ -209,3 +210,133 @@ export const mockTargetAdGroups = [
     nextId++;
   }
 })();
+
+// ──────────── History & Archive (old design: keyword-history-table / keyword-archive-table) ────────────
+
+/** Match types a logged action can carry: keywords, negatives, and product (ASIN) targets. */
+export type TargetingLogMatchType =
+  | "BROAD"
+  | "PHRASE"
+  | "EXACT"
+  | "NEGATIVE_EXACT"
+  | "NEGATIVE_PHRASE"
+  | "ASIN_SAME_AS"
+  | "ASIN_EXPANDED_FROM"
+  | "NEGATIVE_ASIN_SAME_AS";
+
+/** How each match type reads in the Match Type column (product targets read as the old design's EXACT / EXPANDED / NEGATIVE-EXACT). */
+export const TARGETING_MATCH_LABEL: Record<TargetingLogMatchType, string> = {
+  BROAD: "Broad",
+  PHRASE: "Phrase",
+  EXACT: "Exact",
+  NEGATIVE_EXACT: "Negative Exact",
+  NEGATIVE_PHRASE: "Negative Phrase",
+  ASIN_SAME_AS: "Exact",
+  ASIN_EXPANDED_FROM: "Expanded",
+  NEGATIVE_ASIN_SAME_AS: "Negative Exact",
+};
+
+export const isProductMatch = (m: TargetingLogMatchType) =>
+  m === "ASIN_SAME_AS" || m === "ASIN_EXPANDED_FROM" || m === "NEGATIVE_ASIN_SAME_AS";
+
+/** A product target's facts, shown in the Keyword/Product cell. */
+export interface TargetingLogProduct {
+  itemId: string;
+  title: string;
+  image: string;
+  brandName: string;
+  price: number;
+  ratings: number;
+  reviews: number;
+}
+
+/** One row of the History table: Keyword/Product, Match Type, Campaign Name, AdGroup Name, Bid, User, Created At, Status. */
+export interface TargetingHistoryEntry {
+  id: string;
+  keywordText: string;
+  product?: TargetingLogProduct;
+  matchType: TargetingLogMatchType;
+  campaignName: string;
+  adGroupName: string;
+  bid: number | null;
+  userName: string;
+  createdAt: string;
+  status: "Success" | "Failed" | "Pending";
+  /** Why it failed; shown as the status tooltip. */
+  reason?: string;
+}
+
+/** One row of the Archive table: Keyword/Product, Match Type, Campaign Name, AdGroup Name, Date Range, User, Created At, Unarchive. */
+export interface TargetingArchiveEntry {
+  id: string;
+  /** The Targeting Actions row it was archived from, so unarchiving puts it back. */
+  actionId?: string;
+  searchTerm: string;
+  product?: TargetingLogProduct;
+  matchType: TargetingLogMatchType;
+  campaignName: string;
+  adGroupName: string;
+  dateRange: string;
+  userName: string;
+  createdAt: string;
+}
+
+/** The date-range options the old filter bar offered, as the Archive's Date Range column shows them. */
+export const TARGETING_DATE_RANGES = ["Last 3 days", "Last 7 days", "Last 14 days", "Last 30 days", "Last 60 days"];
+
+export const TARGETING_CURRENT_USER = "Priya Nair";
+
+const logProduct = (i: number, brandName: string): TargetingLogProduct => {
+  const p = catalogProducts[i % catalogProducts.length];
+  return {
+    itemId: p.itemId,
+    title: p.name,
+    image: p.image,
+    brandName,
+    price: p.price,
+    ratings: p.rating ?? 4.2,
+    reviews: p.reviewCount ?? 120,
+  };
+};
+
+const hoursAgo = (h: number) => new Date(Date.UTC(2026, 11, 14, 9, 30) - h * 3_600_000).toISOString();
+
+export const mockTargetingHistory: TargetingHistoryEntry[] = [
+  { id: "th-1", keywordText: "premium wireless earbuds", matchType: "EXACT", campaignName: "Manual Keywords - Electronics", adGroupName: "Exact Match - High Intent", bid: 1.25, userName: "Priya Nair", createdAt: hoursAgo(2), status: "Success" },
+  { id: "th-2", keywordText: "premium wireless earbuds", matchType: "BROAD", campaignName: "Manual Keywords - Electronics", adGroupName: "Broad Match - Volume", bid: 0.85, userName: "Priya Nair", createdAt: hoursAgo(2), status: "Success" },
+  { id: "th-3", keywordText: "best air fryer for family", matchType: "PHRASE", campaignName: "Manual Keywords - Kitchen", adGroupName: "Kitchen Phrase", bid: 0.78, userName: "Daniel Okafor", createdAt: hoursAgo(5), status: "Success" },
+  { id: "th-4", keywordText: "cheap earbuds free", matchType: "NEGATIVE_EXACT", campaignName: "Brand Awareness - Q1 2026", adGroupName: "Electronics - Top Sellers", bid: null, userName: "Daniel Okafor", createdAt: hoursAgo(7), status: "Success" },
+  { id: "th-5", keywordText: "", product: logProduct(1, "HomeLink"), matchType: "ASIN_SAME_AS", campaignName: "Manual Keywords - Electronics", adGroupName: "Phrase Match - Discovery", bid: 1.1, userName: "Priya Nair", createdAt: hoursAgo(9), status: "Success" },
+  { id: "th-6", keywordText: "competitor brand xyz headphones", matchType: "EXACT", campaignName: "Brand Defense - Main", adGroupName: "Brand Defense Exact", bid: 2.15, userName: "Meera Iyer", createdAt: hoursAgo(20), status: "Failed", reason: "Bid is below the marketplace minimum for this ad group." },
+  { id: "th-7", keywordText: "organic cotton sheets queen", matchType: "PHRASE", campaignName: "Manual Keywords - Organic", adGroupName: "Organic Exact", bid: 0.92, userName: "Meera Iyer", createdAt: hoursAgo(26), status: "Success" },
+  { id: "th-8", keywordText: "", product: logProduct(3, "VoltCore"), matchType: "NEGATIVE_ASIN_SAME_AS", campaignName: "Competitor Targeting", adGroupName: "Competitor Keywords", bid: null, userName: "Daniel Okafor", createdAt: hoursAgo(30), status: "Success" },
+  { id: "th-9", keywordText: "insulated water bottle 32 oz", matchType: "EXACT", campaignName: "Manual Keywords - Clearance", adGroupName: "Clearance All Match", bid: 0.64, userName: "Priya Nair", createdAt: hoursAgo(44), status: "Pending" },
+  { id: "th-10", keywordText: "free shipping headphones", matchType: "NEGATIVE_PHRASE", campaignName: "Competitor Targeting", adGroupName: "Competitor Keywords", bid: null, userName: "Meera Iyer", createdAt: hoursAgo(52), status: "Success" },
+  { id: "th-11", keywordText: "", product: logProduct(0, "SoundPeak"), matchType: "ASIN_EXPANDED_FROM", campaignName: "Manual Keywords - Electronics", adGroupName: "Broad Match - Volume", bid: 0.95, userName: "Priya Nair", createdAt: hoursAgo(70), status: "Failed", reason: "The product is no longer advertisable (listing suppressed)." },
+  { id: "th-12", keywordText: "ergonomic bluetooth mouse", matchType: "BROAD", campaignName: "Manual Keywords - Electronics", adGroupName: "Broad Match - Volume", bid: 0.55, userName: "Daniel Okafor", createdAt: hoursAgo(96), status: "Success" },
+  { id: "th-13", keywordText: "led desk lamp usb", matchType: "EXACT", campaignName: "Manual Keywords - Organic", adGroupName: "Organic Exact", bid: 0.72, userName: "Meera Iyer", createdAt: hoursAgo(120), status: "Success" },
+  { id: "th-14", keywordText: "", product: logProduct(4, "AquaTrail"), matchType: "ASIN_SAME_AS", campaignName: "Manual Keywords - Kitchen", adGroupName: "Kitchen Exact", bid: 0.88, userName: "Priya Nair", createdAt: hoursAgo(150), status: "Success" },
+];
+
+/** Archive rows for the Targeting Actions rows the mock starts archived, one per ticked match type. */
+export const mockTargetingArchive: TargetingArchiveEntry[] = [
+  ...mockTargetingActions
+    .filter((a) => a.archived)
+    .flatMap((a, i) =>
+      (["broad", "exact", "phrase"] as const)
+        .filter((m) => a.matchTypes[m].selected)
+        .map((m) => ({
+          id: `tar-${a.id}-${m}`,
+          actionId: a.id,
+          searchTerm: a.searchTerm,
+          matchType: m.toUpperCase() as TargetingLogMatchType,
+          campaignName: a.sourceCampaignName,
+          adGroupName: a.sourceAdGroupName,
+          dateRange: TARGETING_DATE_RANGES[(i + 1) % TARGETING_DATE_RANGES.length],
+          userName: i % 2 ? "Daniel Okafor" : "Meera Iyer",
+          createdAt: hoursAgo(30 + i * 17),
+        })),
+    ),
+  { id: "tar-p-1", searchTerm: "", product: logProduct(2, "DreamWeave"), matchType: "ASIN_SAME_AS", campaignName: "Manual Keywords - Organic", adGroupName: "Organic Exact", dateRange: "Last 30 days", userName: "Priya Nair", createdAt: hoursAgo(80) },
+  { id: "tar-p-2", searchTerm: "", product: logProduct(5, "ClickWell"), matchType: "NEGATIVE_ASIN_SAME_AS", campaignName: "Competitor Targeting", adGroupName: "Competitor Keywords", dateRange: "Last 14 days", userName: "Daniel Okafor", createdAt: hoursAgo(110) },
+];

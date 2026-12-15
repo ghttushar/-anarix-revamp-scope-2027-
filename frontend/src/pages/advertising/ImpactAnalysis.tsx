@@ -17,6 +17,7 @@ import { toast } from "@/lib/toast";
 import { ImpactDateRangePair } from "@/components/advertising/ImpactDateRangePair";
 import { ImpactLegend, ImpactLineChart } from "@/components/charts/ImpactLineChart";
 import { ChartCard } from "@/components/charts/ChartCard";
+import { DEFAULT_IMPACT_METRICS, ImpactMetricMultiSelect } from "@/components/advertising/ImpactMetricMultiSelect";
 import { DateRange, ImpactMetricKey, addDays } from "@/lib/utils/impactSeries";
 import {
   mockImpactCampaigns,
@@ -69,7 +70,8 @@ export default function ImpactAnalysis() {
   const [pickedByTab, setPickedByTab] = usePersistentState<Record<string, string[]>>(`${viewKey}:picked`, {});
   const picked = pickedByTab[activeTab] ?? [];
   const setPicked = (ids: string[]) => setPickedByTab((prev) => ({ ...prev, [activeTab]: ids }));
-  const selectedMetrics: ImpactMetricKey[] = ["adSpend", "adSales"];
+  // The graph-metrics dropdown in the chart bar (old design: Metrics, 1–4, Impressions/Clicks/CTR/CPC first).
+  const [selectedMetrics, setSelectedMetrics] = usePersistentState<ImpactMetricKey[]>(`${viewKey}:chartMetrics`, DEFAULT_IMPACT_METRICS);
   const [{ previous, impact }, setRanges] = useState(defaultRanges());
   // Δ% beside each metric — on unless turned off in the toolbar.
   const [showDeltas, setShowDeltas] = usePersistentState(`${viewKey}:showDeltas`, true);
@@ -130,6 +132,7 @@ export default function ImpactAnalysis() {
         <ChartCard
           title="Performance Comparison"
           context={<>Showing all {data.length} items</>}
+          controls={<ImpactMetricMultiSelect selected={selectedMetrics} onChange={setSelectedMetrics} />}
           height={280}
           footer={<ImpactLegend metrics={selectedMetrics} />}
         >
@@ -153,7 +156,11 @@ export default function ImpactAnalysis() {
         />
 
         <ImpactTable
+          key={activeTab}
           data={data}
+          level={activeTab}
+          previous={previous}
+          impact={impact}
           searchQuery=""
           showDeltas={showDeltas}
           hideSelection

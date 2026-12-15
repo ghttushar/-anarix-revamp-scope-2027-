@@ -82,7 +82,7 @@ export function ComposeMail({ alert, actionType, variant = 'overlay', onClose, o
     <div
       className={variant === 'overlay' ? motion.overlayIn : undefined}
       style={variant === 'inline'
-      ? { flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
+      ? { flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
       : { width: 640, maxHeight: '86vh', background: 'hsl(var(--card))', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 24px 60px rgba(20, 22, 33, .28)' }}
     >
       <div style={{ padding: '14px 20px', borderBottom: '1px solid hsl(var(--border))', display: 'flex', alignItems: 'center', gap: 10, flex: 'none' }}>

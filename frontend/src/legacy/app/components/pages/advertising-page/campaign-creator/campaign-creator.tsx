@@ -26,14 +26,17 @@ import { allocationMatches } from './steps/budget-math';
 import StepCreating from './steps/step-creating';
 import CampaignModeDialog from './steps/campaign-mode-dialog';
 import ResetProgressDialog from './steps/reset-progress-dialog';
-import { DisabledReason } from '@/components/kit/DisabledReason';
+import { ReasonMark, WithReason } from '@/components/kit/DisabledHint';
 import { StepIndicator } from '@/components/kit/StepIndicator';
 import { useLeaveGuard } from '@/hooks/useLeaveGuard';
 import NoRulesDialog from './steps/no-rules-dialog';
 import MarketplaceHeader from './marketplace-header';
 import StepResult from './steps/step-result';
 import CreationActivity, { ActivityButton } from './steps/creation-activity';
-import { SEED_RUNS, advanceCounts, type CreationRun, type RunIssue } from './steps/creation-runs.mock';
+import { COUNT_ROWS, SEED_RUNS, advanceCounts, withoutCampaigns, issueHolds, type CreationRun, type FailedCampaign } from './steps/creation-runs.mock';
+import RetryDialog, { objectivesValid, type CampaignFixState, type RetrySubmit } from './steps/retry-dialog';
+import FixBanner from './steps/fix-banner';
+import { useNavigate } from 'react-router-dom';
 
 const NUMBERED_STEPS: { id: CcStepId; label: string }[] = [
   { id: 'products', label: 'Products' },
@@ -52,7 +55,7 @@ function notifyRunDone(r: CreationRun) {
   const n = r.created.campaigns[1];
   toast.success(`${n} campaign${n === 1 ? '' : 's'} created`, {
     id: `cc-run-${r.id}`,
-    description: 'A creation run finished in the background.',
+    description: `${r.entity} finished. ${COUNT_ROWS.map(({ key, label }) => `${r.created[key][1]} ${label}`).join(', ')} created.`,
     link: { label: 'Open Campaign Manager', to: '/advertising/campaigns' },
   });
 }
@@ -76,9 +79,19 @@ export default function CampaignCreator() {
 
   // Creation activity: runs still being created, and the ones that failed.
   const [runs, setRuns] = useState<CreationRun[]>(SEED_RUNS);
-  const [finishedId, setFinishedId] = useState<string | null>(null);
-  // A rejected setting being fixed after a configuration retry.
-  const [issue, setIssue] = useState<(RunIssue & { runId: string }) | null>(null);
+  // The failed run whose Retry popup is open (config fix, reconnect, or the failed-campaign list).
+  const [retrying, setRetrying] = useState<CreationRun | null>(null);
+  const navigate = useNavigate();
+  // A failed job (or one of its campaigns) being fixed in the flow. The user's own plan is stashed and comes back after.
+  const [fixing, setFixing] = useState<{
+    run: CreationRun; campaign?: FailedCampaign; keywords?: string[];
+    stash: { draft: CcDraft; furthestIndex: number; scopeId: string };
+  } | null>(null);
+  // Per job with failed campaigns: which are fixed, and which were taken out of the retry.
+  const [campaignFixes, setCampaignFixes] = useState<Record<string, CampaignFixState>>({});
+  const fixStateOf = (runId: string): CampaignFixState => campaignFixes[runId] ?? { fixed: [], removed: [] };
+  // The setting the marketplace rejected, highlighted on Objectives while the fix is open.
+  const issue = fixing ? (fixing.campaign ? fixing.campaign.issue : fixing.run.issue) ?? null : null;
 
   // Runs in process count up, each at its own pace, and finish once everything is created.
   const processingKey = runs.filter((r) => r.status === 'processing' && !r.steady).map((r) => r.id + (r.pace ?? 300)).join(',');
@@ -89,7 +102,6 @@ export default function CampaignCreator() {
         if (r.id !== run.id || r.status !== 'processing') return r;
         const next = advanceCounts(r.created);
         if (next) return { ...r, created: next };
-        setFinishedId(r.id);
         notifyRunDone(r);
         return { ...r, status: 'done' };
       }));
@@ -124,7 +136,7 @@ export default function CampaignCreator() {
   const [pendingChange, setPendingChange] = useState<{ apply: () => void } | null>(null);
   const [resetNonce, setResetNonce] = useState(0);
   const currentIdx = step === 'entry' ? -1 : NUMBERED_STEPS.findIndex((s) => s.id === step);
-  const guardOn = furthestIndex > Math.max(currentIdx, 0) && (step === 'entry' || currentIdx >= 0) && step !== 'keywords' && step !== 'preview' && !issue;
+  const guardOn = furthestIndex > Math.max(currentIdx, 0) && (step === 'entry' || currentIdx >= 0) && step !== 'keywords' && step !== 'preview' && !fixing;
   const changesSetup = (patch: Partial<CcDraft>, base: CcDraft) => Object.keys(patch).some((k) => !OUTPUT_KEYS.has(k) && JSON.stringify(patch[k]) !== JSON.stringify(base[k]));
   const guard = (apply: () => void, patch: Partial<CcDraft>, base: CcDraft) => {
     if (guardOn && changesSetup(patch, base)) setPendingChange({ apply });
@@ -179,7 +191,7 @@ export default function CampaignCreator() {
 
   // Groups that still need a choice on the page being shown, marked in the dropdown.
   const pendingScopes = new Set(scopes.filter((g) => {
-    if (step === 'objectives') return objectivesBlocked(g.settings, draft.marketplace) || Boolean(issue && g.settings.dailyBudget < issue.min);
+    if (step === 'objectives') return objectivesBlocked(g.settings, draft.marketplace) || issueHolds(issue, g.settings);
     if (step === 'targeting') return targetingBlocked(g.settings, draft.marketplace);
     if (step === 'structure') return !g.settings.structureId || (g.settings.structureId === 'custom' && !g.settings.customCampaigns) || Boolean(splitProductsIssue({ ...g.settings, marketplace: draft.marketplace }, g.products.length));
     return false;
@@ -217,7 +229,7 @@ export default function CampaignCreator() {
 
 
   // The rejected setting is open while any group still breaks it.
-  const issueOpen = Boolean(issue && issue.field === 'dailyBudget' && gateScopes.some((g) => g.settings.dailyBudget < issue.min));
+  const issueOpen = Boolean(issue && gateScopes.some((g) => issueHolds(issue, g.settings)));
 
   const totalCampaigns = totalCampaignsFor(gateScopes, draft.marketplace);
   const limitCheck = totalCampaigns !== null ? validateCampaignLimit(totalCampaigns, campaignLimit) : { ok: true };
@@ -236,30 +248,90 @@ export default function CampaignCreator() {
 
   const numberedIndex = NUMBERED_STEPS.findIndex((s) => s.id === step);
 
-  // Leaving the flow for the start or the activity page drops the fix in progress.
-  useEffect(() => { if (step === 'entry' || step === 'activity') setIssue(null); }, [step]);
+
+  // A retry puts the run back in process and creates only what is missing: what was already created stays counted.
+  // Retries are unlimited; each one queues the job again.
+  function resumeRun(run: CreationRun, fix: RetrySubmit = {}) {
+    setRetrying(null);
+    setCampaignFixes((m) => { const next = { ...m }; delete next[run.id]; return next; });
+    setRuns((prev) => prev.map((r) => (r.id === run.id ? {
+      ...r,
+      status: 'processing',
+      pace: 380,
+      steady: false,
+      retries: (r.retries ?? 0) + 1,
+      retryAfter: undefined,
+      created: fix.dropped?.length ? withoutCampaigns(r.created, fix.dropped) : r.created,
+    } : r)));
+    toast.success('Retry started. This job has been queued again.', { id: `cc-retry-${run.id}` });
+  }
+
+  // Fixing happens in the flow itself: the run's saved settings load into the steps, the rejected one highlighted, and
+  // saving goes back to Creation activity with the user's own plan restored.
+  function startFix(run: CreationRun, campaign?: FailedCampaign) {
+    const source = campaign ? campaign.draft() : run.draft?.();
+    if (!source) return;
+    setRetrying(null);
+    setFixing({ run, campaign, keywords: campaign?.keywords, stash: { draft, furthestIndex, scopeId } });
+    setDraft(source);
+    setFurthestIndex(NUMBERED_STEPS.length - 1);
+    setScopeId(DEFAULT_SCOPE_ID);
+    goTo(campaign?.duplicate && !campaign.issue ? 'keywords' : 'objectives');
+  }
+  function endFix() {
+    if (!fixing) return;
+    setDraft(fixing.stash.draft);
+    setFurthestIndex(fixing.stash.furthestIndex);
+    setScopeId(fixing.stash.scopeId);
+    setFixing(null);
+    goTo('activity');
+  }
 
   function retryRun(run: CreationRun) {
-    setFinishedId(null);
-    if (run.kind === 'backend') {
-      // The same request again: progress starts over and counts up.
-      setRuns((prev) => prev.map((r) => (r.id === run.id ? {
-        ...r, status: 'processing', pace: 320,
-        created: { campaigns: [0, r.created.campaigns[1]], adGroups: [0, r.created.adGroups[1]], productAds: [0, r.created.productAds[1]], targets: [0, r.created.targets[1]] },
-      } : r)));
-      return;
-    }
-    if (run.kind === 'config' && run.draft && run.issue) {
-      // The saved setup goes back into the creator, on the step where the marketplace rejected it.
-      const saved = run.draft();
-      setDraft(saved);
-      setScopeId(saved.productGroups[0]?.id ?? DEFAULT_SCOPE_ID);
-      setFurthestIndex(NUMBERED_STEPS.length - 1);
-      setIssue({ ...run.issue, runId: run.id });
-      setDir('fwd');
-      setStep(run.issue.step);
+    // A marketplace hiccup goes straight back in the queue; access needs a reconnect first.
+    if (run.category === 'api') { resumeRun(run); return; }
+    if (run.category === 'access') { setRetrying(run); return; }
+    if (run.category === 'config') { startFix(run); return; }
+    if (run.category === 'campaign') {
+      // One campaign to fix goes straight into the flow; two or more open the list to pick from.
+      const st = fixStateOf(run.id);
+      const remaining = (run.failedCampaigns ?? []).filter((c) => !st.removed.includes(c.id));
+      const open = remaining.filter((c) => !st.fixed.includes(c.id));
+      if (remaining.length === 1 && open.length === 1) startFix(run, open[0]);
+      else setRetrying(run);
     }
   }
+
+  // Whether the fix is done, and what the save button does.
+  const dupStill = Boolean(fixing?.campaign?.duplicate && fixing.keywords?.includes(fixing.campaign.duplicate));
+  const fixWhy = !fixing ? null
+    : issueOpen ? 'Fix the highlighted setting on Objectives to save'
+    : dupStill ? `Remove "${fixing.campaign?.duplicate}" to save`
+    : gateScopes.some((g) => !objectivesValid({ ...draft, ...g.settings })) ? 'Fix the errors on Objectives to save' : null;
+  const fixRest = (() => {
+    if (!fixing?.campaign) return [] as FailedCampaign[];
+    const st = fixStateOf(fixing.run.id);
+    return (fixing.run.failedCampaigns ?? []).filter((c) => c.id !== fixing.campaign!.id && !st.removed.includes(c.id) && !st.fixed.includes(c.id));
+  })();
+  const fixPosition = fixing?.campaign && (fixing.run.failedCampaigns?.length ?? 0) > 1
+    ? `${(fixing.run.failedCampaigns ?? []).findIndex((c) => c.id === fixing.campaign!.id) + 1} of ${fixing.run.failedCampaigns!.length}` : undefined;
+  function saveFix() {
+    if (!fixing) return;
+    const { run, campaign } = fixing;
+    const fixedDraft = draft;
+    endFix();
+    if (!campaign) { resumeRun(run, { draft: fixedDraft }); return; }
+    const st = fixStateOf(run.id);
+    if (fixRest.length === 0) {
+      resumeRun(run, { dropped: (run.failedCampaigns ?? []).filter((c) => st.removed.includes(c.id)) });
+      return;
+    }
+    // Others still need a fix: back on Creation activity, the list opens again on its own.
+    setCampaignFixes((m) => ({ ...m, [run.id]: { ...st, fixed: [...st.fixed.filter((id) => id !== campaign.id), campaign.id] } }));
+    toast.success(`${campaign.name} fixed`, { id: `cc-fix-${campaign.id}`, description: `${fixRest.length} more to fix before the retry.` });
+    setRetrying(run);
+  }
+
 
 
   const structureBlocked = gateScopes.some((g) => !g.settings.structureId || (g.settings.structureId === 'custom' && !g.settings.customCampaigns) || Boolean(splitProductsIssue({ ...g.settings, marketplace: draft.marketplace }, g.products.length))) || !limitCheck.ok;
@@ -278,13 +350,12 @@ export default function CampaignCreator() {
   function createCampaigns() {
     setNoRulesOpen(false);
     // A fixed run goes through this time, so it leaves the failed list.
-    if (issue) { setRuns((prev) => prev.map((r) => (r.id === issue.runId ? { ...r, status: 'done' } : r))); setIssue(null); }
     setDir('fwd'); setStep('creating');
   }
 
   // Every blocked Continue says what's missing, right beside it (§8).
   const comboIssue = walmartComboIssue(previewCampaigns, draft.marketplace);
-  const objectivesWhy = issueOpen ? `Raise the daily budget to at least $${issue?.min} to continue` : 'Set a budget and bid for every group to continue';
+  const objectivesWhy = issueOpen ? 'Fix the highlighted setting to continue' : 'Set a budget and bid for every group to continue';
   const structureWhy = !limitCheck.ok ? 'This plan is over your account\'s campaign limit — merge groups or pick a leaner structure' : 'Choose a campaign structure for every group to continue';
   const footers: Partial<Record<CcStepId, { back?: () => void; backLabel?: string; next?: () => void; nextLabel?: string; disabled?: boolean; why?: string }>> = {
     entry: { next: () => setModeOpen(true), nextLabel: 'Get started', disabled: !draft.adType, why: 'Pick an ad format to get started' },
@@ -306,17 +377,24 @@ export default function CampaignCreator() {
       next: () => {}, nextLabel: 'Go to Campaign Manager',
     },
   };
-  const footer = footers[step];
+  // While fixing, every step of the flow saves the fix (or cancels it) instead of moving on.
+  const footer = fixing && NUMBERED_STEPS.some((s) => s.id === step)
+    ? {
+      back: endFix, backLabel: 'Cancel fix', next: saveFix,
+      nextLabel: fixing.campaign && fixRest.length ? 'Save fix' : 'Save & retry',
+      disabled: Boolean(fixWhy), why: fixWhy ?? undefined,
+    }
+    : footers[step];
   // A half-built plan isn't lost by a stray click on the nav (§12.3).
-  const inProgress = draft.productIds.length > 0 && step !== 'result' && step !== 'creating';
-  useLeaveGuard(inProgress, `Your campaign plan (${draft.productIds.length} product${draft.productIds.length === 1 ? '' : 's'}) isn't created yet and will be lost if you leave.`);
+  const inProgress = Boolean(fixing) || (draft.productIds.length > 0 && step !== 'result' && step !== 'creating' && step !== 'activity' && step !== 'entry');
+  useLeaveGuard(inProgress, fixing ? `Your fix for ${fixing.campaign?.name ?? fixing.run.entity} isn't saved yet and will be lost if you leave.` : `Your campaign plan (${draft.productIds.length} product${draft.productIds.length === 1 ? '' : 's'}) isn't created yet and will be lost if you leave.`);
   const framed = numberedIndex >= 0;
   const slide = dir === 'fwd' ? 28 : -28;
   const focusWidth = step === 'result' ? 880 : step === 'creating' ? 720 : 760;
 
   return (
     <MotionConfig reducedMotion="user">
-    <CampaignSummaryProvider value={{ step, draft: step === 'products' ? draft : viewDraft, selectedProducts: step === 'products' ? selectedProducts : viewProducts, onJump: goTo, steps: NUMBERED_STEPS, furthestIndex, totalProducts: selectedProducts.length, groupCount: draft.productGroups.length, scopes: ['keywords', 'objectives', 'targeting', 'structure'].includes(step) ? scopes : undefined, activeScopeId: activeScopeId ?? undefined, pendingScopes: notDone, onScopeChange: setScopeId, onApplyToGroups: applyToGroups, onUndoApply: undoApply, appliedCount, issueStep: issueOpen ? issue?.step : undefined }}>
+    <CampaignSummaryProvider value={{ step, draft: step === 'products' ? draft : viewDraft, selectedProducts: step === 'products' ? selectedProducts : viewProducts, onJump: goTo, steps: NUMBERED_STEPS, furthestIndex, totalProducts: selectedProducts.length, groupCount: draft.productGroups.length, scopes: ['keywords', 'objectives', 'targeting', 'structure'].includes(step) ? scopes : undefined, activeScopeId: activeScopeId ?? undefined, pendingScopes: notDone, onScopeChange: setScopeId, onApplyToGroups: applyToGroups, onUndoApply: undoApply, appliedCount, issueStep: issueOpen ? 'objectives' : dupStill ? 'keywords' : undefined }}>
     <div ref={rootRef} className="ccd-root" style={{ height: rootHeight ?? '100%', display: 'flex', background: 'var(--ccd-page-bg)', fontFamily: 'Noto Sans, sans-serif' }}>
       <CcGlobalStyles />
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
@@ -328,6 +406,12 @@ export default function CampaignCreator() {
       <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
         <main ref={mainRef} className={`ccd-scroll${step === 'structure' ? ' is-fit' : ''}`} style={{ flex: 1, minWidth: 0, overflowY: 'auto', overflowX: 'hidden' }}>
           <div className={`${framed || step === 'entry' || step === 'activity' ? 'ccd-workspace' : 'ccd-focus'}${step === 'structure' ? ' ccd-workspace--fit' : ''}`} style={{ maxWidth: framed || step === 'entry' || step === 'activity' ? 1560 : focusWidth + 64 }}>
+            {fixing && framed && (
+              <FixBanner
+                run={fixing.run} campaign={fixing.campaign} keywords={fixing.keywords} resolved={!fixWhy} position={fixPosition}
+                onKeywords={(keywords) => setFixing((f) => (f ? { ...f, keywords } : f))}
+              />
+            )}
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={step}
@@ -344,12 +428,21 @@ export default function CampaignCreator() {
                     aside={(
                       <ActivityButton
                         processing={runs.filter((r) => r.status === 'processing').length} failed={runs.filter((r) => r.status === 'failed').length}
-                        onClick={() => { setFinishedId(null); goTo('activity'); }}
+                        onClick={() => goTo('activity')}
                       />
                     )}
                   />
                 )}
-                {step === 'activity' && <CreationActivity runs={runs} finished={runs.find((r) => r.id === finishedId) ?? null} onRetry={retryRun} />}
+                {step === 'activity' && <CreationActivity runs={runs} onRetry={retryRun} />}
+                <RetryDialog
+                  run={retrying}
+                  state={retrying ? fixStateOf(retrying.id) : { fixed: [], removed: [] }}
+                  onState={(next) => retrying && setCampaignFixes((m) => ({ ...m, [retrying.id]: next }))}
+                  onClose={() => setRetrying(null)}
+                  onFix={(c) => retrying && startFix(retrying, c)}
+                  onRetry={(dropped) => retrying && resumeRun(retrying, { dropped })}
+                  onReconnect={() => { setRetrying(null); navigate('/settings/accounts'); }}
+                />
                 {step === 'products' && <StepProducts key={resetNonce} draft={draft} products={products} selectedProducts={selectedProducts} onChange={update} />}
                 {step === 'keywords' && <StepKeywords key={activeScopeId} draft={draft} scopes={scopes} activeScope={activeScope ?? undefined} selectedProducts={selectedProducts} onChange={update} />}
                 {step === 'objectives' && <StepObjectives key={`${activeScopeId}-${resetNonce}`} draft={viewDraft} selectedProducts={viewProducts} onChange={viewUpdate} issue={issueOpen ? issue : null} />}
@@ -373,11 +466,14 @@ export default function CampaignCreator() {
           </div>
           <div>{numberedIndex >= 0 && <StepIndicator current={numberedIndex + 1} total={NUMBERED_STEPS.length} label={NUMBERED_STEPS[numberedIndex].label} />}</div>
           <div className="ccd-footer__end">
-            {footer.next && <DisabledReason id="cc-next-why" reason={footer.disabled ? footer.why : null} />}
             {scopes.length > 0 && ['objectives', 'targeting', 'structure'].includes(step) && (
               <span className={`ccd-footer__groups${completedScopes === scopes.length ? ' is-done' : ''}`}><small>Groups completed</small><strong>{completedScopes} of {scopes.length}</strong></span>
             )}
-            {footer.next && <PrimaryButton onClick={footer.next} disabled={footer.disabled} aria-describedby={footer.disabled && footer.why ? 'cc-next-why' : undefined}>{footer.nextLabel} {step !== 'result' && <ArrowRightIcon size={14} />}</PrimaryButton>}
+            {footer.next && (
+              <WithReason reason={footer.disabled ? footer.why : null}>
+                <PrimaryButton onClick={footer.next} disabled={footer.disabled}><ReasonMark show={Boolean(footer.disabled && footer.why)} />{footer.nextLabel} {step !== 'result' && <ArrowRightIcon size={14} />}</PrimaryButton>
+              </WithReason>
+            )}
           </div>
         </footer>
       )}

@@ -68,7 +68,9 @@ const MULTIPLIER_GROUPS: { key: keyof BidMultipliers; title: string; fields: [st
 ];
 
 type Patch = (patch: Partial<CcDraft>) => void;
-type Issue = { field: 'dailyBudget'; min: number; message: string } | null | undefined;
+/** A setting the marketplace rejected on an earlier run: its field stays red with this message until it is changed. */
+type Issue = { field: 'dailyBudget' | 'startDate' | 'biddingStrategy'; min?: number; rejected?: string; message: string } | null | undefined;
+const budgetIssue = (issue: Issue, d: CcDraft) => (issue?.field === 'dailyBudget' && d.dailyBudget < (issue.min ?? 0) ? issue.message : null);
 
 // ── The parts every card is made of ───────────────────────────────────────────────────────────
 
@@ -156,8 +158,9 @@ function NumberField({ id, value, placeholder, prefix, suffix, step = 1, min = 0
 
 // ── Cards both marketplaces use ───────────────────────────────────────────────────────────────
 
-function StartDateCard({ draft, onChange }: { draft: CcDraft; onChange: Patch }) {
-  const error = draft.startDate && draft.startDate < todayIso() ? "The start date can't be in the past." : null;
+function StartDateCard({ draft, onChange, issue }: { draft: CcDraft; onChange: Patch; issue?: Issue }) {
+  const error = issue?.field === 'startDate' && draft.startDate === issue.rejected ? issue.message
+    : draft.startDate && draft.startDate < todayIso() ? "The start date can't be in the past." : null;
   return (
     <GoalCard icon="date" title="Start Date" htmlFor="ccd-obj-start" hint="The day the new campaigns begin running." error={error}>
       <DateField id="ccd-obj-start" value={draft.startDate} disabledDays={{ before: dayOf(todayIso()) }} onChange={(v) => onChange({ startDate: v })} placeholder="Pick a start date" className="h-9 w-[200px]" aria-label="Start date" />
@@ -201,11 +204,12 @@ function AcosCard({ draft, onChange }: { draft: CcDraft; onChange: Patch }) {
   );
 }
 
-function BiddingCard({ draft, onChange }: { draft: CcDraft; onChange: Patch }) {
+function BiddingCard({ draft, onChange, issue }: { draft: CcDraft; onChange: Patch; issue?: Issue }) {
   const options = BIDDING_STRATEGIES[draft.marketplace ?? 'amazon'];
   const value = options.includes(draft.biddingStrategy) ? draft.biddingStrategy : options[0];
+  const error = issue?.field === 'biddingStrategy' && value === issue.rejected ? issue.message : null;
   return (
-    <GoalCard icon="bidding" title="Strategy" htmlFor="ccd-obj-bidding" hint={BIDDING_HINT[value]}>
+    <GoalCard icon="bidding" title="Strategy" htmlFor="ccd-obj-bidding" hint={BIDDING_HINT[value]} error={error}>
       <select id="ccd-obj-bidding" className="ccd-input ccd-date" value={value} onChange={(e) => onChange({ biddingStrategy: e.target.value as BiddingStrategy })}>
         {options.map((b) => <option key={b} value={b}>{BIDDING_LABEL[b]}</option>)}
       </select>
@@ -217,12 +221,12 @@ function BiddingCard({ draft, onChange }: { draft: CcDraft; onChange: Patch }) {
 
 function AmazonObjectives({ draft, onChange, issue }: { draft: CcDraft; onChange: Patch; issue: Issue }) {
   const cap = MARKETPLACE_CAPABILITY.amazon;
-  const budgetError = issue && draft.dailyBudget < issue.min ? issue.message
+  const budgetError = budgetIssue(issue, draft) ? budgetIssue(issue, draft)
     : draft.dailyBudget < cap.minDailyBudget ? `Enter at least ${formatCurrency(cap.minDailyBudget)} a day.` : null;
   const badPlacement = PLACEMENT_FIELDS.some(([key]) => { const v = draft.placementAdjust[key]; return v !== null && (v < 0 || v > 900); });
   return (
     <div className="ccd-goal-grid">
-      <StartDateCard draft={draft} onChange={onChange} />
+      <StartDateCard draft={draft} onChange={onChange} issue={issue} />
       <EndDateCard draft={draft} onChange={onChange} />
       <GoalCard
         icon="budget" title="Daily Budget" htmlFor="ccd-obj-budget" error={budgetError} note={`Minimum ${formatCurrency(cap.minDailyBudget)} a day`}
@@ -232,7 +236,7 @@ function AmazonObjectives({ draft, onChange, issue }: { draft: CcDraft; onChange
       </GoalCard>
 
       <AcosCard draft={draft} onChange={onChange} />
-      <BiddingCard draft={draft} onChange={onChange} />
+      <BiddingCard draft={draft} onChange={onChange} issue={issue} />
       <GoalCard
         icon="layout" title="Adjust Placement Bids" optional error={badPlacement ? 'Use a value from 0% to 900%.' : null}
         hint="Raise your bid where ads show, from 0% to 900%. Leave a field empty for no change."
@@ -259,7 +263,7 @@ function WalmartBudgetCard({ draft, onChange, issue }: { draft: CcDraft; onChang
   const usesDaily = draft.budgetType !== 'total';
   const usesTotal = draft.budgetType !== 'daily';
   const dailyError = !usesDaily ? null
-    : issue && draft.dailyBudget < issue.min ? issue.message
+    : budgetIssue(issue, draft) ? budgetIssue(issue, draft)
     : draft.dailyBudget < cap.minDailyBudget ? `Enter at least ${formatCurrency(cap.minDailyBudget)} a day.` : null;
   const totalError = !usesTotal ? null
     : !draft.totalBudget ? 'Enter a total budget.'
@@ -360,9 +364,9 @@ function WalmartObjectives({ draft, onChange, issue }: { draft: CcDraft; onChang
   // table, so it is set next to the Auto campaign it widens.
   return (
     <div className="ccd-goal-grid">
-      <StartDateCard draft={draft} onChange={onChange} />
+      <StartDateCard draft={draft} onChange={onChange} issue={issue} />
       <EndDateCard draft={draft} onChange={onChange} indefiniteBox />
-      <BiddingCard draft={draft} onChange={onChange} />
+      <BiddingCard draft={draft} onChange={onChange} issue={issue} />
 
       <WalmartBudgetCard draft={draft} onChange={onChange} issue={issue} />
       <AcosCard draft={draft} onChange={onChange} />
@@ -374,14 +378,16 @@ function WalmartObjectives({ draft, onChange, issue }: { draft: CcDraft; onChang
 }
 
 /** Objectives differ by marketplace: Amazon and Walmart each get their own fields, defaults and rules. */
-export default function StepObjectives({ draft, onChange, issue }: {
+export default function StepObjectives({ draft, onChange, issue, plain = false }: {
   draft: CcDraft; selectedProducts: CcProduct[]; onChange: Patch;
   /** A daily budget the marketplace rejected on an earlier run: the field stays red until it is raised enough. */
   issue?: Issue;
+  /** Without the page heading, for the fields inside the failure-recovery popup. */
+  plain?: boolean;
 }) {
   return (
     <div>
-      <StepHeading title="Set your goals" />
+      {!plain && <StepHeading title="Set your goals" />}
       {draft.marketplace === 'walmart'
         ? <WalmartObjectives draft={draft} onChange={onChange} issue={issue} />
         : <AmazonObjectives draft={draft} onChange={onChange} issue={issue} />}

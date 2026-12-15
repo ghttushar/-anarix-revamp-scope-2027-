@@ -14,7 +14,7 @@ export default function Signals() {
       <div className="relative h-full">
         <div className="absolute inset-0">
           <LegacyPage subHeader={false} fill themed>
-            <SignalsPageWrapper bar={<AppTaskbar showDateRange />} />
+            <SignalsPageWrapper renderBar={(slots) => <AppTaskbar showDateRange search={slots.search}>{slots.filter}</AppTaskbar>} />
           </LegacyPage>
         </div>
       </div>

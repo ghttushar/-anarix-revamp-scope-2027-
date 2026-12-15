@@ -5,7 +5,7 @@ import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { BarIconButton } from "@/components/bars/BarIconButton";
 import { StepFooter } from "@/components/kit";
 import { TableEmpty } from "@/components/kit/EmptyState";
-import { useRequirementFocus } from "@/components/kit/DisabledReason";
+import { useRequirementFocus } from "@/components/kit/DisabledHint";
 import { NameCell } from "@/components/status/StatusBadge";
 import { HoldButton } from "@/components/motion/HoldButton";
 import { Checkbox } from "@/components/ui/checkbox";

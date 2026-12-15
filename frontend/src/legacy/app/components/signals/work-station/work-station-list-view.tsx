@@ -43,7 +43,7 @@ function TaskRow({ task, selected, unread, onSelect, onCycleStatus, onRemind, in
       style={{
         margin: '10px 12px', padding: '14px 16px',
         border: '1px solid hsl(var(--line-2))', borderLeft: selected ? '3px solid hsl(var(--primary))' : '1px solid hsl(var(--line-2))',
-        borderRadius: 10, background: selected ? 'hsl(var(--tint))' : task.origin === 'generative' ? 'linear-gradient(135deg, hsl(var(--primary) / .05), hsl(var(--card)) 60%)' : 'hsl(var(--card))',
+        borderRadius: 14, background: selected ? 'hsl(var(--tint))' : task.origin === 'generative' ? 'linear-gradient(135deg, hsl(var(--primary) / .05), hsl(var(--card)) 60%)' : 'hsl(var(--card))',
         boxShadow: '0 1px 2px rgba(20, 22, 33, .03)', cursor: 'pointer', position: 'relative' as const,
         opacity: done ? 0.62 : 1, transition: 'opacity 220ms ease-out, background 150ms ease-out, border-color 150ms ease-out',
       }}

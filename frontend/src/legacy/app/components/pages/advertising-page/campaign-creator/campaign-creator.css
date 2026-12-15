@@ -909,32 +909,7 @@ button.ccd-option-row:focus-visible { outline: 2px solid var(--ccd-brand); outli
 /* The group dropdown, after the page title in the current-page bar */
 
 /* The journey bar: done steps as summary tiles, the open step in a dotted box, the rest as numbered chips. Never scrolls sideways: tiles shrink instead. */
-.ccd-jb { max-width: 1496px; margin: 0 auto; overflow: hidden; border: 1px solid var(--ccd-line-strong); border-radius: 18px; background: var(--ccd-surface); box-shadow: 0 12px 30px -28px var(--ccd-ink); }
-.ccd-jb ol { display: flex; align-items: center; width: 100%; height: 68px; margin: 0; padding: 0 10px; list-style: none; }
-.ccd-jb-li { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; }
-.ccd-jb-li.is-active { flex: 0 1 auto; min-width: 0; }
-.ccd-jb-rail { flex: 1 1 0; min-width: 6px; height: 1px; margin: 0 6px; list-style: none; background: hsl(var(--border)); }
-.ccd-jb-rail.is-done { background: hsl(var(--success)); }
-.ccd-jb-tile { flex: 0 1 auto; position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; height: 52px; padding: 0 18px 0 4px; border: 0; border-radius: 15px; background: transparent; text-align: left; cursor: pointer; transition: background-color 140ms ease-out; }
-.ccd-jb-tile:disabled { cursor: default; }
-.ccd-jb-tile:hover:not(:disabled) { background: hsl(var(--muted)); }
-.ccd-jb-tile:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
-.ccd-jb-tile .ccd-dyn, .ccd-jb-tile .ccd-setup-products { zoom: .62; flex: none; }
-.ccd-jb-copy { min-width: 0; }
-.ccd-jb-copy--name strong { margin-top: 0; }
-.ccd-jb-copy small { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--ccd-muted); font: 500 10px/1.2 Noto Sans, sans-serif; white-space: nowrap; }
-.ccd-jb-copy strong { display: block; max-width: 190px; min-width: 0; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ccd-ink); font: 650 12px/1.25 Satoshi, Noto Sans, sans-serif; }
-.ccd-jb-tick { position: absolute; top: 5px; right: 4px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: hsl(var(--success)); color: #ffffff; }
-.ccd-jb-active { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; height: 54px; padding: 0 12px 0 10px; border: 1.5px dashed hsl(var(--text-faint)); border-radius: 15px; background: hsl(var(--card)); }
-.ccd-jb-active .ccd-dyn, .ccd-jb-active .ccd-setup-products { zoom: .78; flex: none; }
-.ccd-jb-title { flex: none; white-space: nowrap; color: var(--ccd-ink); font: 650 13px/1.25 Satoshi, Noto Sans, sans-serif; }
-.ccd-jb-chip { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 8px 0 6px; color: hsl(var(--muted-foreground)); font: 650 12px/1 Noto Sans, sans-serif; white-space: nowrap; }
-.ccd-jb-chip > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.ccd-jb-node { display: grid; place-items: center; width: 25px; height: 25px; flex: none; border: 1px solid hsl(var(--input)); border-radius: 13px; background: var(--ccd-surface); color: hsl(var(--text-faint)); font: 700 10px/1 Noto Sans, sans-serif; }
-@media (max-width: 1280px) { .ccd-jb-tile .ccd-dyn, .ccd-jb-tile .ccd-setup-products { display: none; } .ccd-jb-chip > span:last-child { display: none; } }
-@media (max-width: 900px) { .ccd-jb ol { flex-wrap: wrap; height: auto; padding: 8px 10px; row-gap: 6px; } .ccd-jb-rail { display: none; } .ccd-jb-li.is-active { flex-basis: 100%; order: -1; } }
 @media (max-width: 760px) { .ccd-topbar { padding: 10px 16px 0; } }
-@media (prefers-reduced-motion: reduce) { .ccd-jb-tile { transition: none; } }
 
 /* The group dropdown in the Campaigns header: the same button and menu as the page heading's */
 
@@ -971,21 +946,16 @@ button.ccd-option-row:focus-visible { outline: 2px solid var(--ccd-brand); outli
 .ccd-act-btn:hover { border-color: hsl(var(--input)); background: hsl(var(--muted) / 0.5); }
 .ccd-act-btn:focus-visible { outline: 2px solid var(--ccd-brand); outline-offset: 2px; }
 .ccd-act-btn svg { color: hsl(var(--muted-foreground)); }
-.ccd-act-panel { min-height: 120px; }
+.ccd-act-panel { min-height: 0; }
 .ccd-act-empty { margin: 0; padding: 36px 0; color: hsl(var(--text-faint)); font: 400 13.5px/1.5 Noto Sans, sans-serif; text-align: center; }
 .ccd-act-made { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; color: hsl(var(--muted-foreground)); font: 400 12.5px/1.35 Noto Sans, sans-serif; }
 .ccd-act-made b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .ccd-act-live { display: inline-flex; align-items: center; gap: 7px; }
 .ccd-act-live::before { content: ''; width: 12px; height: 12px; border: 2px solid var(--ccd-brand-tint); border-top-color: var(--ccd-brand); border-radius: 50%; animation: ccd-act-spin 900ms linear infinite; }
 @keyframes ccd-act-spin { to { transform: rotate(360deg); } }
-.ccd-act-done { display: flex; align-items: center; gap: 9px; margin: 0 0 14px; padding: 10px 12px; border: 1px solid hsl(var(--success) / 0.4); border-radius: 17px; background: hsl(var(--muted)); color: hsl(var(--success)); font: 400 13px/1.45 Noto Sans, sans-serif; }
-.ccd-act-done svg { flex: none; }
 @media (prefers-reduced-motion: reduce) { .ccd-act-live::before { animation: none; } .ccd-act-btn { transition: none; } }
 
 /* A step whose setting was rejected: a red cross in place of the tick, and a red outline on the open tile */
-.ccd-jb-cross { background: hsl(var(--destructive)); }
-.ccd-jb-tile.is-issue { border-color: hsl(var(--destructive) / 0.45); }
-.ccd-jb-active.is-issue { position: relative; border-color: hsl(var(--destructive)); background: hsl(var(--card)); }
 
 /* Products: the Recommended groups menu. Each row is a group: its products as a colour stack, name, a glimpse of
    the products, and the count. Clicking a row adds the group; an added one goes grey with a tick. */
@@ -1168,8 +1138,6 @@ button.ccd-option-row:focus-visible { outline: 2px solid var(--ccd-brand); outli
 @media (prefers-reduced-motion: reduce) { .ccd-kwp-add { transition: none; } }
 
 /* Step bar: a step already reached, ahead of the one open, stays one click away. */
-.ccd-jb-tile--ahead { opacity: .82; }
-.ccd-jb-tile--ahead:hover:not(:disabled) { opacity: 1; }
 
 /* Warning before an earlier change undoes the steps after it. */
 .ccd-cm.ccd-rp { width: min(500px, 100%); }
@@ -1193,3 +1161,13 @@ button.ccd-option-row:focus-visible { outline: 2px solid var(--ccd-brand); outli
 /* The shared table toolbar (Filter editor, its selects) opens Radix menus from inside the creator's own popups
    (Rules attach z 240, targeting / keyword popups z 1300): lift those menus above them while a popup is open. */
 body:has(.ccd-tm-back, .ccd-rl-pop) [data-radix-popper-content-wrapper] { z-index: 1310 !important; }
+
+/* Creation activity — retry popup (config fix · access · failed list › one campaign) */
+.ccd-cm.ccd-rd { width: min(720px, 100%); max-height: calc(100vh - 48px); overflow: hidden; border-radius: 22px; }
+.ccd-cm.ccd-rd.ccd-rd--narrow { width: min(620px, 100%); }
+.ccd-rd-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 24px; }
+.ccd-rd-row { transition: border-color 140ms ease-out, background-color 140ms ease-out, transform 120ms ease-out; }
+.ccd-rd-row:hover { border-color: hsl(var(--primary) / 0.35); background: hsl(var(--hover)); }
+.ccd-rd-row:active { transform: scale(0.995); }
+.ccd-rd-row:focus-visible { outline: 2px solid var(--ccd-brand); outline-offset: 2px; }
+.ccd-act-row td { border-bottom-color: hsl(var(--border) / 0.7); }

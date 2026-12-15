@@ -93,7 +93,7 @@ export function AanConversation({ compact = false }: { compact?: boolean }) {
                 "rounded-2xl text-sm whitespace-pre-wrap break-words",
                 compact ? "px-3 py-2" : "px-4 py-2.5",
                 message.role === "assistant"
-                  ? "k-msg-ai bg-card text-foreground border border-border"
+                  ? "k-msg-ai !px-0 text-foreground"
                   : "k-msg-user bg-primary text-primary-foreground"
               )}
             >

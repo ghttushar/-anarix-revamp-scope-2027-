@@ -18,7 +18,7 @@ import { TagsProvider, useTags } from "@/contexts/TagsContext";
 import { MultiSearchPicker } from "@/components/bars";
 import { adPickerItems, AD_LEVEL_NOUN } from "@/lib/adPickerItems";
 import { AdLevelTable, useAdTableToolbar } from "@/hooks/useAdTableToolbar";
-type TabValue = "campaigns" | "ad-groups" | "product-ads" | "keywords" | "product-targeting" | "search-terms" | "page-type" | "platform";
+type TabValue = "campaigns" | "ad-groups" | "product-ads" | "keywords" | "product-targeting" | "search-terms";
 
 const tabs = [
   { value: "campaigns", label: "Campaigns" },
@@ -27,8 +27,6 @@ const tabs = [
   { value: "keywords", label: "Keyword Targeting" },
   { value: "product-targeting", label: "Product Targeting" },
   { value: "search-terms", label: "Search Terms" },
-  { value: "page-type", label: "Page Type" },
-  { value: "platform", label: "Platform" },
 ];
 
 // Columns, filters and sort for every tab live in lib/adTableConfig (shared with the campaign and ad group pages).
@@ -82,7 +80,9 @@ export default function CampaignManager() {
 function CampaignManagerInner() {
   const navigate = useNavigate();
   // Tab, search, filters, columns and sort survive opening a campaign and coming Back (§15).
-  const [activeTab, setActiveTab] = usePersistentState<TabValue>("cm:tab", "campaigns");
+  const [storedTab, setActiveTab] = usePersistentState<TabValue>("cm:tab", "campaigns");
+  // A tab saved before Page Type / Platform were removed falls back to Campaigns.
+  const activeTab: TabValue = tabs.some((t) => t.value === storedTab) ? storedTab : "campaigns";
   const [searchQuery, setSearchQuery] = usePersistentState("cm:search", "");
   // The page bar's multi-select search: what's kept on each tab (empty = everything shows).
   const [pickedByTab, setPickedByTab] = usePersistentState<Record<string, string[]>>("cm:picked", {});

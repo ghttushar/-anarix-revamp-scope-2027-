@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { DisabledReason } from "@/components/kit/DisabledReason";
+import { ReasonMark, WithReason } from "@/components/kit/DisabledHint";
 import { AppliedChip, AppliedRow } from "@/components/kit/AppliedRow";
 import { Trash2, type LucideIcon } from "lucide-react";
 import {
@@ -383,9 +383,8 @@ export function DataTableToolbar({
           if (done) window.setTimeout(done, 700);
         }}
         disabled={primaryAction.disabled}
-        aria-describedby={primaryAction.disabled && primaryAction.hint ? "tb-primary-why" : undefined}
       >
-        {primaryAction.label}
+        <ReasonMark show={Boolean(primaryAction.disabled && primaryAction.hint)} />{primaryAction.label}
       </HoldButton>
     </span>
   ) : primaryAction && (
@@ -394,20 +393,16 @@ export function DataTableToolbar({
       className="gap-1.5"
       onClick={primaryAction.onClick}
       disabled={primaryAction.disabled}
-      aria-describedby={primaryAction.disabled && primaryAction.hint ? "tb-primary-why" : undefined}
       data-write-action={primaryAction.write || undefined}
       data-tb-primary
     >
-      {primaryAction.icon ? <primaryAction.icon /> : <Plus />}
+      {primaryAction.disabled && primaryAction.hint ? <ReasonMark show /> : primaryAction.icon ? <primaryAction.icon /> : <Plus />}
       {primaryAction.label}
     </Button>
   );
-  // A disabled primary says why, visibly, in a small note just after it (§8): the button stays first on the left.
+  // A disabled primary says why on the button itself (§8): an info mark in its label, the reason on hover.
   const primaryWithReason = primaryButton && (
-    <span className="inline-flex items-center gap-2">
-      {primaryButton}
-      {primaryAction?.disabled && primaryAction.hint && <DisabledReason id="tb-primary-why" reason={primaryAction.hint} className="text-2xs [&_svg]:h-3 [&_svg]:w-3" />}
-    </span>
+    <WithReason reason={primaryAction?.disabled ? primaryAction.hint : null}>{primaryButton}</WithReason>
   );
 
   return (

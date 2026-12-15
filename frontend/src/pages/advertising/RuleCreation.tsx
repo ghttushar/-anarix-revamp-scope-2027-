@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { mockRequest } from "@/lib/mockApi";
 import { removeWithUndo, insertAt } from "@/lib/undo";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
-import { useRequirementFocus } from "@/components/kit/DisabledReason";
+import { useRequirementFocus } from "@/components/kit/DisabledHint";
 import { itemMotion } from "@/components/kit/AnimatedList";
 import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";

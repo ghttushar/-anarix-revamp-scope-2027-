@@ -11,6 +11,20 @@ import motion from './motion.module.scss';
 import rowStyles from './alert-row.module.scss';
 import { SearchField, FilterButton, FilterFacet, FilterOption, FilterThreshold } from '@/components/bars';
 import { BackButton } from '@/components/kit/BackButton';
+import { ListGroupBody, ListGroupHeader } from '../common/list-group-header';
+import { matchesFilters, type FilterGetters, type FilterRule } from '@/lib/tableFilters';
+import { STATUS_LABEL } from '../common/status-tag';
+
+/** The fields the page bar's Filters chip offers on Alerts, and how each reads an alert. */
+export const ALERT_FILTER_FIELDS = ['Priority', 'Category', 'Source', 'Impact value', 'Status', 'Account'];
+export const alertFilterGetters = (statusMap: Record<string, AlertStatus>): FilterGetters<PrototypeAlert> => ({
+  Priority: (al) => al.priority,
+  Category: (al) => al.category,
+  Source: (al) => al.source,
+  'Impact value': (al) => Math.abs(al.valueNum),
+  Status: (al) => STATUS_LABEL[alertTaskStatus(statusMap[al.id] ?? 'needs_attention')],
+  Account: (al) => al.account,
+});
 
 interface Props {
   selectedAlertId: string | null;
@@ -32,10 +46,15 @@ interface Props {
   width?: number;
   /** A category to apply as the sole active filter — bump `nonce` to reapply the same category again (e.g. from the empty state's category cards). */
   applyCategoryFilter?: { category: string; nonce: number } | null;
+  /** Search and filter from the page level metric bar. When given, the list drops its own search/filter row. */
+  search?: string;
+  rules?: FilterRule[];
 }
 
-export function AlertListPanel({ selectedAlertId, alertStatusMap, actionedCounts = {}, readAlertIds, onSelectAlert, onOpenItemsForAlert, onFilteredChange, initialFilterOpen = false, initialYesterdayCollapsed = false, width, applyCategoryFilter = null }: Props) {
-  const [search, setSearch] = useState('');
+export function AlertListPanel({ selectedAlertId, alertStatusMap, actionedCounts = {}, readAlertIds, onSelectAlert, onOpenItemsForAlert, onFilteredChange, initialFilterOpen = false, initialYesterdayCollapsed = false, width, applyCategoryFilter = null, search: barSearch, rules }: Props) {
+  const fromBar = rules !== undefined;
+  const [ownSearch, setSearch] = useState('');
+  const search = fromBar ? barSearch ?? '' : ownSearch;
   const [filterOpen, setFilterOpen] = useState(initialFilterOpen);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [menuMode, setMenuMode] = useState<'main' | 'share' | 'assign'>('main');
@@ -61,8 +80,10 @@ export function AlertListPanel({ selectedAlertId, alertStatusMap, actionedCounts
   }, [applyCategoryFilter?.nonce]);
 
   const filtered = useMemo(() => {
+    const getters = alertFilterGetters(alertStatusMap);
     return PROTOTYPE_ALERTS.filter((al) => {
       if (search && !(al.title + ' ' + al.account).toLowerCase().includes(search.toLowerCase())) return false;
+      if (fromBar) return matchesFilters(al, rules!, getters);
       const activePriorities = Object.keys(priorityFilters).filter((k) => priorityFilters[k]);
       if (activePriorities.length && !activePriorities.includes(al.priority)) return false;
       const activeCategories = Object.keys(categoryFilters).filter((k) => categoryFilters[k]);
@@ -76,7 +97,7 @@ export function AlertListPanel({ selectedAlertId, alertStatusMap, actionedCounts
       }
       return true;
     });
-  }, [search, priorityFilters, categoryFilters, valueOp, valueThreshold]);
+  }, [search, priorityFilters, categoryFilters, valueOp, valueThreshold, fromBar, rules, alertStatusMap]);
 
   useEffect(() => {
     onFilteredChange(filtered.map((al) => al.id));
@@ -102,8 +123,8 @@ export function AlertListPanel({ selectedAlertId, alertStatusMap, actionedCounts
   };
 
   return (
-    <div style={{ flex: width ? `0 0 ${width}px` : '0 0 35%', maxWidth: width ? 'none' : '35%', minWidth: 0, minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'visible', position: 'relative' }}>
-      <div style={{ padding: '14px 16px', borderBottom: '1px solid hsl(var(--border))', display: 'flex', flexDirection: 'column', gap: 9, flex: 'none', position: 'relative' }}>
+    <div style={{ flex: width ? `0 0 ${width}px` : '0 0 35%', maxWidth: width ? 'none' : '35%', minWidth: 0, minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, overflow: 'visible', position: 'relative' }}>
+      {!fromBar && <div style={{ padding: '14px 16px', borderBottom: '1px solid hsl(var(--border))', display: 'flex', flexDirection: 'column', gap: 9, flex: 'none', position: 'relative' }}>
         <div style={{ display: 'flex', gap: 8, position: 'relative' }}>
           <SearchField size="fill" className="flex-1" ariaLabel="Search alerts, ASINs, campaigns" value={search} onChange={setSearch} placeholder="Search alerts, ASINs, campaigns" />
           <FilterButton
@@ -134,15 +155,12 @@ export function AlertListPanel({ selectedAlertId, alertStatusMap, actionedCounts
             </FilterFacet>
           </FilterButton>
         </div>
-      </div>
+      </div>}
 
       <div className={scrollStyles.sleekScroll} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {todayAlerts.length > 0 && (
           <>
-            <div style={{ padding: '9px 16px', background: 'hsl(var(--muted) / 0.5)', borderBottom: '1px solid hsl(var(--muted))', display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Today</span>
-              <span style={{ font: '400 10px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{todayAlerts.length} alert{todayAlerts.length === 1 ? '' : 's'}</span>
-            </div>
+            <ListGroupHeader label="Today" count={todayAlerts.length} noun="alert" />
             {todayAlerts.map((al) => (
               // a7 (today's 6th card) is pinned to always look selected, independent of which alert is actually open — a deliberate always-highlighted default, not a real selection.
               <AlertRow key={al.id} al={al} selected={selectedAlertId === al.id || al.id === 'a7'} status={alertStatusMap[al.id] ?? 'needs_attention'} actioned={actionedCounts[al.id] ?? 0} unread={!readAlertIds.has(al.id)} onSelect={() => onSelectAlert(al.id)} onOpenItems={() => onOpenItemsForAlert(al.id)} menuFor={menuFor} setMenuFor={setMenuFor} menuMode={menuMode} setMenuMode={setMenuMode} requestAssign={requestAssign} assignedTo={assignedTo[al.id]} onAssign={assignAlert} />
@@ -151,26 +169,12 @@ export function AlertListPanel({ selectedAlertId, alertStatusMap, actionedCounts
         )}
         {yesterdayAlerts.length > 0 && (
           <>
-            <div
-              onClick={() => setYesterdayCollapsed((v) => !v)}
-              className={motion.rowHover}
-              style={{ padding: '9px 16px', background: 'hsl(var(--muted) / 0.5)', borderBottom: '1px solid hsl(var(--muted))', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
-            >
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ display: 'flex', transform: yesterdayCollapsed ? 'rotate(-90deg)' : 'none', transition: 'transform 160ms ease-out' }}>
-                  <ChevronDownIcon size={9} />
-                </span>
-                <span style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Yesterday</span>
-              </span>
-              <span style={{ font: '400 10px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>{yesterdayAlerts.length} alert{yesterdayAlerts.length === 1 ? '' : 's'}</span>
-            </div>
-            <div className={`${motion.accordionRow} ${!yesterdayCollapsed ? motion.accordionRowOpen : ''}`}>
-              <div>
+            <ListGroupHeader label="Yesterday" count={yesterdayAlerts.length} noun="alert" collapsed={yesterdayCollapsed} onToggle={() => setYesterdayCollapsed((v) => !v)} />
+            <ListGroupBody collapsed={yesterdayCollapsed}>
                 {yesterdayAlerts.map((al) => (
                   <AlertRow key={al.id} al={al} selected={selectedAlertId === al.id || al.id === 'a7'} status={alertStatusMap[al.id] ?? 'needs_attention'} actioned={actionedCounts[al.id] ?? 0} unread={!readAlertIds.has(al.id)} onSelect={() => onSelectAlert(al.id)} onOpenItems={() => onOpenItemsForAlert(al.id)} menuFor={menuFor} setMenuFor={setMenuFor} menuMode={menuMode} setMenuMode={setMenuMode} requestAssign={requestAssign} assignedTo={assignedTo[al.id]} onAssign={assignAlert} />
                 ))}
-              </div>
-            </div>
+            </ListGroupBody>
           </>
         )}
         {filtered.length === 0 && (
@@ -217,7 +221,7 @@ function AlertRow({ al, selected, status, actioned = 0, unread, onSelect, onOpen
     requestAssign(al);
   };
   return (
-    <div className={`${rowStyles.alertCard} ${motion.cardHover}`} style={{ margin: '10px 12px', padding: '14px 16px', border: '1px solid hsl(var(--line-2))', borderLeft: selected ? '3px solid hsl(var(--primary))' : '1px solid hsl(var(--line-2))', borderRadius: 10, background: selected ? 'hsl(var(--tint))' : 'transparent', boxShadow: '0 1px 2px rgba(20, 22, 33, .03)', cursor: 'pointer', position: 'relative', opacity: resolved ? 0.7 : 1, transition: 'opacity 220ms ease-out, background 150ms ease-out, border-color 150ms ease-out' }}>
+    <div className={`${rowStyles.alertCard} ${motion.cardHover}`} style={{ margin: '10px 12px', padding: '14px 16px', border: '1px solid hsl(var(--line-2))', borderLeft: selected ? '3px solid hsl(var(--primary))' : '1px solid hsl(var(--line-2))', borderRadius: 14, background: selected ? 'hsl(var(--tint))' : 'transparent', boxShadow: '0 1px 2px rgba(20, 22, 33, .03)', cursor: 'pointer', position: 'relative', opacity: resolved ? 0.7 : 1, transition: 'opacity 220ms ease-out, background 150ms ease-out, border-color 150ms ease-out' }}>
       {/* Status in the same quiet words and glyph as Work-station: Open, In progress, Done. */}
       <span key={status} className={motion.contentFadeIn} style={{ position: 'absolute', left: 16, top: 16, display: 'flex' }}>
         <StatusTag status={alertTaskStatus(status)} />

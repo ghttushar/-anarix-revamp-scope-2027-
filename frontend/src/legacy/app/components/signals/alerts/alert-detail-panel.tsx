@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AanGlyph } from '@/components/aan/AanGlyph';
 import { PROTOTYPE_ALERTS, type PrototypeAlert, type AlertOption, type LoggedActionItem } from '@legacy/constants/signals/prototype-data';
 import { ACTION_TYPES, type ActionType } from '@legacy/constants/signals/action-types.constants';
 
@@ -14,7 +15,8 @@ import { ValueInfoIcon } from './value-info-icon';
 import { AssignDropdownList, AssignPopupModal, DEFAULT_ASSIGNEES, ASSIGN_POPUP_THRESHOLD } from './assign-menu';
 import { AlertBadgeRow } from './alert-badge-row';
 import { DetailFooterBar } from './detail-footer-bar';
-import { AssignIcon, ShareIcon, ThumbUpIcon, ThumbDownIcon, EnvelopeSmallIcon, WorkspaceSmallIcon, SparkleIcon, AiDraftBadge, CloseIcon } from './icons';
+import { RateResults } from '../common/rate-results';
+import { AssignIcon, ShareIcon, EnvelopeSmallIcon, WorkspaceSmallIcon, AiDraftBadge, CloseIcon } from './icons';
 import { ConnectedEmptyHero } from '../common/connected-empty-hero';
 import scrollStyles from './alerts-scroll.module.scss';
 import motion from './motion.module.scss';
@@ -93,8 +95,6 @@ const CATEGORY_METRICS: { category: string; count: number; topAlertId: string }[
 export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteItems, batches = [], inlineRun = null, onUndoBatch, onViewReport, onBackToAlerts, onGenReview, onOpenItems, itemsModalOpen, onCloseItems, onLogAction, onDismiss, isResolved, onUndoExecute, onAskAan, onFilterCategory, onBack }: Props) {
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [detailMenu, setDetailMenu] = useState<'assign' | 'share' | null>(null);
-  const [thumb, setThumb] = useState<'up' | 'down' | null>(null);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [actionPickerOpen, setActionPickerOpen] = useState(false);
   const [assignPopupOpen, setAssignPopupOpen] = useState(false);
   const [emailFor, setEmailFor] = useState<ActionType | null>(null);
@@ -123,7 +123,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
 
   if (!sel) {
     return (
-      <div style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'hidden' }}>
+      <div style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, overflow: 'hidden' }}>
         <ConnectedEmptyHero
           title="Your alerts."
           subtitle="Here's a quick overview of your alerts and how many fall into each category. Click a category to filter the list."
@@ -271,7 +271,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
 
   if (phase === 'executing') {
     return (
-      <div style={{ flex: 1, minWidth: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'hidden' }}>
+      <div style={{ flex: 1, minWidth: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, overflow: 'hidden' }}>
         <div style={{ height: '100%', overflowY: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
           <div style={{ width: 480 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
@@ -301,7 +301,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
 
   if (phase === 'report') {
     return (
-      <div style={{ flex: 1, minWidth: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'hidden' }}>
+      <div style={{ flex: 1, minWidth: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, overflow: 'hidden' }}>
         <div style={{ height: '100%', overflowY: 'auto', padding: 24 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
             <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'hsl(var(--success))' }} />
@@ -338,7 +338,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
 
   if (phase === 'genReview') {
     return (
-      <div style={{ flex: 1, minWidth: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'hidden' }}>
+      <div style={{ flex: 1, minWidth: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, overflow: 'hidden' }}>
         <div style={{ height: '100%', overflowY: 'auto', padding: '20px 24px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span style={{ font: '600 14px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Review generated content</span>
@@ -370,7 +370,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
   // View phase
   const valueColor = sel.valueNum < 0 ? 'hsl(var(--destructive))' : 'hsl(var(--success))';
   return (
-    <div style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'hidden', position: 'relative', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, overflow: 'hidden', position: 'relative', display: 'flex', flexDirection: 'column' }}>
       <div key={sel.id} className={`${scrollStyles.sleekScroll} ${motion.contentFadeIn}`} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {/* Header — badges/marketplace/source match the Alerts row exactly (shared AlertBadgeRow), so the two never diverge */}
         <div style={{ padding: '20px 24px', borderBottom: '1px solid hsl(var(--muted))' }}>
@@ -405,7 +405,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
         <div style={{ padding: '18px 24px', display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-              <SparkleIcon size={11} />
+              <AanGlyph className="h-3.5 w-3.5" staticEyes />
               <span style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))' }}>Aan's analysis</span>
             </div>
             <div className={motion.contentFadeIn} style={{ font: '400 13px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{sel.why}</div>
@@ -547,25 +547,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
             </div>
           )}
         </span>
-        <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 9, position: 'relative' }}>
-          <span style={{ font: '400 10px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))' }}>Rate these results</span>
-          <span onClick={() => { setThumb('up'); setFeedbackOpen(false); }} className={motion.pressable} style={{ display: 'flex', cursor: 'pointer' }}>
-            <ThumbUpIcon size={15} color={thumb === 'up' ? 'hsl(var(--success))' : 'hsl(var(--text-faint))'} />
-          </span>
-          <span onClick={() => { setThumb('down'); setFeedbackOpen(true); }} className={motion.pressable} style={{ display: 'flex', cursor: 'pointer' }}>
-            <ThumbDownIcon size={15} color={thumb === 'down' ? 'hsl(var(--destructive))' : 'hsl(var(--text-faint))'} />
-          </span>
-          {feedbackOpen && (
-            <div className={motion.popInBottomRight} style={{ position: 'absolute', right: 0, bottom: 38, width: 280, background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, boxShadow: '0 12px 28px rgba(20, 22, 33, .18)', padding: 16, zIndex: 75, textAlign: 'left' }}>
-              <div style={{ font: '600 13px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Help us make it better for you</div>
-              <textarea placeholder="What was off about this recommendation?" className={motion.focusRing} style={{ width: '100%', marginTop: 11, padding: '9px 11px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '400 12px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', resize: 'vertical' as const, minHeight: 64, outline: 'none' }} />
-              <div style={{ display: 'flex', gap: 8, marginTop: 11 }}>
-                <span onClick={() => setFeedbackOpen(false)} className={motion.btnPrimary} style={{ padding: '9px 15px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer' }}>Send</span>
-                <Button variant="text" size="sm" onClick={() => setFeedbackOpen(false)}>Cancel</Button>
-              </div>
-            </div>
-          )}
-        </span>
+        <RateResults key={sel.id} />
       </DetailFooterBar>
 
       {itemsModalOpen && <ItemsModal items={getDisplayItems(sel)} itemCount={sel.itemsCount} breakdown={sel.itemsBreakdown} statusFor={batches.length > 0 ? statusFor : undefined} onClose={onCloseItems} />}

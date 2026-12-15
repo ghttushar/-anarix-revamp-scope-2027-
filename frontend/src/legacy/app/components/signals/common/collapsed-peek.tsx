@@ -63,11 +63,11 @@ export function CollapsedPeek({ col, children }: { col: ResizableColumn; childre
           zIndex: hovering ? 40 : 1,
           transition: col.dragging ? 'none' : 'width 150ms ease-out',
           boxShadow: hovering ? '14px 0 32px rgba(20, 22, 33, .22)' : 'none',
-          borderRadius: 10,
+          borderRadius: 18,
         }}
       >
         {/* overflow:hidden sits on this inner box so it clips the list without clipping the grip, which overhangs the edge. */}
-        <div style={{ flex: 1, minWidth: 0, display: 'flex', borderRadius: 10, overflow: 'hidden' }}>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', borderRadius: 18, overflow: 'hidden' }}>
           {hovering ? children : <Sliver />}
         </div>
         {hovering && <PeekGrip col={col} />}

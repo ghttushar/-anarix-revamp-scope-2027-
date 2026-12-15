@@ -158,7 +158,7 @@ export function WorkStationDetailPanel({
   }
 
   return (
-    <div className={motion.slideInRight} style={{ flex: 1, minWidth: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'hidden', position: 'relative', display: 'flex', flexDirection: 'column' }}>
+    <div className={motion.slideInRight} style={{ flex: 1, minWidth: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, overflow: 'hidden', position: 'relative', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '20px 24px', borderBottom: '1px solid hsl(var(--muted))', flex: 'none', background: 'radial-gradient(circle at 88% -20%, hsl(var(--primary) / .06), transparent 55%)' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
           {editingTitle ? (

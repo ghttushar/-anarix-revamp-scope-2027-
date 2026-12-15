@@ -14,6 +14,7 @@ import {
   DateRange,
   ImpactMetricKey,
   ImpactSeriesPoint,
+  isRatioMetric,
 } from "@/lib/utils/impactSeries";
 import { IMPACT_METRIC_OPTIONS } from "@/components/advertising/ImpactMetricMultiSelect";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -28,7 +29,8 @@ interface Props {
   height?: number | "100%";
 }
 
-const isRatio = (m: ImpactMetricKey) => m === "ctr" || m === "roas" || m === "acos";
+const isRatio = isRatioMetric;
+const isPercent = (m: ImpactMetricKey) => m === "ctr" || m === "acos" || m === "cvr";
 
 export function ImpactLineChart({ items, previous, impact, metrics: allMetrics, height = 280 }: Props) {
   const { formatCurrency } = useCurrency();
@@ -39,8 +41,8 @@ export function ImpactLineChart({ items, previous, impact, metrics: allMetrics, 
 
   const fmt = (metric: ImpactMetricKey, value: number) => {
     if (value == null || isNaN(value)) return "—";
-    if (metric === "adSpend" || metric === "adSales") return formatCurrency(value);
-    if (metric === "ctr" || metric === "acos") return `${value.toFixed(2)}%`;
+    if (metric === "adSpend" || metric === "adSales" || metric === "cpc" || metric === "totalSales") return formatCurrency(value);
+    if (isPercent(metric)) return `${value.toFixed(2)}%`;
     if (metric === "roas") return value.toFixed(2);
     return new Intl.NumberFormat("en-US").format(Math.round(value));
   };
@@ -133,7 +135,7 @@ export function ImpactLineChart({ items, previous, impact, metrics: allMetrics, 
         <CartesianGrid {...GRID} />
         <XAxis {...AXIS} dataKey="label" interval="preserveStartEnd" minTickGap={20} />
         {hasLeft && <YAxis {...VALUE_AXIS} yAxisId="left" orientation="left" tickFormatter={compactNumber} />}
-        {hasRight && <YAxis {...VALUE_AXIS} yAxisId="right" orientation="right" tickFormatter={(v) => `${v}${metrics.some((m) => m === "ctr" || m === "acos") ? "%" : ""}`} />}
+        {hasRight && <YAxis {...VALUE_AXIS} yAxisId="right" orientation="right" tickFormatter={(v) => `${v}${metrics.some(isPercent) ? "%" : ""}`} />}
         {impactStartLabel && impactEndLabel && (
           <ReferenceArea
             yAxisId={hasLeft ? "left" : "right"}

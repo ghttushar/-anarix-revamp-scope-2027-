@@ -97,6 +97,8 @@ export interface SearchTerm {
   itemId: string;
   keywordId: string;
   keyword: string;
+  /** What the search term matched: a keyword, or an ASIN target expression (asin="B0…"). The old "Targeting" column. */
+  targeting: string;
   matchType: MatchType;
   adGroupId: string;
   adGroupName: string;
@@ -170,31 +172,41 @@ export interface PlatformData {
 }
 
 // Impact Analysis
+/** One period of Impact Analysis numbers (the old design's metric columns, in its order). */
+export interface ImpactMetrics {
+  impressions: number;
+  clicks: number;
+  ctr: number;
+  cpc: number;
+  adSpend: number;
+  adSales: number;
+  adUnits: number;
+  cvr: number;
+  roas: number;
+  acos: number;
+  /** Product level only. */
+  inventoryCount?: number;
+  totalSales?: number;
+  totalUnits?: number;
+}
+
 export interface ImpactComparison {
   id: string;
   name: string;
   type?: string;
   campaignId?: string;
   adGroupId?: string;
+  /** Detail columns (old design: Campaign / Ad Group / Keyword / Product ID). */
+  campaignName?: string;
+  adGroupName?: string;
+  keywordName?: string;
+  matchType?: string;
+  /** ASIN on Amazon, Item ID on Walmart. */
+  productId?: string;
+  walmartItemId?: string;
   impactPercentage: number;
-  baseline: {
-    impressions: number;
-    clicks: number;
-    ctr: number;
-    adSpend: number;
-    adSales: number;
-    roas: number;
-    acos: number;
-  };
-  impact: {
-    impressions: number;
-    clicks: number;
-    ctr: number;
-    adSpend: number;
-    adSales: number;
-    roas: number;
-    acos: number;
-  };
+  baseline: ImpactMetrics;
+  impact: ImpactMetrics;
 }
 
 // Targeting Actions

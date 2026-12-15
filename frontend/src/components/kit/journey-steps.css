@@ -1,0 +1,42 @@
+/* JourneySteps (kit): done steps as summary tiles, the open step in a dotted box, the rest as numbered chips.
+   First drawn for Campaign Creator's journey bar; the --ccd-* tokens fall back to app tokens elsewhere. */
+.ccd-jb { max-width: 1496px; margin: 0 auto; overflow: hidden; border: 1px solid var(--ccd-line-strong, hsl(var(--border))); border-radius: 18px; background: var(--ccd-surface, hsl(var(--card))); box-shadow: 0 12px 30px -28px var(--ccd-ink, hsl(var(--foreground))); }
+.ccd-jb ol { display: flex; align-items: center; width: 100%; height: 68px; margin: 0; padding: 0 10px; list-style: none; }
+.ccd-jb-li { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; }
+.ccd-jb-li.is-active { flex: 0 1 auto; min-width: 0; }
+.ccd-jb-rail { flex: 1 1 0; min-width: 6px; height: 1px; margin: 0 6px; list-style: none; background: hsl(var(--border)); }
+.ccd-jb-rail.is-done { background: hsl(var(--success)); }
+.ccd-jb-tile { flex: 0 1 auto; position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; height: 52px; padding: 0 18px 0 4px; border: 0; border-radius: 15px; background: transparent; text-align: left; cursor: pointer; transition: background-color 140ms ease-out; }
+.ccd-jb-tile:disabled { cursor: default; }
+.ccd-jb-tile:hover:not(:disabled) { background: hsl(var(--muted)); }
+.ccd-jb-tile:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.ccd-jb-tile .ccd-dyn, .ccd-jb-tile .ccd-setup-products { zoom: .62; flex: none; }
+.ccd-jb-copy { min-width: 0; }
+.ccd-jb-copy--name strong { margin-top: 0; }
+.ccd-jb-copy small { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--ccd-muted, hsl(var(--muted-foreground))); font: 500 10px/1.2 Noto Sans, sans-serif; white-space: nowrap; }
+.ccd-jb-copy strong { display: block; max-width: 190px; min-width: 0; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ccd-ink, hsl(var(--foreground))); font: 650 12px/1.25 Satoshi, Noto Sans, sans-serif; }
+.ccd-jb-tick { position: absolute; top: 5px; right: 4px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: hsl(var(--success)); color: #ffffff; }
+.ccd-jb-active { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; height: 54px; padding: 0 12px 0 10px; border: 1.5px dashed hsl(var(--text-faint)); border-radius: 15px; background: hsl(var(--card)); }
+.ccd-jb-active .ccd-dyn, .ccd-jb-active .ccd-setup-products { zoom: .78; flex: none; }
+.ccd-jb-title { flex: none; white-space: nowrap; color: var(--ccd-ink, hsl(var(--foreground))); font: 650 13px/1.25 Satoshi, Noto Sans, sans-serif; }
+.ccd-jb-chip { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 8px 0 6px; color: hsl(var(--muted-foreground)); font: 650 12px/1 Noto Sans, sans-serif; white-space: nowrap; }
+.ccd-jb-chip > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ccd-jb-node { display: grid; place-items: center; width: 25px; height: 25px; flex: none; border: 1px solid hsl(var(--input)); border-radius: 13px; background: var(--ccd-surface, hsl(var(--card))); color: hsl(var(--text-faint)); font: 700 10px/1 Noto Sans, sans-serif; }
+@media (max-width: 1280px) { .ccd-jb-tile .ccd-dyn, .ccd-jb-tile .ccd-setup-products { display: none; } .ccd-jb-chip > span:last-child { display: none; } }
+@media (max-width: 900px) { .ccd-jb ol { flex-wrap: wrap; height: auto; padding: 8px 10px; row-gap: 6px; } .ccd-jb-rail { display: none; } .ccd-jb-li.is-active { flex-basis: 100%; order: -1; } }
+@media (prefers-reduced-motion: reduce) { .ccd-jb-tile { transition: none; } }
+.ccd-jb-cross { background: hsl(var(--destructive)); }
+.ccd-jb-tile.is-issue { border-color: hsl(var(--destructive) / 0.45); }
+.ccd-jb-active.is-issue { position: relative; border-color: hsl(var(--destructive)); background: hsl(var(--card)); }
+.ccd-jb-tile--ahead { opacity: .82; }
+.ccd-jb-tile--ahead:hover:not(:disabled) { opacity: 1; }
+
+/* Compact: inside a footer bar. No frame of its own, shorter tiles, small step graphics. */
+.ccd-jb.ccd-jb--compact { max-width: none; margin: 0; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.ccd-jb--compact ol { height: 46px; padding: 0; }
+.ccd-jb--compact .ccd-jb-tile { height: 42px; padding: 0 16px 0 4px; border-radius: 12px; }
+.ccd-jb--compact .ccd-jb-active { height: 42px; gap: 8px; padding: 0 12px 0 8px; border-radius: 12px; }
+.ccd-jb--compact .ccd-jb-rail { flex: 0 0 18px; }
+.ccd-jb--compact .ccd-jb-node { width: 22px; height: 22px; }
+.ccd-jb-mark { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 8px; background: hsl(var(--primary) / 0.1); color: hsl(var(--primary-text, var(--primary))); }
+.ccd-jb-tile .ccd-jb-mark { width: 24px; height: 24px; background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }

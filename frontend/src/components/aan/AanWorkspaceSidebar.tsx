@@ -30,6 +30,7 @@ export function AanWorkspaceSidebar() {
     conversations, currentConversation, activeFilter, setActiveFilter,
     startNewConversation, selectConversation,
   } = useAan();
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [isHistoryExpanded, setIsHistoryExpanded] = useState(true);
   // the history search lives behind an icon on the "Chat History" row; open, it takes the row's place
@@ -103,7 +104,7 @@ export function AanWorkspaceSidebar() {
             return (
               <div key={section.id} className="flex justify-center">
                 <button
-                  onClick={() => setActiveFilter(isActive ? "all" : section.id)}
+                  onClick={() => (section.id === "creative" ? navigate("/catalog/creative-lab") : setActiveFilter(isActive ? "all" : section.id))}
                   className={cn(
                     "flex items-center justify-center h-8 w-8 rounded-md transition-colors cursor-pointer",
                     isActive ? "bg-selected text-primary-text" : "text-sidebar-foreground hover:bg-sidebar-accent"
@@ -163,7 +164,7 @@ export function AanWorkspaceSidebar() {
           return (
             <button
               key={section.id}
-              onClick={() => setActiveFilter(isActive ? "all" : section.id)}
+              onClick={() => (section.id === "creative" ? navigate("/catalog/creative-lab") : setActiveFilter(isActive ? "all" : section.id))}
               className={cn(
                 row,
                 isActive ? "bg-selected text-primary-text border-l-2 border-primary pl-[10px] hover:!bg-selected" : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"

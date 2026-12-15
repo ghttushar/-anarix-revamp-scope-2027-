@@ -56,6 +56,8 @@ import Geographical from "./pages/profitability/Geographical";
 
 // Catalog
 import CatalogProducts from "./pages/catalog/Products";
+import CreativeLab from "./pages/catalog/CreativeLab";
+import Cogs from "./pages/catalog/Cogs";
 
 // Business Intelligence
 import BrandSOV from "./pages/bi/BrandSOV";
@@ -227,6 +229,8 @@ function AppRoutes() {
 
       {/* Catalog */}
       <Route path="/catalog/products" element={<CatalogProducts />} />
+      <Route path="/catalog/cogs/:tab?" element={<Cogs />} />
+      <Route path="/catalog/creative-lab/:productId?" element={<CreativeLab />} />
 
       {/* Business Intelligence */}
       <Route path="/bi/brand-sov" element={<BrandSOV />} />

@@ -4,6 +4,10 @@ import { ChevronDownIcon } from '../alerts/icons';
 import scrollStyles from '../alerts/alerts-scroll.module.scss';
 import motion from '../alerts/motion.module.scss';
 import { SearchField, FilterButton, FilterFacet, FilterOption } from '@/components/bars';
+import { matchesFilters, type FilterRule } from '@/lib/tableFilters';
+
+/** The fields the page bar's Filters chip offers on Meetings. */
+export const MEETING_FILTER_FIELDS = ['Account', 'Day', 'Status'];
 
 interface Props {
   selectedMeetingId: string | null;
@@ -17,6 +21,9 @@ interface Props {
   /** Splits this column evenly with its siblings instead of the usual fixed ~35% — used only when list, detail and Ask Aan are all showing at once. */
   /** Explicit pixel width from the drag-resize handle — supersedes the default fixed ~35%. */
   width?: number;
+  /** Search and filter from the page level metric bar. When given, the list drops its own search/filter row. */
+  search?: string;
+  rules?: FilterRule[];
 }
 
 type GroupKey = 'today' | 'tomorrow' | 'earlier';
@@ -64,8 +71,11 @@ function groupFor(dateLabel: string): GroupKey {
   return 'earlier';
 }
 
-export function MeetingListPanel({ selectedMeetingId, onSelectMeeting, initialFilterOpen = false, initialCollapsedGroups, applyFilter = null, width }: Props) {
-  const [search, setSearch] = useState('');
+export function MeetingListPanel({ selectedMeetingId, onSelectMeeting, initialFilterOpen = false, initialCollapsedGroups, applyFilter = null, width, search: barSearch, rules }: Props) {
+  const fromBar = rules !== undefined;
+  const [ownSearch, setSearch] = useState('');
+  const search = fromBar ? barSearch ?? '' : ownSearch;
+  const dayLabel = (d: string) => GROUP_ORDER.find((g) => g.key === groupFor(d))!.label;
   const [filterOpen, setFilterOpen] = useState(initialFilterOpen);
   const [accountFilters, setAccountFilters] = useState<Record<string, boolean>>({});
   const [statusFilters, setStatusFilters] = useState<Record<string, boolean>>({});
@@ -94,22 +104,26 @@ export function MeetingListPanel({ selectedMeetingId, onSelectMeeting, initialFi
   const filteredUpcoming = useMemo(() => {
     return MEETING_LIST.filter((m) => {
       if (q && !(m.title + ' ' + m.account).toLowerCase().includes(q)) return false;
+      if (fromBar) return matchesFilters(m, rules!, { Account: (x) => x.account, Day: (x) => dayLabel(x.dateLabel), Status: () => 'Upcoming' });
       if (activeAccounts.length && !activeAccounts.includes(m.account)) return false;
       if (activeStatus.length && !activeStatus.includes('Upcoming')) return false;
       if (dayFilter && groupFor(m.dateLabel) !== dayFilter) return false;
       return true;
     });
-  }, [q, activeAccounts, activeStatus, dayFilter]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, activeAccounts, activeStatus, dayFilter, fromBar, rules]);
 
   const filteredCompleted = useMemo(() => {
     return COMPLETED_MEETINGS.filter((m) => {
       if (q && !(m.title + ' ' + m.account).toLowerCase().includes(q)) return false;
+      if (fromBar) return matchesFilters(m, rules!, { Account: (x) => x.account, Day: (x) => dayLabel(x.dateLabel), Status: () => 'Completed' });
       if (activeAccounts.length && !activeAccounts.includes(m.account)) return false;
       if (activeStatus.length && !activeStatus.includes('Completed')) return false;
       if (dayFilter && groupFor(m.dateLabel) !== dayFilter) return false;
       return true;
     });
-  }, [q, activeAccounts, activeStatus, dayFilter]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, activeAccounts, activeStatus, dayFilter, fromBar, rules]);
 
   const grouped = useMemo(() => {
     const map: Record<GroupKey, { upcoming: MeetingListItem[]; completed: CompletedMeeting[] }> = {
@@ -125,8 +139,8 @@ export function MeetingListPanel({ selectedMeetingId, onSelectMeeting, initialFi
   const totalMatches = filteredUpcoming.length + filteredCompleted.length;
 
   return (
-    <div style={{ flex: width ? `0 0 ${width}px` : '0 0 35%', maxWidth: width ? 'none' : '35%', minWidth: 0, minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'visible', position: 'relative' }}>
-      <div style={{ padding: '14px 16px', borderBottom: '1px solid hsl(var(--border))', display: 'flex', flexDirection: 'column', gap: 9, flex: 'none', position: 'relative' }}>
+    <div style={{ flex: width ? `0 0 ${width}px` : '0 0 35%', maxWidth: width ? 'none' : '35%', minWidth: 0, minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, overflow: 'visible', position: 'relative' }}>
+      {!fromBar && <div style={{ padding: '14px 16px', borderBottom: '1px solid hsl(var(--border))', display: 'flex', flexDirection: 'column', gap: 9, flex: 'none', position: 'relative' }}>
         <div style={{ display: 'flex', gap: 8, position: 'relative' }}>
           <SearchField size="fill" className="flex-1" value={search} onChange={setSearch} placeholder="Search meetings or accounts" />
           <FilterButton
@@ -154,7 +168,7 @@ export function MeetingListPanel({ selectedMeetingId, onSelectMeeting, initialFi
             </FilterFacet>
           </FilterButton>
         </div>
-      </div>
+      </div>}
 
       <div className={scrollStyles.sleekScroll} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {totalMatches === 0 && (
@@ -236,7 +250,7 @@ function UpcomingRow({ m, selected, onSelect }: { m: MeetingListItem; selected: 
     <div
       onClick={onSelect}
       className={motion.cardHover}
-      style={{ margin: '10px 12px', padding: '14px 16px', border: '1px solid hsl(var(--line-2))', borderLeft: selected ? '3px solid hsl(var(--primary))' : '1px solid hsl(var(--line-2))', borderRadius: 10, background: selected ? 'hsl(var(--tint))' : 'transparent', boxShadow: '0 1px 2px rgba(20, 22, 33, .03)', cursor: 'pointer' }}
+      style={{ margin: '10px 12px', padding: '14px 16px', border: '1px solid hsl(var(--line-2))', borderLeft: selected ? '3px solid hsl(var(--primary))' : '1px solid hsl(var(--line-2))', borderRadius: 14, background: selected ? 'hsl(var(--tint))' : 'transparent', boxShadow: '0 1px 2px rgba(20, 22, 33, .03)', cursor: 'pointer' }}
     >
       <div style={{ font: '400 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))' }}>{m.timeRange} · {displayDate(m.dateLabel)}</div>
       <div style={{ font: '600 14px/1.35 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', marginTop: 9 }}>{m.title}</div>
@@ -250,7 +264,7 @@ function CompletedRow({ m, selected, onSelect }: { m: CompletedMeeting; selected
     <div
       onClick={onSelect}
       className={motion.cardHover}
-      style={{ margin: '10px 12px', padding: '14px 16px', border: '1px solid hsl(var(--line-2))', borderLeft: selected ? '3px solid hsl(var(--primary))' : '1px solid hsl(var(--line-2))', borderRadius: 10, background: selected ? 'hsl(var(--tint))' : 'transparent', boxShadow: '0 1px 2px rgba(20, 22, 33, .03)', cursor: 'pointer' }}
+      style={{ margin: '10px 12px', padding: '14px 16px', border: '1px solid hsl(var(--line-2))', borderLeft: selected ? '3px solid hsl(var(--primary))' : '1px solid hsl(var(--line-2))', borderRadius: 14, background: selected ? 'hsl(var(--tint))' : 'transparent', boxShadow: '0 1px 2px rgba(20, 22, 33, .03)', cursor: 'pointer' }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
         <span style={{ font: '400 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))' }}>{m.timeRange} · {displayDate(m.dateLabel)}</span>

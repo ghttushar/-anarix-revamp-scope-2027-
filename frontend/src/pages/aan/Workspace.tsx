@@ -11,7 +11,9 @@ import { AanPresencePortal } from "@/components/aan/AanPresencePortal";
 import { StateGate } from "@/components/states/StateGate";
 
 export default function AanWorkspacePage() {
-  const { viewingArtifact, closeArtifactView, openWorkspace, setMode } = useAan();
+  const { viewingArtifact, closeArtifactView, openWorkspace, setMode, messages, isGenerating, replyPhase } = useAan();
+  // A new chat (nothing asked yet) opens on the greeting hero; the first question turns it into the conversation.
+  const isNewChat = !messages.some((m) => m.role === "user") && !isGenerating && !replyPhase;
 
   // The full page owns Aan while it is open (it continues the side panel's conversation); leaving hands it back.
   useEffect(() => {
@@ -35,8 +37,16 @@ export default function AanWorkspacePage() {
           <AanWorkspaceSidebar />
           {/* full-page Aan swaps the shell colours: the left rails sit on the page grey, the chat on the white */}
           <main className="flex-1 flex flex-col overflow-hidden min-w-0 bg-sidebar">
-            <AanConversation />
-            <AanInput />
+            {isNewChat ? (
+              <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto py-10">
+                <AanInput hero />
+              </div>
+            ) : (
+              <>
+                <AanConversation />
+                <AanInput />
+              </>
+            )}
           </main>
           {showArtifactPanel && viewingArtifact && (
             <AanArtifactViewer artifact={viewingArtifact} onClose={closeArtifactView} />

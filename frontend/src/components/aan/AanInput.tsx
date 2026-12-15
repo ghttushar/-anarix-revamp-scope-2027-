@@ -13,6 +13,9 @@ import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 import { AanWord } from "@/components/aan/AanWord";
+import { useSession } from "@/contexts/SessionContext";
+import { useAccounts } from "@/contexts/AccountContext";
+import { ArrowRight } from "lucide-react";
 const isReportRequest = (message: string): boolean => {
   const lower = message.toLowerCase();
   return lower.includes("report") || lower.includes("generate report") || lower.includes("create report") || lower.includes("performance report") || lower.includes("last 7 days") || lower.includes("weekly report") || lower.includes("data visualization");
@@ -103,8 +106,12 @@ function formatFileSize(bytes: number): string {
   return (bytes / (1024 * 1024)).toFixed(1) + " MB";
 }
 
-/** compact: the narrow side panel (nav width). */
-export function AanInput({ compact = false }: { compact?: boolean } = {}) {
+/** compact: the narrow side panel (nav width). hero: the full page with no question asked yet - Aan large in the
+ *  middle, a greeting, the input centred under it and an "Explore by" list of starters. */
+export function AanInput({ compact = false, hero = false }: { compact?: boolean; hero?: boolean } = {}) {
+  const { user } = useSession();
+  const { currentStore, currentAccount } = useAccounts();
+  const storeName = currentStore?.name || currentAccount?.merchantName || "your store";
   const { addMessage, setGenerationState, messages, selectedModel, setSelectedModel, pendingPrompt, setPendingPrompt, pendingAutoSend, getResponder, isGenerating, generationType, setInputFocused, setReplyPhase } = useAan();
   const { fireScenario } = useAanEvents();
   const { setDataPanel } = useActivePanel();
@@ -127,9 +134,9 @@ export function AanInput({ compact = false }: { compact?: boolean } = {}) {
 
   // Register the top-left input slot as the resting anchor for the travelling Aan presence
   useEffect(() => {
-    registerAnchor("input", inputAnchorEl, 44);
+    registerAnchor("input", inputAnchorEl, hero ? 72 : 44);
     return () => registerAnchor("input", null);
-  }, [inputAnchorEl, registerAnchor]);
+  }, [inputAnchorEl, registerAnchor, hero]);
 
   useEffect(() => {
     return () => {
@@ -337,15 +344,65 @@ export function AanInput({ compact = false }: { compact?: boolean } = {}) {
   };
 
   const currentModel = AI_MODELS.find(m => m.id === selectedModel) || AI_MODELS[0];
+  const modelPicker = (
+    <Popover open={modelOpen} onOpenChange={setModelOpen}>
+      <PopoverTrigger asChild>
+        <button className="k-inset inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors">
+          <currentModel.icon className="h-3 w-3" />
+          <span className="font-medium">{currentModel.name}</span>
+          <ChevronDown className="h-3 w-3" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" side="top" className="w-64 p-1.5 z-[70]">
+        <div className="space-y-0.5">
+          {AI_MODELS.map((model) => {
+            const Icon = model.icon;
+            const isSelected = selectedModel === model.id;
+            return (
+              <button
+                key={model.id}
+                onClick={() => { setSelectedModel(model.id); setModelOpen(false); }}
+                className={cn(
+                  "w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors",
+                  isSelected ? "bg-primary/10 text-foreground" : "hover:bg-hover text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <div className="text-xs font-medium">{model.name}</div>
+                  <div className="text-2xs text-muted-foreground">{model.description}</div>
+                </div>
+                {isSelected && <Check className="h-3.5 w-3.5 text-primary-text shrink-0" />}
+              </button>
+            );
+          })}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+  const starters = [
+    "Show me wasted spend across non-converting keywords and ad groups.",
+    `Generate a weekly ROAS and ad spend report for ${storeName}.`,
+    "Analyze 14-day CPC and CTR trends across our core product categories.",
+    "Find budget reallocation opportunities across my campaigns.",
+  ];
 
   return (
-    <div className={cn("shrink-0", compact ? "bg-surface" : "bg-transparent")}>
-      <div className={compact ? "px-3 pb-3 pt-2" : "pb-4 pt-3 px-[max(1rem,calc((100%-48rem)/2))]"}>
+    <div className={cn("shrink-0", compact ? "bg-surface" : "bg-transparent", hero && "w-full")}>
+      <div className={compact ? "px-3 pb-3 pt-2" : hero ? "mx-auto w-full max-w-2xl px-6" : "pb-4 pt-3 px-[max(1rem,calc((100%-48rem)/2))]"}>
+        {hero && (
+          <div className="mb-6 flex flex-col items-center text-center">
+            {/* Aan rests here, large, until the first question; it then travels down to the input slot */}
+            <div ref={setInputAnchorEl} data-aan-anchor="input" className="mb-3 flex h-[88px] w-[88px] items-center justify-center" />
+            <h1 className="font-aan text-[1.75rem] leading-tight text-foreground">Hi, {user?.firstName || "there"}</h1>
+            <p className="mt-1 font-heading text-lg font-medium text-muted-foreground">How can I help you today?</p>
+          </div>
+        )}
         <div className="relative">
           {/* Aan presence slot - sits above the input, left-aligned. Reserves height even when no suggestion is active. */}
-          <div className="flex items-center gap-3 pl-3 mb-2 h-[52px]">
+          <div className={cn("flex items-center gap-3 pl-3 mb-2 h-[52px]", hero && "hidden")}>
             <div
-              ref={setInputAnchorEl}
+              ref={hero ? undefined : setInputAnchorEl}
               data-aan-anchor="input"
               className="w-[52px] h-[52px] flex items-center justify-center shrink-0"
             />
@@ -395,7 +452,7 @@ export function AanInput({ compact = false }: { compact?: boolean } = {}) {
           )}
 
           {/* Input container */}
-          <div className="k-inset relative flex items-end gap-0 rounded-lg border border-border bg-card focus-within:border-primary/40 focus-within:ring-1 focus-within:ring-primary/20 transition-all">
+          <div className={cn("k-inset relative flex items-end gap-0 border border-border bg-card focus-within:border-primary/40 focus-within:ring-1 focus-within:ring-primary/20 transition-all", hero ? "rounded-xl py-1.5 pl-1.5 shadow-[0_8px_24px_-12px_hsl(var(--primary)/0.35)]" : "rounded-lg")}>
             {/* Attachment button */}
             <button
               onClick={() => fileInputRef.current?.click()}
@@ -420,12 +477,13 @@ export function AanInput({ compact = false }: { compact?: boolean } = {}) {
               onFocus={() => { setIsFocused(true); setInputFocused(true); }}
               onBlur={() => { setIsFocused(false); setInputFocused(input.trim().length > 0); }}
               placeholder={compact ? "Ask Aan…" : "Ask Aan anything..."}
-              className="min-h-[44px] max-h-[120px] resize-none border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 pr-12 pl-0"
+              className={cn("min-h-[44px] max-h-[120px] resize-none border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 pl-0", hero ? "pr-44 text-sm" : "pr-12")}
               rows={1}
               disabled={isLoading}
             />
             {/* centred on the single-line field (44px), pinned to the bottom when the field grows */}
-            <div className="absolute bottom-1 right-1">
+            <div className={cn("absolute right-1 flex items-center gap-1.5", hero ? "bottom-2.5 right-2.5" : "bottom-1")}>
+              {hero && modelPicker}
               {isLoading ? (
                 <Button size="icon" variant="destructive" onClick={handleStop} className="h-8 w-8 rounded-lg" title="Stop generation">
                   <Square className="h-3.5 w-3.5" />
@@ -440,45 +498,32 @@ export function AanInput({ compact = false }: { compact?: boolean } = {}) {
         </div>
 
         {/* Model selector + disclaimer */}
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-          <Popover open={modelOpen} onOpenChange={setModelOpen}>
-            <PopoverTrigger asChild>
-              <button className="k-inset inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors">
-                <currentModel.icon className="h-3 w-3" />
-                <span className="font-medium">{currentModel.name}</span>
-                <ChevronDown className="h-3 w-3" />
-              </button>
-            </PopoverTrigger>
-            <PopoverContent align="start" side="top" className="w-64 p-1.5 z-[70]">
-              <div className="space-y-0.5">
-                {AI_MODELS.map((model) => {
-                  const Icon = model.icon;
-                  const isSelected = selectedModel === model.id;
-                  return (
-                    <button
-                      key={model.id}
-                      onClick={() => { setSelectedModel(model.id); setModelOpen(false); }}
-                      className={cn(
-                        "w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors",
-                        isSelected ? "bg-primary/10 text-foreground" : "hover:bg-hover text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <div className="text-xs font-medium">{model.name}</div>
-                        <div className="text-2xs text-muted-foreground">{model.description}</div>
-                      </div>
-                      {isSelected && <Check className="h-3.5 w-3.5 text-primary-text shrink-0" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </PopoverContent>
-          </Popover>
+        <div className={cn("mt-2 flex flex-wrap items-center gap-x-2 gap-y-1", hero ? "justify-center" : "justify-between")}>
+          {!hero && modelPicker}
           <p className="whitespace-nowrap text-2xs text-muted-foreground font-thin mx-0">
             <AanWord /> can make mistakes.
           </p>
         </div>
+
+        {hero && (
+          <nav aria-label="Starters" className="mt-8">
+            <p className="border-b border-border pb-2 text-xs font-medium text-muted-foreground">Explore by</p>
+            <ul>
+              {starters.map((q) => (
+                <li key={q}>
+                  <button
+                    type="button"
+                    onClick={() => void handleSend(q)}
+                    className="group flex w-full items-center justify-between gap-4 rounded-md px-0 py-2 text-left text-xs text-foreground transition-colors hover:text-primary-text"
+                  >
+                    <span>{q}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-text" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </div>
     </div>
   );

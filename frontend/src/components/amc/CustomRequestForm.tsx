@@ -2,7 +2,7 @@ import { useState } from "react";
 import { format } from "date-fns";
 import { DateField } from "@/components/kit/DatePicker";
 import { Field, useFieldValidation } from "@/components/kit/Field";
-import { DisabledReason } from "@/components/kit/DisabledReason";
+import { ReasonMark, WithReason } from "@/components/kit/DisabledHint";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -100,10 +100,11 @@ export function CustomRequestForm({ kind, instanceId, onSent }: { kind: AmcQuery
           </div>
         </div>
         <div className="flex items-center gap-3 pt-1">
-          <Button size="xs" loading={sending} onClick={submit} disabled={!!missing} aria-describedby={missing ? "amc-req-why" : undefined}>
-            Submit
-          </Button>
-          <DisabledReason id="amc-req-why" reason={missing ? `Add ${missing} to send` : null} />
+          <WithReason reason={missing ? `Add ${missing} to send` : null}>
+            <Button size="xs" loading={sending} onClick={submit} disabled={!!missing}>
+              <ReasonMark show={!!missing} />Submit
+            </Button>
+          </WithReason>
         </div>
       </div>
     </section>

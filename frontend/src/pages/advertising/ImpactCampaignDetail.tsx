@@ -14,6 +14,7 @@ import { toast } from "@/lib/toast";
 import { ImpactDateRangePair } from "@/components/advertising/ImpactDateRangePair";
 import { ImpactLegend, ImpactLineChart } from "@/components/charts/ImpactLineChart";
 import { ChartCard } from "@/components/charts/ChartCard";
+import { DEFAULT_IMPACT_METRICS, ImpactMetricMultiSelect } from "@/components/advertising/ImpactMetricMultiSelect";
 import { DateRange, ImpactMetricKey, addDays } from "@/lib/utils/impactSeries";
 import { mockImpactAdGroups, mockImpactCampaigns } from "@/data/mockImpactData";
 import { MultiSearchPicker } from "@/components/bars";
@@ -45,7 +46,8 @@ export default function ImpactCampaignDetail() {
   const viewKey = useLocation().pathname; // this view's saved state (§15)
   const [picked, setPicked] = usePersistentState<string[]>(`${viewKey}:picked`, []);
   const data = useMemo(() => allData.filter((d) => isPicked(picked, d.id)), [allData, picked]);
-  const selectedMetrics: ImpactMetricKey[] = ["adSpend", "adSales"];
+  // The graph-metrics dropdown in the chart bar (old design: Metrics, 1–4, Impressions/Clicks/CTR/CPC first).
+  const [selectedMetrics, setSelectedMetrics] = usePersistentState<ImpactMetricKey[]>(`${viewKey}:chartMetrics`, DEFAULT_IMPACT_METRICS);
   const [{ previous, impact }, setRanges] = useState(defaultRanges());
   // Δ% beside each metric — on unless turned off in the toolbar.
   const [showDeltas, setShowDeltas] = usePersistentState(`${viewKey}:showDeltas`, true);
@@ -87,6 +89,7 @@ export default function ImpactCampaignDetail() {
           context={selectedIds.size > 0
                   ? `Showing ${selectedIds.size} selected ad group${selectedIds.size === 1 ? "" : "s"}`
                   : `Showing all ${data.length} ad groups — select rows below to filter`}
+          controls={<ImpactMetricMultiSelect selected={selectedMetrics} onChange={setSelectedMetrics} />}
           height={280}
           footer={<ImpactLegend metrics={selectedMetrics} />}
         >
@@ -108,6 +111,9 @@ export default function ImpactCampaignDetail() {
 
         <ImpactTable
           data={data}
+          level="ad-groups"
+          previous={previous}
+          impact={impact}
           searchQuery=""
           showDeltas={showDeltas}
           selectedIds={selectedIds}

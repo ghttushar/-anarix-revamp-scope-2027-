@@ -4,7 +4,7 @@ import { BackButton } from "./BackButton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { MorphButton } from "@/components/motion/MorphButton";
-import { DisabledReason } from "./DisabledReason";
+import { ReasonMark, WithReason } from "./DisabledHint";
 import { StepIndicator } from "./StepIndicator";
 import { HoldButton } from "@/components/motion/HoldButton";
 
@@ -92,34 +92,36 @@ export function StepFooter({ onBack, backLabel = "Back", onNext, nextLabel, next
       <div className="flex justify-center">{step && <StepIndicator current={step.current} total={step.total} label={step.label} />}</div>
       <div className="flex items-center justify-end gap-3">
         {status}
-        <DisabledReason id="step-next-why" reason={why} onPoint={onPointReason} className="whitespace-nowrap text-2xs" />
         {draft && draft.hold === false && <DraftButton onSave={draft.onSave} disabled={draft.disabled} />}
         {draft && draft.hold !== false && (
           <HoldButton tone="quiet" size="sm" disabled={draft.disabled} doneLabel="Draft saved" onConfirm={draft.onSave}>
             Save draft
           </HoldButton>
         )}
-        {onNext && nextHold && (
+        {onNext && (
+          <WithReason reason={why} onPoint={onPointReason}>
+        {nextHold && (
           <HoldButton
             tone="primary"
             size="sm"
             disabled={nextDisabled}
-            aria-describedby={why ? "step-next-why" : undefined}
             workingLabel={nextMorph?.working}
             doneLabel={nextMorph?.done ?? "Done"}
             onConfirm={() => Promise.resolve(nextAction?.()).then(() => { window.setTimeout(onNext, 700); })}
           >
-            {nextLabel}
+            <ReasonMark show={Boolean(why)} />{nextLabel}
           </HoldButton>
         )}
-        {onNext && !nextHold && nextMorph && (
-          <MorphButton size="sm" className="gap-1.5" label={<>{nextLabel}<ArrowRight className="h-3.5 w-3.5" /></>} workingLabel={nextMorph.working} doneLabel={nextMorph.done} doneMs={900} disabled={nextDisabled} aria-describedby={why ? "step-next-why" : undefined} onAction={nextAction ?? (() => undefined)} onDone={onNext} />
+        {!nextHold && nextMorph && (
+          <MorphButton size="sm" className="gap-1.5" label={<><ReasonMark show={Boolean(why)} />{nextLabel}<ArrowRight className="h-3.5 w-3.5" /></>} workingLabel={nextMorph.working} doneLabel={nextMorph.done} doneMs={900} disabled={nextDisabled} onAction={nextAction ?? (() => undefined)} onDone={onNext} />
         )}
-        {onNext && !nextHold && !nextMorph && (
-          <Button size="sm" onClick={onNext} disabled={nextDisabled} aria-describedby={why ? "step-next-why" : undefined} className="gap-1.5">
-            {nextLabel}
+        {!nextHold && !nextMorph && (
+          <Button size="sm" onClick={onNext} disabled={nextDisabled} className="gap-1.5">
+            <ReasonMark show={Boolean(why)} />{nextLabel}
             <ArrowRight className="h-3.5 w-3.5" />
           </Button>
+        )}
+          </WithReason>
         )}
       </div>
     </footer>

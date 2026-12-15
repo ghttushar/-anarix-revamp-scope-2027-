@@ -1,5 +1,5 @@
 // @ts-nocheck -- presentation-only campaign brief for the ported creator
-import { Fragment } from 'react';
+import { JourneySteps, type JourneyStep } from '@/components/kit/JourneySteps';
 import { motion } from 'motion/react';
 import { STRUCTURE_CATALOG, type CcStepId } from './campaign-creator.types';
 import { useCampaignSummary } from './campaign-summary-context';
@@ -173,14 +173,6 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 /** The titles of the open step's tile. */
 const ACTIVE_TITLE = { products: 'Products', keywords: 'Keywords', objectives: 'Objectives', targeting: 'Targeting', structure: 'Structure', preview: 'Preview' };
 
-const Tick = () => (
-  <i className="ccd-jb-tick" aria-hidden><svg width="9" height="9" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.4l3 3 6-6.4" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg></i>
-);
-
-const Cross = () => (
-  <i className="ccd-jb-tick ccd-jb-cross" aria-hidden><svg width="8" height="8" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg></i>
-);
-
 /**
  * One bar for the whole journey. Steps already done are summary tiles you can go back to, the step you are on is
  * the open tile (with the group dropdown), and the steps still to come are plain numbered chips.
@@ -222,54 +214,26 @@ export function JourneyBar() {
   const list = [{ id: 'entry', label: 'Ad format' }, ...steps];
   const current = list.findIndex((item) => item.id === step);
 
-  return (
-    <nav className="ccd-jb" aria-label="Campaign creation steps">
-      <ol>
-        {list.map((item, i) => {
-          const isActive = i === current;
-          const isDone = i < current;
-          const reachable = i === 0 || i - 1 <= furthestIndex;
-          const hasIssue = item.id === issueStep;
-          return (
-            <Fragment key={item.id}>
-            {i > 0 && <li className={`ccd-jb-rail${i <= current ? ' is-done' : ''}`} aria-hidden />}
-            <li className={`ccd-jb-li${isActive ? ' is-active' : ''}`}>
-              {isDone && (
-                <button type="button" className={`ccd-jb-tile${hasIssue ? ' is-issue' : ''}`} disabled={!reachable} onClick={() => onJump(item.id)} aria-label={`${done[item.id].eyebrow}${done[item.id].value ? `: ${done[item.id].value}` : ''}.${hasIssue ? ' Needs a fix.' : ''} Go back to this step`}>
-                  {graphic[item.id]}
-                  {done[item.id].value === null ? (
-                    <span className="ccd-jb-copy ccd-jb-copy--name"><strong>{done[item.id].eyebrow}</strong></span>
-                  ) : (
-                    <span className="ccd-jb-copy" title={item.id === 'keywords' ? `${plural(keywordCount, 'keyword')} · ${plural(negativeCount, 'negative keyword')}` : `${done[item.id].eyebrow}: ${done[item.id].value}`}><small>{done[item.id].eyebrow}</small><strong>{done[item.id].value}</strong></span>
-                  )}
-                  {hasIssue ? <Cross /> : <Tick />}
-                </button>
-              )}
-              {isActive && ACTIVE_TITLE[item.id] && (
-                <div className={`ccd-jb-active${hasIssue ? ' is-issue' : ''}`} aria-current="step">
-                  {graphic[item.id]}
-                  <span className="ccd-jb-title">{item.id === 'keywords' ? keywordsName : ACTIVE_TITLE[item.id]}</span>
-                  {hasIssue && <Cross />}
-                </div>
-              )}
-              {/* A step already reached stays one click away, so going back never costs the progress made after it. */}
-              {i > current && reachable && (
-                <button type="button" className="ccd-jb-tile ccd-jb-tile--ahead" onClick={() => onJump(item.id)} aria-label={`${item.id === 'keywords' ? keywordsName : item.label}. Go forward to this step`}>
-                  {graphic[item.id]}
-                  <span className="ccd-jb-copy ccd-jb-copy--name"><strong>{item.id === 'keywords' ? keywordsName : item.label}</strong></span>
-                  {i - 1 < furthestIndex && <Tick />}
-                </button>
-              )}
-              {i > current && !reachable && (
-                <div className="ccd-jb-chip"><span className="ccd-jb-node">{i}</span><span>{item.id === 'keywords' ? keywordsName : item.label}</span></div>
-              )}
-            </li>
-            </Fragment>
-          );
-        })}
-      </ol>
-    </nav>
-  );
+  const name = (id: string, label: string) => (id === 'keywords' ? keywordsName : label);
+  const items: JourneyStep[] = list.map((item, i) => {
+    const reachable = i === 0 || i - 1 <= furthestIndex;
+    const base = { id: item.id, graphic: graphic[item.id], issue: item.id === issueStep, number: i };
+    if (i < current) {
+      const d = done[item.id];
+      return {
+        ...base, state: 'done', label: item.label, eyebrow: d.eyebrow, value: d.value,
+        onClick: reachable ? () => onJump(item.id) : undefined,
+        title: item.id === 'keywords' ? `${plural(keywordCount, 'keyword')} · ${plural(negativeCount, 'negative keyword')}` : undefined,
+        ariaLabel: `${d.eyebrow}${d.value ? `: ${d.value}` : ''}.${base.issue ? ' Needs a fix.' : ''} Go back to this step`,
+      };
+    }
+    if (i === current) return { ...base, state: 'active', label: item.id === 'keywords' ? keywordsName : ACTIVE_TITLE[item.id] ?? item.label };
+    // A step already reached stays one click away, so going back never costs the progress made after it.
+    if (reachable) return { ...base, state: 'ahead', label: name(item.id, item.label), visited: i - 1 < furthestIndex, onClick: () => onJump(item.id) };
+    return { ...base, state: 'locked', label: name(item.id, item.label) };
+  });
+
+  return <JourneySteps steps={items} ariaLabel="Campaign creation steps" />;
 }
 
 /** Ends a page heading with "for" and a group dropdown. */

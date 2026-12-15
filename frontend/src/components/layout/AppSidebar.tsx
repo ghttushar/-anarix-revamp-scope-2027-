@@ -2,8 +2,8 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   AnxGlance, AnxSignals, AnxProfitLoss, AnxDashboard, AnxTrends, AnxGeo, AnxAdvertising, AnxCampaignManager,
-  AnxCampaignCreator, AnxImpact, AnxTargeting, AnxRules, AnxRuleAgents, AnxHistory, AnxCatalog, AnxAmc, AnxLogs, AnxSchedule,
-  AnxTeam, AnxBi, AnxSearch, AnxDayParting,
+  AnxCampaignCreator, AnxImpact, AnxTargeting, AnxRules, AnxRuleAgents, AnxHistory, AnxCatalog, AnxInsights, AnxAmc, AnxLogs, AnxSchedule,
+  AnxTeam, AnxBi, AnxSearch, AnxDayParting, AnxTag,
   AnxSidebarToggle as PanelLeft, AnxChevronDown as ChevronDown, AnxChevronRight as ChevronRight, AnxSettings as Settings,
   AnxLink as Link, AnxIntegrations as Plug, AnxTeam as Users, AnxBilling as CreditCard, AnxLogs as ScrollText,
   AnxUser as User, AnxLogout as LogOut, AnxConfiguration as SlidersHorizontal,
@@ -77,6 +77,8 @@ const navigationGroups: NavGroup[] = [{
   icon: AnxCatalog,
   items: [
     { title: "Products", url: "/catalog/products", icon: AnxCatalog },
+    { title: "COGS", url: "/catalog/cogs", icon: AnxTag },
+    { title: "Creative Lab", url: "/catalog/creative-lab", icon: AnxInsights },
   ]
 }, {
   label: "AMC",

@@ -23,6 +23,8 @@ interface ProductsPnLTableProps {
    *  Left out (P&L), totals always show their change and rows follow `showDeltas`. */
   compare?: string;
   onCogsClick?: (product: ProfitabilityProduct) => void;
+  /** Orders mode: the COGS cell opens where each unit's cost came from. */
+  onOrderCogsClick?: (order: ProfitabilityOrder) => void;
   onTrendsClick?: (product: ProfitabilityProduct) => void;
   onMoreClick?: (product: ProfitabilityProduct) => void;
 }
@@ -49,7 +51,7 @@ const headTone = (id: string) => (COL_TONE[id] ? cn(COL_TONE[id], "pf-head") : u
 /** Net profit reads as gain or loss; every other figure stays neutral. */
 const figTone = (id: string, v: number) => (id === "netProfit" ? (v < 0 ? "text-destructive font-semibold" : "text-success font-semibold") : "text-foreground");
 
-export function ProductsPnLTable({ products, orders = [], mode = "products", visibleColumns, showDeltas = false, compare, onCogsClick, onTrendsClick, onMoreClick }: ProductsPnLTableProps) {
+export function ProductsPnLTable({ products, orders = [], mode = "products", visibleColumns, showDeltas = false, compare, onCogsClick, onOrderCogsClick, onTrendsClick, onMoreClick }: ProductsPnLTableProps) {
   const { formatCurrency } = useCurrency();
   const [expandedOrders, setExpandedOrders] = useState<Set<string>>(new Set());
   const [currentPage, setCurrentPage] = useState(1);
@@ -414,7 +416,18 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                     {cols.map((col) => (
                       <TableCell key={col.id} className={cn("text-right", pc(col.id))} style={ps(col.id)}>
                         <div className="flex flex-col items-end">
-                          <span className={figTone(col.id, (order as any)[col.id] ?? 0)}>{getOrderColumnValue(order, col.id)}</span>
+                          {col.id === "cogs" && onOrderCogsClick ? (
+                            <button
+                              type="button"
+                              title="Where this order's cost came from"
+                              onClick={(e) => { e.stopPropagation(); onOrderCogsClick(order); }}
+                              className={cn(figTone(col.id, order.cogs ?? 0), "cursor-pointer underline decoration-dotted decoration-muted-foreground/60 underline-offset-2 hover:text-primary-text hover:decoration-primary")}
+                            >
+                              {getOrderColumnValue(order, col.id)}
+                            </button>
+                          ) : (
+                            <span className={figTone(col.id, (order as any)[col.id] ?? 0)}>{getOrderColumnValue(order, col.id)}</span>
+                          )}
                           <Cmp id={order.id} metric={col.id} value={(order as any)[col.id] ?? 0} isUnit={ALL_COLUMNS.find((c) => c.id === col.id)?.isUnit} />
                         </div>
                       </TableCell>

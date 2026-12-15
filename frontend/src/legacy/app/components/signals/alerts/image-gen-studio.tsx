@@ -4,6 +4,7 @@ import { SparkleIcon, CheckIcon, ChevronDownIcon, BackArrowIcon, AiDraftBadge } 
 import motion from './motion.module.scss';
 import scrollStyles from './alerts-scroll.module.scss';
 import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 
 interface Props {
   alert: PrototypeAlert;
@@ -90,13 +91,15 @@ export function ImageGenStudio({ alert, onBack, onPublish }: Props) {
   const selectedImage = turns.flatMap((t) => t.images ?? []).find((i) => i.id === selectedImageId);
 
   return (
-    <div style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+    <div style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       {/* Header */}
       <div style={{ padding: '14px 20px', borderBottom: '1px solid hsl(var(--muted))', display: 'flex', alignItems: 'center', gap: 10, flex: 'none' }}>
         <span onClick={onBack} className={motion.pressable} style={{ display: 'flex', cursor: 'pointer', padding: '2px 4px' }}><BackArrowIcon size={14} /></span>
         <span style={{ font: '700 14px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Image Studio</span>
         <AiDraftBadge label="Aan" />
-        <span style={{ position: 'relative', marginLeft: 'auto' }}>
+        {/* the full research → plan → review flow lives in Catalog › Creative Lab */}
+        <Link to="/catalog/creative-lab" className="ml-auto text-xs font-medium text-primary-text hover:underline">Open in Creative Lab →</Link>
+        <span style={{ position: 'relative' }}>
           <span onClick={() => setToolMenuOpen((v) => !v)} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 11px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>
             {tool} <ChevronDownIcon size={8} />
           </span>

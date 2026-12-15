@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { MarketplaceMark } from "@/components/layout/MarketplaceMark";
-import { DisabledReason } from "@/components/kit/DisabledReason";
+import { ReasonMark, WithReason } from "@/components/kit/DisabledHint";
 import { mockRequest } from "@/lib/mockApi";
 import { exportCsv } from "@/lib/exportCsv";
 import { cn } from "@/lib/utils";
@@ -228,11 +228,12 @@ export function AddKeywordModal({ isOpen, onClose, region, onAdd }: AddKeywordMo
         </div>
 
         <DialogFooter className="items-center">
-          <DisabledReason id="kw-why" reason={reason} className="mr-auto" />
           <Button variant="text" onClick={close} disabled={saving}>Cancel</Button>
-          <Button onClick={save} disabled={!!reason || saving} aria-describedby={reason ? "kw-why" : undefined}>
-            {saving ? "Tracking…" : label}
-          </Button>
+          <WithReason reason={reason}>
+            <Button onClick={save} disabled={!!reason || saving}>
+              <ReasonMark show={!!reason} />{saving ? "Tracking…" : label}
+            </Button>
+          </WithReason>
         </DialogFooter>
       </DialogContent>
     </Dialog>

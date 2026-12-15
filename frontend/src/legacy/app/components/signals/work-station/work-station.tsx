@@ -210,7 +210,7 @@ export function WorkStation({
 
   // The list column, shown docked or, while collapsed, in the hover peek.
   const listPanel = (
-      <div style={{ flex: `0 0 ${listCol.width}px`, minWidth: 0, minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'visible', position: 'relative' }}>
+      <div style={{ flex: `0 0 ${listCol.width}px`, minWidth: 0, minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, overflow: 'visible', position: 'relative' }}>
             <div style={{ padding: '14px 16px', borderBottom: '1px solid hsl(var(--border))', display: 'flex', flexDirection: 'column', gap: 9, flex: 'none', position: 'relative' }}>
               <div style={{ display: 'flex', gap: 8, position: 'relative' }}>
                 <SearchField size="fill" className="flex-1" value={search} onChange={setSearch} placeholder="Search tasks" />
@@ -312,7 +312,7 @@ export function WorkStation({
               initialCommentDraft={preview?.commentDraft}
             />
           ) : (
-            <div style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'hidden' }}>
+            <div style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, overflow: 'hidden' }}>
               <ConnectedEmptyHero
                 subtitle="Every alert, meeting and message that touches your accounts, pulled into one work-station."
                 categories={[

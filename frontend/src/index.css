@@ -1866,6 +1866,16 @@ html[data-scrolling] main::-webkit-scrollbar-thumb { background: hsl(var(--muted
 :is(.pulse-table:not([data-variant="plain"]) > thead > tr:first-child > th, .pulse-table > tfoot > tr[data-totals] > td, [data-totals-dock] td):first-child { clip-path: inset(0 round 6px 0 0 6px); }
 :is(.pulse-table:not([data-variant="plain"]) > thead > tr:first-child > th, .pulse-table > tfoot > tr[data-totals] > td, [data-totals-dock] td):last-child { clip-path: inset(0 round 0 6px 6px 0); }
 
+/* Signals (Alerts / Meetings / Work-station) draws its cards with inline styles, so the rule above can't see them.
+   Its column panels, its list cards and the section cards inside a detail float the same way: no outline, the halo
+   shadow. A selected list card keeps its primary left bar; popups (position: absolute) keep their own look. */
+html:not([data-surface-shadows="off"]) [data-panel-host] :is(
+  div[style*="height: 100%"][style*="border: 1px solid hsl(var(--border))"],
+  [class*="_alertCard_"],
+  div[style*="border: 1px solid hsl(var(--border))"][style*="border-radius: 8px"]:not([style*="position: absolute"])
+) { border-color: transparent !important; box-shadow: var(--k-shadow-card) !important; }
+html:not([data-surface-shadows="off"]) [data-panel-host] div[class*="_alertCard_"][style]:is([style*="border-left: 3px"], [style*="border-left-width: 3px"]) { border-left-color: hsl(var(--primary)) !important; }
+
 /* Notched popups (dialogs, floating panels, toasts): the shape IS the card — the folded corner, no rectangle. The box's
    own border / ring / box-shadow would draw a square outline around the scoop, so they go; the drop-shadow filter on
    the box already follows the notched shape. Wins over the pro-kit and dark-mode dialog shadows above. */

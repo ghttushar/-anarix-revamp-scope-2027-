@@ -2,6 +2,10 @@ import { ImpactComparison } from "@/types/advertising";
 
 export type ImpactMetricKey = keyof ImpactComparison["baseline"];
 
+/** Rates and levels: averaged across items and days, never split per day. */
+export const isRatioMetric = (m: ImpactMetricKey) =>
+  m === "ctr" || m === "cpc" || m === "cvr" || m === "roas" || m === "acos" || m === "inventoryCount";
+
 export interface DateRange {
   from: Date;
   to: Date;
@@ -100,16 +104,16 @@ export function buildImpactSeries(
         let total = 0;
         const perItem: Array<{ id: string; name: string; value: number }> = [];
         for (const item of items) {
-          const aggregate = item[source][metric];
+          const aggregate = item[source][metric] ?? 0;
           // Ratio metrics (ctr, roas, acos) shouldn't be divided across days
-          const isRatio = metric === "ctr" || metric === "roas" || metric === "acos";
+          const isRatio = isRatioMetric(metric);
           const base = isRatio ? aggregate : aggregate / dayCount;
           const j = jitter(`${item.id}-${formatISO(day)}-${metric}`);
           const value = base * j;
           total += value;
           perItem.push({ id: item.id, name: item.name, value });
         }
-        const avg = metric === "ctr" || metric === "roas" || metric === "acos"
+        const avg = isRatioMetric(metric)
           ? total / items.length
           : total;
         const key = `${metric}_${period}`;

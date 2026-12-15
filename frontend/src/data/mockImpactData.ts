@@ -1,6 +1,67 @@
-import { ImpactComparison } from "@/types/advertising";
+import { ImpactComparison, ImpactMetrics } from "@/types/advertising";
 
-export const mockImpactCampaigns: ImpactComparison[] = [
+/** What each row is typed with; the rest (CPC, Ad Units, CVR, names, product numbers) is derived below. */
+type CoreMetrics = Pick<ImpactMetrics, "impressions" | "clicks" | "ctr" | "adSpend" | "adSales" | "roas" | "acos">;
+type RawImpact = Omit<ImpactComparison, "baseline" | "impact"> & { baseline: CoreMetrics; impact: CoreMetrics };
+
+function seed(id: string, salt: string): number {
+  let h = 0;
+  const str = `${id}:${salt}`;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  return (h % 10000) / 10000;
+}
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+function fillMetrics(id: string, m: CoreMetrics, product: boolean, period: "baseline" | "impact"): ImpactMetrics {
+  const price = 18 + seed(id, "price") * 27; // average selling price
+  const adUnits = Math.max(1, Math.round(m.adSales / price));
+  const out: ImpactMetrics = {
+    ...m,
+    cpc: m.clicks ? round2(m.adSpend / m.clicks) : 0,
+    adUnits,
+    cvr: m.clicks ? round2((adUnits / m.clicks) * 100) : 0,
+  };
+  if (product) {
+    const organic = 1.6 + seed(id, "organic") * 0.8; // total sales = ad sales + organic
+    const totalSales = round2(m.adSales * organic);
+    const stock = Math.round(140 + seed(id, "stock") * 760);
+    out.totalSales = totalSales;
+    out.totalUnits = Math.max(adUnits, Math.round(totalSales / price));
+    out.inventoryCount = period === "baseline" ? stock : Math.max(0, stock - Math.round(adUnits * 0.6));
+  }
+  return out;
+}
+
+const ASIN_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
+
+/** Fills the old design's columns: CPC / Ad Units / CVR on every row; Campaign / Ad Group names; Product ID, Inventory Count, Total Sales, Total Units on products. */
+function enrich(rows: RawImpact[]): ImpactComparison[] {
+  return rows.map((r) => {
+    const product = r.id.startsWith("ip-");
+    const campaignName = r.campaignName ?? campaignNames[r.campaignId ?? ""];
+    const adGroupName = r.adGroupName ?? adGroupNames[r.adGroupId ?? ""];
+    const productId = product
+      ? "B0" + Array.from({ length: 8 }, (_, i) => ASIN_CHARS[Math.floor(seed(r.id, `asin${i}`) * ASIN_CHARS.length)]).join("")
+      : undefined;
+    const walmartItemId = product ? String(100000000 + Math.floor(seed(r.id, "wmt") * 899999999)) : undefined;
+    return {
+      ...r,
+      campaignName,
+      adGroupName,
+      productId,
+      walmartItemId,
+      baseline: fillMetrics(r.id, r.baseline, product, "baseline"),
+      impact: fillMetrics(r.id, r.impact, product, "impact"),
+    };
+  });
+}
+
+// Names for the detail columns (filled once the arrays below exist; enrich only reads them for later levels).
+const campaignNames: Record<string, string> = {};
+const adGroupNames: Record<string, string> = {};
+
+export const mockImpactCampaigns: ImpactComparison[] = enrich([
   {
     id: "ic-1",
     name: "Brand Awareness - Q1 2026",
@@ -41,9 +102,10 @@ export const mockImpactCampaigns: ImpactComparison[] = [
     baseline: { impressions: 80045, clicks: 1164, ctr: 1.45, adSpend: 1769.28, adSales: 3827.12, roas: 2.16, acos: 46.22 },
     impact:   { impressions: 67890, clicks: 987, ctr: 1.45, adSpend: 1500.00, adSales: 3245.67, roas: 2.16, acos: 46.22 },
   },
-];
+]);
+mockImpactCampaigns.forEach((c) => { campaignNames[c.id] = c.name; });
 
-export const mockImpactAdGroups: ImpactComparison[] = [
+export const mockImpactAdGroups: ImpactComparison[] = enrich([
   // ic-1 Brand Awareness
   {
     id: "iag-1", name: "Electronics - Top Sellers", campaignId: "ic-1", impactPercentage: 15.3,
@@ -104,9 +166,10 @@ export const mockImpactAdGroups: ImpactComparison[] = [
     baseline: { impressions: 33800, clicks: 492, ctr: 1.45, adSpend: 747.50, adSales: 1616.88, roas: 2.16, acos: 46.23 },
     impact:   { impressions: 28434, clicks: 414, ctr: 1.46, adSpend: 626.55, adSales: 1358.33, roas: 2.17, acos: 46.13 },
   },
-];
+]);
+mockImpactAdGroups.forEach((a) => { adGroupNames[a.id] = a.name; });
 
-export const mockImpactProducts: ImpactComparison[] = [
+export const mockImpactProducts: ImpactComparison[] = enrich([
   // iag-1 Electronics - Top Sellers
   { id: "ip-1",  name: "Wireless Bluetooth Earbuds Pro", campaignId: "ic-1", adGroupId: "iag-1", impactPercentage: 14.8,
     baseline: { impressions: 39789, clicks: 542, ctr: 1.36, adSpend: 471.94, adSales: 2012.34, roas: 4.26, acos: 23.46 },
@@ -187,40 +250,40 @@ export const mockImpactProducts: ImpactComparison[] = [
   { id: "ip-11b", name: "Air Fryer Compete", campaignId: "ic-5", adGroupId: "iag-11", impactPercentage: -16.4,
     baseline: { impressions: 14144, clicks: 206, ctr: 1.45, adSpend: 312.79, adSales: 676.83, roas: 2.16, acos: 46.22 },
     impact:   { impressions: 11862, clicks: 173, ctr: 1.46, adSpend: 262.23, adSales: 568.88, roas: 2.17, acos: 46.10 } },
-];
+]);
 
-export const mockImpactKeywords: ImpactComparison[] = [
+export const mockImpactKeywords: ImpactComparison[] = enrich([
   {
-    id: "ik-1", name: "wireless earbuds", impactPercentage: 11.2,
+    id: "ik-1", name: "wireless earbuds", campaignId: "ic-1", adGroupId: "iag-1", matchType: "EXACT", impactPercentage: 11.2,
     baseline: { impressions: 21098, clicks: 281, ctr: 1.33, adSpend: 249.69, adSales: 1065.45, roas: 4.27, acos: 23.43 },
     impact:   { impressions: 23456, clicks: 312, ctr: 1.33, adSpend: 277.68, adSales: 1184.56, roas: 4.27, acos: 23.44 },
   },
   {
-    id: "ik-2", name: "air fryer", impactPercentage: 7.8,
+    id: "ik-2", name: "air fryer", campaignId: "ic-1", adGroupId: "iag-2", matchType: "PHRASE", impactPercentage: 7.8,
     baseline: { impressions: 26812, clicks: 369, ctr: 1.38, adSpend: 280.44, adSales: 1134.56, roas: 4.04, acos: 24.72 },
     impact:   { impressions: 28901, clicks: 398, ctr: 1.38, adSpend: 302.48, adSales: 1223.45, roas: 4.04, acos: 24.72 },
   },
   {
-    id: "ik-3", name: "clearance sneakers", impactPercentage: 19.6,
+    id: "ik-3", name: "clearance sneakers", campaignId: "ic-4", adGroupId: "iag-3", matchType: "BROAD", impactPercentage: 19.6,
     baseline: { impressions: 14956, clicks: 260, ctr: 1.74, adSpend: 132.60, adSales: 734.56, roas: 5.54, acos: 18.05 },
     impact:   { impressions: 17890, clicks: 311, ctr: 1.74, adSpend: 158.61, adSales: 878.45, roas: 5.54, acos: 18.05 },
   },
-];
+]);
 
-export const mockImpactSearchTerms: ImpactComparison[] = [
+export const mockImpactSearchTerms: ImpactComparison[] = enrich([
   {
-    id: "ist-1", name: "best wireless earbuds 2026", impactPercentage: 13.5,
+    id: "ist-1", name: "best wireless earbuds 2026", campaignId: "ic-1", adGroupId: "iag-1", keywordName: "wireless earbuds", matchType: "EXACT", impactPercentage: 13.5,
     baseline: { impressions: 5001, clicks: 69, ctr: 1.38, adSpend: 62.54, adSales: 267.89, roas: 4.28, acos: 23.34 },
     impact:   { impressions: 5678, clicks: 78, ctr: 1.37, adSpend: 70.98, adSales: 304.12, roas: 4.28, acos: 23.34 },
   },
   {
-    id: "ist-2", name: "best air fryer under 100", impactPercentage: 10.2,
+    id: "ist-2", name: "best air fryer under 100", campaignId: "ic-1", adGroupId: "iag-2", keywordName: "air fryer", matchType: "PHRASE", impactPercentage: 10.2,
     baseline: { impressions: 6162, clicks: 85, ctr: 1.38, adSpend: 65.70, adSales: 265.78, roas: 4.05, acos: 24.72 },
     impact:   { impressions: 6789, clicks: 94, ctr: 1.38, adSpend: 72.38, adSales: 292.89, roas: 4.05, acos: 24.71 },
   },
   {
-    id: "ist-3", name: "running shoes clearance sale", impactPercentage: 24.8,
+    id: "ist-3", name: "running shoes clearance sale", campaignId: "ic-4", adGroupId: "iag-3", keywordName: "clearance sneakers", matchType: "BROAD", impactPercentage: 24.8,
     baseline: { impressions: 3658, clicks: 63, ctr: 1.72, adSpend: 32.91, adSales: 182.34, roas: 5.54, acos: 18.05 },
     impact:   { impressions: 4567, clicks: 79, ctr: 1.73, adSpend: 41.08, adSales: 227.56, roas: 5.54, acos: 18.05 },
   },
-];
+]);

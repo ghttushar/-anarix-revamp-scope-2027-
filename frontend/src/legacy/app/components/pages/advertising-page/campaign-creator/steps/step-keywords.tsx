@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ReasonMark, WithReason } from '@/components/kit/DisabledHint';
 import { type CcCampaign, type CcDraft, type CcProduct } from '../campaign-creator.types';
 import { Note, StepHeading } from '../campaign-creator-ui';
 import { Panel } from '../ccd-design';
@@ -66,9 +67,11 @@ export default function StepKeywords({ draft: sharedDraft, scopes: groupScopes, 
         onCommit={commit} onApplyNaming={(naming, next) => onChange({ naming, generatedCampaigns: next })}
         selection={{ ids: picked, onChange: (update) => { setPicked(update); setNotice(null); } }}
         action={(
-          <button type="button" className="ccd-kwp-add" disabled={Boolean(why)} title={why} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-            <PlusIcon />Add keywords
-          </button>
+          <WithReason reason={why} side="bottom">
+            <button type="button" className="ccd-kwp-add" disabled={Boolean(why)} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+              {why ? <ReasonMark show /> : <PlusIcon />}Add keywords
+            </button>
+          </WithReason>
         )}
       />
 

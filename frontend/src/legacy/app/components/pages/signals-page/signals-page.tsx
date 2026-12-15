@@ -6,10 +6,13 @@ import styles from './signals-page.module.scss';
 import { SIGNAL_TABS, type SignalTabKey } from '@legacy/constants/signals/tabs.constants';
 import { SIGNAL_TAB_ICONS } from '../../signals/common/signals-icons';
 import SignalsBrief from '../../signals/brief/signals-brief';
-import { AlertListPanel } from '../../signals/alerts/alert-list-panel';
+import { AlertListPanel, ALERT_FILTER_FIELDS } from '../../signals/alerts/alert-list-panel';
 import { AlertDetailPanel } from '../../signals/alerts/alert-detail-panel';
 import { pendingItems, type ItemBatch } from '../../signals/alerts/item-batches';
-import { MeetingListPanel } from '../../signals/meetings/meeting-list-panel';
+import { MeetingListPanel, MEETING_FILTER_FIELDS } from '../../signals/meetings/meeting-list-panel';
+import { FilterButton } from '@/components/bars';
+import { usePersistentState } from '@/hooks/usePersistentState';
+import type { FilterRule } from '@/lib/tableFilters';
 import { MeetingDetailPanel } from '../../signals/meetings/meeting-detail-panel';
 import { MeetingMOM } from '../../signals/meetings/meeting-mom';
 import { WorkStation } from '../../signals/work-station/work-station';
@@ -30,14 +33,30 @@ export interface SignalsPagePreview {
   workStation?: Omit<React.ComponentProps<typeof WorkStation>, 'onOpenAlert' | 'onOpenMeeting'>;
 }
 
-export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
+/** What the page bar should carry on the current tab: the list's search and its Filters chip (none on Brief and Work-station). */
+export interface SignalsBarSlots {
+  search?: { value: string; onChange: (value: string) => void; placeholder?: string };
+  filter?: ReactNode;
+}
+
+const ruleOf = (field: string, value: string): FilterRule => ({ id: `${field}-${value}`, field, operator: 'is', value });
+
+export function SignalsPage({ initialTab = 'alerts', preview, bar, renderBar }: {
   initialTab?: SignalTabKey;
   preview?: SignalsPagePreview;
   /** The host app's page level metric bar, drawn under the heading. It brings its own date range, so the header's
    *  account filter and date range are left out when it is given. */
   bar?: ReactNode;
+  /** Like `bar`, but told the current tab's search + filter so the page bar can hold them (Alerts, Meetings). */
+  renderBar?: (slots: SignalsBarSlots) => ReactNode;
 } = {}) {
   const [activeTab, setActiveTab] = useState<SignalTabKey>(initialTab);
+  // The lists' search and filters, held here so they can sit in the page level metric bar.
+  const [alertSearch, setAlertSearch] = usePersistentState('signals:alerts:search', '');
+  const [alertRules, setAlertRules] = usePersistentState<FilterRule[]>('signals:alerts:rules', []);
+  const [meetingSearch, setMeetingSearch] = usePersistentState('signals:meetings:search', '');
+  const [meetingRules, setMeetingRules] = usePersistentState<FilterRule[]>('signals:meetings:rules', []);
+  const inBar = !!renderBar;
   const [selectedAlertId, setSelectedAlertId] = useState<string | null>(null);
   const [selectedMeetingId, setSelectedMeetingId] = useState<string | null>(null);
   const [headerRange, setHeaderRange] = useState<Range>(() => { const to = new Date(); return { from: new Date(to.getTime() - 6 * 864e5), to }; });
@@ -66,6 +85,21 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
   const { openAan } = useAan();
   const [applyCategoryFilter, setApplyCategoryFilter] = useState<{ category: string; nonce: number } | null>(null);
   const [applyMeetingFilter, setApplyMeetingFilter] = useState<{ kind: 'day' | 'status' | 'clear'; value?: string; nonce: number } | null>(null);
+  // A category card (empty state, detail chips) becomes the bar's one rule.
+  useEffect(() => {
+    if (!applyCategoryFilter) return;
+    setAlertRules([ruleOf('Category', applyCategoryFilter.category)]);
+    setAlertSearch('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [applyCategoryFilter?.nonce]);
+  useEffect(() => {
+    if (!applyMeetingFilter) return;
+    const f = applyMeetingFilter;
+    const day = { today: 'Today', tomorrow: 'Tomorrow', earlier: 'Earlier' }[f.value as string] ?? f.value ?? '';
+    setMeetingRules(f.kind === 'day' ? [ruleOf('Day', day)] : f.kind === 'status' ? [ruleOf('Status', f.value ?? '')] : []);
+    setMeetingSearch('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [applyMeetingFilter?.nonce]);
 
   const selectedAlert = PROTOTYPE_ALERTS.find((a) => a.id === selectedAlertId) ?? null;
   const firstAlertId = PROTOTYPE_ALERTS.find((a) => a.day === 'today')?.id ?? PROTOTYPE_ALERTS[0]?.id;
@@ -334,6 +368,8 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
                     onFilteredChange={setFilteredAlertIds}
                     applyCategoryFilter={applyCategoryFilter}
                     width={alertsListCol.width}
+                    search={inBar ? alertSearch : undefined}
+                    rules={inBar ? alertRules : undefined}
                   />
                 </CollapsedPeek>
               ) : (
@@ -347,6 +383,8 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
                   onFilteredChange={setFilteredAlertIds}
                   applyCategoryFilter={applyCategoryFilter}
                   width={alertsListCol.width}
+                  search={inBar ? alertSearch : undefined}
+                  rules={inBar ? alertRules : undefined}
                 />
               )}
               <div style={{ position: 'relative' as const, display: 'flex', flex: 1, minWidth: 0, height: '100%' }}>
@@ -373,10 +411,10 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
           <>
             {meetingsListCol.collapsed ? (
               <CollapsedPeek col={meetingsListCol}>
-                <MeetingListPanel selectedMeetingId={selectedMeetingId} onSelectMeeting={openMeeting} applyFilter={applyMeetingFilter} width={meetingsListCol.width} />
+                <MeetingListPanel selectedMeetingId={selectedMeetingId} onSelectMeeting={openMeeting} applyFilter={applyMeetingFilter} width={meetingsListCol.width} search={inBar ? meetingSearch : undefined} rules={inBar ? meetingRules : undefined} />
               </CollapsedPeek>
             ) : (
-              <MeetingListPanel selectedMeetingId={selectedMeetingId} onSelectMeeting={openMeeting} applyFilter={applyMeetingFilter} width={meetingsListCol.width} />
+              <MeetingListPanel selectedMeetingId={selectedMeetingId} onSelectMeeting={openMeeting} applyFilter={applyMeetingFilter} width={meetingsListCol.width} search={inBar ? meetingSearch : undefined} rules={inBar ? meetingRules : undefined} />
             )}
             <div style={{ position: 'relative' as const, display: 'flex', flex: 1, minWidth: 0, height: '100%' }}>
               {detailPanel}
@@ -428,16 +466,24 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar }: {
         </div>
   );
 
+  const slots: SignalsBarSlots =
+    activeTab === 'alerts'
+      ? { search: { value: alertSearch, onChange: setAlertSearch, placeholder: 'Search alerts, ASINs, campaigns' }, filter: <FilterButton variant="chip" fields={ALERT_FILTER_FIELDS} value={alertRules} onChange={setAlertRules} /> }
+      : activeTab === 'meetings'
+        ? { search: { value: meetingSearch, onChange: setMeetingSearch, placeholder: 'Search meetings or accounts' }, filter: <FilterButton variant="chip" fields={MEETING_FILTER_FIELDS} value={meetingRules} onChange={setMeetingRules} /> }
+        : {};
+  const pageBar = renderBar ? renderBar(slots) : bar;
+
   return (
     <div className={styles.signalsPage}>
       {/* In the app the page bar replaces this heading row (no page title, as on every page). */}
-      {!bar && (
+      {!pageBar && (
         <div className={styles.header}>
           <span className={styles.headerTitle}>Signals</span>
           {headerControls}
         </div>
       )}
-      {bar && <div className={`np-app ${styles.bar}`}>{bar}</div>}
+      {pageBar && <div className={`np-app ${styles.bar}`}>{pageBar}</div>}
 
       <nav className={styles.tabBar}>
         <div style={{ display: 'flex', gap: 22 }}>

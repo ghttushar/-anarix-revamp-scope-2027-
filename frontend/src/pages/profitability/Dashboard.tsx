@@ -26,6 +26,7 @@ import { ProfitabilityProduct, ProfitabilitySummary } from "@/types/profitabilit
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
+import { OrderCostBreakdown } from "@/components/cogs/OrderCostBreakdown";
 
 
 const COLUMN_DEFS = [
@@ -96,6 +97,7 @@ export default function ProfitabilityDashboard() {
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
   const [cogsProduct, setCogsProduct] = useState<ProfitabilityProduct | null>(null);
+  const [cogsOrder, setCogsOrder] = useState<{ id: string; returned: boolean } | null>(null);
   const [bulkCogsOpen, setBulkCogsOpen] = useState(false);
   const [detailProduct, setDetailProduct] = useState<ProfitabilityProduct | null>(null);
   const [trendsProduct, setTrendsProduct] = useState<ProfitabilityProduct | null>(null);
@@ -224,6 +226,7 @@ export default function ProfitabilityDashboard() {
               showDeltas={showDeltas}
               compare={compare}
               onCogsClick={(product) => setCogsProduct(product)}
+              onOrderCogsClick={(order) => setCogsOrder({ id: order.orderId, returned: order.status === "returned" || order.refundUnits > 0 })}
               onTrendsClick={(product) => setTrendsProduct(product)}
               onMoreClick={handleOpenDetail}
             />
@@ -238,6 +241,7 @@ export default function ProfitabilityDashboard() {
         )}
       </div>
 
+      {cogsOrder && <OrderCostBreakdown orderId={cogsOrder.id} returned={cogsOrder.returned} onClose={() => setCogsOrder(null)} />}
       <COGSEditModal
         product={cogsProduct}
         isOpen={!!cogsProduct}

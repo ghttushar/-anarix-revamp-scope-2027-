@@ -59,7 +59,7 @@ export function MeetingMOM({ meetingId, onGoWorkstation, onBack, initialShareOpe
 
   if (!record) {
     return (
-      <div style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'radial-gradient(circle at 18% 8%, hsl(var(--primary) / .06), transparent 45%), hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'hidden' }}>
+      <div style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'radial-gradient(circle at 18% 8%, hsl(var(--primary) / .06), transparent 45%), hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, overflow: 'hidden' }}>
         <div style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '32px 24px' }}>
           <EmptyAlertGraphic />
           <div style={{ font: '700 19px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', marginTop: 22 }}>No minutes to show</div>
@@ -82,7 +82,7 @@ export function MeetingMOM({ meetingId, onGoWorkstation, onBack, initialShareOpe
   };
 
   return (
-    <div style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
     <div key={meetingId} className={`${scrollStyles.sleekScroll} ${motion.contentFadeIn}`} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
       <div style={{ padding: '20px 24px', borderBottom: '1px solid hsl(var(--muted))' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 24 }}>
