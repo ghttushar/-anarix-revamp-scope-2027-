@@ -123,7 +123,7 @@ export function DisplayControls() {
         />
         <MockStateRow
           title="Preview pages"
-          hint="Geographical Data, COGS and Creative Lab. Off for everyone by default: they're hidden from the nav, search and links until this is on."
+          hint="Geographical Data and Creative Lab. Off for everyone by default: they're hidden from the nav, search and links until this is on."
           checked={previewPages}
           onChange={setPreviewPages}
         />

@@ -17,6 +17,7 @@ import { TrialProvider } from "@/contexts/TrialContext";
 import { MaintenanceProvider, useMaintenance } from "@/contexts/MaintenanceContext";
 import { ActivePanelProvider } from "@/contexts/ActivePanelContext";
 import { AanProvider } from "@/components/aan";
+import { CogsProvider } from "@/components/cogs/CogsStore";
 import UnderMaintenance from "./pages/system/UnderMaintenance";
 import { InsightsProvider } from "@/components/insights";
 import { CreativeFeatures } from "@/features/creative";
@@ -51,6 +52,7 @@ import RuleCanvas from "./pages/advertising/RuleCanvas";
 // Profitability
 import ProfitabilityDashboard from "./pages/profitability/Dashboard";
 import ProfitabilityTrends from "./pages/profitability/Trends";
+import ProfitabilityCogs from "./pages/profitability/Cogs";
 import ProfitLoss from "./pages/profitability/ProfitLoss";
 import Geographical from "./pages/profitability/Geographical";
 import { PreviewGate } from "@/components/routing/PreviewGate";
@@ -58,7 +60,6 @@ import { PreviewGate } from "@/components/routing/PreviewGate";
 // Catalog
 import CatalogProducts from "./pages/catalog/Products";
 import CreativeLab from "./pages/catalog/CreativeLab";
-import Cogs from "./pages/catalog/Cogs";
 
 // Business Intelligence
 import BrandSOV from "./pages/bi/BrandSOV";
@@ -205,6 +206,7 @@ function AppRoutes() {
       <Route path="/profitability/dashboard/:tab" element={<ProfitabilityDashboard />} />
       <Route path="/profitability/trends" element={<ProfitabilityTrends />} />
       <Route path="/profitability/pnl" element={<ProfitLoss />} />
+      <Route path="/profitability/cogs" element={<ProfitabilityCogs />} />
       <Route path="/profitability/geo" element={<PreviewGate fallback="/profitability/dashboard"><Geographical /></PreviewGate>} />
 
       {/* Advertising */}
@@ -230,7 +232,6 @@ function AppRoutes() {
 
       {/* Catalog */}
       <Route path="/catalog/products" element={<CatalogProducts />} />
-      <Route path="/catalog/cogs/:tab?" element={<PreviewGate fallback="/catalog/products"><Cogs /></PreviewGate>} />
       <Route path="/catalog/creative-lab/:productId?" element={<PreviewGate fallback="/catalog/products"><CreativeLab /></PreviewGate>} />
 
       {/* Business Intelligence */}
@@ -326,10 +327,12 @@ const App = () => (
                       <Sonner />
                       <BrowserRouter>
                           <LeaveGuardProvider>
+                            <CogsProvider>
                             <CreativeFeatures>
                               <WelcomeToasts />
                               <MaintenanceGate />
                             </CreativeFeatures>
+                            </CogsProvider>
                           </LeaveGuardProvider>
                       </BrowserRouter>
                     </TooltipProvider>

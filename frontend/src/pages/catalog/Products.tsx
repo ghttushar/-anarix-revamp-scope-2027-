@@ -10,8 +10,11 @@ import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { CatalogProductsTable } from "@/components/catalog/CatalogProductsTable";
 import { catalogProducts } from "@/data/mockCatalog";
 import { useSearchPicks } from "@/lib/useSearchPicks";
-import { toast } from "@/lib/toast";
-import { useCurrency } from "@/contexts/CurrencyContext";
+import { StatusBulkAction } from "@/components/advertising/StatusBulkAction";
+import { CogsUploadButton } from "@/components/cogs/CogsActions";
+import { useCogs } from "@/components/cogs/CogsStore";
+import { cogsSkuOfProduct } from "@/data/mockCogs";
+import type { CogsMethod } from "@/types/cogs";
 const COLUMN_DEFS = [
   { id: "reviews", label: "Reviews", visible: true },
   { id: "inventoryCount", label: "Inventory", visible: true },
@@ -54,14 +57,22 @@ export default function CatalogProducts() {
   const [showDeltas, setShowDeltas] = usePersistentState(`${viewKey}:showDeltas`, false);
   const [sortField, setSortField] = usePersistentState<string | null>(`${viewKey}:sortField`, null);
   const [sortDirection, setSortDirection] = usePersistentState<"asc" | "desc">(`${viewKey}:sortDirection`, "asc");
-  const { formatCurrency } = useCurrency();
+  // Edit mode: costs edit in the row (COGS cell), and ticked products can switch cost method together.
+  const [viewMode, setViewModeState] = useState<"view" | "edit">("view");
+  const [ticked, setTicked] = useState<Set<string>>(new Set());
+  const setViewMode = (m: "view" | "edit") => { setViewModeState(m); if (m === "view") setTicked(new Set()); };
+  const onTick = (ids: string[], on: boolean) => setTicked((p) => { const n = new Set(p); ids.forEach((id) => (on ? n.add(id) : n.delete(id))); return n; });
+  const { setMethods } = useCogs();
   // The search is multi-select: tick products to keep them (nothing ticked = all).
   const picks = useSearchPicks(catalogProducts, (p) => ({ id: p.id, name: p.name, image: p.image, meta: [{ label: "ID", value: p.itemId }, { label: "SKU", value: p.sku }] }), "products");
-  const filteredProducts = catalogProducts.filter((p) =>
-    p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    p.itemId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    p.sku.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const listed = picks.apply(catalogProducts);
+  const tickedHere = listed.filter((p) => ticked.has(p.id));
+  const none = tickedHere.length === 0;
+  const setMethod = async (m: CogsMethod) => {
+    const skus = tickedHere.map((p) => cogsSkuOfProduct(p.id)).filter((x): x is string => !!x);
+    await setMethods(skus, m);
+    setTicked(new Set());
+  };
 
 
   return (
@@ -88,9 +99,25 @@ export default function CatalogProducts() {
           onDownload={() => exportVisibleTable(null, "products.csv", "products")}
           showDeltas={showDeltas}
           onShowDeltasChange={setShowDeltas}
-          showUpload
-          onUpload={(files) => toast.info(`Uploading ${files[0]?.name}...`)}
-          uploadTitle="Upload COGS"
+          tools={<CogsUploadButton />}
+          showViewToggle
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          selection={{
+            count: tickedHere.length,
+            total: listed.length,
+            onClear: () => setTicked(new Set()),
+            onSelectAll: () => setTicked(new Set(listed.map((p) => p.id))),
+            actions: (
+              <StatusBulkAction<CogsMethod>
+                name="Cost method"
+                none={none}
+                hint={none ? "Tick products first" : `Switches ${tickedHere.length} product${tickedHere.length === 1 ? "" : "s"}; history is repriced`}
+                onSelect={setMethod}
+                options={[{ value: "PERIOD", label: "Period", tone: "on" }, { value: "FIFO", label: "FIFO", tone: "on" }]}
+              />
+            ),
+          }}
           sortableFields={SORTABLE_FIELDS}
           sortField={sortField}
           sortDirection={sortDirection}
@@ -98,7 +125,10 @@ export default function CatalogProducts() {
         />
 
         <CatalogProductsTable
-          products={picks.apply(catalogProducts)}
+          products={listed}
+          editing={viewMode === "edit"}
+          ticked={ticked}
+          onTick={onTick}
           searchQuery=""
           showDeltas={showDeltas}
           sortField={sortField}

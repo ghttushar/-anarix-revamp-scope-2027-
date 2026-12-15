@@ -22,7 +22,7 @@ export function MiniSidebar() {
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  // Geographical Data, COGS and Creative Lab only show while preview pages are on (Preferences › Developer).
+  // Geographical Data and Creative Lab only show while preview pages are on (Preferences › Developer).
   const previewPages = usePreviewPages();
   const filteredGroups = previewPages ? navigationGroups : navigationGroups.map((g) => ({ ...g, items: g.items.filter((i) => !isPreviewUrl(i.url)) }));
 

@@ -35,6 +35,10 @@ interface CogsStore {
   deletePeriod: (id: string) => Promise<void>;
   saveBatch: (b: CostBatch) => Promise<void>;
   deleteBatch: (id: string) => Promise<void>;
+  /** One SKU, all at once: its settings plus the full set of its periods and batches (the in-row editor saves this way). */
+  saveSku: (sku: string, next: { settings: SkuSettings; periods: CostPeriod[]; batches: CostBatch[] }) => Promise<void>;
+  /** Many SKUs to one method (the bulk Method action). */
+  setMethods: (skus: string[], method: SkuSettings["method"]) => Promise<void>;
   /** Mark SKUs as recalculating after a bulk save (CSV, bulk method change). */
   touch: (skus: string[]) => void;
 }
@@ -71,7 +75,7 @@ export function CogsProvider({ children }: { children: ReactNode }) {
 
   const saved = useCallback((sku: string, quiet?: boolean) => {
     touch([sku]);
-    if (!quiet) toast.success("Saved. Costs are recalculating", { description: "Profit updates within a minute." });
+    if (!quiet) toast.success("Saved", { description: "Costs are recalculating. Profit updates within a minute." });
   }, [touch]);
 
   const store = useMemo<CogsStore>(() => ({
@@ -79,6 +83,21 @@ export function CogsProvider({ children }: { children: ReactNode }) {
     pricing,
     recalcOf,
     touch,
+    saveSku: async (sku, next) => {
+      await mockRequest();
+      setData((d) => ({
+        settings: { ...d.settings, [sku]: next.settings },
+        periods: [...d.periods.filter((p) => p.sku !== sku), ...next.periods],
+        batches: [...d.batches.filter((b) => b.sku !== sku), ...next.batches],
+      }));
+      saved(sku);
+    },
+    setMethods: async (skus, method) => {
+      await mockRequest();
+      setData((d) => ({ ...d, settings: { ...d.settings, ...Object.fromEntries(skus.map((k) => [k, { ...(d.settings[k] ?? { sku: k, method: "PERIOD", oversold: "LAST_BATCH" }), method }])) } }));
+      touch(skus);
+      toast.success(`${skus.length} SKU${skus.length === 1 ? "" : "s"} switched to ${method === "FIFO" ? "FIFO" : "Period"}`, { description: "Costs are recalculating. Profit updates within a few minutes." });
+    },
     saveSettings: async (s, opts) => {
       await mockRequest();
       setData((d) => ({ ...d, settings: { ...d.settings, [s.sku]: s } }));

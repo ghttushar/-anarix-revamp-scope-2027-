@@ -1,4 +1,6 @@
 import { ProductThumb } from "@/components/kit/ProductThumb";
+import { AnimatePresence } from "framer-motion";
+import { OrderCostRow } from "@/components/cogs/OrderCostRow";
 import { ProductDetails } from "./ProductDetails";
 import { Fragment, useState } from "react";
 import { ExternalLink, TrendingUp, ChevronRight } from "lucide-react";
@@ -54,6 +56,9 @@ const figTone = (id: string, v: number) => (id === "netProfit" ? (v < 0 ? "text-
 export function ProductsPnLTable({ products, orders = [], mode = "products", visibleColumns, showDeltas = false, compare, onCogsClick, onOrderCogsClick, onTrendsClick, onMoreClick }: ProductsPnLTableProps) {
   const { formatCurrency } = useCurrency();
   const [expandedOrders, setExpandedOrders] = useState<Set<string>>(new Set());
+  // An order's COGS unfolds its cost breakdown under the order (no popup).
+  const [costOrders, setCostOrders] = useState<Set<string>>(new Set());
+  const toggleCost = (id: string) => setCostOrders((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [sortField, setSortField] = useState<string | null>(null);
@@ -416,11 +421,12 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                     {cols.map((col) => (
                       <TableCell key={col.id} className={cn("text-right", pc(col.id))} style={ps(col.id)}>
                         <div className="flex flex-col items-end">
-                          {col.id === "cogs" && onOrderCogsClick ? (
+                          {col.id === "cogs" ? (
                             <button
                               type="button"
                               title="Where this order's cost came from"
-                              onClick={(e) => { e.stopPropagation(); onOrderCogsClick(order); }}
+                              aria-expanded={costOrders.has(order.id)}
+                              onClick={(e) => { e.stopPropagation(); toggleCost(order.id); onOrderCogsClick?.(order); }}
                               className={cn(figTone(col.id, order.cogs ?? 0), "cursor-pointer underline decoration-dotted decoration-muted-foreground/60 underline-offset-2 hover:text-primary-text hover:decoration-primary")}
                             >
                               {getOrderColumnValue(order, col.id)}
@@ -458,6 +464,11 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                       <TableCell data-info-col />
                     </TableRow>
                   ))}
+                  <AnimatePresence initial={false}>
+                    {costOrders.has(order.id) && (
+                      <OrderCostRow key="cost" orderId={order.orderId} returned={order.status === "returned"} colSpan={cols.length + 2} onClose={() => toggleCost(order.id)} />
+                    )}
+                  </AnimatePresence>
                 </Fragment>
               );
             })}

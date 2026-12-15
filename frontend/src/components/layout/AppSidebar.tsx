@@ -2,9 +2,9 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { isPreviewUrl, usePreviewPages } from "@/lib/previewPages";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
-  AnxGlance, AnxSignals, AnxProfitLoss, AnxDashboard, AnxTrends, AnxGeo, AnxAdvertising, AnxCampaignManager,
+  AnxGlance, AnxSignals, AnxProfitLoss, AnxUploadCogs, AnxDashboard, AnxTrends, AnxGeo, AnxAdvertising, AnxCampaignManager,
   AnxCampaignCreator, AnxImpact, AnxTargeting, AnxRules, AnxRuleAgents, AnxHistory, AnxCatalog, AnxInsights, AnxAmc, AnxLogs, AnxSchedule,
-  AnxTeam, AnxBi, AnxSearch, AnxDayParting, AnxTag,
+  AnxTeam, AnxBi, AnxSearch, AnxDayParting,
   AnxSidebarToggle as PanelLeft, AnxChevronDown as ChevronDown, AnxChevronRight as ChevronRight, AnxSettings as Settings,
   AnxLink as Link, AnxIntegrations as Plug, AnxTeam as Users, AnxBilling as CreditCard, AnxLogs as ScrollText,
   AnxUser as User, AnxLogout as LogOut, AnxConfiguration as SlidersHorizontal,
@@ -55,6 +55,7 @@ const navigationGroups: NavGroup[] = [{
     { title: "Dashboard", url: "/profitability/dashboard", icon: AnxDashboard },
     { title: "Trends", url: "/profitability/trends", icon: AnxTrends },
     { title: "Profit & Loss", url: "/profitability/pnl", icon: AnxProfitLoss },
+    { title: "COGS", url: "/profitability/cogs", icon: AnxUploadCogs },
     { title: "Geographical Data", url: "/profitability/geo", icon: AnxGeo },
   ]
 }, {
@@ -78,7 +79,6 @@ const navigationGroups: NavGroup[] = [{
   icon: AnxCatalog,
   items: [
     { title: "Products", url: "/catalog/products", icon: AnxCatalog },
-    { title: "COGS", url: "/catalog/cogs", icon: AnxTag },
     { title: "Creative Lab", url: "/catalog/creative-lab", icon: AnxInsights },
   ]
 }, {
@@ -182,7 +182,7 @@ export function AppSidebar() {
 
   const isActive = (path: string) => currentPath.startsWith(path);
 
-  // Geographical Data, COGS and Creative Lab only show while preview pages are on (Preferences › Developer).
+  // Geographical Data and Creative Lab only show while preview pages are on (Preferences › Developer).
   const previewPages = usePreviewPages();
   const filteredGroups = previewPages ? navigationGroups : navigationGroups.map((g) => ({ ...g, items: g.items.filter((i) => !isPreviewUrl(i.url)) }));
 

@@ -1,17 +1,10 @@
 import { useState } from "react";
-import { ArrowLeftRight } from "lucide-react";
 import { AnxUploadCogs } from "@/components/icons";
-import { BarIconButton, BarSegmented, MultiSearchPicker } from "@/components/bars";
+import { BarIconButton } from "@/components/bars";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { WithReason, ReasonMark } from "@/components/kit";
 import { UploadFlowDialog, type UploadItem, type UploadResult } from "@/components/upload/UploadFlowDialog";
-import { mockRequest } from "@/lib/mockApi";
 import { toast } from "@/lib/toast";
 import { cogsSkus } from "@/data/mockCogs";
-import { settingsOf } from "@/lib/cogs";
-import type { CogsMethod } from "@/types/cogs";
 import { useCogs } from "./CogsStore";
 
 /*
@@ -19,8 +12,7 @@ import { useCogs } from "./CogsStore";
   - Upload: two files (cost periods, batches) on the app's one upload dialog. A row with the same SKU + start date
     (periods) or SKU + reference (batches) updates that row. Uploads can partly succeed: failed rows come back with
     their row number (the header is row 1), SKU and reason.
-  - Change method: many SKUs to Period or FIFO in one go (one save per SKU behind it).
-*/
+  */
 
 type Kind = "periods" | "batches";
 
@@ -106,67 +98,6 @@ export function CogsUploadButton() {
         rowNoun={KIND[k].noun}
         process={process}
       />
-    </>
-  );
-}
-
-export function MethodChangeButton() {
-  const { data, saveSettings, touch } = useCogs();
-  const [open, setOpen] = useState(false);
-  const [picked, setPicked] = useState<string[]>([]);
-  const [method, setMethod] = useState<CogsMethod>("FIFO");
-  const [busy, setBusy] = useState(false);
-  const changing = picked.filter((sku) => settingsOf(data, sku).method !== method);
-  const why = picked.length === 0 ? "Pick the SKUs to change" : changing.length === 0 ? `Those SKUs are already on ${method === "FIFO" ? "FIFO" : "Period"}` : null;
-
-  const save = async () => {
-    setBusy(true);
-    for (const sku of changing) await saveSettings({ ...settingsOf(data, sku), method }, { quiet: true });
-    await mockRequest();
-    touch(changing);
-    setBusy(false);
-    setOpen(false);
-    toast.success(`${changing.length} SKU${changing.length === 1 ? "" : "s"} switched to ${method === "FIFO" ? "FIFO" : "Period"}`, { description: "Costs are recalculating. Profit updates within a few minutes." });
-    setPicked([]);
-  };
-
-  return (
-    <>
-      <BarIconButton icon={ArrowLeftRight} label="Change method" hint="Switch many SKUs to Period or FIFO" onClick={() => setOpen(true)} />
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-[480px]">
-          <DialogHeader>
-            <DialogTitle className="text-base">Change cost method</DialogTitle>
-            <DialogDescription>Switching reprices each SKU's whole history. Rows of the other method stay saved.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-foreground">Switch to</span>
-              <BarSegmented<CogsMethod> aria-label="New method" value={method} onChange={setMethod} items={[{ value: "PERIOD", label: "Period" }, { value: "FIFO", label: "FIFO" }]} />
-            </div>
-            <MultiSearchPicker
-              items={cogsSkus.map((s) => ({ id: s.sku, name: s.name, image: s.image, meta: [{ label: "SKU", value: s.sku }, { value: settingsOf(data, s.sku).method === "FIFO" ? "FIFO" : "Period" }] }))}
-              selected={picked}
-              onChange={setPicked}
-              placeholder="Search SKUs"
-              noun="SKU"
-              ariaLabel="SKUs to change"
-              className="w-full"
-            />
-            {picked.length > 0 && (
-              <div className="text-2xs text-muted-foreground">
-                {changing.length} of {picked.length} will change{picked.length > changing.length ? `; ${picked.length - changing.length} already on ${method === "FIFO" ? "FIFO" : "Period"}` : ""}.
-              </div>
-            )}
-          </div>
-          <DialogFooter className="items-center gap-2 sm:space-x-0">
-            <Button variant="text" onClick={() => setOpen(false)}>Cancel</Button>
-            <WithReason reason={why}>
-              <Button disabled={!!why} loading={busy} onClick={save}><ReasonMark show={!!why} />Switch {changing.length || ""} SKU{changing.length === 1 ? "" : "s"}</Button>
-            </WithReason>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }
