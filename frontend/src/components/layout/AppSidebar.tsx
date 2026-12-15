@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
+import { isPreviewUrl, usePreviewPages } from "@/lib/previewPages";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   AnxGlance, AnxSignals, AnxProfitLoss, AnxDashboard, AnxTrends, AnxGeo, AnxAdvertising, AnxCampaignManager,
@@ -181,7 +182,9 @@ export function AppSidebar() {
 
   const isActive = (path: string) => currentPath.startsWith(path);
 
-  const filteredGroups = navigationGroups;
+  // Geographical Data, COGS and Creative Lab only show while preview pages are on (Preferences › Developer).
+  const previewPages = usePreviewPages();
+  const filteredGroups = previewPages ? navigationGroups : navigationGroups.map((g) => ({ ...g, items: g.items.filter((i) => !isPreviewUrl(i.url)) }));
 
   return (
     <Sidebar className={cn("overflow-hidden rounded-r-2xl border-r border-sidebar-border bg-sidebar transition-all duration-200", collapsed ? "w-14" : "w-[--sidebar-width]")} collapsible="icon">

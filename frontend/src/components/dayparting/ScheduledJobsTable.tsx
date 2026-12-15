@@ -1,11 +1,9 @@
 import { useState, type ReactNode } from "react";
 import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
-import { Pause, Play, Trash2 } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TableEmpty } from "@/components/kit/EmptyState";
-import { Button } from "@/components/ui/button";
-import { HoldButton } from "@/components/motion/HoldButton";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ToneMark } from "@/components/status/StatusBadge";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { SortableTableHead, sortData, getSortHandler } from "@/components/tables/SortableTableHead";
@@ -15,7 +13,8 @@ import type { DayPartingSchedule } from "@/types/dayparting";
 
 /*
   Day Parting › Scheduled Jobs, layer 1: every schedule. Its name opens layer 2 (the jobs it ran). Columns: Job Status,
-  Rule Name, Selected Campaigns, Date Created, Date Range, Recurrence, Hours of Day, Bid Adjustment, Action.
+  Rule Name, Selected Campaigns, Date Created, Date Range, Recurrence, Hours of Day, Bid Adjustment. Pausing, resuming
+  and deleting happen in edit mode, as bulk actions on the ticked schedules (the tick column shows only then).
 */
 
 const REPEAT: Record<DayPartingSchedule["repeatType"], string> = { daily: "Daily", weekly: "Weekly", custom: "Custom", once: "Once" };
@@ -51,12 +50,14 @@ export function CampaignList({ names, className }: { names: string[]; className?
 
 interface Props {
   schedules: DayPartingSchedule[];
-  onPauseResume?: (id: string) => void;
-  onDelete?: (id: string) => void;
+  /** Edit mode: a tick column shows first. */
+  editing?: boolean;
+  ticked?: Set<string>;
+  onTick?: (ids: string[], on: boolean) => void;
   empty?: ReactNode;
 }
 
-export function ScheduledJobsTable({ schedules, onPauseResume, onDelete, empty }: Props) {
+export function ScheduledJobsTable({ schedules, editing = false, ticked, onTick, empty }: Props) {
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -85,6 +86,15 @@ export function ScheduledJobsTable({ schedules, onPauseResume, onDelete, empty }
       <Table variant="primary">
         <TableHeader>
           <TableRow className="bg-card hover:bg-card">
+            {editing && (
+              <TableHead className="w-10">
+                <Checkbox
+                  checked={shown.length > 0 && shown.every((s) => ticked?.has(s.id)) ? true : shown.some((s) => ticked?.has(s.id)) ? "indeterminate" : false}
+                  onCheckedChange={(v) => onTick?.(shown.map((s) => s.id), !!v)}
+                  aria-label="Tick every schedule on this page"
+                />
+              </TableHead>
+            )}
             <SortableTableHead field="statusRank" {...sp} className="w-[110px]">Job Status</SortableTableHead>
             <SortableTableHead field="name" {...sp} className="min-w-[200px]">Rule Name</SortableTableHead>
             <SortableTableHead field="campaigns" {...sp} className="min-w-[220px]">Selected Campaigns</SortableTableHead>
@@ -93,12 +103,14 @@ export function ScheduledJobsTable({ schedules, onPauseResume, onDelete, empty }
             <SortableTableHead field="recurrence" {...sp}>Recurrence</SortableTableHead>
             <SortableTableHead field="hoursOfDay" {...sp}>Hours of Day</SortableTableHead>
             <SortableTableHead field="bidAdjustment" {...sp} align="right" className="text-right">Bid Adjustment</SortableTableHead>
-            <TableHead className="w-[88px] text-center">Action</TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody empty={empty ?? <TableEmpty colSpan={9} title="No schedules yet" tip="Create a schedule and its jobs show up here." />}>
+        <TableBody empty={empty ?? <TableEmpty colSpan={editing ? 9 : 8} title="No schedules yet" tip="Create a schedule and its jobs show up here." />}>
           {shown.map((s) => (
-            <TableRow key={s.id} className="group">
+            <TableRow key={s.id} data-state={ticked?.has(s.id) ? "selected" : undefined} className="group data-[state=selected]:bg-selected">
+              {editing && (
+                <TableCell><Checkbox checked={!!ticked?.has(s.id)} onCheckedChange={(v) => onTick?.([s.id], !!v)} aria-label={`Tick ${s.name}`} /></TableCell>
+              )}
               <TableCell><ToneMark status={s.status} label={statusLabel(s.status)} /></TableCell>
               <TableCell>
                 <button type="button" className="max-w-[260px] truncate text-left text-sm font-medium text-primary-text hover:underline" title="See every job this schedule ran" onClick={() => navigate(`/dayparting/scheduled/${s.id}`)}>
@@ -111,18 +123,6 @@ export function ScheduledJobsTable({ schedules, onPauseResume, onDelete, empty }
               <TableCell className="whitespace-nowrap text-body">{recurrenceLabel(s)}</TableCell>
               <TableCell className="whitespace-nowrap tabular-nums text-body">{hoursLabel(s.hours)}</TableCell>
               <TableCell className="text-right"><BidAdjustment schedule={s} /></TableCell>
-              <TableCell className="text-center">
-                <div className="flex items-center justify-center gap-0.5">
-                  {s.status !== "draft" && s.status !== "completed" && (
-                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onPauseResume?.(s.id)} aria-label={s.status === "active" ? `Pause ${s.name}` : `Resume ${s.name}`} title={s.status === "active" ? "Pause" : "Resume"}>
-                      {s.status === "active" ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                    </Button>
-                  )}
-                  <HoldButton variant="icon" className="ml-1" onConfirm={() => onDelete?.(s.id)} aria-label={`Hold to delete ${s.name}`}>
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </HoldButton>
-                </div>
-              </TableCell>
             </TableRow>
           ))}
         </TableBody>

@@ -20,11 +20,14 @@ interface MatchTypePickerProps {
   onChange?: (next: MatchTypesValue) => void;
   /** "types": only the toggles (the Match Type to Add column); "bids": only a bid per match type (the Bid column); "all": both joined. */
   part?: "all" | "types" | "bids";
+  /** Shown, not editable (the table isn't in edit mode): chips can't be toggled and bids can't be typed. */
+  readOnly?: boolean;
 }
 
 const ORDER: MatchType[] = ["broad", "exact", "phrase"];
 
-export function MatchTypePicker({ value, onChange, part = "all" }: MatchTypePickerProps) {
+export function MatchTypePicker({ value, onChange: onChangeProp, part = "all", readOnly = false }: MatchTypePickerProps) {
+  const onChange = readOnly ? undefined : onChangeProp;
   const { currencyConfig } = useCurrency();
   const symbol = currencyConfig.symbol;
 
@@ -90,9 +93,13 @@ export function MatchTypePicker({ value, onChange, part = "all" }: MatchTypePick
               type="button"
               onClick={() => toggle(mt)}
               aria-pressed={state.selected}
+              disabled={readOnly}
+              title={readOnly ? "Click Edit on the table toolbar to change match types" : undefined}
               className={cn(
                 "h-full px-2 text-2xs font-semibold uppercase tracking-wide transition-colors",
-                state.selected ? "bg-primary/10 text-primary-text" : "bg-surface text-muted-foreground hover:text-foreground",
+                state.selected ? "bg-primary/10 text-primary-text" : "bg-surface text-muted-foreground",
+                !state.selected && !readOnly && "hover:text-foreground",
+                readOnly && "cursor-default",
               )}
             >
               {mt}
@@ -104,6 +111,8 @@ export function MatchTypePicker({ value, onChange, part = "all" }: MatchTypePick
                 value={state.bid}
                 step={0.01}
                 disabled={disabled}
+                readOnly={readOnly}
+                tabIndex={readOnly ? -1 : undefined}
                 aria-label={`${mt} bid`}
                 onChange={(e) => setBid(mt, parseFloat(e.target.value) || 0)}
                 className="h-6 w-14 border-0 bg-transparent px-1 text-xs tabular-nums shadow-none focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-100"

@@ -53,6 +53,7 @@ import ProfitabilityDashboard from "./pages/profitability/Dashboard";
 import ProfitabilityTrends from "./pages/profitability/Trends";
 import ProfitLoss from "./pages/profitability/ProfitLoss";
 import Geographical from "./pages/profitability/Geographical";
+import { PreviewGate } from "@/components/routing/PreviewGate";
 
 // Catalog
 import CatalogProducts from "./pages/catalog/Products";
@@ -204,7 +205,7 @@ function AppRoutes() {
       <Route path="/profitability/dashboard/:tab" element={<ProfitabilityDashboard />} />
       <Route path="/profitability/trends" element={<ProfitabilityTrends />} />
       <Route path="/profitability/pnl" element={<ProfitLoss />} />
-      <Route path="/profitability/geo" element={<Geographical />} />
+      <Route path="/profitability/geo" element={<PreviewGate fallback="/profitability/dashboard"><Geographical /></PreviewGate>} />
 
       {/* Advertising */}
       <Route path="/advertising/campaigns" element={<CampaignManager />} />
@@ -229,8 +230,8 @@ function AppRoutes() {
 
       {/* Catalog */}
       <Route path="/catalog/products" element={<CatalogProducts />} />
-      <Route path="/catalog/cogs/:tab?" element={<Cogs />} />
-      <Route path="/catalog/creative-lab/:productId?" element={<CreativeLab />} />
+      <Route path="/catalog/cogs/:tab?" element={<PreviewGate fallback="/catalog/products"><Cogs /></PreviewGate>} />
+      <Route path="/catalog/creative-lab/:productId?" element={<PreviewGate fallback="/catalog/products"><CreativeLab /></PreviewGate>} />
 
       {/* Business Intelligence */}
       <Route path="/bi/brand-sov" element={<BrandSOV />} />

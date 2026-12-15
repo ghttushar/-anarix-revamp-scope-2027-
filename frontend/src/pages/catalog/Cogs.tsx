@@ -107,7 +107,7 @@ function CogsPage() {
   );
 
   const tabs = (
-    <UnderlineTabs
+    <UnderlineTabs sticky
       tabs={[
         { value: "costs", label: "Costs", count: cogsSkus.length },
         { value: "attention", label: "Needs attention", count: attentionSkus },

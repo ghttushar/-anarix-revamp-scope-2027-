@@ -1,4 +1,5 @@
 import { useRef, useState, useCallback, useEffect } from "react";
+import { isPreviewUrl, usePreviewPages } from "@/lib/previewPages";
 import { useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -21,7 +22,9 @@ export function MiniSidebar() {
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const filteredGroups = navigationGroups;
+  // Geographical Data, COGS and Creative Lab only show while preview pages are on (Preferences › Developer).
+  const previewPages = usePreviewPages();
+  const filteredGroups = previewPages ? navigationGroups : navigationGroups.map((g) => ({ ...g, items: g.items.filter((i) => !isPreviewUrl(i.url)) }));
 
   const handleMouseEnter = useCallback((label: string) => {
     if (hoverTimeoutRef.current) { clearTimeout(hoverTimeoutRef.current); hoverTimeoutRef.current = null; }

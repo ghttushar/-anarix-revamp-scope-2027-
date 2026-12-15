@@ -42,7 +42,7 @@ export default function Preferences() {
     <AppLayout>
       <div className="mx-auto max-w-3xl space-y-8">
 
-        <UnderlineTabs tabs={TABS} value={tab} onChange={(v) => setTab(v as PrefsTab)} />
+        <UnderlineTabs sticky tabs={TABS} value={tab} onChange={(v) => setTab(v as PrefsTab)} />
 
         {tab === "developer" && (
           <div className="space-y-4">

@@ -4,7 +4,7 @@ import { SearchX } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { metricHeadClass } from "@/lib/metricTone";
-import { createTotalsDock, layoutPinnedOrder, layoutStickyColumns, setupResizableColumns } from "./table-columns";
+import { createHeadDock, createTotalsDock, layoutPinnedOrder, layoutStickyColumns, setupResizableColumns } from "./table-columns";
 
 /**
  * The app's one table style: "Pulse".
@@ -139,20 +139,27 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
     // its totals row sits along the bottom of the screen and the rows slide under it; once the real totals row
     // scrolls into view the copy hands back to it. table-columns.ts createTotalsDock.
     const dock = React.useRef<ReturnType<typeof createTotalsDock> | null>(null);
+    // The head dock: once the column heads scroll up to the page's pinned bars (page bar + tabs), a copy pins under them.
+    const headDock = React.useRef<ReturnType<typeof createHeadDock> | null>(null);
     React.useEffect(() => {
       const table = innerRef.current;
       if (!table || variant !== "primary") return;
       const d = createTotalsDock(table);
+      const hd = createHeadDock(table);
       dock.current = d;
+      headDock.current = hd;
       d.rebuild();
-      const place = () => d.place();
+      hd.rebuild();
+      const place = () => { d.place(); hd.place(); };
       window.addEventListener("scroll", place, true);
       window.addEventListener("resize", place);
       return () => {
         window.removeEventListener("scroll", place, true);
         window.removeEventListener("resize", place);
         d.destroy();
+        hd.destroy();
         dock.current = null;
+        headDock.current = null;
       };
     }, [variant]);
     // Re-measure after every render (rows, pinning, edit mode) and whenever the table resizes.
@@ -162,6 +169,7 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
       if (variant === "primary") setupResizableColumns(table, relayout);
       relayout();
       dock.current?.rebuild();
+      headDock.current?.rebuild();
     });
     React.useEffect(() => {
       const table = innerRef.current;

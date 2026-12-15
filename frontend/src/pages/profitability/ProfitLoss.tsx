@@ -215,7 +215,7 @@ export default function ProfitLoss() {
           <PnLParameterTable data={projectedPnlData} weeks={periods} showDeltas={showDeltas} />
 
           {/* Products / Orders: the same tabs as the Dashboard, right above the table (press 1 or 2). */}
-          <UnderlineTabs
+          <UnderlineTabs sticky
             tabs={[
               { value: "products", label: "Products" },
               { value: "orders", label: "Orders" },

@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, Minus, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCountUp } from "@/hooks/useCountUp";
+import { METRIC_CONFIGS } from "@/lib/constants/chartColors";
 
 /** The KPI figure counts up to its value when it arrives or changes (still the real number at rest). */
 function CountUpValue({ value, format }: { value: number; format: string }) {
@@ -31,8 +32,9 @@ interface InlineKPIStripProps {
   items: KPIItem[];
   availableMetrics?: AvailableMetric[];
   onMetricChange?: (index: number, metricKey: string) => void;
-  /** "cards" (default): tinted tiles with a coloured left bar. "zone": the dense kit row (cells split by dividers, a
-   *  colour dot per metric, plain-text deltas), for use inside a kit Workspace zone. */
+  /** "cards" (default): one row of cells split by hairlines; each carries its chart line's colour (a short line key by
+   *  the label), since the KPIs pick what the chart below them draws. "zone": the dense kit row for a
+   *  kit Workspace zone. */
   variant?: "cards" | "zone";
 }
 
@@ -75,15 +77,9 @@ function calculateDelta(current: number, previous: number): number {
 }
 
 
-/** KPI accents map onto the calm moods (profit-kit.css): a 3px side bar, nothing louder (colour dots belong to charts
- *  only). Never red or green: those mean profit and loss, and a KPI card isn't a P&L. */
-const accentTones: Record<string, string> = {
-  primary: "pf-tone-lilac",
-  success: "pf-tone-teal",
-  warning: "pf-tone-peach",
-  destructive: "pf-tone-plum",
-  accent: "pf-tone-sky",
-};
+/** A KPI's chart series (key + locked colour), found by its label. */
+const seriesOf = (label: string) => METRIC_CONFIGS.find((m) => m.label === label);
+
 const keyOf = (metrics: AvailableMetric[] | undefined, label: string) => metrics?.find((m) => m.label === label)?.key;
 
 export function InlineKPIStrip({ items, availableMetrics, onMetricChange, variant = "cards" }: InlineKPIStripProps) {
@@ -93,13 +89,14 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
   return (
     <div
       data-inline-kpi-strip
-      className={cn("flex overflow-x-auto", zone ? "divide-x divide-border" : "gap-1 rounded-lg bg-card p-1")}
+      className={cn("flex overflow-x-auto divide-x divide-border/70", !zone && "bg-card")}
     >
       {items.map((item, index) => {
         const delta = calculateDelta(item.value, item.previousValue);
         const isPositive = delta > 0;
         const isNeutral = delta === 0;
-        const tone = accentTones[item.accentColor || "primary"] || "pf-tone-lilac";
+        const series = seriesOf(item.label);
+        const color = series?.color ?? "hsl(var(--primary))";
 
         const cardContent = (
           <div
@@ -107,11 +104,12 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
             style={{ ["--pf-i" as string]: index }}
             className={cn(
               "flex flex-1 flex-col gap-0.5 min-w-0",
-              tone,
-              zone ? "px-4 py-3" : "pf-bar pf-rise bg-card px-3 py-2.5 rounded-md",
+              zone ? "px-4 py-3" : "pf-rise px-4 pb-2.5 pt-3 transition-colors hover:bg-hover/50",
             )}
           >
-            <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              {/* The chart's line for this metric, as a short key: the same colour in the chart below. */}
+              {!zone && <span className="h-[3px] w-3 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden />}
               {isSwappable ? (
                 <MetricPicker
                   current={keyOf(availableMetrics, item.label) ?? ""}
@@ -156,8 +154,9 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
               <div
                 className={cn(
                   "flex items-center gap-0.5 text-2xs font-medium tabular-nums shrink-0",
-                  isNeutral ? "text-muted-foreground" : "text-foreground/70"
+                  zone ? (isNeutral ? "text-muted-foreground" : "text-foreground/70") : "rounded-full bg-muted px-1.5 py-0.5 text-muted-foreground",
                 )}
+                title={`${isNeutral ? "No change" : isPositive ? "Up" : "Down"} vs the previous 7 days`}
               >
                 {isNeutral ? (
                   <Minus className="h-3 w-3" />

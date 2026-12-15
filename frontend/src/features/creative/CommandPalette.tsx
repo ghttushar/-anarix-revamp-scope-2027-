@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, createContext, useContext } from "react";
+import { isPreviewUrl, usePreviewPages } from "@/lib/previewPages";
 import { useNavigate } from "react-router-dom";
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command";
 import { LayoutDashboard, TrendingUp, FileText, MapPin, Megaphone, Target, Package, Brain, Search, Clock, Settings, Sparkles, Plus, RefreshCw, Download, BellRing, Wand2, ScanEye } from "lucide-react";
@@ -51,6 +52,8 @@ export function CommandPalette({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
   const { openPanel, openAan } = useAan();
+  const previewPages = usePreviewPages();
+  const shownPages = previewPages ? pages : pages.filter((p) => !isPreviewUrl(p.url));
   const openAanRef = useRef(openAan);
   openAanRef.current = openAan;
 
@@ -146,7 +149,7 @@ export function CommandPalette({ children }: { children: React.ReactNode }) {
             <CommandSeparator />
             
             <CommandGroup heading="Pages">
-              {pages.map((page) => (
+              {shownPages.map((page) => (
                 <CommandItem
                   key={page.url}
                   value={page.url}

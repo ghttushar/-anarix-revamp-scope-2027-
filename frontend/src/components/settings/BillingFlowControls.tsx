@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { resetSessionStorage } from "@/contexts/SessionContext";
 import { ONBOARDING_DRAFT_KEY } from "@/components/onboarding/OnboardingFlow";
 import { setSurfaceShadows, useSurfaceShadows } from "@/lib/surfaceShadows";
+import { setPreviewPages, usePreviewPages } from "@/lib/previewPages";
 
 /** One mock state: a label, what it shows, and an on/off switch. */
 export function MockStateRow({ title, hint, checked, onChange }: { title: string; hint: ReactNode; checked: boolean; onChange: (on: boolean) => void }) {
@@ -106,6 +107,7 @@ function restartOnboarding() {
 /** Developer tab: how the page's own surfaces look (not a mock state, so it lives apart from them). */
 export function DisplayControls() {
   const shadows = useSurfaceShadows();
+  const previewPages = usePreviewPages();
   return (
     <section className="space-y-3 rounded-xl border border-border bg-card p-4">
       <div>
@@ -118,6 +120,12 @@ export function DisplayControls() {
           hint="Shadows under tables, charts, KPI and section cards on the page. Menus, popups, dialogs and toasts always keep theirs."
           checked={shadows}
           onChange={setSurfaceShadows}
+        />
+        <MockStateRow
+          title="Preview pages"
+          hint="Geographical Data, COGS and Creative Lab. Off for everyone by default: they're hidden from the nav, search and links until this is on."
+          checked={previewPages}
+          onChange={setPreviewPages}
         />
       </div>
     </section>

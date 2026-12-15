@@ -392,3 +392,133 @@ export function createTotalsDock(table: HTMLTableElement) {
 
   return { rebuild, place, destroy };
 }
+
+/**
+ * The column heads, docked under the page's pinned bars (the page bar, and the page tabs if there are any) once the
+ * table's own head scrolls up to them: a `position: fixed` copy, like the totals dock at the bottom, lined up with
+ * each column and following the table's sideways scroll. Clicks on the copy (sort, menus) go to the real head. When
+ * the table's end passes under the bars the copy slides away.
+ */
+export function createHeadDock(table: HTMLTableElement) {
+  let dock: HTMLDivElement | null = null;
+  let inner: HTMLTableElement | null = null;
+
+  const destroy = () => {
+    dock?.remove();
+    dock = inner = null;
+  };
+
+  /** Where the pinned bars end: the lowest bottom of the page bar / page tabs above this table, in its scroller. */
+  const ceiling = () => {
+    const main = table.closest("main") ?? document.body;
+    let line = main === document.body ? 0 : main.getBoundingClientRect().top;
+    main.querySelectorAll<HTMLElement>("[data-app-taskbar], [data-sticky-tabs]").forEach((el) => {
+      if (el.closest("[role=dialog]")) return;
+      // the bar and tabs sit on a 10px ring of page background; the head docks just under the tabs' line
+      const b = el.getBoundingClientRect().bottom + (el.hasAttribute("data-sticky-tabs") ? 0 : 10);
+      if (b > line) line = b;
+    });
+    return line;
+  };
+
+  const place = () => {
+    const head = table.tHead;
+    const scroller = table.parentElement;
+    if (!dock || !inner || !head || !scroller) return;
+    const box = scroller.getBoundingClientRect();
+    const top = ceiling();
+    const real = head.getBoundingClientRect();
+    const dockH = dock.offsetHeight || real.height;
+    // on while the real head is above the line and there are still rows below it
+    const on = box.width > 0 && real.top < top - 0.5 && box.bottom > top + dockH + 48;
+    dock.classList.toggle("is-on", on);
+    dock.style.top = `${top}px`;
+    dock.style.left = `${box.left + scroller.clientLeft}px`;
+    dock.style.width = `${scroller.clientWidth}px`;
+    if (!on) return;
+    // Widths first, from the real head as it is now (columns resize after the copy is made: content, pins, drags), so
+    // every copied cell is exactly as wide as its column and nothing shows between them.
+    const first = Array.from(head.rows[0].cells);
+    const cols = Array.from(inner.querySelectorAll("col"));
+    let k = 0;
+    for (const th of first) {
+      const w = th.getBoundingClientRect().width / th.colSpan;
+      for (let j = 0; j < th.colSpan && k < cols.length; j++, k++) cols[k].style.width = `${w}px`;
+    }
+    inner.style.width = `${table.getBoundingClientRect().width}px`;
+    const originals = Array.from(head.rows).flatMap((r) => Array.from(r.cells));
+    const copies = Array.from(inner.tHead?.rows ?? []).flatMap((r) => Array.from(r.cells));
+    const innerLeft = inner.getBoundingClientRect().left;
+    for (let i = 0; i < copies.length && i < originals.length; i++) {
+      const o = originals[i].getBoundingClientRect();
+      const c = copies[i] as HTMLElement;
+      const dx = o.left - (innerLeft + c.offsetLeft);
+      c.style.transform = Math.abs(dx) < 0.5 ? "" : `translateX(${dx.toFixed(1)}px)`;
+      const sticky = originals[i].classList.contains("sticky") || originals[i].style.position === "sticky";
+      c.style.zIndex = sticky ? "2" : "";
+      c.style.position = "relative";
+    }
+  };
+
+  /** A click on the copy goes to the same element in the real head (found by its child-index path). */
+  const forward = (e: MouseEvent) => {
+    const head = table.tHead;
+    if (!inner?.tHead || !head) return;
+    const path: number[] = [];
+    let el = e.target as Element | null;
+    while (el && el !== inner.tHead) {
+      const parent: Element | null = el.parentElement;
+      if (!parent) return;
+      path.unshift(Array.prototype.indexOf.call(parent.children, el));
+      el = parent;
+    }
+    let target: Element | undefined = head;
+    for (const i of path) target = target?.children[i];
+    if (target instanceof HTMLElement) {
+      e.preventDefault();
+      target.click();
+    }
+  };
+
+  /** Copy the current head (call after each render: labels, sort marks, columns or widths may have changed). */
+  const rebuild = () => {
+    const head = table.tHead;
+    if (!head || !head.rows.length) return destroy();
+    if (!dock) {
+      dock = document.createElement("div");
+      dock.setAttribute("data-head-dock", "");
+      dock.setAttribute("aria-hidden", "true");
+      inner = document.createElement("table");
+      dock.appendChild(inner);
+      dock.addEventListener("click", forward);
+      document.body.appendChild(dock);
+    }
+    inner!.className = table.className;
+    inner!.setAttribute("data-variant", table.getAttribute("data-variant") ?? "primary");
+    inner!.style.tableLayout = "fixed";
+    inner!.style.width = `${table.offsetWidth}px`;
+    const cols = document.createElement("colgroup");
+    for (const th of Array.from(head.rows[0].cells)) {
+      const w = th.getBoundingClientRect().width / th.colSpan;
+      for (let i = 0; i < th.colSpan; i++) {
+        const col = document.createElement("col");
+        col.style.width = `${w}px`;
+        cols.appendChild(col);
+      }
+    }
+    const copy = head.cloneNode(true) as HTMLTableSectionElement;
+    Array.from(copy.rows).forEach((r, i) => {
+      const h = head.rows[i]?.getBoundingClientRect().height;
+      if (h) r.style.height = `${h}px`;
+      for (const c of Array.from(r.cells)) {
+        c.style.left = "";
+        c.style.transform = "";
+      }
+    });
+    copy.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+    inner!.replaceChildren(cols, copy);
+    place();
+  };
+
+  return { rebuild, place, destroy };
+}

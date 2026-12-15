@@ -98,7 +98,7 @@ export default function AdGroupDetail() {
               />
             }
           />
-          <UnderlineTabs tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as TabValue)} />
+          <UnderlineTabs sticky tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as TabValue)} />
 
           {adGroup && <AdGroupInfoCard adGroup={adGroup} onUpdate={(u) => setAdGroupEdits((e) => ({ ...e, ...u }))} />}
 

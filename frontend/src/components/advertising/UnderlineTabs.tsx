@@ -14,6 +14,8 @@ interface UnderlineTabsProps {
   tabs: Tab[];
   value: string;
   onChange: (value: string) => void;
+  /** A page's own view tabs: they pin under the page bar on scroll, like the bar itself (index.css [data-sticky-tabs]). */
+  sticky?: boolean;
 }
 
 /*
@@ -50,7 +52,7 @@ function Steady({ text, active }: { text: string; active: boolean }) {
  * straight to a tab. The current tab is primary with a primary underline that glides between tabs; the others use the left
  * nav's unselected colours (text and hover wash). Labels keep their width when bold, so nothing shifts on switch.
  */
-export function UnderlineTabs({ tabs, value, onChange }: UnderlineTabsProps) {
+export function UnderlineTabs({ tabs, value, onChange, sticky }: UnderlineTabsProps) {
   const id = useId();
   const latest = useRef({ tabs, onChange });
   latest.current = { tabs, onChange };
@@ -78,7 +80,7 @@ export function UnderlineTabs({ tabs, value, onChange }: UnderlineTabsProps) {
   }, [id]);
 
   return (
-    <div role="tablist" className="relative flex items-center gap-1 overflow-x-auto border-b border-border [scrollbar-width:none]" data-tabs>
+    <div role="tablist" className="relative flex items-center gap-1 overflow-x-auto border-b-2 border-border [scrollbar-width:none]" data-tabs data-sticky-tabs={sticky || undefined}>
       {tabs.map((tab, i) => {
         const active = value === tab.value;
         const key = i < 9 ? i + 1 : null;
@@ -120,7 +122,7 @@ export function UnderlineTabs({ tabs, value, onChange }: UnderlineTabsProps) {
               <motion.span
                 layoutId={`tab-line-${id}`}
                 transition={ui(0.25)}
-                className="absolute inset-x-1 -bottom-px h-0.5 rounded-full bg-primary"
+                className="absolute inset-x-1 -bottom-0.5 h-[3px] rounded-full bg-primary"
               />
             )}
           </button>

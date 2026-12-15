@@ -8,7 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DatePicker } from "@/components/kit/DatePicker";
 
 import { BarDivider, BarIconButton, BulkUploadButton } from "@/components/bars";
-import { AnxBudget, AnxBudgetTotal, AnxCalendar, AnxPause, AnxPlay, AnxTag } from "@/components/icons";
+import { AnxBudget, AnxBudgetTotal, AnxCalendar, AnxTag } from "@/components/icons";
+import { StatusBulkAction } from "./StatusBulkAction";
 import { TagPopover } from "./TagPopover";
 import { useTags } from "@/contexts/TagsContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -135,9 +136,8 @@ export function CampaignBulkActions({ selectedIds, onBulkUpdate }: CampaignBulkA
 
   return (
     <>
-      {/* Every bulk action on the face: Active and Pause are their own buttons. */}
-      <BarIconButton data-write-action icon={AnxPlay} name="Active" label="Set active" hint={hint} aria-disabled={none} className={dim} onClick={() => !none && applyActive(true)} />
-      <BarIconButton data-write-action icon={AnxPause} name="Pause" label="Pause" hint={hint} aria-disabled={none} className={dim} onClick={() => !none && applyActive(false)} />
+      {/* Status is one dropdown (Active / Pause), not two buttons. */}
+      <StatusBulkAction none={none} hint={hint} dim={dim} onSet={applyActive} />
 
       {none ? (
         <BarIconButton data-write-action icon={AnxTag} name="Tag" label="Tag" hint={hint} aria-disabled className={dim} />

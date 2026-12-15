@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePreviewPages } from "@/lib/previewPages";
 import type { PrototypeAlert } from '@legacy/constants/signals/prototype-data';
 import { SparkleIcon, CheckIcon, ChevronDownIcon, BackArrowIcon, AiDraftBadge } from './icons';
 import motion from './motion.module.scss';
@@ -54,6 +55,7 @@ function ImageTile({ img, selected, onSelect }: { img: ImageResult; selected: bo
 }
 
 export function ImageGenStudio({ alert, onBack, onPublish }: Props) {
+  const previewPages = usePreviewPages(); // Creative Lab is a preview page (Preferences › Developer)
   const [tool, setTool] = useState(TOOLS[0]);
   const [toolMenuOpen, setToolMenuOpen] = useState(false);
   const [input, setInput] = useState('');
@@ -98,7 +100,7 @@ export function ImageGenStudio({ alert, onBack, onPublish }: Props) {
         <span style={{ font: '700 14px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Image Studio</span>
         <AiDraftBadge label="Aan" />
         {/* the full research → plan → review flow lives in Catalog › Creative Lab */}
-        <Link to="/catalog/creative-lab" className="ml-auto text-xs font-medium text-primary-text hover:underline">Open in Creative Lab →</Link>
+        {previewPages ? <Link to="/catalog/creative-lab" className="ml-auto text-xs font-medium text-primary-text hover:underline">Open in Creative Lab →</Link> : <span className="ml-auto" />}
         <span style={{ position: 'relative' }}>
           <span onClick={() => setToolMenuOpen((v) => !v)} className={`${motion.pressable} ${motion.btnSecondary}`} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 11px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>
             {tool} <ChevronDownIcon size={8} />

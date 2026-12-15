@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { usePreviewPages } from "@/lib/previewPages";
 import { FileText, Search, Palette, Bot, Plus, ChevronDown, ChevronRight, ChevronsUpDown, Check, PanelLeft } from "lucide-react";
 import { AanGlyph } from "./AanGlyph";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,9 @@ export function AanWorkspaceSidebar() {
     startNewConversation, selectConversation,
   } = useAan();
   const navigate = useNavigate();
+  // "Creative" opens Creative Lab, a preview page: hidden unless preview pages are on (Preferences › Developer).
+  const previewPages = usePreviewPages();
+  const sections = previewPages ? filterSections : filterSections.filter((s) => s.id !== "creative");
   const [searchQuery, setSearchQuery] = useState("");
   const [isHistoryExpanded, setIsHistoryExpanded] = useState(true);
   // the history search lives behind an icon on the "Chat History" row; open, it takes the row's place
@@ -98,7 +102,7 @@ export function AanWorkspaceSidebar() {
 
         {/* Filter icons */}
         <div className="flex-1 py-2 space-y-1">
-          {filterSections.map(section => {
+          {sections.map(section => {
             const Icon = section.icon;
             const isActive = activeFilter === section.id;
             return (
@@ -158,7 +162,7 @@ export function AanWorkspaceSidebar() {
 
       {/* Filter Sections */}
       <div className="px-2 py-1 space-y-px">
-        {filterSections.map(section => {
+        {sections.map(section => {
           const Icon = section.icon;
           const isActive = activeFilter === section.id;
           return (

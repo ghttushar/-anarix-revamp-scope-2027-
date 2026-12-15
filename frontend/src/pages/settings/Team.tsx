@@ -3,7 +3,8 @@ import { mockRequest } from "@/lib/mockApi";
 import { Field, useFieldValidation } from "@/components/kit/Field";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { SortableTableHead } from "@/components/tables/SortableTableHead";
@@ -41,6 +42,7 @@ const breadcrumbItems = [
   { label: "Team" },
 ];
 export default function Team() {
+  const [teamTab, setTeamTab] = useState("members");
   const [showAddUser, setShowAddUser] = useState(false);
   const [newName, setNewName] = useState("");
   const [newEmail, setNewEmail] = useState("");
@@ -104,11 +106,13 @@ export default function Team() {
         <PageHeader title="Team" subtitle="Who's on the team, and who's still to join" />
         <AppTaskbar />
 
-        <Tabs defaultValue="members">
-          <TabsList>
-            <TabsTrigger value="members">Members</TabsTrigger>
-            <TabsTrigger value="invitations">Invitations</TabsTrigger>
-          </TabsList>
+        <Tabs value={teamTab} onValueChange={setTeamTab} className="space-y-4">
+          <UnderlineTabs
+            sticky
+            tabs={[{ value: "members", label: "Members" }, { value: "invitations", label: "Invitations" }]}
+            value={teamTab}
+            onChange={setTeamTab}
+          />
 
           <TabsContent value="members" className="space-y-4">
             <DataTableToolbar

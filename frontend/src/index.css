@@ -1903,3 +1903,43 @@ html:not([data-surface-shadows="off"]) [data-panel-host] div[class*="_alertCard_
 .pulse-scroll[data-outside-rail]::-webkit-scrollbar-thumb { background: hsl(var(--muted-foreground) / 0.35); border-radius: 3px; }
 .pulse-scroll[data-outside-rail]::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.6); }
 html[data-rail-drag] { user-select: none; cursor: grabbing; }
+
+/* Page view tabs pin under the page bar on scroll, the same way the bar pins (it sits at top-2 when stuck, on a 10px
+   ring of page background). With no page bar they pin at the top. The ring of background hides what scrolls under. */
+[data-sticky-tabs] {
+  position: sticky;
+  top: calc(var(--page-bar-h, -18px) + 18px);
+  z-index: 20;
+  background: hsl(var(--background));
+  box-shadow: 0 0 0 10px hsl(var(--background));
+}
+
+/* The pinned bar's cover (a ring of page background, reaching up past the top, plus its drop shadow) must beat the
+   floating-card shadow rule above (html:not([data-surface-shadows="off"]) main …), or what scrolls above and around the
+   bar shows through. */
+:root main [data-app-taskbar][data-stuck][data-stuck] {
+  box-shadow:
+    0 0 0 10px hsl(var(--background)),
+    0 -40px 0 10px hsl(var(--background)),
+    0 22px 26px -20px rgb(16 20 60 / 0.38) !important;
+}
+:root.dark main [data-app-taskbar][data-stuck][data-stuck] {
+  box-shadow:
+    0 0 0 10px hsl(var(--background)),
+    0 -40px 0 10px hsl(var(--background)),
+    0 22px 28px -18px rgb(0 0 0 / 0.85) !important;
+}
+
+/* The column heads, docked under the page's pinned bars once the table's own head scrolls up to them (table-columns.ts
+   createHeadDock): the same treatment as the totals dock at the bottom, a fixed copy with a soft shadow below. */
+[data-head-dock] {
+  position: fixed; z-index: 25; overflow: hidden; pointer-events: none;
+  background: hsl(var(--card));
+  box-shadow: 0 10px 28px -24px rgb(16 20 60 / 0.55);
+  opacity: 0; transform: translateY(-6px);
+  transition: opacity 160ms var(--motion-ease), transform 200ms var(--motion-ease);
+}
+.dark [data-head-dock] { box-shadow: 0 12px 30px -18px rgb(0 0 0 / 0.8); }
+[data-head-dock].is-on { opacity: 1; transform: none; pointer-events: auto; }
+[data-head-dock] > table { border-collapse: collapse; }
+@media (prefers-reduced-motion: reduce) { [data-head-dock] { transition: opacity 120ms linear; transform: none; } }

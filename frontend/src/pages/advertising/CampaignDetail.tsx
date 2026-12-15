@@ -96,7 +96,7 @@ export default function CampaignDetail() {
               />
             }
           />
-          <UnderlineTabs tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as TabValue)} />
+          <UnderlineTabs sticky tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as TabValue)} />
 
           {campaign && <CampaignInfoCard campaign={campaign} onUpdate={(u) => setEdits((e) => ({ ...e, ...u }))} />}
 

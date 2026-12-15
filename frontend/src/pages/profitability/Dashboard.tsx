@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { usePreviewPages } from "@/lib/previewPages";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { mockRequest } from "@/lib/mockApi";
 import { exportVisibleTable } from "@/lib/exportCsv";
@@ -97,6 +98,8 @@ export default function ProfitabilityDashboard() {
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
   const [cogsProduct, setCogsProduct] = useState<ProfitabilityProduct | null>(null);
+  // The order cost breakdown belongs to the COGS preview page (Preferences › Developer).
+  const previewPages = usePreviewPages();
   const [cogsOrder, setCogsOrder] = useState<{ id: string; returned: boolean } | null>(null);
   const [bulkCogsOpen, setBulkCogsOpen] = useState(false);
   const [detailProduct, setDetailProduct] = useState<ProfitabilityProduct | null>(null);
@@ -186,7 +189,7 @@ export default function ProfitabilityDashboard() {
           </div>
 
           {/* Products / Orders: the app's numbered browser tabs, right above the table (press 1 or 2). */}
-          <UnderlineTabs
+          <UnderlineTabs sticky
             tabs={[
               { value: "products", label: "Products" },
               { value: "orders", label: "Orders" },
@@ -226,7 +229,7 @@ export default function ProfitabilityDashboard() {
               showDeltas={showDeltas}
               compare={compare}
               onCogsClick={(product) => setCogsProduct(product)}
-              onOrderCogsClick={(order) => setCogsOrder({ id: order.orderId, returned: order.status === "returned" || order.refundUnits > 0 })}
+              onOrderCogsClick={!previewPages ? undefined : (order) => setCogsOrder({ id: order.orderId, returned: order.status === "returned" || order.refundUnits > 0 })}
               onTrendsClick={(product) => setTrendsProduct(product)}
               onMoreClick={handleOpenDetail}
             />

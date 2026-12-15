@@ -104,7 +104,6 @@ export function MetricPicker({
               <p className="px-2 pb-0.5 pt-1.5 text-2xs font-medium uppercase tracking-wider text-faint">{g.name}</p>
               {g.items.map((m) => {
                 const isCurrent = m.key === current;
-                const card = shownOn[m.key];
                 return (
                   <button
                     key={m.key}
@@ -121,11 +120,6 @@ export function MetricPicker({
                     )}
                   >
                     <span className={cn("min-w-0 flex-1 truncate", isCurrent ? "font-medium text-primary-text" : "text-foreground/90")}>{m.label}</span>
-                    {card && !isCurrent && (
-                      <span className="shrink-0 text-2xs text-faint" title={`On card ${card} — picking it swaps the two cards`}>
-                        #{card}
-                      </span>
-                    )}
                     {m.value && <span className="shrink-0 text-right tabular-nums text-muted-foreground">{m.value}</span>}
                   </button>
                 );

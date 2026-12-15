@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BarDivider, BarIconButton, BulkUploadButton } from "@/components/bars";
-import { AnxExport, AnxPause, AnxPlay, AnxPlus } from "@/components/icons";
+import { AnxExport, AnxPlus } from "@/components/icons";
+import { StatusBulkAction } from "./StatusBulkAction";
 import { ScrubInput } from "@/components/motion/ScrubInput";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { AD_COLUMNS, isLockedStatus, nounFor, type AdTab } from "@/lib/adTableConfig";
@@ -127,8 +128,7 @@ export function AdBulkActions({ tab, selectedIds, rows, onBulkUpdate }: AdBulkAc
     <>
       {hasStatus && (
         <>
-          <BarIconButton data-write-action icon={AnxPlay} name="Active" label="Set active" hint={hint} aria-disabled={none} className={dim} onClick={() => !none && applyActive(true)} />
-          <BarIconButton data-write-action icon={AnxPause} name="Pause" label="Pause" hint={hint} aria-disabled={none} className={dim} onClick={() => !none && applyActive(false)} />
+          <StatusBulkAction none={none} hint={hint} dim={dim} onSet={applyActive} />
         </>
       )}
 

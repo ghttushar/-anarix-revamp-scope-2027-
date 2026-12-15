@@ -9,15 +9,11 @@ import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { AddKeywordTargetModal } from "@/components/advertising/AddKeywordTargetModal";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SortableTableHead, getSortHandler, usePinning } from "@/components/tables/SortableTableHead";
 import { sortRows } from "@/components/tables/sortRows";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Archive, DollarSign } from "lucide-react";
-import { BarIconButton } from "@/components/bars";
 import {
   mockTargetingActions,
   mockTargetCampaigns,
@@ -33,21 +29,20 @@ import {
 import { TargetingArchiveTable, TargetingHistoryTable, formatLogTime } from "@/components/advertising/TargetingActionsLog";
 import { exportCsv } from "@/lib/exportCsv";
 import { MatchTypePicker } from "@/components/advertising/MatchTypePicker";
+import { TargetingBulkActions, type BidMode, type MatchChange, type TermType } from "@/components/advertising/TargetingBulkActions";
 import { cn } from "@/lib/utils";
 import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
 import { toast } from "@/lib/toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useMarketplace } from "@/contexts/MarketplaceContext";
-import { HoldButton } from "@/components/motion/HoldButton";
 import { AnimatePresence } from "framer-motion";
 import { MotionTableRow, rowMotion, rowToggle } from "@/components/kit/AnimatedList";
 import { TableEmpty } from "@/components/kit/EmptyState";
-import { Field } from "@/components/kit/Field";
-import { ReasonMark, WithReason } from "@/components/kit/DisabledHint";
 import { removeWithUndo } from "@/lib/undo";
 import { mockRequest } from "@/lib/mockApi";
-import { MultiSearchPicker } from "@/components/bars";
+import { BarIconButton, MultiSearchPicker } from "@/components/bars";
+import { ArchiveRestore } from "lucide-react";
 import { isPicked } from "@/lib/adPickerItems";
 
 type TargetingTab = "keyword-action" | "product-action" | "keyword-negation" | "product-negation" | "history" | "archive";
@@ -74,7 +69,9 @@ const SORTABLE_FIELDS = [
 ];
 
 /** Data columns that can be pinned (the checkbox and Search Term columns are already fixed). */
-const PINNABLE = ["normalizedTerm", "sourceCampaignName", "sourceAdGroupName", "targetCampaign", "targetAdGroup", "matchTypes", "bid", "impressions", "clicks", "ctr", "cpc", "adSpend", "adSales", "adUnits", "cvr", "roas", "acos"];
+const PINNABLE = ["normalizedTerm", "sourceCampaignName", "sourceAdGroupName", "targetCampaign", "targetAdGroup", "matchTypes", "impressions", "clicks", "ctr", "cpc", "adSpend", "adSales", "adUnits", "cvr", "roas", "acos"];
+/** A row control outside edit mode: shown as it is, not greyed out, and not clickable. */
+const LOCKED = "disabled:cursor-default disabled:opacity-100 data-[disabled]:cursor-default [&[disabled]>svg]:hidden";
 
 const breadcrumbItems = [
   { label: "Advertising", href: "/advertising/targeting" },
@@ -99,15 +96,13 @@ export default function TargetingActions() {
   const [pickedByTab, setPickedByTab] = useState<Record<string, string[]>>({});
   const picked = pickedByTab[activeTab] ?? [];
   const setPicked = (ids: string[]) => setPickedByTab((prev) => ({ ...prev, [activeTab]: ids }));
-  const [bidAction, setBidAction] = useState("increase_pct");
-  const [bidValue, setBidValue] = useState("");
   const [addKeywordsOpen, setAddKeywordsOpen] = useState(false);
   const productTab = activeTab === "product-action";
   // The main button per tab: product actions add products, negation tabs negate, History and Archive have none.
   const negateNoun = activeTab === "keyword-negation" ? "keyword" : activeTab === "product-negation" ? "product" : null;
   const logTab = activeTab === "history" || activeTab === "archive";
   const showPrimary = !logTab;
-  // Old design's columns per tab: the action tabs carry Bid and Archive; Product Negation has no Match Type to Add.
+  // Old design's columns per tab: the action tabs carry a bid on each match type, and Archive; Product Negation has no Match Type to Add.
   const actionTab = activeTab === "keyword-action" || activeTab === "product-action";
   const showMatchTypes = activeTab !== "product-negation";
   const [activeFilters, setActiveFilters] = useState<{ id: string; field: string; operator: string; value: string }[]>([]);
@@ -127,6 +122,16 @@ export default function TargetingActions() {
     () => new Set(mockTargetingActions.filter((a) => a.archived).map((a) => a.id))
   );
   const [selectedRowIds, setSelectedRowIds] = useState<Set<string>>(new Set());
+  // Nothing on a row can be changed (term type, target, match types, bids) or archived until the table is in edit
+  // mode; edit mode also brings the bulk actions.
+  const [viewMode, setViewMode] = useState<"view" | "edit">("view");
+  const editing = viewMode === "edit";
+  // Each row's term type and target, editable inline (edit mode) or in bulk.
+  const [rowEdits, setRowEdits] = useState<Record<string, { termType: string; targetCampaignId: string; targetAdGroupId: string }>>(() =>
+    Object.fromEntries(mockTargetingActions.map((a) => [a.id, { termType: a.termType, targetCampaignId: a.targetCampaignId || "", targetAdGroupId: a.targetAdGroupId || "" }])),
+  );
+  const setRowEdit = (id: string, patch: Partial<{ termType: string; targetCampaignId: string; targetAdGroupId: string }>) =>
+    setRowEdits((r) => ({ ...r, [id]: { ...r[id], ...patch } }));
 
   // a new marketplace starts back on the first tab with nothing selected
   useMemo(() => {
@@ -171,22 +176,7 @@ export default function TargetingActions() {
   const formatPercent = (value: number) => `${value.toFixed(2)}%`;
 
   const handleFetchKeywords = () => mockRequest();
-  const [applyingBid, setApplyingBid] = useState(false);
   const handleDownload = () => { exportVisibleTable(null, "targeting-actions.csv", "targets"); };
-  const handleApplyBid = async () => {
-    if (!bidValue || applyingBid) return;
-    setApplyingBid(true);
-    try {
-      await mockRequest();
-      const how = bidAction === "set_to" ? `set to $${bidValue}` : `${bidAction === "increase_pct" ? "raised" : "lowered"} by ${bidValue}%`;
-      toast.success(`Bids ${how}`, { description: `${selectedRowIds.size} target${selectedRowIds.size === 1 ? "" : "s"} updated` });
-      setBidValue("");
-    } catch {
-      toast.error("Bids weren't changed", { description: "The request didn't go through. Try again." });
-    } finally {
-      setApplyingBid(false);
-    }
-  };
   const MATCH_KEYS = ["broad", "exact", "phrase"] as const;
   const tickedMatchTypes = (id: string) => MATCH_KEYS.filter((m) => matchTypeState[id]?.[m]?.selected);
   const campaignName = (id?: string) => mockTargetCampaigns.find((c) => c.id === id)?.name;
@@ -244,7 +234,6 @@ export default function TargetingActions() {
     else setSelectedRowIds(new Set(ids));
   };
 
-  const termOf = (id: string) => mockTargetingActions.find((a) => a.id === id)?.searchTerm;
   /** One Archive row per ticked match type (the old design archives search term × match type × ad group). */
   const archiveEntriesFor = (ids: string[]): TargetingArchiveEntry[] => {
     const now = new Date().toISOString();
@@ -282,14 +271,6 @@ export default function TargetingActions() {
       restoredLabel,
     });
   };
-  const archiveOne = (id: string) => {
-    // As in the old design, a row needs a match type to archive.
-    if (tickedMatchTypes(id).length === 0) {
-      toast.error("Select Match Type to Archive", { description: "Tick at least one match type on this row first." });
-      return;
-    }
-    archive([id], "Moved to Archive", "Back in Actions", termOf(id));
-  };
   const archiveSelected = () => {
     const ids = Array.from(selectedRowIds).filter((id) => tickedMatchTypes(id).length > 0);
     const skipped = selectedRowIds.size - ids.length;
@@ -300,19 +281,81 @@ export default function TargetingActions() {
     if (skipped > 0) toast.warning(`${skipped} row${skipped === 1 ? "" : "s"} skipped`, { description: "Rows without a ticked match type stay in Actions." });
     archive(ids, `${ids.length} search term${ids.length === 1 ? "" : "s"} archived`, `${ids.length} search term${ids.length === 1 ? "" : "s"} restored`);
   };
-  /** Unarchive one Archive row; its search term goes back to Actions once none of its match types are archived. */
-  const unarchiveEntry = async (entry: TargetingArchiveEntry) => {
+  // Bulk actions (edit mode): each applies to the ticked rows, with a toast and Undo.
+  const ticked = () => Array.from(selectedRowIds);
+  const withUndo = <T,>(get: () => T, set: (v: T) => void, label: string) => {
+    const before = get();
+    return (description: string) =>
+      toast.success(label, { description, action: { label: "Undo", onClick: () => set(before) } });
+  };
+  const rowsWord = (n: number) => `${n} search term${n === 1 ? "" : "s"}`;
+  const bulkMatchTypes = (change: MatchChange) => {
+    const ids = ticked();
+    const say = withUndo(() => matchTypeState, setMatchTypeState, "Match types updated");
+    setMatchTypeState((s) => {
+      const next = { ...s };
+      for (const id of ids) {
+        const row = { ...next[id] };
+        for (const [k, on] of Object.entries(change)) row[k] = { ...row[k], selected: on };
+        next[id] = row;
+      }
+      return next;
+    });
+    say(`${Object.entries(change).map(([k, on]) => `${k[0].toUpperCase()}${k.slice(1)} ${on ? "on" : "off"}`).join(", ")} · ${rowsWord(ids.length)}`);
+  };
+  const bulkBids = (mode: BidMode, value: number) => {
+    const ids = ticked();
+    const say = withUndo(() => matchTypeState, setMatchTypeState, "Bids updated");
+    const nextBid = (b: number) => Math.max(0.02, Math.round((mode === "set_to" ? value : b * (1 + (mode === "increase_pct" ? value : -value) / 100)) * 100) / 100);
+    setMatchTypeState((s) => {
+      const next = { ...s };
+      for (const id of ids) {
+        const row = { ...next[id] };
+        for (const k of MATCH_KEYS) if (row[k]?.selected) row[k] = { ...row[k], bid: nextBid(row[k].bid) };
+        next[id] = row;
+      }
+      return next;
+    });
+    say(`${mode === "set_to" ? `Set to ${value.toFixed(2)}` : `${mode === "increase_pct" ? "Raised" : "Lowered"} by ${value}%`} · match types that are on, ${rowsWord(ids.length)}`);
+  };
+  const bulkTermType = (type: TermType) => {
+    const ids = ticked();
+    const say = withUndo(() => rowEdits, setRowEdits, "Term type updated");
+    setRowEdits((r) => { const next = { ...r }; ids.forEach((id) => { next[id] = { ...next[id], termType: type }; }); return next; });
+    say(`${type[0].toUpperCase()}${type.slice(1)} · ${rowsWord(ids.length)}`);
+  };
+  const bulkTarget = (campaignId: string | null, adGroupId: string | null) => {
+    const ids = ticked();
+    const say = withUndo(() => rowEdits, setRowEdits, "Target updated");
+    setRowEdits((r) => {
+      const next = { ...r };
+      ids.forEach((id) => { next[id] = { ...next[id], ...(campaignId ? { targetCampaignId: campaignId } : {}), ...(adGroupId ? { targetAdGroupId: adGroupId } : {}) }; });
+      return next;
+    });
+    say(rowsWord(ids.length));
+  };
+
+  /** Unarchive the ticked Archive rows (edit mode); a search term goes back to Actions once none of its match types are archived. */
+  const [archiveTicked, setArchiveTicked] = useState<Set<string>>(new Set());
+  const [unarchiving, setUnarchiving] = useState(false);
+  const unarchiveTicked = async () => {
+    const ids = new Set(archiveTicked);
+    if (ids.size === 0 || unarchiving) return;
+    setUnarchiving(true);
     try {
       await mockRequest();
     } catch {
       toast.error("Couldn't unarchive", { description: "The request didn't go through. Try again." });
       return;
+    } finally {
+      setUnarchiving(false);
     }
-    const { actionId } = entry;
-    const lastOfItsTerm = !!actionId && !archiveEntries.some((e) => e.id !== entry.id && e.actionId === actionId);
-    setArchiveEntries((prev) => prev.filter((e) => e.id !== entry.id));
-    if (lastOfItsTerm) setArchivedIds((ids) => { const s = new Set(ids); s.delete(actionId); return s; });
-    toast.success("Search term removed from archive", { description: entry.product?.title ?? entry.searchTerm });
+    const left = archiveEntries.filter((e) => !ids.has(e.id));
+    const backIds = new Set(archiveEntries.filter((e) => ids.has(e.id) && e.actionId && !left.some((l) => l.actionId === e.actionId)).map((e) => e.actionId!));
+    setArchiveEntries(left);
+    setArchivedIds((prev) => { const s = new Set(prev); backIds.forEach((id) => s.delete(id)); return s; });
+    setArchiveTicked(new Set());
+    toast.success(`${ids.size} row${ids.size === 1 ? "" : "s"} removed from archive`, { description: backIds.size ? `${backIds.size} search term${backIds.size === 1 ? " is" : "s are"} back in Actions.` : undefined });
   };
   const handleArchiveDownload = (scope: "filtered" | "all") => {
     const rows = scope === "all" ? archiveEntries : archiveRows;
@@ -363,16 +406,33 @@ export default function TargetingActions() {
           }
         />
 
-        <UnderlineTabs tabs={TABS} value={activeTab} onChange={(v) => setActiveTab(v as TargetingTab)} />
+        <UnderlineTabs sticky tabs={TABS} value={activeTab} onChange={(v) => setActiveTab(v as TargetingTab)} />
 
         {activeTab === "archive" && (
-          <DataTableToolbar searchValue="" onSearchChange={() => {}} hideSearch onDownload={handleArchiveDownload} />
+          <DataTableToolbar
+            searchValue=""
+            onSearchChange={() => {}}
+            hideSearch
+            onDownload={handleArchiveDownload}
+            showViewToggle
+            viewMode={viewMode}
+            onViewModeChange={(m) => { setViewMode(m); if (m === "view") setArchiveTicked(new Set()); }}
+            selection={{
+              count: archiveTicked.size,
+              total: archiveRows.length,
+              onClear: () => setArchiveTicked(new Set()),
+              onSelectAll: () => setArchiveTicked(new Set(archiveRows.map((r) => r.id))),
+              actions: (
+                <BarIconButton data-write-action icon={ArchiveRestore} name="Unarchive" label="Unarchive the ticked rows" hint={archiveTicked.size ? `Back to the recommended list` : "Tick rows first"} aria-disabled={archiveTicked.size === 0 || undefined} disabled={unarchiving} onClick={() => void unarchiveTicked()} />
+              ),
+            }}
+          />
         )}
 
         {activeTab === "history" ? (
           <TargetingHistoryTable rows={historyRows} searching={picked.length > 0} onClearSearch={() => setPicked([])} />
         ) : activeTab === "archive" ? (
-          <TargetingArchiveTable rows={archiveRows} onUnarchive={unarchiveEntry} searching={picked.length > 0} onClearSearch={() => setPicked([])} onBack={() => setActiveTab("keyword-action")} />
+          <TargetingArchiveTable rows={archiveRows} editing={viewMode === "edit"} ticked={archiveTicked} onTick={(ids, on) => setArchiveTicked((p) => { const n = new Set(p); ids.forEach((id) => (on ? n.add(id) : n.delete(id))); return n; })} searching={picked.length > 0} onClearSearch={() => setPicked([])} onBack={() => setActiveTab("keyword-action")} />
         ) : (
         <>
         <DataTableToolbar
@@ -389,40 +449,26 @@ export default function TargetingActions() {
           sortField={sortField}
           sortDirection={sortDirection}
           onSortChange={(f, d) => { setSortField(f); setSortDirection(d); }}
-          tools={
-          <Popover>
-            <PopoverTrigger asChild>
-              <BarIconButton icon={DollarSign} label="Custom bid" disabled={!hasSelection} hint={hasSelection ? undefined : "Select rows to change their bids"} />
-            </PopoverTrigger>
-            <PopoverContent className="w-72" align="start">
-            <div className="space-y-3">
-              <p className="text-sm font-medium">Adjust Bids</p>
-              <Select value={bidAction} onValueChange={setBidAction}>
-                <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="increase_pct">Increase By %</SelectItem>
-                  <SelectItem value="decrease_pct">Decrease By %</SelectItem>
-                  <SelectItem value="set_to">Set To</SelectItem>
-                </SelectContent>
-              </Select>
-              <Field label={bidAction === "set_to" ? "New bid" : "Change by"} hint={bidAction === "set_to" ? "In dollars, e.g. 0.75" : "Percent, e.g. 10"}>
-                <Input type="number" placeholder={bidAction === "set_to" ? "0.75" : "10"} value={bidValue} onChange={(e) => setBidValue(e.target.value)} className="h-8 text-xs" step={bidAction === "set_to" ? 0.01 : 1} />
-              </Field>
-              <p className="prose-ui text-xs text-muted-foreground">Changes the bid on {selectedRowIds.size} selected target{selectedRowIds.size === 1 ? "" : "s"}. Spend follows the new bids from the next auction.</p>
-              <WithReason reason={!bidValue ? (bidAction === "set_to" ? "Enter the new bid to apply" : "Enter a percentage to apply") : null} className="w-full">
-                <Button size="sm" className="w-full" onClick={handleApplyBid} disabled={!bidValue} loading={applyingBid}><ReasonMark show={!bidValue} />Apply new bids</Button>
-              </WithReason>
-            </div>
-          </PopoverContent>
-          </Popover>
-          }
+          showViewToggle
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
           selection={{
             count: selectedRowIds.size,
             onClear: () => setSelectedRowIds(new Set()),
             actions: (
-              <HoldButton onConfirm={archiveSelected} aria-label="Hold to archive the selected rows">
-                <Archive /> Archive
-              </HoldButton>
+              <TargetingBulkActions
+                count={selectedRowIds.size}
+                showMatchTypes={showMatchTypes}
+                showBids={actionTab}
+                canArchive={actionTab}
+                campaigns={mockTargetCampaigns}
+                adGroups={mockTargetAdGroups}
+                onMatchTypes={bulkMatchTypes}
+                onBids={bulkBids}
+                onTermType={bulkTermType}
+                onTarget={bulkTarget}
+                onArchive={archiveSelected}
+              />
             ),
           }}
           primaryAction={showPrimary ? {
@@ -451,9 +497,8 @@ export default function TargetingActions() {
                   <SortableTableHead field="sourceAdGroupName" {...sp} {...pin("sourceAdGroupName", "min-w-[130px]", true)}>Source AdGroup</SortableTableHead>
                   <SortableTableHead field="targetCampaign" {...sp} {...pin("targetCampaign", "min-w-[150px]", true)}>Target Campaign</SortableTableHead>
                   <SortableTableHead field="targetAdGroup" {...sp} {...pin("targetAdGroup", "min-w-[150px]", true)}>Target Ad Group</SortableTableHead>
-                  {showMatchTypes && <SortableTableHead field="matchTypes" {...sp} onSort={undefined} {...pin("matchTypes", "min-w-[230px]", true)}>Match Type to Add</SortableTableHead>}
-                  {actionTab && <SortableTableHead field="bid" {...sp} onSort={undefined} {...pin("bid", "min-w-[300px]", true)}>Bid</SortableTableHead>}
-                  {actionTab && <TableHead className="w-[80px] text-center">Archive</TableHead>}
+                  {/* Old design: on the action tabs each match type is an on/off chip joined to its bid box, in one column. */}
+                  {showMatchTypes && <SortableTableHead field="matchTypes" {...sp} onSort={undefined} {...pin("matchTypes", actionTab ? "min-w-[380px]" : "min-w-[230px]", true)}>Match Type to Add</SortableTableHead>}
                   <SortableTableHead field="impressions" {...sp} align="right" {...pin("impressions", "text-right", true)}>Impressions</SortableTableHead>
                   <SortableTableHead field="clicks" {...sp} align="right" {...pin("clicks", "text-right", true)}>Clicks</SortableTableHead>
                   <SortableTableHead field="ctr" {...sp} align="right" {...pin("ctr", "text-right", true)}>CTR</SortableTableHead>
@@ -480,8 +525,8 @@ export default function TargetingActions() {
                         {/* term on the left (a long one wraps to a second line); its type menu always at the same spot, right */}
                         <div className="flex w-[320px] items-center justify-between gap-3">
                           <span className="min-w-0 flex-1 whitespace-normal break-words text-sm font-medium leading-snug text-foreground">{action.searchTerm}</span>
-                          <Select defaultValue={action.termType}>
-                            <SelectTrigger className="h-6 w-[104px] shrink-0 border-dashed text-2xs" onClick={(e) => e.stopPropagation()}><SelectValue /></SelectTrigger>
+                          <Select value={rowEdits[action.id]?.termType} onValueChange={(v) => setRowEdit(action.id, { termType: v })} disabled={!editing}>
+                            <SelectTrigger className={cn("h-6 w-[104px] shrink-0 border-dashed text-2xs", LOCKED)} onClick={(e) => e.stopPropagation()}><SelectValue /></SelectTrigger>
                             <SelectContent>
                               <SelectItem value="generic">Generic</SelectItem>
                               <SelectItem value="branded">Branded</SelectItem>
@@ -494,42 +539,25 @@ export default function TargetingActions() {
                       <TableCell {...pin("sourceCampaignName", "text-muted-foreground text-sm")}>{action.sourceCampaignName}</TableCell>
                       <TableCell {...pin("sourceAdGroupName", "text-muted-foreground text-sm")}>{action.sourceAdGroupName}</TableCell>
                       <TableCell {...pin("targetCampaign")}>
-                        <Select defaultValue={action.targetCampaignId || ""}>
-                          <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Select..." /></SelectTrigger>
+                        <Select value={rowEdits[action.id]?.targetCampaignId || undefined} onValueChange={(v) => setRowEdit(action.id, { targetCampaignId: v })} disabled={!editing}>
+                          <SelectTrigger className={cn("h-8 text-xs", LOCKED)} onClick={(e) => e.stopPropagation()}><SelectValue placeholder="Select..." /></SelectTrigger>
                           <SelectContent>{mockTargetCampaigns.map((c) => (<SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>))}</SelectContent>
                         </Select>
                       </TableCell>
                       <TableCell {...pin("targetAdGroup")}>
-                        <Select defaultValue={action.targetAdGroupId || ""}>
-                          <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Select..." /></SelectTrigger>
+                        <Select value={rowEdits[action.id]?.targetAdGroupId || undefined} onValueChange={(v) => setRowEdit(action.id, { targetAdGroupId: v })} disabled={!editing}>
+                          <SelectTrigger className={cn("h-8 text-xs", LOCKED)} onClick={(e) => e.stopPropagation()}><SelectValue placeholder="Select..." /></SelectTrigger>
                           <SelectContent>{mockTargetAdGroups.map((ag) => (<SelectItem key={ag.id} value={ag.id}>{ag.name}</SelectItem>))}</SelectContent>
                         </Select>
                       </TableCell>
                       {showMatchTypes && (
                       <TableCell {...pin("matchTypes", "px-2")}>
                         <MatchTypePicker
-                          part="types"
+                          part={actionTab ? "all" : "types"}
+                          readOnly={!editing}
                           value={matchTypeState[action.id]}
                           onChange={(next) => setMatchTypeState((s) => ({ ...s, [action.id]: next }))}
                         />
-                      </TableCell>
-                      )}
-                      {actionTab && (
-                      <TableCell {...pin("bid", "px-2")}>
-                        <MatchTypePicker
-                          part="bids"
-                          value={matchTypeState[action.id]}
-                          onChange={(next) => setMatchTypeState((s) => ({ ...s, [action.id]: next }))}
-                        />
-                      </TableCell>
-                      )}
-                      {actionTab && (
-                      <TableCell className="text-center" onClick={(e) => e.stopPropagation()}>
-                        <span className="inline-flex">
-                          <HoldButton variant="icon" hint="Hold to archive" aria-label={`Hold to archive ${action.searchTerm}`} onConfirm={() => archiveOne(action.id)}>
-                            <Archive className="h-3.5 w-3.5" />
-                          </HoldButton>
-                        </span>
                       </TableCell>
                       )}
                       <TableCell {...pin("impressions", "text-right tabular-nums")}><NumCell formatted={formatNumber(action.impressions)} id={action.id} metric="impressions" show={showDeltas} /></TableCell>

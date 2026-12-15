@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { format } from "date-fns";
-import { Trash2 } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Switch } from "@/components/ui/switch";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { HoldButton } from "@/components/motion/HoldButton";
+import { Checkbox } from "@/components/ui/checkbox";
 import { MarketplaceMark } from "@/components/layout/MarketplaceMark";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { SortableTableHead } from "@/components/tables/SortableTableHead";
@@ -14,14 +12,17 @@ import { COUNTRIES, type TrackerKeyword } from "@/data/mockBI";
 interface KeywordTrackerTableProps {
   keywords: TrackerKeyword[];
   onActiveChange: (id: string, active: boolean) => void;
-  onDelete: (id: string) => void;
+  /** Edit mode: the Tracking switches work and a tick column shows first (for the bulk actions). */
+  editing?: boolean;
+  ticked?: Set<string>;
+  onTick?: (ids: string[], on: boolean) => void;
   empty: React.ReactNode;
 }
 
 const when = (iso: string) => format(new Date(iso), "MMM d, yyyy · HH:mm");
 
-/** The tracked keywords: when each was added and changed, where and on which marketplaces it's tracked, on/off, delete. */
-export function KeywordTrackerTable({ keywords, onActiveChange, onDelete, empty }: KeywordTrackerTableProps) {
+/** The tracked keywords: when each was added and changed, where and on which marketplaces it's tracked, and on/off (editable in edit mode). */
+export function KeywordTrackerTable({ keywords, onActiveChange, editing = false, ticked, onTick, empty }: KeywordTrackerTableProps) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const t = useTableSortPin(["keyword"], { field: "createdAt", direction: "desc" });
@@ -34,20 +35,29 @@ export function KeywordTrackerTable({ keywords, onActiveChange, onDelete, empty 
       <Table>
         <TableHeader>
           <TableRow className="bg-card hover:bg-card">
+            {editing && (
+              <TableHead className="w-10">
+                <Checkbox
+                  checked={visible.length > 0 && visible.every((k) => ticked?.has(k.id)) ? true : visible.some((k) => ticked?.has(k.id)) ? "indeterminate" : false}
+                  onCheckedChange={(v) => onTick?.(visible.map((k) => k.id), !!v)}
+                  aria-label="Tick every keyword on this page"
+                />
+              </TableHead>
+            )}
             <SortableTableHead field="keyword" {...t.sp} {...t.pin("keyword", "min-w-[240px]", true)}>Keyword</SortableTableHead>
             <SortableTableHead field="createdAt" {...t.sp}>Added</SortableTableHead>
             <SortableTableHead field="updatedAt" {...t.sp}>Updated</SortableTableHead>
             <TableHead>Region</TableHead>
             <SortableTableHead field="channels" {...t.sp}>Marketplaces</SortableTableHead>
             <TableHead className="w-[96px] text-center">Tracking</TableHead>
-            <TableHead className="w-[72px] text-center">
-              <span className="sr-only">Delete</span>
-            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {visible.map((k) => (
-            <TableRow key={k.id} className="group">
+            <TableRow key={k.id} data-state={ticked?.has(k.id) ? "selected" : undefined} className="group data-[state=selected]:bg-selected">
+              {editing && (
+                <TableCell><Checkbox checked={!!ticked?.has(k.id)} onCheckedChange={(v) => onTick?.([k.id], !!v)} aria-label={`Tick ${k.keyword}`} /></TableCell>
+              )}
               <TableCell {...t.pin("keyword", "font-medium")}>{k.keyword}</TableCell>
               <TableCell className="whitespace-nowrap text-muted-foreground tabular-nums">{when(k.createdAt)}</TableCell>
               <TableCell className="whitespace-nowrap text-muted-foreground tabular-nums">{when(k.updatedAt)}</TableCell>
@@ -71,19 +81,7 @@ export function KeywordTrackerTable({ keywords, onActiveChange, onDelete, empty 
                 </span>
               </TableCell>
               <TableCell className="text-center">
-                <Switch checked={k.isActive} onCheckedChange={(on) => onActiveChange(k.id, on)} aria-label={`${k.isActive ? "Stop" : "Start"} tracking ${k.keyword}`} />
-              </TableCell>
-              <TableCell className="text-center">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="inline-flex">
-                      <HoldButton variant="icon" onConfirm={() => onDelete(k.id)} aria-label={`Hold to delete ${k.keyword}`}>
-                        <Trash2 className="h-4 w-4" />
-                      </HoldButton>
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent className="text-xs">Hold to delete</TooltipContent>
-                </Tooltip>
+                <Switch checked={k.isActive} onCheckedChange={(on) => onActiveChange(k.id, on)} disabled={!editing} className="disabled:cursor-default disabled:opacity-100" title={editing ? undefined : "Click Edit on the table toolbar to change tracking"} aria-label={`${k.isActive ? "Stop" : "Start"} tracking ${k.keyword}`} />
               </TableCell>
             </TableRow>
           ))}

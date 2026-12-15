@@ -180,7 +180,7 @@ function CampaignManagerInner() {
             }
           />
           {/* The table views sit right under the page bar, above the KPIs and chart they drive. */}
-          <UnderlineTabs tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as TabValue)} />
+          <UnderlineTabs sticky tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as TabValue)} />
 
           {/* KPIs and chart are one card: whatever metric a KPI shows is drawn in the chart below it. */}
           <div data-kpi-chart className="overflow-hidden rounded-lg border border-border bg-card">

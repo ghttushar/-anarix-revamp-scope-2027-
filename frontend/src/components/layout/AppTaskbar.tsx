@@ -155,6 +155,15 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
 
   const barRef = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
+  // The bar's height, for the page tabs that pin right under it ([data-sticky-tabs] in index.css).
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const root = document.documentElement;
+    const ro = new ResizeObserver(() => root.style.setProperty("--page-bar-h", `${bar.offsetHeight}px`));
+    ro.observe(bar);
+    return () => { ro.disconnect(); root.style.removeProperty("--page-bar-h"); };
+  }, []);
   // "Stuck" = the page has scrolled and the bar is pinned at the top of its scroller.
   useEffect(() => {
     const bar = barRef.current;

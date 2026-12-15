@@ -6,10 +6,12 @@ import { SortableTableHead } from "@/components/tables/SortableTableHead";
 import { useTableSortPin } from "@/components/tables/sortRows";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ProductThumb } from "@/components/kit/ProductThumb";
 import { StatusDot, type StatusTone } from "@/components/kit/StatusDot";
 import { TableEmpty } from "@/components/kit/EmptyState";
+import { cn } from "@/lib/utils";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import {
   TARGETING_MATCH_LABEL,
@@ -131,13 +133,18 @@ export function TargetingHistoryTable({ rows, searching, onClearSearch }: { rows
  */
 export function TargetingArchiveTable({
   rows,
-  onUnarchive,
+  editing = false,
+  ticked,
+  onTick,
   searching,
   onClearSearch,
   onBack,
 }: {
   rows: TargetingArchiveEntry[];
-  onUnarchive: (entry: TargetingArchiveEntry) => Promise<void>;
+  /** Edit mode: a tick column shows first; Unarchive is a bulk action on the ticked rows. */
+  editing?: boolean;
+  ticked?: Set<string>;
+  onTick?: (ids: string[], on: boolean) => void;
   searching: boolean;
   onClearSearch: () => void;
   onBack: () => void;
@@ -148,34 +155,39 @@ export function TargetingArchiveTable({
   const [pending, setPending] = useState<string | null>(null);
   const sorted = sort(rows, (r, f) => (f === "searchTerm" ? termOf(r, r.searchTerm) : f === "matchType" ? TARGETING_MATCH_LABEL[r.matchType] : (r as unknown as Record<string, unknown>)[f]));
 
-  const unarchive = async (r: TargetingArchiveEntry) => {
-    setPending(r.id);
-    try {
-      await onUnarchive(r);
-    } finally {
-      setPending(null);
-    }
-  };
-
+  const shown = sorted.slice((page - 1) * pageSize, page * pageSize);
   return (
     <div data-table-frame data-table-fill className="flex min-h-[360px] flex-1 flex-col rounded-lg border border-border bg-card">
       <Table>
         <TableHeader>
           <TableRow className="bg-card hover:bg-card">
-            <SortableTableHead field="searchTerm" {...sp} isFixed className="sticky left-0 z-10 min-w-[300px] bg-card">Keyword/Product</SortableTableHead>
+            {editing && (
+              <TableHead className="sticky left-0 z-10 w-10 bg-card">
+                <Checkbox
+                  checked={shown.length > 0 && shown.every((r) => ticked?.has(r.id)) ? true : shown.some((r) => ticked?.has(r.id)) ? "indeterminate" : false}
+                  onCheckedChange={(v) => onTick?.(shown.map((r) => r.id), !!v)}
+                  aria-label="Tick every archived row on this page"
+                />
+              </TableHead>
+            )}
+            <SortableTableHead field="searchTerm" {...sp} isFixed className={cn("sticky z-10 min-w-[300px] bg-card", editing ? "left-10" : "left-0")}>Keyword/Product</SortableTableHead>
             <SortableTableHead field="matchType" {...sp} {...pin("matchType", "min-w-[150px]", true)}>Match Type</SortableTableHead>
             <SortableTableHead field="campaignName" {...sp} {...pin("campaignName", "min-w-[220px]", true)}>Campaign Name</SortableTableHead>
             <SortableTableHead field="adGroupName" {...sp} {...pin("adGroupName", "min-w-[200px]", true)}>AdGroup Name</SortableTableHead>
             <SortableTableHead field="dateRange" {...sp} {...pin("dateRange", "min-w-[140px]", true)}>Date Range</SortableTableHead>
             <SortableTableHead field="userName" {...sp} {...pin("userName", "min-w-[140px]", true)}>User</SortableTableHead>
             <SortableTableHead field="createdAt" {...sp} {...pin("createdAt", "min-w-[190px]", true)}>Created At</SortableTableHead>
-            <TableHead className="w-[100px] text-center">Unarchive</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody empty={null}>
-          {sorted.slice((page - 1) * pageSize, page * pageSize).map((r) => (
-            <TableRow key={r.id} className="group">
-              <TableCell className="sticky left-0 z-10 bg-card transition-colors group-hover:bg-hover">
+          {shown.map((r) => (
+            <TableRow key={r.id} data-state={ticked?.has(r.id) ? "selected" : undefined} className="group data-[state=selected]:bg-selected">
+              {editing && (
+                <TableCell className="sticky left-0 z-10 bg-card transition-colors group-hover:bg-hover group-data-[state=selected]:bg-selected">
+                  <Checkbox checked={!!ticked?.has(r.id)} onCheckedChange={(v) => onTick?.([r.id], !!v)} aria-label={`Tick ${r.product?.title ?? r.searchTerm}`} />
+                </TableCell>
+              )}
+              <TableCell className={cn("sticky z-10 bg-card transition-colors group-hover:bg-hover group-data-[state=selected]:bg-selected", editing ? "left-10" : "left-0")}>
                 <div className="w-[300px]"><KeywordProductCell text={r.searchTerm} product={r.product} /></div>
               </TableCell>
               <TableCell {...pin("matchType")}><MatchTypeCell matchType={r.matchType} /></TableCell>
@@ -184,31 +196,13 @@ export function TargetingArchiveTable({
               <TableCell {...pin("dateRange", "text-sm")}>{r.dateRange}</TableCell>
               <TableCell {...pin("userName", "text-sm")}>{r.userName || <Dash />}</TableCell>
               <TableCell {...pin("createdAt", "text-sm tabular-nums text-muted-foreground")}>{formatLogTime(r.createdAt)}</TableCell>
-              <TableCell className="text-center">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
-                      aria-label={`Unarchive ${r.product?.title ?? r.searchTerm}`}
-                      loading={pending === r.id}
-                      disabled={pending !== null}
-                      onClick={() => void unarchive(r)}
-                    >
-                      <ArchiveRestore className="h-4 w-4" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Restore the search term to the recommended keywords list</TooltipContent>
-                </Tooltip>
-              </TableCell>
             </TableRow>
           ))}
           {rows.length === 0 &&
             (searching ? (
-              <TableEmpty colSpan={8} kind="filtered" title="Nothing archived matches the search" tip="Clear the search in the page bar to see the whole archive." action={{ label: "Clear search", onClick: onClearSearch }} />
+              <TableEmpty colSpan={editing ? 8 : 7} kind="filtered" title="Nothing archived matches the search" tip="Clear the search in the page bar to see the whole archive." action={{ label: "Clear search", onClick: onClearSearch }} />
             ) : (
-              <TableEmpty colSpan={8} title="Nothing archived" tip="Search terms you archive land here, and you can unarchive them any time." action={{ label: "Back to actions", onClick: onBack }} />
+              <TableEmpty colSpan={editing ? 8 : 7} title="Nothing archived" tip="Search terms you archive land here, and you can unarchive them any time." action={{ label: "Back to actions", onClick: onBack }} />
             ))}
         </TableBody>
       </Table>

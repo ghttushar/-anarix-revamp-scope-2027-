@@ -1,4 +1,5 @@
 import { ProductThumb } from "@/components/kit/ProductThumb";
+import { usePreviewPages } from "@/lib/previewPages";
 import { useState } from "react";
 import { Sparkles, Star } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -30,6 +31,8 @@ const PINNABLE = ["reviews", "inventoryCount", "inventoryValueCogs", "inventoryV
 const FIXED_OFFSET = 350;
 
 export function CatalogProductsTable({ products, searchQuery = "", showDeltas = false, sortField: extSortField = null, sortDirection: extSortDir = "asc" }: CatalogProductsTableProps) {
+  // Links into COGS and Creative Lab only while those preview pages are on (Preferences › Developer).
+  const previewPages = usePreviewPages();
   const { formatCurrency } = useCurrency();
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -113,9 +116,9 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
                         name={<span className="font-medium text-foreground">{product.name}</span>}
                         extra={[product.itemId, product.sku]}
                       />
-                      <Link to={`/catalog/creative-lab/${product.id}`} className="mt-0.5 inline-flex w-fit items-center gap-1 text-2xs font-medium text-primary-text opacity-0 transition-opacity hover:underline focus-visible:opacity-100 group-hover:opacity-100">
+                      {previewPages && <Link to={`/catalog/creative-lab/${product.id}`} className="mt-0.5 inline-flex w-fit items-center gap-1 text-2xs font-medium text-primary-text opacity-0 transition-opacity hover:underline focus-visible:opacity-100 group-hover:opacity-100">
                         <Sparkles className="h-3 w-3" aria-hidden /> Open in Creative Lab
-                      </Link>
+                      </Link>}
                       {product.tags.length > 0 && (
                         <div className="flex items-center gap-1 mt-0.5 flex-wrap">
                           {product.tags.slice(0, 3).map((tag) => (
@@ -137,7 +140,7 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
                 <TableCell style={ps("inventoryValueCogs")} className={cn("text-right", pc("inventoryValueCogs"))}><NumCell formatted={formatCurrency(product.inventoryValueCogs)} id={product.id} metric="inventoryValueCogs" /></TableCell>
                 <TableCell style={ps("inventoryValueRetail")} className={cn("text-right", pc("inventoryValueRetail"))}><NumCell formatted={formatCurrency(product.inventoryValueRetail)} id={product.id} metric="inventoryValueRetail" /></TableCell>
                 <TableCell style={ps("price")} className={cn("text-right", pc("price"))}><NumCell formatted={formatCurrency(product.price)} id={product.id} metric="price" /></TableCell>
-                <TableCell style={ps("cogs")} className={cn("text-right", pc("cogs"))}><Link to={`/catalog/cogs?sku=${encodeURIComponent(cogsSkuOfProduct(product.id) ?? product.sku)}`} title="Cost periods and batches for this SKU" className="block rounded hover:bg-hover hover:text-primary-text"><NumCell formatted={formatCurrency(product.cogs)} id={product.id} metric="cogs" /></Link></TableCell>
+                <TableCell style={ps("cogs")} className={cn("text-right", pc("cogs"))}>{previewPages ? <Link to={`/catalog/cogs?sku=${encodeURIComponent(cogsSkuOfProduct(product.id) ?? product.sku)}`} title="Cost periods and batches for this SKU" className="block rounded hover:bg-hover hover:text-primary-text"><NumCell formatted={formatCurrency(product.cogs)} id={product.id} metric="cogs" /></Link> : <NumCell formatted={formatCurrency(product.cogs)} id={product.id} metric="cogs" />}</TableCell>
                 <TableCell style={ps("totalSales")} className={cn("text-right", pc("totalSales"))}><NumCell formatted={formatCurrency(product.totalSales)} id={product.id} metric="totalSales" /></TableCell>
                 <TableCell style={ps("gmv")} className={cn("text-right", pc("gmv"))}><NumCell formatted={formatCurrency(product.gmv)} id={product.id} metric="gmv" /></TableCell>
                 <TableCell style={ps("totalUnits")} className={cn("text-right", pc("totalUnits"))}><NumCell formatted={formatNumber(product.totalUnits)} id={product.id} metric="totalUnits" /></TableCell>

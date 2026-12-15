@@ -127,7 +127,7 @@ export default function ImpactAnalysis() {
           />
         </AppTaskbar>
 
-        <UnderlineTabs tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as ImpactTab)} />
+        <UnderlineTabs sticky tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as ImpactTab)} />
 
         <ChartCard
           title="Performance Comparison"

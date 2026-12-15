@@ -17,7 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { CircleStop, Edit, Pause, Play, Trash2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { HoldButton } from "@/components/motion/HoldButton";
-import { BarIconButton } from "@/components/bars";
+import { StatusBulkAction } from "@/components/advertising/StatusBulkAction";
 import { toast } from "@/lib/toast";
 import { appliedRules, type AppliedRule } from "@/data/mockRules";
 import { cn } from "@/lib/utils";
@@ -195,11 +195,17 @@ export default function AppliedRules() {
             onSelectAll: () => setSelected(new Set(sorted.map((r) => r.id))),
             actions: (
               <>
-                <BarIconButton data-write-action icon={Play} name="Activate" label="Activate the ticked rules" hint={hint} disabled={none} onClick={() => setStatus("active")} />
-                <BarIconButton data-write-action icon={Pause} name="Pause" label="Pause the ticked rules" hint={hint} disabled={none} onClick={() => setStatus("paused")} />
-                <HoldButton aria-label="Hold to end the ticked rules" disabled={none} onConfirm={() => setStatus("ended")}>
-                  <CircleStop className="h-3.5 w-3.5" /> End
-                </HoldButton>
+                {/* One Status dropdown (Active / Paused / End), not a button per status. */}
+                <StatusBulkAction<BulkStatus>
+                  none={none}
+                  hint={hint}
+                  onSelect={setStatus}
+                  options={[
+                    { value: "active", label: "Active", icon: Play, tone: "on" },
+                    { value: "paused", label: "Pause", icon: Pause, tone: "off" },
+                    { value: "ended", label: "End", icon: CircleStop, tone: "danger" },
+                  ]}
+                />
                 <HoldButton aria-label="Hold to delete the ticked rules" disabled={none} onConfirm={deleteTicked}>
                   <Trash2 className="h-3.5 w-3.5" /> Delete
                 </HoldButton>

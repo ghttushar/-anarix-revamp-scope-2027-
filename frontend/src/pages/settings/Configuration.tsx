@@ -389,7 +389,7 @@ export default function Configuration() {
     <AppLayout>
       <div className="flex min-h-full min-w-0 flex-1 flex-col gap-4 [&_.bg-field]:bg-card">
         <PageHeader title="Configuration" subtitle="The goals, hero items and ad group mappings your rules and Aan work toward" />
-        <UnderlineTabs tabs={TABS} value={tab} onChange={(v) => navigate(`/settings/configuration/${v}`, { replace: true })} />
+        <UnderlineTabs sticky tabs={TABS} value={tab} onChange={(v) => navigate(`/settings/configuration/${v}`, { replace: true })} />
         {tab === "metrics" && <MetricsTab />}
         {tab === "hero-items" && <HeroItemsTab />}
         {tab === "targeting-action" && <TargetingActionTab />}
