@@ -5,17 +5,19 @@ import { MANUAL_STRATEGY_CATALOG, totalAdGroups, totalTargets, formatCurrency, t
 import { StepHeading } from '../campaign-creator-ui';
 import { Panel } from '../ccd-design';
 import RulesSection from './preview-rules';
-import CampaignsTable from './preview-campaigns';
+import CampaignsTable, { type RowIssue } from './preview-campaigns';
 import { usePlanCampaigns } from './plan-campaigns';
 import type { Scope } from '../product-groups';
 
 // Section 8: Preview and confirm. Three parts: the summary, one table for the structure, budget and targeting, then the Rules.
 // The campaigns are the ones built on Keywords, with the targets added there.
 
-export default function StepPreview({ draft: sharedDraft, selectedProducts, scopes: groupScopes, onChange, rulesFocus = 0 }: {
+export default function StepPreview({ draft: sharedDraft, selectedProducts, scopes: groupScopes, onChange, rulesFocus = 0, issueRows }: {
   draft: CcDraft; selectedProducts: CcProduct[]; scopes: Scope[]; onChange: (patch: Partial<CcDraft>) => void;
   /** Bumped when the Create prompt's "Attach a Rule" sends the user to Rules. */
   rulesFocus?: number;
+  /** Editing a failed job: the campaigns the marketplace rejected, by id, with what to fix. */
+  issueRows?: Record<string, RowIssue>;
 }) {
   const { campaigns, scopes, grouped, planBudget } = usePlanCampaigns(sharedDraft, groupScopes, selectedProducts, onChange);
   // Which group's campaigns the table shows: the first group until another is picked in the heading.
@@ -63,7 +65,7 @@ export default function StepPreview({ draft: sharedDraft, selectedProducts, scop
 
         {/* Rules sit above the table: with dozens of campaigns, a section under it would scroll out of sight. */}
         <RulesSection draft={draft} campaigns={campaigns} selectedProducts={selectedProducts} onChange={onChange} focusSignal={rulesFocus} />
-        <CampaignsTable draft={draft} campaigns={campaigns} selectedProducts={selectedProducts} shownScope={shownScope} onCommit={commit} onApplyNaming={(naming, next) => onChange({ naming, generatedCampaigns: next })} />
+        <CampaignsTable draft={draft} campaigns={campaigns} selectedProducts={selectedProducts} shownScope={shownScope} onCommit={commit} onApplyNaming={(naming, next) => onChange({ naming, generatedCampaigns: next })} issueRows={issueRows} bulkEdit />
       </div>
     </div>
   );

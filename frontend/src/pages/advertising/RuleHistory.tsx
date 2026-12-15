@@ -11,15 +11,15 @@ import { SortableTableHead, usePinning } from "@/components/tables/SortableTable
 import { TablePagination } from "@/components/tables/TablePagination";
 import { Button } from "@/components/ui/button";
 import { RunDetailDialog } from "@/components/rules/RunDetailDialog";
-import { HistoryEmpty, TriggerMark, downloadCsv } from "@/components/rules/RunMarks";
+import { HistoryEmpty, downloadCsv } from "@/components/rules/RunMarks";
 import { NameCell } from "@/components/status/StatusBadge";
 import { formatDuration, historyTypeFor, runsForRule, type RuleRun } from "@/data/mockRuleHistory";
 import { ruleById, type AppliedRule } from "@/data/mockRules";
 import { cn } from "@/lib/utils";
 import { GroupHeaderRow, groupSort, withGroupHeaders } from "@/components/tables/groupRows";
 
-type SortField = "executedAt" | "status" | "trigger" | "processed" | "actioned" | "durationMs";
-const PINNABLE: SortField[] = ["executedAt", "trigger", "processed", "actioned", "durationMs"];
+type SortField = "executedAt" | "status" | "processed" | "actioned" | "durationMs";
+const PINNABLE: SortField[] = ["executedAt", "processed", "actioned", "durationMs"];
 const STATUS_ORDER = { failed: 0, partial: 1, success: 2 } as const;
 
 const STATUS_OPTIONS = [
@@ -31,20 +31,14 @@ const STATUS_OPTIONS = [
 const GROUP_OPTIONS = [
   { value: "none", label: "No grouping", short: "None" },
   { value: "status", label: "Status" },
-  { value: "trigger", label: "Trigger" },
 ];
-const GROUP_LABEL: Record<string, string> = { success: "Success", partial: "Partial", failed: "Failed", scheduled: "Scheduled", manual: "Manual" };
-const TRIGGER_OPTIONS = [
-  { value: "all", label: "All triggers", short: "All" },
-  { value: "scheduled", label: "Scheduled" },
-  { value: "manual", label: "Manual" },
-];
+const GROUP_LABEL: Record<string, string> = { success: "Success", partial: "Partial", failed: "Failed" };
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
  * Applied Rules › a rule: the second layer, like Campaign Manager › a campaign. Every time this one rule ran (date /
- * status / trigger filters in the page bar); open a run for every entity it touched (RunDetailDialog, the third layer).
+ * status filter in the page bar); open a run for every entity it touched (RunDetailDialog, the third layer).
  */
 export default function RuleHistory() {
   const { ruleId } = useParams<{ ruleId: string }>();
@@ -75,8 +69,7 @@ function RuleRuns({ rule }: { rule: AppliedRule }) {
   const [params] = useSearchParams();
   const [range, setRange] = useState(() => ({ from: subDays(new Date(), 90), to: new Date() }));
   const [status, setStatus] = useState(() => params.get("status") ?? "all");
-  const [trigger, setTrigger] = useState("all");
-  const [groupBy, setGroupBy] = useState<"none" | "status" | "trigger">("none");
+  const [groupBy, setGroupBy] = useState<"none" | "status">("none");
   const [sortField, setSortField] = useState<SortField | null>("executedAt");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
   const [page, setPage] = useState(1);
@@ -93,19 +86,17 @@ function RuleRuns({ rule }: { rule: AppliedRule }) {
       (r) =>
         r.executedAt.getTime() >= from &&
         r.executedAt.getTime() <= to &&
-        (status === "all" || r.status === status) &&
-        (trigger === "all" || r.trigger === trigger)
+        (status === "all" || r.status === status)
     );
     if (!sortField) return list;
     const dir = sortDirection === "asc" ? 1 : -1;
     const val = (r: RuleRun) =>
       sortField === "executedAt" ? r.executedAt.getTime() : sortField === "status" ? STATUS_ORDER[r.status] : r[sortField];
-    if (sortField === "trigger") return [...list].sort((a, b) => a.trigger.localeCompare(b.trigger) * dir);
     return [...list].sort((a, b) => ((val(a) as number) - (val(b) as number)) * dir);
-  }, [allRuns, range, status, trigger, sortField, sortDirection]);
+  }, [allRuns, range, status, sortField, sortDirection]);
 
-  const filtered = status !== "all" || trigger !== "all";
-  // How the runs in the date range went (ignores the status / trigger filters).
+  const filtered = status !== "all";
+  // How the runs in the date range went (ignores the status filter).
   const counts = useMemo(() => {
     const from = startOfDay(range.from).getTime();
     const to = endOfDay(range.to).getTime();
@@ -114,8 +105,8 @@ function RuleRuns({ rule }: { rule: AppliedRule }) {
     return c;
   }, [allRuns, range]);
   // Group by (page bar): each group's runs sit together under a thin header row.
-  const keyOf = groupBy === "status" ? (r: RuleRun) => r.status : groupBy === "trigger" ? (r: RuleRun) => r.trigger : null;
-  const grouped = groupSort(runs, keyOf, groupBy === "status" ? ["failed", "partial", "success"] : ["scheduled", "manual"]);
+  const keyOf = groupBy === "status" ? (r: RuleRun) => r.status : null;
+  const grouped = groupSort(runs, keyOf, ["failed", "partial", "success"]);
   const pageRuns = grouped.rows.slice((page - 1) * pageSize, page * pageSize);
 
   // Header sort: newest-first is the default; a field cycles desc → asc → off (back to newest first).
@@ -139,15 +130,14 @@ function RuleRuns({ rule }: { rule: AppliedRule }) {
 
   const clearFilters = () => {
     setStatus("all");
-    setTrigger("all");
     setPage(1);
   };
 
   const exportRuns = () =>
     downloadCsv(
       `${rule.name.toLowerCase().replace(/\s+/g, "-")}-runs.csv`,
-      ["Run date & time", "Status", "Trigger", "Entities processed", "Entities actioned", "Failed", "Duration"],
-      runs.map((r) => [format(r.executedAt, "yyyy-MM-dd HH:mm"), r.status, r.trigger, r.processed, r.actioned, r.failed, formatDuration(r.durationMs)])
+      ["Run date & time", "Status", "Entities processed", "Entities actioned", "Failed", "Duration"],
+      runs.map((r) => [format(r.executedAt, "yyyy-MM-dd HH:mm"), r.status, r.processed, r.actioned, r.failed, formatDuration(r.durationMs)])
     );
 
   return (
@@ -165,7 +155,6 @@ function RuleRuns({ rule }: { rule: AppliedRule }) {
           }}
           filters={[
             { key: "status", label: "Status", value: status, options: STATUS_OPTIONS, onChange: (v: string) => { setStatus(v); setPage(1); } },
-            { key: "trigger", label: "Trigger", value: trigger, options: TRIGGER_OPTIONS, onChange: (v: string) => { setTrigger(v); setPage(1); } },
             { key: "group", label: "Group by", value: groupBy, options: GROUP_OPTIONS, onChange: (v: string) => { setGroupBy(v as typeof groupBy); setPage(1); } },
           ]}
         />
@@ -209,7 +198,7 @@ function RuleRuns({ rule }: { rule: AppliedRule }) {
             ) : (
               <HistoryEmpty
                 title="No runs match these filters"
-                hint="Try another date range, or clear the status and trigger filters."
+                hint="Try another date range, or clear the status filter."
                 action={filtered ? <Button size="xs" variant="outline" onClick={clearFilters}>Clear filters</Button> : undefined}
               />
             )
@@ -219,7 +208,6 @@ function RuleRuns({ rule }: { rule: AppliedRule }) {
                 <TableHeader>
                   <TableRow>
                     <SortableTableHead field="executedAt" {...sp} {...pin("executedAt", "min-w-[180px]", true)}>Run date &amp; time</SortableTableHead>
-                    <SortableTableHead field="trigger" {...sp} {...pin("trigger", undefined, true)}>Trigger</SortableTableHead>
                     <SortableTableHead field="processed" {...sp} align="right" {...pin("processed", "text-right", true)}>Entities processed</SortableTableHead>
                     <SortableTableHead field="actioned" {...sp} align="right" {...pin("actioned", "text-right", true)}>Entities actioned</SortableTableHead>
                     <SortableTableHead field="durationMs" {...sp} align="right" {...pin("durationMs", "text-right", true)}>Duration</SortableTableHead>
@@ -242,7 +230,6 @@ function RuleRuns({ rule }: { rule: AppliedRule }) {
                           }
                         />
                       </TableCell>
-                      <TableCell {...pin("trigger")}><TriggerMark trigger={r.trigger} /></TableCell>
                       <TableCell {...pin("processed", "text-right tabular-nums")}>{r.processed.toLocaleString()}</TableCell>
                       <TableCell {...pin("actioned", "text-right tabular-nums")}>
                         <span className={cn("font-medium", r.actioned > 0 ? "text-success" : "text-muted-foreground")}>{r.actioned.toLocaleString()}</span>
@@ -257,7 +244,7 @@ function RuleRuns({ rule }: { rule: AppliedRule }) {
                         </Button>
                       </TableCell>
                     </TableRow>
-                  ), (k) => <GroupHeaderRow key={`g-${k}`} label={GROUP_LABEL[k] ?? k} count={grouped.counts.get(k) ?? 0} colSpan={6} noun="run" />)}
+                  ), (k) => <GroupHeaderRow key={`g-${k}`} label={GROUP_LABEL[k] ?? k} count={grouped.counts.get(k) ?? 0} colSpan={5} noun="run" />)}
                 </TableBody>
               </Table>
               <TablePagination

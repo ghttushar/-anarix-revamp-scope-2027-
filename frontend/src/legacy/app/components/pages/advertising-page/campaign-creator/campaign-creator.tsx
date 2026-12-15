@@ -33,9 +33,10 @@ import NoRulesDialog from './steps/no-rules-dialog';
 import MarketplaceHeader from './marketplace-header';
 import StepResult from './steps/step-result';
 import CreationActivity, { ActivityButton } from './steps/creation-activity';
-import { COUNT_ROWS, SEED_RUNS, advanceCounts, withoutCampaigns, issueHolds, type CreationRun, type FailedCampaign } from './steps/creation-runs.mock';
-import RetryDialog, { objectivesValid, type CampaignFixState, type RetrySubmit } from './steps/retry-dialog';
-import FixBanner from './steps/fix-banner';
+import { COUNT_ROWS, SEED_RUNS, advanceCounts, type CreationRun } from './steps/creation-runs.mock';
+import RetryDialog, { objectivesValid } from './steps/retry-dialog';
+import type { RowIssue } from './steps/preview-campaigns';
+import { typesOf } from './steps/preview-cells';
 import { useNavigate } from 'react-router-dom';
 
 const NUMBERED_STEPS: { id: CcStepId; label: string }[] = [
@@ -79,19 +80,16 @@ export default function CampaignCreator() {
 
   // Creation activity: runs still being created, and the ones that failed.
   const [runs, setRuns] = useState<CreationRun[]>(SEED_RUNS);
-  // The failed run whose Retry popup is open (config fix, reconnect, or the failed-campaign list).
+  // The failed run whose Reconnect popup is open.
   const [retrying, setRetrying] = useState<CreationRun | null>(null);
   const navigate = useNavigate();
-  // A failed job (or one of its campaigns) being fixed in the flow. The user's own plan is stashed and comes back after.
+  // A failed job opened with Edit: its saved plan loads into the flow on Preview, where every campaign is visible and
+  // the rejected ones are highlighted. The user's own plan is stashed and comes back after.
+  // keywords: per failed campaign with a duplicate target, its keyword targets (the duplicate is taken out in the banner).
   const [fixing, setFixing] = useState<{
-    run: CreationRun; campaign?: FailedCampaign; keywords?: string[];
+    run: CreationRun; keywords: Record<string, string[]>;
     stash: { draft: CcDraft; furthestIndex: number; scopeId: string };
   } | null>(null);
-  // Per job with failed campaigns: which are fixed, and which were taken out of the retry.
-  const [campaignFixes, setCampaignFixes] = useState<Record<string, CampaignFixState>>({});
-  const fixStateOf = (runId: string): CampaignFixState => campaignFixes[runId] ?? { fixed: [], removed: [] };
-  // The setting the marketplace rejected, highlighted on Objectives while the fix is open.
-  const issue = fixing ? (fixing.campaign ? fixing.campaign.issue : fixing.run.issue) ?? null : null;
 
   // Runs in process count up, each at its own pace, and finish once everything is created.
   const processingKey = runs.filter((r) => r.status === 'processing' && !r.steady).map((r) => r.id + (r.pace ?? 300)).join(',');
@@ -191,7 +189,7 @@ export default function CampaignCreator() {
 
   // Groups that still need a choice on the page being shown, marked in the dropdown.
   const pendingScopes = new Set(scopes.filter((g) => {
-    if (step === 'objectives') return objectivesBlocked(g.settings, draft.marketplace) || issueHolds(issue, g.settings);
+    if (step === 'objectives') return objectivesBlocked(g.settings, draft.marketplace);
     if (step === 'targeting') return targetingBlocked(g.settings, draft.marketplace);
     if (step === 'structure') return !g.settings.structureId || (g.settings.structureId === 'custom' && !g.settings.customCampaigns) || Boolean(splitProductsIssue({ ...g.settings, marketplace: draft.marketplace }, g.products.length));
     return false;
@@ -228,8 +226,6 @@ export default function CampaignCreator() {
   };
 
 
-  // The rejected setting is open while any group still breaks it.
-  const issueOpen = Boolean(issue && gateScopes.some((g) => issueHolds(issue, g.settings)));
 
   const totalCampaigns = totalCampaignsFor(gateScopes, draft.marketplace);
   const limitCheck = totalCampaigns !== null ? validateCampaignLimit(totalCampaigns, campaignLimit) : { ok: true };
@@ -251,9 +247,8 @@ export default function CampaignCreator() {
 
   // A retry puts the run back in process and creates only what is missing: what was already created stays counted.
   // Retries are unlimited; each one queues the job again.
-  function resumeRun(run: CreationRun, fix: RetrySubmit = {}) {
+  function resumeRun(run: CreationRun) {
     setRetrying(null);
-    setCampaignFixes((m) => { const next = { ...m }; delete next[run.id]; return next; });
     setRuns((prev) => prev.map((r) => (r.id === run.id ? {
       ...r,
       status: 'processing',
@@ -261,22 +256,22 @@ export default function CampaignCreator() {
       steady: false,
       retries: (r.retries ?? 0) + 1,
       retryAfter: undefined,
-      created: fix.dropped?.length ? withoutCampaigns(r.created, fix.dropped) : r.created,
     } : r)));
     toast.success('Retry started. This job has been queued again.', { id: `cc-retry-${run.id}` });
   }
 
-  // Fixing happens in the flow itself: the run's saved settings load into the steps, the rejected one highlighted, and
-  // saving goes back to Creation activity with the user's own plan restored.
-  function startFix(run: CreationRun, campaign?: FailedCampaign) {
-    const source = campaign ? campaign.draft() : run.draft?.();
+  // Edit: the run's saved plan loads into the flow on Preview (every campaign shows there, the rejected ones
+  // highlighted); saving retries it and goes back to Creation activity with the user's own plan restored.
+  function startFix(run: CreationRun) {
+    const source = run.draft?.();
     if (!source) return;
     setRetrying(null);
-    setFixing({ run, campaign, keywords: campaign?.keywords, stash: { draft, furthestIndex, scopeId } });
+    const keywords = Object.fromEntries((run.failedCampaigns ?? []).filter((c) => c.duplicate).map((c) => [c.id, c.keywords]));
+    setFixing({ run, keywords, stash: { draft, furthestIndex, scopeId } });
     setDraft(source);
     setFurthestIndex(NUMBERED_STEPS.length - 1);
     setScopeId(DEFAULT_SCOPE_ID);
-    goTo(campaign?.duplicate && !campaign.issue ? 'keywords' : 'objectives');
+    goTo('preview');
   }
   function endFix() {
     if (!fixing) return;
@@ -288,48 +283,58 @@ export default function CampaignCreator() {
   }
 
   function retryRun(run: CreationRun) {
-    // A marketplace hiccup goes straight back in the queue; access needs a reconnect first.
+    // Quick actions: a marketplace hiccup goes straight back in the queue; access needs a reconnect first.
     if (run.category === 'api') { resumeRun(run); return; }
     if (run.category === 'access') { setRetrying(run); return; }
-    if (run.category === 'config') { startFix(run); return; }
-    if (run.category === 'campaign') {
-      // One campaign to fix goes straight into the flow; two or more open the list to pick from.
-      const st = fixStateOf(run.id);
-      const remaining = (run.failedCampaigns ?? []).filter((c) => !st.removed.includes(c.id));
-      const open = remaining.filter((c) => !st.fixed.includes(c.id));
-      if (remaining.length === 1 && open.length === 1) startFix(run, open[0]);
-      else setRetrying(run);
-    }
+    // Rejected settings or campaigns: Edit, on the Preview step.
+    if (run.category === 'config' || run.category === 'campaign') startFix(run);
   }
 
-  // Whether the fix is done, and what the save button does.
-  const dupStill = Boolean(fixing?.campaign?.duplicate && fixing.keywords?.includes(fixing.campaign.duplicate));
+  // What the marketplace rejected, checked against the plan's campaigns as they are edited on Preview.
+  const planCampaigns = draft.generatedCampaigns ?? [];
+  // Each rejected campaign is a red row on Preview with the reason under its name; nothing else marks it.
+  let openIssues = 0;
+  const issueRows: Record<string, RowIssue> = {};
+  if (fixing) {
+    const { run } = fixing;
+    if (run.issue?.field === 'biddingStrategy') {
+      const hit = planCampaigns.filter((c) => c.biddingStrategy === run.issue!.rejected);
+      hit.forEach((c) => { issueRows[c.id] = { message: `${run.marketplace === 'walmart' ? 'Walmart' : 'Amazon'} rejected "${run.issue!.rejected}". Pick another bidding strategy.` }; });
+      openIssues += hit.length;
+    }
+    (run.failedCampaigns ?? []).forEach((fc, i) => {
+      const row = planCampaigns.find((c) => typesOf(c).includes(fc.matchType)) ?? planCampaigns[i];
+      if (fc.issue?.field === 'dailyBudget') {
+        const open = Boolean(row && row.dailyBudget < (fc.issue.min ?? 0));
+        if (open && row) { issueRows[row.id] = { message: fc.issue.message }; openIssues++; }
+      }
+      if (fc.duplicate) {
+        const keywords = fixing.keywords[fc.id] ?? fc.keywords;
+        const open = keywords.includes(fc.duplicate);
+        if (open && row) {
+          openIssues++;
+          const removeDuplicate = () => {
+            setFixing((f) => (f ? { ...f, keywords: { ...f.keywords, [fc.id]: keywords.filter((k) => k !== fc.duplicate) } } : f));
+            toast.success(`"${fc.duplicate}" removed from ${row.name}`, {
+              action: { label: 'Undo', onClick: () => setFixing((f) => (f ? { ...f, keywords: { ...f.keywords, [fc.id]: keywords } } : f)) },
+            });
+          };
+          issueRows[row.id] = { message: `${fc.reason}`, fix: { label: `Remove "${fc.duplicate}"`, onClick: removeDuplicate } };
+        }
+      }
+    });
+  }
+
+  // Whether the edit can be saved, and why not.
   const fixWhy = !fixing ? null
-    : issueOpen ? 'Fix the highlighted setting on Objectives to save'
-    : dupStill ? `Remove "${fixing.campaign?.duplicate}" to save`
-    : gateScopes.some((g) => !objectivesValid({ ...draft, ...g.settings })) ? 'Fix the errors on Objectives to save' : null;
-  const fixRest = (() => {
-    if (!fixing?.campaign) return [] as FailedCampaign[];
-    const st = fixStateOf(fixing.run.id);
-    return (fixing.run.failedCampaigns ?? []).filter((c) => c.id !== fixing.campaign!.id && !st.removed.includes(c.id) && !st.fixed.includes(c.id));
-  })();
-  const fixPosition = fixing?.campaign && (fixing.run.failedCampaigns?.length ?? 0) > 1
-    ? `${(fixing.run.failedCampaigns ?? []).findIndex((c) => c.id === fixing.campaign!.id) + 1} of ${fixing.run.failedCampaigns!.length}` : undefined;
+    : openIssues ? `Fix the ${openIssues} red ${openIssues === 1 ? 'campaign' : 'campaigns'} to save`
+    : gateScopes.some((g) => !objectivesValid({ ...draft, ...g.settings })) ? 'Fix the errors on Objectives to save'
+    : planCampaigns.length > 0 && !allocationMatches(planCampaigns, gateScopes.reduce((sum, g) => sum + g.settings.dailyBudget, 0)) ? 'Campaign budgets must add up to the plan budget' : null;
   function saveFix() {
     if (!fixing) return;
-    const { run, campaign } = fixing;
-    const fixedDraft = draft;
+    const { run } = fixing;
     endFix();
-    if (!campaign) { resumeRun(run, { draft: fixedDraft }); return; }
-    const st = fixStateOf(run.id);
-    if (fixRest.length === 0) {
-      resumeRun(run, { dropped: (run.failedCampaigns ?? []).filter((c) => st.removed.includes(c.id)) });
-      return;
-    }
-    // Others still need a fix: back on Creation activity, the list opens again on its own.
-    setCampaignFixes((m) => ({ ...m, [run.id]: { ...st, fixed: [...st.fixed.filter((id) => id !== campaign.id), campaign.id] } }));
-    toast.success(`${campaign.name} fixed`, { id: `cc-fix-${campaign.id}`, description: `${fixRest.length} more to fix before the retry.` });
-    setRetrying(run);
+    resumeRun(run);
   }
 
 
@@ -355,14 +360,14 @@ export default function CampaignCreator() {
 
   // Every blocked Continue says what's missing, right beside it (§8).
   const comboIssue = walmartComboIssue(previewCampaigns, draft.marketplace);
-  const objectivesWhy = issueOpen ? 'Fix the highlighted setting to continue' : 'Set a budget and bid for every group to continue';
+  const objectivesWhy = 'Set a budget and bid for every group to continue';
   const structureWhy = !limitCheck.ok ? 'This plan is over your account\'s campaign limit — merge groups or pick a leaner structure' : 'Choose a campaign structure for every group to continue';
   const footers: Partial<Record<CcStepId, { back?: () => void; backLabel?: string; next?: () => void; nextLabel?: string; disabled?: boolean; why?: string }>> = {
     entry: { next: () => setModeOpen(true), nextLabel: 'Get started', disabled: !draft.adType, why: 'Pick an ad format to get started' },
     activity: { back: () => goTo('entry'), backLabel: 'Create campaign' },
     products: { back: () => goTo('entry'), next: () => advance('targeting'), nextLabel: 'Continue', disabled: draft.productIds.length === 0, why: 'Select at least one product to continue' },
     keywords: { back: () => goTo('objectives'), next: () => advance('preview'), nextLabel: 'Continue', disabled: Boolean(comboIssue), why: comboIssue ?? undefined },
-    objectives: { back: () => goTo('structure'), next: () => advance('keywords'), nextLabel: 'Continue', disabled: issueOpen || gateScopes.some((g) => objectivesBlocked(g.settings, draft.marketplace)), why: objectivesWhy },
+    objectives: { back: () => goTo('structure'), next: () => advance('keywords'), nextLabel: 'Continue', disabled: gateScopes.some((g) => objectivesBlocked(g.settings, draft.marketplace)), why: objectivesWhy },
     targeting: { back: () => goTo('products'), next: () => advance('structure'), nextLabel: 'Continue', disabled: gateScopes.some((g) => targetingBlocked(g.settings, draft.marketplace)), why: 'Pick how every group targets shoppers to continue' },
     structure: { back: () => goTo('targeting'), next: () => advance('objectives'), nextLabel: 'Continue', disabled: structureBlocked, why: structureWhy },
     preview: {
@@ -380,21 +385,21 @@ export default function CampaignCreator() {
   // While fixing, every step of the flow saves the fix (or cancels it) instead of moving on.
   const footer = fixing && NUMBERED_STEPS.some((s) => s.id === step)
     ? {
-      back: endFix, backLabel: 'Cancel fix', next: saveFix,
-      nextLabel: fixing.campaign && fixRest.length ? 'Save fix' : 'Save & retry',
+      back: endFix, backLabel: 'Cancel edit', next: saveFix,
+      nextLabel: 'Save & retry',
       disabled: Boolean(fixWhy), why: fixWhy ?? undefined,
     }
     : footers[step];
   // A half-built plan isn't lost by a stray click on the nav (§12.3).
   const inProgress = Boolean(fixing) || (draft.productIds.length > 0 && step !== 'result' && step !== 'creating' && step !== 'activity' && step !== 'entry');
-  useLeaveGuard(inProgress, fixing ? `Your fix for ${fixing.campaign?.name ?? fixing.run.entity} isn't saved yet and will be lost if you leave.` : `Your campaign plan (${draft.productIds.length} product${draft.productIds.length === 1 ? '' : 's'}) isn't created yet and will be lost if you leave.`);
+  useLeaveGuard(inProgress, fixing ? `Your edit of ${fixing.run.entity} isn't saved yet and will be lost if you leave.` : `Your campaign plan (${draft.productIds.length} product${draft.productIds.length === 1 ? '' : 's'}) isn't created yet and will be lost if you leave.`);
   const framed = numberedIndex >= 0;
   const slide = dir === 'fwd' ? 28 : -28;
   const focusWidth = step === 'result' ? 880 : step === 'creating' ? 720 : 760;
 
   return (
     <MotionConfig reducedMotion="user">
-    <CampaignSummaryProvider value={{ step, draft: step === 'products' ? draft : viewDraft, selectedProducts: step === 'products' ? selectedProducts : viewProducts, onJump: goTo, steps: NUMBERED_STEPS, furthestIndex, totalProducts: selectedProducts.length, groupCount: draft.productGroups.length, scopes: ['keywords', 'objectives', 'targeting', 'structure'].includes(step) ? scopes : undefined, activeScopeId: activeScopeId ?? undefined, pendingScopes: notDone, onScopeChange: setScopeId, onApplyToGroups: applyToGroups, onUndoApply: undoApply, appliedCount, issueStep: issueOpen ? 'objectives' : dupStill ? 'keywords' : undefined }}>
+    <CampaignSummaryProvider value={{ step, draft: step === 'products' ? draft : viewDraft, selectedProducts: step === 'products' ? selectedProducts : viewProducts, onJump: goTo, steps: NUMBERED_STEPS, furthestIndex, totalProducts: selectedProducts.length, groupCount: draft.productGroups.length, scopes: ['keywords', 'objectives', 'targeting', 'structure'].includes(step) ? scopes : undefined, activeScopeId: activeScopeId ?? undefined, pendingScopes: notDone, onScopeChange: setScopeId, onApplyToGroups: applyToGroups, onUndoApply: undoApply, appliedCount }}>
     <div ref={rootRef} className="ccd-root" style={{ height: rootHeight ?? '100%', display: 'flex', background: 'var(--ccd-page-bg)', fontFamily: 'Noto Sans, sans-serif' }}>
       <CcGlobalStyles />
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
@@ -406,12 +411,6 @@ export default function CampaignCreator() {
       <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
         <main ref={mainRef} className={`ccd-scroll${step === 'structure' ? ' is-fit' : ''}`} style={{ flex: 1, minWidth: 0, overflowY: 'auto', overflowX: 'hidden' }}>
           <div className={`${framed || step === 'entry' || step === 'activity' ? 'ccd-workspace' : 'ccd-focus'}${step === 'structure' ? ' ccd-workspace--fit' : ''}`} style={{ maxWidth: framed || step === 'entry' || step === 'activity' ? 1560 : focusWidth + 64 }}>
-            {fixing && framed && (
-              <FixBanner
-                run={fixing.run} campaign={fixing.campaign} keywords={fixing.keywords} resolved={!fixWhy} position={fixPosition}
-                onKeywords={(keywords) => setFixing((f) => (f ? { ...f, keywords } : f))}
-              />
-            )}
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={step}
@@ -436,21 +435,17 @@ export default function CampaignCreator() {
                 {step === 'activity' && <CreationActivity runs={runs} onRetry={retryRun} />}
                 <RetryDialog
                   run={retrying}
-                  state={retrying ? fixStateOf(retrying.id) : { fixed: [], removed: [] }}
-                  onState={(next) => retrying && setCampaignFixes((m) => ({ ...m, [retrying.id]: next }))}
                   onClose={() => setRetrying(null)}
-                  onFix={(c) => retrying && startFix(retrying, c)}
-                  onRetry={(dropped) => retrying && resumeRun(retrying, { dropped })}
                   onReconnect={() => { setRetrying(null); navigate('/settings/accounts'); }}
                 />
                 {step === 'products' && <StepProducts key={resetNonce} draft={draft} products={products} selectedProducts={selectedProducts} onChange={update} />}
                 {step === 'keywords' && <StepKeywords key={activeScopeId} draft={draft} scopes={scopes} activeScope={activeScope ?? undefined} selectedProducts={selectedProducts} onChange={update} />}
-                {step === 'objectives' && <StepObjectives key={`${activeScopeId}-${resetNonce}`} draft={viewDraft} selectedProducts={viewProducts} onChange={viewUpdate} issue={issueOpen ? issue : null} />}
+                {step === 'objectives' && <StepObjectives key={`${activeScopeId}-${resetNonce}`} draft={viewDraft} selectedProducts={viewProducts} onChange={viewUpdate} />}
                 {step === 'targeting' && <StepTargeting key={`${activeScopeId}-${resetNonce}`} draft={viewDraft} selectedProducts={viewProducts} onChange={viewUpdate} />}
                 {step === 'structure' && (
                   <StepStructure key={`${activeScopeId}-${resetNonce}`} draft={viewDraft} selectedProducts={viewProducts} campaignLimit={campaignLimit} onChange={viewUpdate} onAskAan={askAanForStructure} />
                 )}
-                {step === 'preview' && <StepPreview draft={draft} selectedProducts={selectedProducts} scopes={scopes} onChange={update} rulesFocus={rulesFocus} />}
+                {step === 'preview' && <StepPreview draft={draft} selectedProducts={selectedProducts} scopes={scopes} onChange={update} rulesFocus={rulesFocus} issueRows={fixing ? issueRows : undefined} />}
                 {step === 'creating' && <Panel pad={40} className="ccd-hero"><StepCreating draft={draft} selectedProducts={selectedProducts} onDone={() => { setDir('fwd'); setStep('result'); toast.success(`${previewCount} campaign${previewCount === 1 ? '' : 's'} created`, { description: 'They go live on the marketplace within a few minutes.', link: { label: 'Open Campaign Manager', to: '/advertising/campaigns' } }); }} /></Panel>}
                 {step === 'result' && <Panel pad={40} className="ccd-hero"><StepResult draft={draft} selectedProducts={selectedProducts} /></Panel>}
 

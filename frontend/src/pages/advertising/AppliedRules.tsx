@@ -7,12 +7,11 @@ import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
-import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
 import { MultiSearchPicker } from "@/components/bars";
 import { isPicked } from "@/lib/adPickerItems";
 import { TablePagination } from "@/components/tables/TablePagination";
-import { NameCell } from "@/components/status/StatusBadge";
+import { ToneMark } from "@/components/status/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { CircleStop, Edit, Pause, Play, Trash2 } from "lucide-react";
@@ -24,14 +23,19 @@ import { appliedRules, type AppliedRule } from "@/data/mockRules";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { runsForRule } from "@/data/mockRuleHistory";
+import { GroupHeaderRow, groupSort, withGroupHeaders } from "@/components/tables/groupRows";
 
-const tabsFor = (rules: AppliedRule[]) => [
-  { value: "all", label: "All Rules", count: rules.length },
-  { value: "active", label: "Active", count: rules.filter((r) => r.status === "active").length },
-  { value: "paused", label: "Paused", count: rules.filter((r) => r.status === "paused").length },
-  { value: "draft", label: "Drafts", count: rules.filter((r) => r.status === "draft").length },
-  { value: "ended", label: "Ended", count: rules.filter((r) => r.status === "ended").length },
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+/** The page bar's filters (they replace the old status tabs). Each option says how many rules it holds. */
+const optionsOf = (rules: AppliedRule[], key: "status" | "ruleType" | "frequency", all: string, label = (v: string) => v) => [
+  { value: "all", label: all, short: "All" },
+  ...[...new Set(rules.map((r) => r[key]))].sort().map((v) => ({ value: v, label: `${label(v)} · ${rules.filter((r) => r[key] === v).length}`, short: label(v) })),
 ];
+const GROUP_OPTIONS = [
+  { value: "none", label: "No grouping", short: "None" },
+  { value: "entity", label: "Entity", description: "Campaigns, keywords, products… each under its own header" },
+];
+const ENTITY_ORDER = ["campaigns", "keywords", "products", "brands"];
 type BulkStatus = "active" | "paused" | "ended";
 const BULK_VERB: Record<BulkStatus, string> = { active: "activated", paused: "paused", ended: "ended" };
 
@@ -46,10 +50,15 @@ const breadcrumbItems = [
 export default function AppliedRules() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const initialTab = searchParams.get("tab") || "all";
+  // Old links used ?tab=active; that now sets the Status filter.
+  const initialStatus = searchParams.get("tab") || "all";
 
   const viewKey = useLocation().pathname; // this view's saved state (§15)
-  const [activeTab, setActiveTab] = useState(initialTab);
+  const [status, setStatusFilter] = useState(initialStatus);
+  const [ruleType, setRuleType] = usePersistentState(`${viewKey}:ruleType`, "all");
+  const [schedule, setSchedule] = usePersistentState(`${viewKey}:schedule`, "all");
+  const [groupBy, setGroupByState] = usePersistentState<"none" | "entity">(`${viewKey}:groupBy`, "none");
+  const grouping = groupBy !== "none";
   // Row actions (edit rule) only show in edit mode, as the first column.
   const [viewMode, setViewModeState] = useState<"view" | "edit">("view");
   const editing = viewMode === "edit";
@@ -57,7 +66,6 @@ export default function AppliedRules() {
   // The rules (a working copy, so bulk actions change them) and the rows ticked in edit mode.
   const [rules, setRules] = useState<AppliedRule[]>(appliedRules);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const statusTabs = tabsFor(rules);
   // Leaving edit mode clears the ticks (bulk actions only live in edit mode, as in Campaign Manager).
   const setViewMode = (m: "view" | "edit") => {
     setViewModeState(m);
@@ -79,17 +87,26 @@ export default function AppliedRules() {
     }
   };
 
-  const handleTabChange = (value: string) => {
-    setActiveTab(value);
+  // Grouped rows can't be edited: turning grouping on leaves edit mode (and clears the ticks).
+  const setGroupBy = (g: "none" | "entity") => {
+    setGroupByState(g);
+    if (g !== "none") setViewMode("view");
     setPage(0);
   };
+  const filtersOn = status !== "all" || ruleType !== "all" || schedule !== "all";
+  const clearFilters = () => { setStatusFilter("all"); setRuleType("all"); setSchedule("all"); setPage(0); };
 
-  const filteredRules = (activeTab === "all"
-    ? rules
-    : rules.filter((rule) => rule.status === activeTab)
-  ).filter((rule) => isPicked(picked, rule.id));
+  const filteredRules = rules.filter((rule) =>
+    (status === "all" || rule.status === status) &&
+    (ruleType === "all" || rule.ruleType === ruleType) &&
+    (schedule === "all" || rule.frequency === schedule) &&
+    isPicked(picked, rule.id)
+  );
 
-  const sorted = sortRows(filteredRules, sortKey, sortDir);
+  // Group by entity (the page bar): each entity's rules sit together under a thin header row.
+  const keyOf = grouping ? (r: AppliedRule) => r.entityLabel : null;
+  const grouped = groupSort(sortRows(filteredRules, sortKey, sortDir), keyOf, ENTITY_ORDER);
+  const sorted = grouped.rows;
 
   const perPage = parseInt(rowsPerPage);
   const totalPages = Math.ceil(sorted.length / perPage);
@@ -145,6 +162,12 @@ export default function AppliedRules() {
           subtitle="Every rule you've switched on — and what each one is up to"
         />
         <AppTaskbar
+          filters={[
+            { key: "status", label: "Status", value: status, options: optionsOf(rules, "status", "All statuses", cap), onChange: (v: string) => { setStatusFilter(v); setPage(0); } },
+            { key: "ruleType", label: "Rule type", value: ruleType, options: optionsOf(rules, "ruleType", "All rule types"), onChange: (v: string) => { setRuleType(v); setPage(0); } },
+            { key: "schedule", label: "Schedule", value: schedule, options: optionsOf(rules, "frequency", "All schedules"), onChange: (v: string) => { setSchedule(v); setPage(0); } },
+            { key: "group", label: "Group by", value: groupBy, options: GROUP_OPTIONS, onChange: (v: string) => setGroupBy(v as "none" | "entity") },
+          ]}
           searchSlot={
             <MultiSearchPicker
               items={rules.map((r) => ({ id: r.id, name: r.name, meta: [{ value: r.ruleType }, { value: ((x: string) => x.charAt(0).toUpperCase() + x.slice(1))(r.status) }, { label: r.frequency, value: `· ${r.entitiesCount} ${r.entityLabel}` }] }))}
@@ -156,15 +179,13 @@ export default function AppliedRules() {
           }
         />
 
-        {/* Status Filter Tabs */}
-        <UnderlineTabs tabs={statusTabs} value={activeTab} onChange={handleTabChange} />
-
         <DataTableToolbar
           searchValue=""
           onSearchChange={() => {}}
           hideSearch
           primaryAction={{ label: "Create rule", write: true, onClick: () => navigate("/advertising/rules/agents") }}
           showViewToggle
+          editDisabledReason={grouping ? "Grouped rows can't be edited. Set Group by to None first." : undefined}
           viewMode={viewMode}
           onViewModeChange={setViewMode}
           selection={{
@@ -188,7 +209,8 @@ export default function AppliedRules() {
         />
 
         <div data-table-frame className="rounded-lg border border-border bg-card">
-          <Table>
+          {/* One-line rows here (status beside the name): this table stays compact. */}
+          <Table className="[&>tbody>tr>td]:!h-auto">
             <TableHeader>
               <TableRow className="bg-card hover:bg-card">
                 {editing && (
@@ -207,14 +229,14 @@ export default function AppliedRules() {
             <TableBody>
               {pageData.length === 0 ? (
                 picked.length > 0 ? (
-                  <TableEmpty colSpan={cols} kind="filtered" title="None of the kept rules are on this tab" tip="Clear the search in the page bar to see every rule." action={{ label: "Clear search", onClick: () => setPicked([]) }} />
-                ) : activeTab === "all" ? (
+                  <TableEmpty colSpan={cols} kind="filtered" title="None of the kept rules match the filters" tip="Clear the search in the page bar to see every rule." action={{ label: "Clear search", onClick: () => setPicked([]) }} />
+                ) : !filtersOn ? (
                   <TableEmpty colSpan={cols} title="No rules yet" tip="Rules watch your campaigns and adjust bids and budgets for you. Start from a template or describe one to Aan." action={{ label: "Create rule", onClick: () => navigate("/advertising/rules/agents") }} />
                 ) : (
-                  <TableEmpty colSpan={cols} kind="filtered" title={`No ${activeTab} rules`} tip="Rules move here when their status changes." action={{ label: "Show all rules", onClick: () => setActiveTab("all") }} />
+                  <TableEmpty colSpan={cols} kind="filtered" title="No rules match these filters" tip="Try another status, rule type or schedule." action={{ label: "Clear filters", onClick: clearFilters }} />
                 )
               ) : (
-                pageData.map((rule) => (
+                withGroupHeaders(pageData, keyOf, (rule) => (
                   <TableRow key={rule.id} className="group" data-state={selected.has(rule.id) ? "selected" : undefined}>
                     {editing && (
                       <TableCell className="text-center [&>button]:mx-auto [&>button]:flex">
@@ -229,19 +251,18 @@ export default function AppliedRules() {
                       </TableCell>
                     )}
                     <TableCell {...pin("name")}>
-                      <NameCell
-                        status={rule.status}
-                        name={
+                      {/* One line here (name, then its status): this table stays compact. */}
+                      <div className="flex min-w-0 items-center gap-2">
                           <button
-                            className="text-sm font-medium text-primary-text hover:underline"
+                            className="min-w-0 truncate text-sm font-medium text-primary-text hover:underline"
                             title={rule.status === "draft" ? "Open the draft" : "See every run of this rule"}
                             // One layer deeper: this rule's run history. Drafts never ran, so they open in the editor.
                             onClick={() => navigate(rule.status === "draft" ? `/advertising/rules/edit/${rule.id}` : `/advertising/rules/applied/${rule.id}`)}
                           >
                             {rule.name}
                           </button>
-                        }
-                      />
+                          <ToneMark status={rule.status} />
+                      </div>
                     </TableCell>
                     <TableCell {...pin("ruleType", "text-muted-foreground")}>{rule.ruleType}</TableCell>
                     <TableCell {...pin("entitiesCount")}>
@@ -254,14 +275,14 @@ export default function AppliedRules() {
                       {(() => {
                         const last = runsForRule(rule)[0];
                         return last ? (
-                          <NameCell status={last.status} name={<span className="text-xs text-muted-foreground">{format(last.executedAt, "dd MMM yyyy, HH:mm")}</span>} />
+                          <span className="flex items-center gap-2 whitespace-nowrap"><span className="text-xs text-muted-foreground">{format(last.executedAt, "dd MMM yyyy, HH:mm")}</span><ToneMark status={last.status} /></span>
                         ) : (
                           <span className="text-faint">Never run</span>
                         );
                       })()}
                     </TableCell>
                   </TableRow>
-                ))
+                ), (k) => <GroupHeaderRow key={`g-${k}`} label={cap(k)} count={grouped.counts.get(k) ?? 0} colSpan={cols} noun="rule" />)
               )}
             </TableBody>
           </Table>

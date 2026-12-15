@@ -79,6 +79,8 @@ interface DataTableToolbarProps {
   /** Edit mode has unsaved edits: a click outside the table and its toolbar (nav, metrics, page bar…) asks to save first. */
   editDirty?: boolean;
   showViewToggle?: boolean;
+  /** Edit mode can't start right now: the Edit button is disabled and says why (e.g. while rows are grouped). */
+  editDisabledReason?: string;
   filterFields?: string[];
   /** A segmented switch before the search (Products | Orders, State | Product). */
   view?: { value: string; onChange: (value: string) => void; items: SegmentItem<string>[] };
@@ -157,6 +159,7 @@ export function DataTableToolbar({
   onEditDiscard,
   editDirty = false,
   showViewToggle = false,
+  editDisabledReason,
   filterFields = [],
   view,
   leading,
@@ -523,6 +526,8 @@ export function DataTableToolbar({
                     name={viewMode === "edit" ? (ownMode && !onEditSave ? "Done" : "Save") : "Edit"}
                     active={viewMode === "edit"}
                     tone="danger"
+                    disabled={!!editDisabledReason && viewMode !== "edit"}
+                    hint={viewMode !== "edit" ? editDisabledReason : undefined}
                     onClick={handleEditToggle}
                   />
                 ),

@@ -64,14 +64,15 @@ export interface FailedCampaign {
   name: string;
   error: string;
   reason: string;
-  /** A rejected objectives setting, fixed on the campaign's page. */
+  /** The targeting type of the plan campaign it was (finds its row on the Preview step). */
+  matchType: 'exact' | 'phrase';
+  /** A rejected campaign setting, fixed in its Preview row. */
   issue?: RunIssue;
   /** A target that already exists elsewhere in the account; removing it from the campaign fixes the failure. */
   duplicate?: string;
   /** The campaign's keyword targets. */
   keywords: string[];
   created: CreatedCounts;
-  draft: () => CcDraft;
 }
 
 export interface CreationRun {
@@ -94,7 +95,7 @@ export interface CreationRun {
   retryAfter?: number;
   /** config: the rejected job setting. */
   issue?: RunIssue;
-  /** config: the saved job settings the fix starts from. */
+  /** config / campaign: the saved job settings Edit opens on the Preview step. */
   draft?: () => CcDraft;
   /** campaign: the campaigns that were not created. */
   failedCampaigns?: FailedCampaign[];
@@ -102,7 +103,7 @@ export interface CreationRun {
   retries?: number;
 }
 
-/** A saved setup: 8 products, Manual targeting, one campaign per targeting type. */
+/** A saved setup: 8 products, Manual targeting, one campaign per match type. */
 export function savedRunDraft(marketplace: Marketplace = 'amazon', patch: Partial<CcDraft> = {}): CcDraft {
   const products = flattenProducts(productsFor(marketplace)).slice(0, 8);
   const recommended = strategiesForMode(recommendTargetingStrategies(products, marketplace), 'manual');
@@ -114,7 +115,8 @@ export function savedRunDraft(marketplace: Marketplace = 'amazon', patch: Partia
     campaignMode: 'manual',
     productIds: products.map((p) => p.id),
     targetingStrategies: recommended.length ? recommended : ['exact', 'phrase'],
-    structureId: 'targeting-type',
+    // Standard with the default splits: one campaign per match type, so each failed campaign has its own Preview row.
+    structureId: 'standard',
     dailyBudget: 25,
     ...patch,
   };
@@ -181,7 +183,7 @@ export const SEED_RUNS: CreationRun[] = [
     marketplace: 'amazon',
     error: 'Bidding strategy rejected',
     reason: 'Amazon does not allow "Dynamic bids - up and down" for campaigns that use a target ACOS.',
-    nextStep: 'Pick another bidding strategy, then retry.',
+    nextStep: 'Edit the job and pick another bidding strategy on Preview, then save to retry.',
     category: 'config',
     status: 'failed',
     created: counts([0, 2], [0, 2], [0, 2], [0, 24]),
@@ -211,30 +213,31 @@ export const SEED_RUNS: CreationRun[] = [
     marketplace: 'amazon',
     error: '2 campaigns failed',
     reason: '3 of 5 campaigns were created. One budget was rejected and one target already exists.',
-    nextStep: 'Fix the 2 campaigns, then retry them.',
+    nextStep: 'Edit the job and fix the 2 highlighted campaigns on Preview, then save to retry.',
     category: 'campaign',
     status: 'failed',
     created: counts([3, 5], [3, 5], [3, 5], [36, 60]),
+    draft: () => savedRunDraft('amazon', { dailyBudget: 60 }),
     failedCampaigns: [
       {
         id: 'fc-protein-exact',
         name: 'Anarix_PROTEIN_SP_Manual_Exact',
         error: 'Budget rejected',
         reason: 'Amazon rejected a daily budget of $25 for this campaign.',
-        issue: { field: 'dailyBudget', min: 40, message: 'Amazon rejected $25 for this campaign. Raise the daily budget to at least $40.' },
+        matchType: 'exact',
+        issue: { field: 'dailyBudget', min: 40, message: 'Amazon rejected this budget. Raise it to at least $40.' },
         keywords: ['whey protein', 'protein powder', 'whey isolate', 'protein shake', 'lean protein', 'grass fed whey'],
         created: counts([0, 1], [0, 1], [0, 1], [0, 12]),
-        draft: () => savedRunDraft('amazon', { dailyBudget: 25 }),
       },
       {
         id: 'fc-protein-phrase',
         name: 'Anarix_PROTEIN_SP_Manual_Phrase',
         error: 'Duplicate target',
         reason: '"whey protein isolate" already exists in Anarix_WHEY_SP_Manual_Exact, so Amazon refused the campaign.',
+        matchType: 'phrase',
         duplicate: 'whey protein isolate',
         keywords: ['whey protein isolate', 'protein for women', 'chocolate protein', 'vanilla protein', 'post workout protein', 'protein drink'],
         created: counts([0, 1], [0, 1], [0, 1], [0, 12]),
-        draft: () => savedRunDraft('amazon', { dailyBudget: 50 }),
       },
     ],
   },
@@ -261,16 +264,6 @@ export function advanceCounts(c: CreatedCounts): CreatedCounts | null {
 }
 
 export const stageOf = (c: CreatedCounts) => COUNT_ROWS.find((r) => c[r.key][0] < c[r.key][1])?.stage ?? 'Finishing up…';
-
-/** Takes campaigns that were dropped from a retry out of the planned counts, so the job can finish without them. */
-export function withoutCampaigns(c: CreatedCounts, dropped: FailedCampaign[]): CreatedCounts {
-  const next = { ...c };
-  for (const r of COUNT_ROWS) {
-    const less = dropped.reduce((sum, f) => sum + (f.created[r.key][1] - f.created[r.key][0]), 0);
-    next[r.key] = [c[r.key][0], Math.max(c[r.key][0], c[r.key][1] - less)];
-  }
-  return next;
-}
 
 /** "09:42" */
 export const mmss = (ms: number) => {

@@ -1,4 +1,4 @@
-import { ClockCounterClockwiseIcon, LinkBreakIcon, ArrowClockwiseIcon, HourglassMediumIcon } from '@phosphor-icons/react';
+import { ClockCounterClockwiseIcon, LinkBreakIcon, ArrowClockwiseIcon, HourglassMediumIcon, PencilSimpleIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { CATEGORY_LABEL, COUNT_ROWS, mmss, stageOf, type CreationRun } from './creation-runs.mock';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -77,6 +77,15 @@ function Action({ run, now, onRetry }: { run: CreationRun; now: number; onRetry:
       </button>
     );
   }
+  // Settings or campaigns the marketplace rejected are fixed in the creator: Edit opens the job on its Preview step.
+  if (run.category === 'config' || run.category === 'campaign') {
+    return (
+      <button type="button" className={actionBtn} onClick={() => onRetry(run)}>
+        <PencilSimpleIcon size={13} />Edit
+      </button>
+    );
+  }
+  // Retry is for quick actions only: a marketplace hiccup goes straight back in the queue.
   const wait = run.retryAfter ? run.retryAfter - now : 0;
   if (wait > 0) {
     return (

@@ -14,6 +14,12 @@ import { TargetingPopup } from './preview-targets';
 import NamingPopup from './preview-naming';
 import { applyNaming } from './naming';
 import { allocateByWeights, allocationGap, allocationMatches, round2, withShares } from './budget-math';
+import { DataTableToolbar } from '@/components/advertising/DataTableToolbar';
+import { toast } from '@/lib/toast';
+import { PreviewBulkActions, type BulkEdit } from './preview-bulk';
+
+/** Editing a failed job: why the marketplace rejected a campaign, shown under its name, and a one-click fix if there is one. */
+export interface RowIssue { message: string; fix?: { label: string; onClick: () => void } }
 
 // Sections 8.3 to 8.6 as one flat table: a row per campaign with its budget, bidding and targeting.
 // The pencil on Targeting type opens the keyword popup. Section 8.7.7: a campaign's Rules sit under its name.
@@ -24,7 +30,7 @@ const PencilIcon = () => <svg width={14} height={14} viewBox="0 0 16 16" fill="n
 const SettingsIcon = () => <GearSixIcon size={16} aria-hidden />;
 const NO_PLACEMENT: PlacementAdjust = { top: null, product: null, rest: null };
 
-export default function CampaignsTable({ draft, campaigns, selectedProducts, shownScope, onCommit, onApplyNaming, selection, action }: {
+export default function CampaignsTable({ draft, campaigns, selectedProducts, shownScope, onCommit, onApplyNaming, selection: pickSelection, action, issueRows, bulkEdit = false }: {
   /** The group whose campaigns the table shows (picked at the top of the page); left out when there are no groups. */
   draft: CcDraft; campaigns: CcCampaign[]; selectedProducts: CcProduct[]; shownScope?: Scope; onCommit: (next: CcCampaign[]) => void;
   onApplyNaming: (naming: NamingSettings, next: CcCampaign[]) => void;
@@ -32,6 +38,10 @@ export default function CampaignsTable({ draft, campaigns, selectedProducts, sho
   selection?: { ids: Set<string>; onChange: (update: (ids: Set<string>) => Set<string>) => void };
   /** Keywords: shown in place of the Naming settings gear. */
   action?: ReactNode;
+  /** Editing a failed job: the rejected campaigns, by id, with what to fix (the row is marked red). */
+  issueRows?: Record<string, RowIssue>;
+  /** Preview: a tick column and a Bulk actions toolbar, always shown. */
+  bulkEdit?: boolean;
 }) {
   const overall = draft.dailyBudget;
   // Bid adjustments by placement are an Amazon setting; Walmart sets bid multipliers on Objectives instead.
@@ -39,6 +49,25 @@ export default function CampaignsTable({ draft, campaigns, selectedProducts, sho
   const [editingId, setEditingId] = useState<string | null>(null);
   const [namingOpen, setNamingOpen] = useState(false);
   const visible = shownScope ? campaigns.filter((c) => c.groupName === shownScope.name) : campaigns;
+
+  // Preview bulk actions: always on here (no Edit table toggle): a tick column, and the actions apply to the ticked campaigns.
+  const [bulkIds, setBulkIds] = useState<Set<string>>(new Set());
+  const selection = pickSelection ?? (bulkEdit ? { ids: bulkIds, onChange: (update: (ids: Set<string>) => Set<string>) => setBulkIds(update) } : undefined);
+  const bulkTicked = campaigns.filter((c) => bulkIds.has(c.id));
+  function applyBulk(edit: BulkEdit, message: string) {
+    const before = campaigns;
+    const ticked = bulkTicked;
+    const ids = new Set(ticked.map((c) => c.id));
+    const next = campaigns.flatMap((c) => {
+      if (!ids.has(c.id)) return [c];
+      const out = edit(c, ticked);
+      return out ? [out] : [];
+    });
+    const removed = next.length < campaigns.length;
+    onCommit(removed ? next : withShares(next, overall));
+    if (removed) setBulkIds(new Set());
+    toast.success(message, { action: { label: 'Undo', onClick: () => onCommit(before) } });
+  }
 
   const patchCampaign = (id: string, patch: Partial<CcCampaign>) => onCommit(campaigns.map((c) => (c.id === id ? { ...c, ...patch } : c)));
   const renameAdGroup = (id: string, name: string) => onCommit(campaigns.map((c) => (c.id === id ? { ...c, adGroups: c.adGroups.map((ag, i) => (i === 0 ? { ...ag, name } : ag)) } : c)));
@@ -101,6 +130,20 @@ export default function CampaignsTable({ draft, campaigns, selectedProducts, sho
         )}
       </div>
 
+      {bulkEdit && (
+        <DataTableToolbar
+          searchValue="" onSearchChange={() => {}} hideSearch
+          // Held in edit mode with no toggle shown, so the Bulk actions strip is always there.
+          viewMode="edit" onViewModeChange={() => {}}
+          selection={{
+            count: bulkIds.size,
+            total: campaigns.length,
+            onClear: () => setBulkIds(new Set()),
+            onSelectAll: () => setBulkIds(new Set(campaigns.map((c) => c.id))),
+            actions: <PreviewBulkActions ticked={bulkTicked} total={campaigns.length} marketplace={draft.marketplace} onApply={applyBulk} />,
+          }}
+        />
+      )}
       <div data-table-frame>
         <Table variant="compact" className="table-fixed" style={{ minWidth: 1350 }}>
           <colgroup>
@@ -131,7 +174,7 @@ export default function CampaignsTable({ draft, campaigns, selectedProducts, sho
               const targetType = c.kind === 'auto' ? 'Automatic' : typesOf(c).map((t) => MATCH_LABEL[t]).join(', ') || 'None yet';
               const picked = selection?.ids.has(c.id) ?? false;
               return (
-                <TableRow key={c.id} data-state={picked ? 'selected' : undefined}>
+                <TableRow key={c.id} data-state={picked ? 'selected' : undefined} className={issueRows?.[c.id] ? 'bg-destructive-tint/60 hover:bg-destructive-tint' : undefined}>
                   {selection && (
                     <TableCell>
                       <Checkbox checked={picked} aria-label={`Tick ${campaignLabel(c)}`} onCheckedChange={() => togglePick(c.id)} />
@@ -141,6 +184,16 @@ export default function CampaignsTable({ draft, campaigns, selectedProducts, sho
                     <span className="ccd-ctab-two">
                       <CounterInput value={c.name} max={255} label="Campaign name" onChange={(v) => patchCampaign(c.id, { name: v })} />
                       {rules.length > 0 && <span className="ccd-ctab-ruleline">{plural(rules.length, 'rule')}: {rules.join(', ')}</span>}
+                      {issueRows?.[c.id] && (
+                        <span role="alert" className="text-[12.1px] text-destructive-text">
+                          {issueRows[c.id].message}
+                          {issueRows[c.id].fix && (
+                            <button type="button" className="ccd-link ml-1.5 font-semibold text-primary hover:underline" onClick={issueRows[c.id].fix!.onClick}>
+                              {issueRows[c.id].fix!.label}
+                            </button>
+                          )}
+                        </span>
+                      )}
                     </span>
                   </TableCell>
                   <TableCell><span className="ccd-ctab-type">{c.kind === 'auto' ? 'Auto' : 'Manual'}</span></TableCell>
