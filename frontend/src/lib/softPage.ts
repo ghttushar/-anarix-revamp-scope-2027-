@@ -3,16 +3,17 @@ import { useSyncExternalStore } from "react";
 /**
  * Developer preference: "Soft page". Same palette, but the page sits on a soft grey behind the cards and nav,
  * cards lose their outline (inner section dividers stay), fields and search keep a soft outline, and every
- * rounded corner is a squircle. Stored per browser; applied as <html data-soft-page> (index.css does the rest).
+ * rounded corner is a squircle. On by default; turning it off is stored per browser ("off"). Applied as
+ * <html data-soft-page> (index.css does the rest).
  */
 const KEY = "anx:soft-page";
 const listeners = new Set<() => void>();
 
 const read = (): boolean => {
   try {
-    return localStorage.getItem(KEY) === "on";
+    return localStorage.getItem(KEY) !== "off";
   } catch {
-    return false;
+    return true;
   }
 };
 
@@ -32,8 +33,8 @@ export function installSoftPage() {
 
 export function setSoftPage(on: boolean) {
   try {
-    if (on) localStorage.setItem(KEY, "on");
-    else localStorage.removeItem(KEY);
+    if (on) localStorage.removeItem(KEY);
+    else localStorage.setItem(KEY, "off");
   } catch {
     /* private mode: still applies for this page */
   }
@@ -48,6 +49,6 @@ export function useSoftPage(): boolean {
       return () => listeners.delete(l);
     },
     read,
-    () => false,
+    () => true,
   );
 }
