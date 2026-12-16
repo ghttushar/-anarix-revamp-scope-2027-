@@ -58,7 +58,7 @@ export function BarSegmented<V extends string>({ value, onChange, items, iconOnl
               <motion.span
                 layoutId={pillId}
                 aria-hidden
-                className="absolute inset-0 rounded-[5px] bg-card shadow-sm"
+                className="absolute inset-0 rounded-[5px] bg-card"
                 transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 34, mass: 0.8 }}
               />
             )}

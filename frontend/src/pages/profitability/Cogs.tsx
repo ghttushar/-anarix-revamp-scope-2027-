@@ -155,24 +155,7 @@ export default function ProfitabilityCogs() {
           />
         </AppTaskbar>
 
-        {tooLong && (
-          <div role="alert" className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/[0.06] px-4 py-2.5 text-xs text-foreground">
-            <TriangleAlert className="h-4 w-4 shrink-0 text-destructive" aria-hidden />
-            COGS reports cover up to {MAX_DAYS} days. This range is {days} days: pick a shorter one in the page bar.
-          </div>
-        )}
-
-        {/* KPIs and the trend are one card, as on Campaign Manager: each KPI can be swapped for another COGS metric. */}
-        <div data-kpi-chart className="overflow-hidden rounded-lg border border-border bg-card">
-          <InlineKPIStrip
-            items={kpiItems}
-            compareLabel={`previous ${days} days`}
-            availableMetrics={KPI_METRICS.map((m) => ({ key: m.key, label: m.label, format: m.format, value: kpiNow?.[m.key] }))}
-            onMetricChange={(i, key) => setKpiKeys((prev) => prev.map((k, j) => (j === i ? (key as KpiKey) : k)))}
-          />
-          <CogsTrendChart rows={tooLong ? [] : daily} context={`${days} days${search.trim() ? " · searched products" : " · all products"}`} className="rounded-none border-0 border-t" />
-        </div>
-
+        {/* The three reports sit right under the page bar; the KPIs and trend belong to Daily COGS only. */}
         <UnderlineTabs
           sticky
           tabs={[
@@ -183,6 +166,25 @@ export default function ProfitabilityCogs() {
           value={tab}
           onChange={(v) => { setTab(v as Tab); setOpenSku(null); }}
         />
+
+        {tooLong && (
+          <div role="alert" className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/[0.06] px-4 py-2.5 text-xs text-foreground">
+            <TriangleAlert className="h-4 w-4 shrink-0 text-destructive" aria-hidden />
+            COGS reports cover up to {MAX_DAYS} days. This range is {days} days: pick a shorter one in the page bar.
+          </div>
+        )}
+
+        {/* KPIs and the trend are one card, as on Campaign Manager: each KPI can be swapped for another COGS metric. */}
+        {tab === "daily" && <div data-kpi-chart className="overflow-hidden rounded-lg border border-border bg-card">
+          <InlineKPIStrip
+            items={kpiItems}
+            compareLabel={`previous ${days} days`}
+            availableMetrics={KPI_METRICS.map((m) => ({ key: m.key, label: m.label, format: m.format, value: kpiNow?.[m.key] }))}
+            onMetricChange={(i, key) => setKpiKeys((prev) => prev.map((k, j) => (j === i ? (key as KpiKey) : k)))}
+          />
+          <CogsTrendChart rows={tooLong ? [] : daily} context={`${days} days${search.trim() ? " · searched products" : " · all products"}`} className="rounded-none border-0 border-t" />
+        </div>}
+
 
         <div className="space-y-3">
           <DataTableToolbar

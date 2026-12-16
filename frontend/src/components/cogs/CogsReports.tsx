@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import type { CogsFlag } from "@/types/cogs";
 import { useCogs } from "./CogsStore";
 import { SkuCostEditor } from "./SkuCostEditor";
-import { FlagTag, RecalcMark, skuOf, useUnitMoney } from "./shared";
+import { CostMethodChip, FlagTag, RecalcMark, skuOf, useUnitMoney } from "./shared";
 
 /*
   Profitability › COGS reports. Plain report tables in the app's one table card; nothing here is a list-and-detail.
@@ -121,13 +121,13 @@ export function NeedsAttentionTable({ rows, openSku, onOpenSku, onClearSearch, f
                       <TableCell className={cn(num, "text-xs")}>{r.units}</TableCell>
                       <TableCell className={cn(num, "text-xs")}>{money(r.amount)}</TableCell>
                       <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{fmtDate(r.lastSeen)}</TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-left">
                         {recalc ? <RecalcMark state={recalc} /> : (
                           <Button
                             type="button"
                             size="xs"
-                            variant={open ? "secondary" : "outline"}
-                            className="gap-1"
+                            variant="text"
+                            className="-ml-1.5 gap-1 px-1.5 text-primary-text hover:text-primary-text hover:underline"
                             aria-expanded={open}
                             onClick={() => onOpenSku(open ? null : r.sku)}
                           >
@@ -182,6 +182,10 @@ export function InventoryValueTable({ rows, filtered, onClearSearch }: { rows: V
   const money = useUnitMoney();
   const [openSkus, setOpenSkus] = useState<Set<string>>(() => new Set(rows.slice(0, 1).map((r) => r.sku)));
   const toggle = (sku: string) => setOpenSkus((s) => { const n = new Set(s); n.has(sku) ? n.delete(sku) : n.add(sku); return n; });
+  // The cost editor, unfolded under the unit cost that opened it: a product's (all its batches) or one batch's (just it).
+  const [edit, setEdit] = useState<{ sku: string; batch?: string } | null>(null);
+  const isEditing = (sku: string, batch?: string) => edit?.sku === sku && edit.batch === batch;
+  const openEdit = (sku: string, batch?: string) => setEdit(isEditing(sku, batch) ? null : { sku, batch });
   const total = rows.reduce((n, r) => n + r.value, 0);
   const units = rows.reduce((n, r) => n + r.left, 0);
   return (
@@ -216,20 +220,43 @@ export function InventoryValueTable({ rows, filtered, onClearSearch }: { rows: V
                     </div>
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">{r.batches.length} batch{r.batches.length === 1 ? "" : "es"}</TableCell>
-                  <TableCell />
+                  <TableCell className={cn(num, "text-xs font-medium")}>{r.batches.reduce((n, b) => n + b.qty, 0)}</TableCell>
                   <TableCell className={cn(num, "text-xs font-medium")}>{r.left}</TableCell>
-                  <TableCell className={cn(num, "text-xs text-muted-foreground")}>{formatCurrency(r.value / r.left)} avg</TableCell>
+                  <TableCell className={num}>
+                    {/* "avg" sits outside the chip, on its right; batch rows keep the same space so every chip lines up. */}
+                    <div className="inline-flex items-center gap-1.5">
+                      <CostMethodChip method="FIFO" value={money(Math.round((r.value / r.left) * 100) / 100)} open={isEditing(r.sku)} onClick={() => openEdit(r.sku)} label={`Edit every batch of ${r.sku}`} />
+                      <span className="w-5 text-left text-2xs text-muted-foreground">avg</span>
+                    </div>
+                  </TableCell>
                   <TableCell className={cn(num, "text-xs font-semibold")}>{formatCurrency(r.value)}</TableCell>
                 </TableRow>
+                <AnimatePresence initial={false}>
+                  {isEditing(r.sku) && skuOf(r.sku) && (
+                    <Unfold key="ed-all" colSpan={6}><SkuCostEditor sku={skuOf(r.sku)!} onClose={() => setEdit(null)} /></Unfold>
+                  )}
+                </AnimatePresence>
                 {open && r.batches.map((b) => (
-                  <TableRow key={b.id} className="bg-muted/30 hover:bg-hover">
+                  <Fragment key={b.id}>
+                  <TableRow className="bg-muted/30 hover:bg-hover">
                     <TableCell className="pl-14 text-xs tabular-nums text-foreground">{b.ref}</TableCell>
                     <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{fmtDate(b.received)}</TableCell>
                     <TableCell className={cn(num, "text-xs text-muted-foreground")}>{b.qty}</TableCell>
                     <TableCell className={cn(num, "text-xs")}>{b.left}</TableCell>
-                    <TableCell className={cn(num, "text-xs")}>{money(b.unit)}</TableCell>
+                    <TableCell className={num}>
+                      <div className="inline-flex items-center gap-1.5">
+                        <CostMethodChip method="FIFO" value={money(b.unit)} open={isEditing(r.sku, b.id)} onClick={() => openEdit(r.sku, b.id)} label={`Edit batch ${b.ref}`} />
+                        <span aria-hidden className="w-5" />
+                      </div>
+                    </TableCell>
                     <TableCell className={cn(num, "text-xs")}>{formatCurrency(b.value)}</TableCell>
                   </TableRow>
+                  <AnimatePresence initial={false}>
+                    {isEditing(r.sku, b.id) && skuOf(r.sku) && (
+                      <Unfold key="ed-one" colSpan={6}><SkuCostEditor sku={skuOf(r.sku)!} onlyBatch={b.id} onClose={() => setEdit(null)} /></Unfold>
+                    )}
+                  </AnimatePresence>
+                  </Fragment>
                 ))}
               </Fragment>
             );
@@ -239,7 +266,8 @@ export function InventoryValueTable({ rows, filtered, onClearSearch }: { rows: V
           <TableFooter data-totals-foot>
             <TableTotalsRow>
               <TableCell>Total ({rows.length} product{rows.length === 1 ? "" : "s"})</TableCell>
-              <TableCell /><TableCell />
+              <TableCell />
+              <TableCell className={num}>{rows.reduce((n, r) => n + r.batches.reduce((m, x) => m + x.qty, 0), 0)}</TableCell>
               <TableCell className={num}>{units}</TableCell>
               <TableCell />
               <TableCell className={num}>{formatCurrency(total)}</TableCell>

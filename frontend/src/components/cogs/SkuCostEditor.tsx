@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Plus, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { BarSegmented } from "@/components/bars";
+import { BarSegmented, FilterButton, FilterFacet, FilterOption } from "@/components/bars";
 import { DateField } from "@/components/kit/DatePicker";
 import { HoldButton } from "@/components/motion/HoldButton";
 import { useMarketplace } from "@/contexts/MarketplaceContext";
@@ -34,6 +34,17 @@ const PARTS = [
 ] as const;
 type PartKey = (typeof PARTS)[number]["key"];
 type Parts = Record<PartKey, string>;
+// Product, Freight, Duties and Prep get a column each; Other is one joined field: its name on the left, amount on the right.
+const MAIN = PARTS.filter((p) => p.key !== "other");
+const OTHER_TIP = "Anything else: name it on the left, amount on the right";
+
+type PeriodStatus = "past" | "inEffect" | "upcoming";
+type BatchStatus = "inStock" | "soldOut" | "new";
+const PERIOD_STATUSES: { value: PeriodStatus; label: string }[] = [{ value: "inEffect", label: "In effect" }, { value: "upcoming", label: "Upcoming" }, { value: "past", label: "Past" }];
+const BATCH_STATUSES: { value: BatchStatus; label: string }[] = [{ value: "inStock", label: "In stock" }, { value: "soldOut", label: "Sold out" }, { value: "new", label: "Added now" }];
+const periodStatus = (r: { id: string; from: string }, inEffect?: string): PeriodStatus => (r.id === inEffect ? "inEffect" : r.from > TODAY ? "upcoming" : "past");
+/** Rows the list shows before it scrolls on its own (and offers a Filter). */
+const VISIBLE_ROWS = 5;
 
 interface RowBase { id: string; isNew?: boolean; removed?: boolean; parts: Parts; otherLabel: string }
 interface PeriodRow extends RowBase { from: string }
@@ -61,8 +72,10 @@ const partsOf = (p: Parts, label: string, divideBy = 1): CostParts => ({
 let seq = 0;
 const newId = (k: string) => `${k}-new-${Date.now().toString(36)}-${++seq}`;
 
-export function SkuCostEditor({ sku, onClose, onSaved, onDirtyChange, className }: {
+export function SkuCostEditor({ sku, onlyBatch, onClose, onSaved, onDirtyChange, className }: {
   sku: CogsSku;
+  /** Edit just this batch (Inventory value › a batch's unit cost): the other batches stay as they are, out of view. */
+  onlyBatch?: string;
   onClose: () => void;
   onSaved?: () => void;
   onDirtyChange?: (dirty: boolean) => void;
@@ -88,6 +101,9 @@ export function SkuCostEditor({ sku, onClose, onSaved, onDirtyChange, className 
   const [draft, setDraft] = useState<Draft>(base);
   const [tried, setTried] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Past five rows the list scrolls on its own and a Filter shows; these are the statuses it can narrow to.
+  const [periodShow, setPeriodShow] = useState<Set<PeriodStatus>>(new Set());
+  const [batchShow, setBatchShow] = useState<Set<BatchStatus>>(new Set());
 
   const dirty = JSON.stringify({ ...draft, batchMode: "unit" }) !== JSON.stringify(base) || draft.batchMode !== "unit";
   useLeaveGuard(dirty, `Your cost changes to ${sku.sku} will be lost.`);
@@ -264,14 +280,15 @@ export function SkuCostEditor({ sku, onClose, onSaved, onDirtyChange, className 
           {method === "PERIOD" ? (
             <RowsTable
               title="Cost periods"
-              note="A period runs until the next one starts."
-              head={["Effective from", ...PARTS.map((p) => p.label), "Other label", "Unit cost"]}
-              tips={[undefined, ...PARTS.map((p) => p.tip), undefined, "Sum of the five parts"]}
+              head={["Effective from", ...MAIN.map((p) => p.label), "Other", "Unit cost"]}
+              tips={[undefined, ...MAIN.map((p) => p.tip), OTHER_TIP, "Sum of the five parts"]}
+              rowCount={draft.periods.length}
+              filter={<StatusFilter options={PERIOD_STATUSES} value={periodShow} onChange={setPeriodShow} />}
               empty="No periods yet. Add one to start a dated cost."
               addLabel="Add period"
               onAdd={addPeriod}
             >
-              {draft.periods.map((r) => {
+              {draft.periods.filter((r) => periodShow.size === 0 || periodShow.has(periodStatus(r, inEffect))).map((r) => {
                 const e = tried ? periodErrors(r) : {};
                 const total = unitCost(partsOf(r.parts, ""));
                 return (
@@ -283,8 +300,8 @@ export function SkuCostEditor({ sku, onClose, onSaved, onDirtyChange, className 
                       </div>
                       {e.from && <p className="mt-1 text-2xs text-destructive">{e.from}</p>}
                     </td>
-                    {PARTS.map((p) => <MoneyCell key={p.key} label={p.label} value={r.parts[p.key]} error={e[p.key]} onChange={(v) => setPeriod(r.id, { parts: { ...r.parts, [p.key]: v } })} />)}
-                    <td className="py-1 pr-2 align-top"><Input aria-label="Other cost label" placeholder="e.g. Inspection" value={r.otherLabel} onChange={(ev) => setPeriod(r.id, { otherLabel: ev.target.value })} className="h-8 w-[110px] text-xs" /></td>
+                    {MAIN.map((p) => <MoneyCell key={p.key} label={p.label} value={r.parts[p.key]} error={e[p.key]} onChange={(v) => setPeriod(r.id, { parts: { ...r.parts, [p.key]: v } })} />)}
+                    <OtherCell label={r.otherLabel} value={r.parts.other} error={e.other} onLabel={(v) => setPeriod(r.id, { otherLabel: v })} onValue={(v) => setPeriod(r.id, { parts: { ...r.parts, other: v } })} />
                     <td className="py-1 pr-2 text-right align-top"><span className="inline-block pt-2 text-xs font-semibold tabular-nums text-foreground">{money(total)}</span></td>
                   </EditorRow>
                 );
@@ -292,25 +309,28 @@ export function SkuCostEditor({ sku, onClose, onSaved, onDirtyChange, className 
             </RowsTable>
           ) : (
             <RowsTable
-              title="Batches"
-              note="Oldest received sells first."
+              title={onlyBatch ? "Batch" : "Batches"}
               aside={
                 <span className="flex items-center gap-2 text-2xs text-muted-foreground">
                   Costs typed
                   <BarSegmented aria-label="Batch costs typed as" value={draft.batchMode} onChange={setBatchMode} items={[{ value: "unit", label: "Per unit" }, { value: "total", label: "Shipment total" }]} />
                 </span>
               }
-              head={["Reference", "Received", "Qty", "Left", ...PARTS.map((p) => p.label), "Unit cost"]}
-              tips={["PO or shipment number", undefined, "Units received", "Units still on hand", ...PARTS.map((p) => (draft.batchMode === "total" ? `${p.tip}, for the whole shipment` : p.tip)), draft.batchMode === "total" ? "Shipment total ÷ qty" : "Sum of the five parts"]}
+              head={["Reference", "Received", "Qty", "Left", ...MAIN.map((p) => p.label), "Other", "Unit cost"]}
+              tips={["PO or shipment number", undefined, "Units received", "Units still on hand", ...[...MAIN.map((p) => p.tip), OTHER_TIP].map((t) => (draft.batchMode === "total" ? `${t}, for the whole shipment` : t)), draft.batchMode === "total" ? "Shipment total ÷ qty" : "Sum of the five parts"]}
+              rowCount={onlyBatch ? 1 : draft.batches.length}
+              filter={<StatusFilter options={BATCH_STATUSES} value={batchShow} onChange={setBatchShow} />}
               empty="No batches yet. Add each shipment you received."
               addLabel="Add batch"
-              onAdd={addBatch}
+              onAdd={onlyBatch ? undefined : addBatch}
             >
               {draft.batches.map((r) => {
                 const e = tried ? batchErrors(r) : {};
                 const q = num(r.qty);
                 const per = draft.batchMode === "total" ? (q > 0 ? unitCost(partsOf(r.parts, "", q)) : null) : unitCost(partsOf(r.parts, ""));
                 const leftNow = r.isNew ? q || null : left[r.id] != null ? left[r.id] + (q - (savedQty[r.id] ?? q)) : null;
+                if (onlyBatch && r.id !== onlyBatch) return null;
+                if (batchShow.size > 0 && !batchShow.has(r.isNew ? "new" : leftNow === 0 ? "soldOut" : "inStock")) return null;
                 return (
                   <EditorRow key={r.id} removed={r.removed} isNew={r.isNew} onRemove={() => removeBatch(r)}>
                     <td className="py-1 pr-2 align-top">
@@ -329,7 +349,8 @@ export function SkuCostEditor({ sku, onClose, onSaved, onDirtyChange, className 
                       {e.qty && <p className="mt-1 max-w-[120px] text-2xs text-destructive">{e.qty}</p>}
                     </td>
                     <td className="py-1 pr-3 text-right align-top"><span className="inline-block pt-2 text-xs tabular-nums text-muted-foreground">{leftNow ?? "—"}</span></td>
-                    {PARTS.map((p) => <MoneyCell key={p.key} label={p.label} value={r.parts[p.key]} error={e[p.key]} onChange={(v) => setBatch(r.id, { parts: { ...r.parts, [p.key]: v } })} />)}
+                    {MAIN.map((p) => <MoneyCell key={p.key} label={p.label} value={r.parts[p.key]} error={e[p.key]} onChange={(v) => setBatch(r.id, { parts: { ...r.parts, [p.key]: v } })} />)}
+                    <OtherCell label={r.otherLabel} value={r.parts.other} error={e.other} onLabel={(v) => setBatch(r.id, { otherLabel: v })} onValue={(v) => setBatch(r.id, { parts: { ...r.parts, other: v } })} />
                     <td className="py-1 pr-2 text-right align-top">
                       <span className="inline-block pt-2 text-xs font-semibold tabular-nums text-foreground">{per == null ? "—" : money(per)}</span>
                     </td>
@@ -341,29 +362,44 @@ export function SkuCostEditor({ sku, onClose, onSaved, onDirtyChange, className 
         </div>
       </div>
 
-      <div className="flex items-center gap-2 border-t border-border px-4 py-2 text-2xs text-muted-foreground">
-        {recalc ? <RecalcMark state={recalc} /> : <span>Saving reprices every sale of this SKU in the background; profit updates within a minute.</span>}
-        <span className="flex-1" />
-        <span className="hidden sm:inline">Esc to cancel · Enter to save</span>
-      </div>
+      {recalc && (
+        <div className="flex items-center gap-2 border-t border-border px-4 py-2 text-2xs text-muted-foreground">
+          <RecalcMark state={recalc} />
+        </div>
+      )}
     </form>
   );
 }
 
-function RowsTable({ title, note, aside, head, tips, empty, addLabel, onAdd, children }: {
-  title: string; note: string; aside?: ReactNode; head: string[]; tips: (string | undefined)[]; empty: string; addLabel: string; onAdd: () => void; children: ReactNode[];
+function RowsTable({ title, aside, filter, rowCount, head, tips, empty, addLabel, onAdd, children }: {
+  title: string; aside?: ReactNode; filter?: ReactNode; rowCount: number; head: string[]; tips: (string | undefined)[]; empty: string; addLabel: string; onAdd?: () => void; children: ReactNode[];
 }) {
+  // Up to five rows sit in the card as they are; past five the list gets its own scroll (head pinned, five rows tall)
+  // and a Filter to narrow it.
+  const many = rowCount > VISIBLE_ROWS;
+  const box = useRef<HTMLDivElement>(null);
+  const [maxH, setMaxH] = useState<number>();
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!many || !el) return setMaxH(undefined);
+    const headH = el.querySelector("thead")?.getBoundingClientRect().height ?? 0;
+    const rows = [...el.querySelectorAll<HTMLElement>("tbody > tr")].slice(0, VISIBLE_ROWS);
+    if (rows.length < VISIBLE_ROWS) return; // filtered down: keep the height so the card doesn't jump
+    setMaxH(Math.ceil(headH + rows.reduce((h, r) => h + r.getBoundingClientRect().height, 0)) + 1);
+  }, [many, rowCount]);
+  const shown = children.filter(Boolean);
   return (
     <div>
-      <div className="mb-2 flex items-center gap-2">
+      <div className="mb-2 flex min-h-8 items-center gap-2">
         <span className="text-xs font-medium text-foreground">{title}</span>
-        <span className="text-2xs text-muted-foreground">{note}</span>
+        {many && <span className="text-2xs tabular-nums text-muted-foreground">{rowCount}</span>}
         <span className="flex-1" />
         {aside}
+        {many && filter}
       </div>
-      <div className="overflow-x-auto">
+      <div ref={box} className={cn("overflow-x-auto", many && "overflow-y-auto overscroll-contain")} style={many && maxH ? { maxHeight: maxH } : undefined} data-cost-rows>
         <table className="w-full border-separate border-spacing-0 text-xs">
-          <thead>
+          <thead className={cn(many && "sticky top-0 z-[2] bg-card")}>
             <tr>
               {head.map((h, i) => (
                 <th key={h} className={cn("whitespace-nowrap border-b border-border pb-1.5 pr-2 text-left text-2xs font-medium text-muted-foreground", (h === "Unit cost" || h === "Left") && "text-right")}>
@@ -376,16 +412,50 @@ function RowsTable({ title, note, aside, head, tips, empty, addLabel, onAdd, chi
             </tr>
           </thead>
           <tbody>
-            {children.length === 0 ? (
-              <tr><td colSpan={head.length + 1} className="py-4 text-center text-2xs text-muted-foreground">{empty}</td></tr>
-            ) : children}
+            {shown.length === 0 ? (
+              <tr><td colSpan={head.length + 1} className="py-4 text-center text-2xs text-muted-foreground">{rowCount === 0 ? empty : "No rows match the filter."}</td></tr>
+            ) : shown}
           </tbody>
         </table>
       </div>
-      <Button type="button" variant="text" size="sm" className="mt-1.5 h-7 gap-1 px-1.5 text-xs text-primary hover:text-primary" onClick={onAdd}>
-        <Plus className="h-3.5 w-3.5" />{addLabel}
-      </Button>
+      {onAdd && (
+        <Button type="button" variant="text" size="sm" className="mt-1.5 h-7 gap-1 px-1.5 text-xs text-primary hover:text-primary" onClick={onAdd}>
+          <Plus className="h-3.5 w-3.5" />{addLabel}
+        </Button>
+      )}
     </div>
+  );
+}
+
+/** The rows' Filter (shown once a list passes five rows): tick statuses to show only those. */
+function StatusFilter<T extends string>({ options, value, onChange }: { options: { value: T; label: string }[]; value: Set<T>; onChange: (next: Set<T>) => void }) {
+  return (
+    <FilterButton count={value.size} onClearAll={() => onChange(new Set())} align="end">
+      <FilterFacet label="Status">
+        {options.map((o) => (
+          <FilterOption
+            key={o.value}
+            label={o.label}
+            checked={value.has(o.value)}
+            onToggle={() => { const n = new Set(value); if (n.has(o.value)) n.delete(o.value); else n.add(o.value); onChange(n); }}
+          />
+        ))}
+      </FilterFacet>
+    </FilterButton>
+  );
+}
+
+/** Other: one field, its name on the left and the amount on the right (like a match type's name and value). */
+function OtherCell({ label, value, error, onLabel, onValue }: { label: string; value: string; error?: string; onLabel: (v: string) => void; onValue: (v: string) => void }) {
+  return (
+    <td className="py-1 pr-2 align-top">
+      <div className={cn("flex h-8 w-[176px] items-stretch overflow-hidden rounded-md border border-input bg-field focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15", error && "border-destructive")}>
+        <input aria-label="Other cost name" placeholder="Name" value={label} maxLength={60} onChange={(e) => onLabel(e.target.value)} className="min-w-0 flex-1 bg-transparent px-2 text-xs text-foreground outline-none placeholder:text-muted-foreground" />
+        <span aria-hidden className="w-px shrink-0 bg-border" />
+        <input aria-label="Other cost" inputMode="decimal" placeholder="0.00" value={value} onChange={(e) => onValue(e.target.value)} className="w-[72px] shrink-0 bg-transparent px-2 text-right text-xs tabular-nums text-foreground outline-none placeholder:text-muted-foreground" />
+      </div>
+      {error && <p className="mt-1 max-w-[176px] text-2xs leading-tight text-destructive">{error}</p>}
+    </td>
   );
 }
 

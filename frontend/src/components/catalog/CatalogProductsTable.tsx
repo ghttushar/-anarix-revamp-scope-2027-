@@ -2,15 +2,14 @@ import { ProductThumb } from "@/components/kit/ProductThumb";
 import { usePreviewPages } from "@/lib/previewPages";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronDown } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useCogs } from "@/components/cogs/CogsStore";
 import { SkuCostEditor } from "@/components/cogs/SkuCostEditor";
-import { RecalcMark, skuOf, useUnitMoney } from "@/components/cogs/shared";
+import { CostMethodChip, RecalcMark, skuOf, useUnitMoney } from "@/components/cogs/shared";
 import { cogsSkuOfProduct } from "@/data/mockCogs";
-import { FLAG_LABEL, METHOD_LABEL, flagsOf, settingsOf } from "@/lib/cogs";
+import { FLAG_LABEL, flagsOf, settingsOf } from "@/lib/cogs";
 import { ui } from "@/lib/motion";
 import { Sparkles, Star } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -204,31 +203,19 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
                 <TableCell style={ps("inventoryValueRetail")} className={cn("text-right", pc("inventoryValueRetail"))}><NumCell formatted={formatCurrency(product.inventoryValueRetail)} id={product.id} metric="inventoryValueRetail" /></TableCell>
                 <TableCell style={ps("price")} className={cn("text-right", pc("price"))}><NumCell formatted={formatCurrency(product.price)} id={product.id} metric="price" /></TableCell>
                 <TableCell style={ps("cogs")} className={cn("text-right", pc("cogs"))}>
-                  {editing && cs ? (
-                    <button
-                      type="button"
-                      onClick={() => requestOpen(product.id)}
-                      aria-expanded={open}
-                      aria-label={`${open ? "Close" : "Edit"} costs for ${product.name}`}
-                      className={cn("ml-auto inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs tabular-nums transition-colors", open ? "border-primary/40 bg-primary/[0.06] text-primary-text" : "border-border text-foreground hover:border-primary/30 hover:bg-hover")}
-                    >
-                      {unitMoney(unit)}
-                      <ChevronDown className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform duration-200", open && "rotate-180")} aria-hidden />
-                    </button>
-                  ) : (
-                    <span className="text-foreground tabular-nums">{unitMoney(unit)}</span>
-                  )}
-                  <div className="mt-0.5 flex items-center justify-end gap-1.5 text-2xs text-muted-foreground">
-                    {recalc ? <RecalcMark state={recalc} /> : <span>{METHOD_LABEL[method]}</span>}
-                    {flags.length > 0 && !recalc && (
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span tabIndex={0} className="inline-block h-1.5 w-1.5 cursor-help rounded-full bg-destructive outline-none" aria-label={`Needs attention: ${flags.map((x) => FLAG_LABEL[x]).join(", ")}`} />
-                        </TooltipTrigger>
-                        <TooltipContent className="text-xs">Needs attention: {flags.map((x) => FLAG_LABEL[x]).join(", ")}</TooltipContent>
-                      </Tooltip>
-                    )}
+                  {/* Method | cost, like a match type and its bid. The method only reads here (it's changed in the editor); in
+                      edit mode the chip opens the cost editor under the row. */}
+                  <div className="flex justify-end">
+                    <CostMethodChip
+                      method={method}
+                      value={unitMoney(unit)}
+                      open={open}
+                      onClick={editing && cs ? () => requestOpen(product.id) : undefined}
+                      label={`${open ? "Close" : "Edit"} costs for ${product.name}`}
+                      alert={flags.length > 0 && !recalc ? flags.map((x) => FLAG_LABEL[x]).join(", ") : undefined}
+                    />
                   </div>
+                  {recalc && <div className="mt-0.5 flex items-center justify-end gap-1.5 text-2xs text-muted-foreground"><RecalcMark state={recalc} /></div>}
                   {showDeltas && <div className="flex justify-end"><DeltaBadge value={getDelta(product.id, "cogs")} /></div>}
                 </TableCell>
                 <TableCell style={ps("totalSales")} className={cn("text-right", pc("totalSales"))}><NumCell formatted={formatCurrency(product.totalSales)} id={product.id} metric="totalSales" /></TableCell>

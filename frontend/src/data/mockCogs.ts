@@ -56,6 +56,29 @@ export const COGS_SEED: CogsData = {
   ],
 };
 
+// More FIFO stock for Inventory value: ten of the catalog's cloned products, 2–4 shipments each, sized so most still
+// have units on hand. Two are big-ticket (5-digit unit costs) so the cost chips are tried at their widest.
+(() => {
+  const clones = cogsSkus.slice(8, 18);
+  const PO = ["PO", "SHP", "INB", "WM-PO"];
+  clones.forEach((c, i) => {
+    COGS_SEED.settings[c.sku] = { sku: c.sku, method: "FIFO", oversold: "LAST_BATCH" };
+    const base = i === 3 ? 12450 : i === 7 ? 18990.5 : (c.catalogCost ?? 10) * 0.9;
+    const n = 2 + (i % 3);
+    for (let k = 0; k < n; k++) {
+      const received = addDays("2026-06-05", k * 48 + i * 3);
+      COGS_SEED.batches.push({
+        id: `bat-x${i}-${k}`,
+        sku: c.sku,
+        ref: `${PO[(i + k) % PO.length]}-${2100 + i * 10 + k}`,
+        received,
+        qty: 120 + ((i * 37 + k * 53) % 160),
+        ...parts(Math.round(base * (1 + k * 0.04) * 100) / 100, { freight: Math.round(base * 0.06 * 100) / 100, prep: k % 2 ? 0.35 : 0 }),
+      });
+    }
+  });
+})();
+
 /** Average units a day, per SKU. */
 const RATE: Record<string, number> = {
   "AUDIO-EARBUD-001": 1.6, "SMARTHOME-HUB-002": 1.4, "HOME-BEDSHEET-003": 0.9, "TECH-POWER-004": 1.2,

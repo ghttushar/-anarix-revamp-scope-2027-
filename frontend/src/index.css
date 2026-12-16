@@ -1416,12 +1416,13 @@ html.theme-switching *::after { transition: none !important; }
 .pulse-table th > [data-col-resize] {
   position: absolute; top: 0; right: -3px; bottom: 0; width: 7px; z-index: 6; cursor: col-resize; touch-action: none;
 }
-/* Header resize grip: hidden at rest (tables carry no vertical lines); it shows as a primary rule under the pointer and
-   while dragging. The last column has none. */
+/* Header resize grip: a short quiet divider between head cells at rest (the body rows stay free of vertical lines), so
+   it reads as "this edge can be dragged"; it grows into a primary rule under the pointer and while dragging. The last
+   column has none. */
 .pulse-table th > [data-col-resize]::after {
   /* a 1px border (borders snap to whole device pixels, so every divider renders the same thin line) */
-  content: ""; position: absolute; top: 14%; bottom: 14%; left: 3px; width: 0; border-left: 1px solid hsl(var(--muted-foreground) / 0.6);
-  opacity: 0; /* shown only on hover / while resizing, in primary */
+  content: ""; position: absolute; top: 28%; bottom: 28%; left: 3px; width: 0; border-left: 1px solid hsl(var(--muted-foreground) / 0.35);
+  opacity: 1;
   transition: top 160ms var(--motion-ease), bottom 160ms var(--motion-ease), background-color 160ms;
 }
 .pulse-table th:last-child > [data-col-resize] { right: 0; } /* inside the edge: no stray horizontal scrollbar */
@@ -2031,3 +2032,12 @@ html:not([data-surface-shadows="off"]) main [data-table-toolbar] + [data-table-f
 [data-pd-meta] > * { flex-shrink: 0; }
 @container (max-width: 420px) { [data-pd-meta] > [data-pd-sku] { display: none; } }
 @container (max-width: 330px) { [data-pd-meta] > [data-pd-id] { display: none; } }
+
+/* Cursors: the system's own. The role mapping above stays (clickables get the hand, fields the I-beam, resizers the
+   resize arrows), but every role now resolves to the OS cursor instead of the custom images in public/cursors. */
+:root, .dark {
+  --cur-default: default; --cur-pointer: pointer; --cur-text: text; --cur-grab: grab; --cur-grabbing: grabbing;
+  --cur-move: move; --cur-col-resize: col-resize; --cur-row-resize: row-resize; --cur-nwse-resize: nwse-resize;
+  --cur-nesw-resize: nesw-resize; --cur-help: help; --cur-not-allowed: not-allowed; --cur-progress: progress;
+  --cur-zoom-in: zoom-in;
+}

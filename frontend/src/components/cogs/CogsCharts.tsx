@@ -4,7 +4,6 @@ import { ChartCard, type ChartKind } from "@/components/charts/ChartCard";
 import {
   AXIS, CURSOR_BAND, CURSOR_LINE, ChartTooltip, GRID, VALUE_AXIS, areaSeries, barSeries, compactCurrency, gradientId, lineSeries, seriesGradients,
 } from "@/components/charts/theme";
-import { BarChip } from "@/components/bars";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { fmtDate, type DailyRow } from "@/lib/cogs";
 import { VIZ } from "@/lib/constants/metrics";
@@ -26,11 +25,6 @@ export const TREND_SERIES: { key: TrendKey; label: string; color: string }[] = [
 const seriesOf = (k: TrendKey) => TREND_SERIES.find((s) => s.key === k)!;
 
 type Freq = "day" | "week" | "month";
-const FREQ_OPTIONS: { value: Freq; label: string }[] = [
-  { value: "day", label: "Daily" },
-  { value: "week", label: "Weekly" },
-  { value: "month", label: "Monthly" },
-];
 
 /** Monday of the date's week (yyyy-mm-dd, no timezone drift). */
 function weekOf(iso: string) {
@@ -55,8 +49,9 @@ function bucket(rows: DailyRow[], freq: Freq) {
 
 export function CogsTrendChart({ rows, context, className }: { rows: DailyRow[]; context: string; className?: string }) {
   const { formatCurrency } = useCurrency();
-  const [metrics, setMetrics] = useState<TrendKey[]>(["net", "cogs", "returns", "shrinkage"]);
-  const [freq, setFreq] = useState<Freq>(rows.length > 120 ? "week" : "day");
+  // Every series shows; long ranges group by week so the bars stay readable (no Metrics / Frequency chips).
+  const metrics: TrendKey[] = ["net", "cogs", "returns", "shrinkage"];
+  const freq: Freq = rows.length > 120 ? "week" : "day";
   const [kind, setKind] = useState<ChartKind>("bar");
   // Returns credit cost back: below zero in the bar view, so the bars stack into Net.
   const data = bucket(rows, freq).map((r) => ({ ...r, returnsNeg: -r.returns }));
@@ -73,19 +68,6 @@ export function CogsTrendChart({ rows, context, className }: { rows: DailyRow[];
       chartType={kind}
       chartTypes={["bar", "line", "area"]}
       onChartTypeChange={setKind}
-      controls={
-        <>
-          <BarChip<TrendKey>
-            label="Metrics"
-            multiple
-            min={1}
-            value={metrics}
-            onChange={setMetrics}
-            options={TREND_SERIES.map((s) => ({ value: s.key, label: s.label }))}
-          />
-          <BarChip<Freq> label="Frequency" value={freq} onChange={setFreq} options={FREQ_OPTIONS} />
-        </>
-      }
       legend={shown.map((s) => ({ key: s.key === "returns" && kind === "bar" ? "returnsNeg" : s.key, label: s.label, color: s.color }))}
     >
       {({ height }) => (
