@@ -1167,7 +1167,7 @@ html[data-view="mobile"] [data-island] {
 [data-kit="pro"] .pulse-table tbody td .text-foreground:not(.font-medium):not(.font-semibold):not(.font-bold) { color: hsl(var(--text-body)); }
 [data-kit="pro"] .pulse-table tbody tr { border-color: hsl(var(--table-line)); }
 /* Selected rows carry a primary bar, like a selected Signals card. */
-[data-kit="pro"] .pulse-table tbody tr[data-state="selected"] > td:first-child { box-shadow: inset 3px 0 0 hsl(var(--primary)), inset -1px 0 0 hsl(var(--table-line)); }
+[data-kit="pro"] .pulse-table tbody tr[data-state="selected"] > td:first-child { box-shadow: inset 3px 0 0 hsl(var(--primary)); }
 /* Section cards get the website's soft depth instead of reading as flat boxes. */
 [data-kit="pro"] :is([data-table-frame], [data-chart-card], [data-app-taskbar], [data-inline-kpi-strip]),
 [data-kit="pro"] main .rounded-lg.border.bg-card { box-shadow: var(--k-shadow-card); }
@@ -1244,11 +1244,8 @@ html[data-view="mobile"] [data-island] {
 [data-kit="pro"] .k-nav-active { box-shadow: inset 3px 0 0 hsl(var(--primary)); }
 
 /* ---- Pulse tables (components/ui/table.tsx) ----
-   Column dividers: a hairline on each cell's right edge, softer than the row lines. An inset shadow rather than a
-   border, because with border-collapse a sticky cell's border stays behind while the cell scrolls. */
-.pulse-table :is(th, td):not(:last-child) {
-  box-shadow: inset -1px 0 0 hsl(var(--table-line));
-}
+   No column dividers: tables carry horizontal row lines only. Any cell's own left/right border is dropped too. */
+.pulse-table :is(th, td) { border-left-width: 0 !important; border-right-width: 0 !important; }
 /* Row lines, the head's bottom line and the totals' top line: one grid colour, the same as the column dividers. */
 .pulse-table > :is(thead, tbody, tfoot) > tr,
 .pulse-table > tfoot { border-color: hsl(var(--table-line)); }
@@ -1412,7 +1409,6 @@ html.theme-switching *::after { transition: none !important; }
 }
 .dark .pulse-table :is(th, td)[data-sticky-edge]::before { background: linear-gradient(to right, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0)); }
 .pulse-scroll[data-scrolled-x] > .pulse-table :is(th, td)[data-sticky-edge]::before { opacity: 1; }
-.pulse-scroll[data-scrolled-x] > .pulse-table :is(th, td)[data-sticky-edge] { box-shadow: inset -1px 0 0 hsl(var(--table-line)); }
 /* pinned and fixed cells sit above the columns that slide under them */
 .pulse-table > tbody > tr > td[data-sticky-edge] { z-index: 11; }
 
@@ -1420,12 +1416,12 @@ html.theme-switching *::after { transition: none !important; }
 .pulse-table th > [data-col-resize] {
   position: absolute; top: 0; right: -3px; bottom: 0; width: 7px; z-index: 6; cursor: col-resize; touch-action: none;
 }
-/* Header column dividers: the resize line, always shown as a short rounded rule in border ink; it grows and turns
-   primary under the pointer / while dragging. The last column has none. */
+/* Header resize grip: hidden at rest (tables carry no vertical lines); it shows as a primary rule under the pointer and
+   while dragging. The last column has none. */
 .pulse-table th > [data-col-resize]::after {
   /* a 1px border (borders snap to whole device pixels, so every divider renders the same thin line) */
   content: ""; position: absolute; top: 14%; bottom: 14%; left: 3px; width: 0; border-left: 1px solid hsl(var(--muted-foreground) / 0.6);
-  opacity: 1; /* the sort / pin icons' grey; primary while resizing */
+  opacity: 0; /* shown only on hover / while resizing, in primary */
   transition: top 160ms var(--motion-ease), bottom 160ms var(--motion-ease), background-color 160ms;
 }
 .pulse-table th:last-child > [data-col-resize] { right: 0; } /* inside the edge: no stray horizontal scrollbar */
@@ -1949,17 +1945,41 @@ html[data-rail-drag] { user-select: none; cursor: grabbing; }
 @media (prefers-reduced-motion: reduce) { [data-head-dock] { transition: opacity 120ms linear; transform: none; } }
 
 /* Column heads: one rounded band (6px ends) running edge to edge, the table rows starting straight under it. No outline
-   around the band; only the column dividers cross it. Plain and secondary tables keep their own lighter heads. */
+   around the band and no column dividers. Plain and secondary tables keep their own lighter heads. */
 .pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead { background-color: transparent; }
 .pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead > tr { border-bottom-width: 0; }
-.pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead > tr > th,
-.pulse-scroll[data-scrolled-x] > .pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead > tr > th[data-sticky-edge] {
-  box-shadow: inset -1px 0 0 hsl(var(--table-line));
-}
-.pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead > tr > th:last-child { box-shadow: none; }
+.pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead > tr > th { box-shadow: none; }
 :is(.pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead > tr:first-child > th, .pulse-table > tfoot > tr[data-totals] > td, [data-totals-dock] td):first-child { clip-path: inset(0 round 6px 0 0 6px); }
 :is(.pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead > tr:first-child > th, .pulse-table > tfoot > tr[data-totals] > td, [data-totals-dock] td):last-child { clip-path: inset(0 round 0 6px 6px 0); }
 
 /* Campaign and Ad Group settings cards: fields, selects, date fields and outline buttons sit white on the card with
    just their outline, no periwinkle fill behind them. */
 [data-settings-card] { --field: var(--card); }
+
+/* ==== "Soft page" (Developer › Display). <html data-soft-page>. Same palette; only these change:
+   the page sits on a soft grey (#F4F4F5 light · #0E151B dark) behind the cards and the nav (card colour), cards lose their own
+   outline (the dividers inside them stay), fields/search/selects keep a soft outline instead of the dark one,
+   and every rounded corner is a squircle. ==== */
+html[data-soft-page],
+html[data-soft-page][data-kit="pro"] {
+  --background: 240 4.8% 95.9%;          /* #F4F4F5 */
+  --sidebar-background: var(--card);     /* nav wears the card colour */
+  --input: var(--border);                /* #E4E4E7: soft control outlines */
+  --control-border: var(--border);
+}
+html[data-soft-page].dark,
+html[data-soft-page].dark[data-kit="pro"] {
+  --background: 207.7 31.7% 8%;          /* #0E151B */
+  --sidebar-background: var(--card);
+  --input: var(--border);                /* #222E39 */
+  --control-border: var(--border);
+}
+/* Nav is a card on the page: no outline, like the other cards. */
+html[data-soft-page] [data-app-sidebar] { border-right-color: transparent; }
+/* Cards: only their own outer edge goes; dividers inside them are untouched. */
+html[data-soft-page] main :is(.bg-card, .bg-surface, [data-table-frame], [data-chart-card], [data-kpi-chart], [data-app-taskbar], [data-settings-card]):not(button, input, select, textarea, [role="combobox"], [role="tab"]) {
+  border-color: transparent;
+}
+/* Squircle corners everywhere a radius exists; true circles stay round. */
+html[data-soft-page] :is(*, ::before, ::after) { corner-shape: squircle; }
+html[data-soft-page] :is(.rounded-full, [role="switch"], [role="radio"]) { corner-shape: round; }

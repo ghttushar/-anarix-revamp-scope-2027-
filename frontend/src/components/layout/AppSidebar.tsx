@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/sidebar";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { SidebarHoverPopup } from "./SidebarHoverPopup";
 import { MarketplaceSelector } from "./MarketplaceSelector";
 
 import { AanGlyph } from "@/components/aan/AanGlyph";
@@ -128,57 +127,40 @@ export function AppSidebar() {
   const currentPath = location.pathname;
   // (the Aan pill navigates to /aan via react-router; "Ask Aan" is only the minimized Aan)
   // theme toggle moved to Floating Action Island
-  const [hoveredGroup, setHoveredGroup] = useState<string | null>(null);
-  const [triggerRects, setTriggerRects] = useState<Record<string, DOMRect | null>>({});
-  const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  // Collapsed, hovering the rail opens the whole nav over the page ("peek"); leaving folds it back.
+  const [peek, setPeek] = useState(false);
+  const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const menuOpen = useRef(false); // a profile menu portals outside the rail: don't fold while it's open
+  const clearPeekTimer = () => { if (peekTimer.current) { clearTimeout(peekTimer.current); peekTimer.current = null; } };
+  const onRailEnter = useCallback(() => {
+    if (!collapsed) return;
+    clearPeekTimer();
+    peekTimer.current = setTimeout(() => setPeek(true), 120);
+  }, [collapsed]);
+  const onRailLeave = useCallback(() => {
+    clearPeekTimer();
+    if (menuOpen.current) return;
+    peekTimer.current = setTimeout(() => setPeek(false), 200);
+  }, []);
+  useEffect(() => () => clearPeekTimer(), []);
+  useEffect(() => { if (!collapsed) setPeek(false); }, [collapsed]);
+  useEffect(() => { setPeek(false); }, [currentPath]);
+  const compact = collapsed && !peek;
+  const onMenuOpenChange = (open: boolean) => {
+    menuOpen.current = open;
+    if (!open) onRailLeave();
+  };
 
-  const [openSections, setOpenSections] = useState<Set<string>>(() => {
-    const initial = new Set<string>();
-    for (const group of navigationGroups) {
-      if (group.items.some(item => currentPath.startsWith(item.url))) {
-        initial.add(group.label);
-      }
-    }
-    if (initial.size === 0) initial.add("Profitability");
-    return initial;
-  });
+  // One section open at a time: the group that owns the page, else Profitability.
+  const groupFor = (path: string) => navigationGroups.find(g => g.items.some(item => path.startsWith(item.url)))?.label ?? null;
+  const [openSection, setOpenSection] = useState<string | null>(() => groupFor(currentPath) ?? "Profitability");
 
   useEffect(() => {
-    for (const group of navigationGroups) {
-      if (group.items.some(item => currentPath.startsWith(item.url))) {
-        setOpenSections(prev => {
-          if (prev.has(group.label)) return prev;
-          const next = new Set(prev);
-          next.add(group.label);
-          return next;
-        });
-      }
-    }
+    const g = groupFor(currentPath);
+    if (g) setOpenSection(g);
   }, [currentPath]);
 
-  const handleMouseEnter = useCallback((label: string) => {
-    if (hoverTimeoutRef.current) { clearTimeout(hoverTimeoutRef.current); hoverTimeoutRef.current = null; }
-    const trigger = triggerRefs.current[label];
-    if (trigger) setTriggerRects(prev => ({ ...prev, [label]: trigger.getBoundingClientRect() }));
-    setHoveredGroup(label);
-  }, []);
-
-  const handleMouseLeave = useCallback(() => {
-    hoverTimeoutRef.current = setTimeout(() => setHoveredGroup(null), 200);
-  }, []);
-
-  useEffect(() => {
-    return () => { if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current); };
-  }, []);
-
-  const toggleSection = (label: string) => {
-    setOpenSections(prev => {
-      const next = new Set(prev);
-      if (next.has(label)) next.delete(label); else next.add(label);
-      return next;
-    });
-  };
+  const toggleSection = (label: string) => setOpenSection(prev => (prev === label ? null : label));
 
   const isActive = (path: string) => currentPath.startsWith(path);
 
@@ -187,17 +169,29 @@ export function AppSidebar() {
   const filteredGroups = previewPages ? navigationGroups : navigationGroups.map((g) => ({ ...g, items: g.items.filter((i) => !isPreviewUrl(i.url)) }));
 
   return (
-    <Sidebar className={cn("overflow-hidden rounded-r-2xl border-r border-sidebar-border bg-sidebar transition-all duration-200", collapsed ? "w-14" : "w-[--sidebar-width]")} collapsible="icon">
+    <Sidebar
+      data-app-sidebar=""
+      data-peek={peek ? "" : undefined}
+      peek={peek}
+      onMouseEnter={onRailEnter}
+      onMouseLeave={onRailLeave}
+      className={cn(
+        "overflow-hidden rounded-r-2xl border-r border-sidebar-border bg-sidebar transition-all duration-200",
+        compact ? "w-14" : "w-[--sidebar-width]",
+        peek && "!w-[--sidebar-width] z-40 shadow-[var(--k-shadow-e3,0_12px_32px_rgba(0,0,0,0.12))]",
+      )}
+      collapsible="icon"
+    >
       {/* overflow-hidden defeats shadcn SidebarContent's default overflow-auto so
           header/Aan/marketplace/footer stay pinned and only the nav-groups
           section scrolls (critical for tablet portrait viewports). */}
       <SidebarContent className="flex flex-col h-full overflow-hidden">
-        {/* Header: logo left + toggle right; collapsed, a bigger symbol with the toggle under it (like Aan's rail) */}
+        {/* Header: logo left + toggle right; compact, a bigger symbol with the toggle under it (like Aan's rail) */}
         <div className={cn(
           "flex border-b border-border/30 shrink-0",
-          collapsed ? "flex-col items-center gap-1 px-1 pb-1.5 pt-2.5" : "h-12 items-center justify-between px-3"
+          compact ? "flex-col items-center gap-1 px-1 pb-1.5 pt-2.5" : "h-12 items-center justify-between px-3"
         )}>
-          {collapsed ? (
+          {compact ? (
             <>
               <AnarixLogo variant="symbol" className="h-auto w-11" />
               <Tooltip>
@@ -218,7 +212,8 @@ export function AppSidebar() {
               <AnarixLogo variant="full" className="h-6 w-auto" />
               <button
                 onClick={toggleSidebar}
-                aria-label="Collapse sidebar"
+                aria-label={peek ? "Keep sidebar open" : "Collapse sidebar"}
+                title={peek ? "Keep sidebar open" : undefined}
                 className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors"
               >
                 <PanelLeft className="h-4 w-4" />
@@ -228,13 +223,13 @@ export function AppSidebar() {
         </div>
 
         {/* Marketplace Selector */}
-        <MarketplaceSelector />
+        <MarketplaceSelector compact={compact} />
 
         <div className="mx-3 border-t border-border/30" />
 
         {/* Aan Button — slim pill */}
-        <div className={cn("shrink-0", collapsed ? "px-1 py-2" : "px-3 py-2")}>
-          {!collapsed ? (
+        <div className={cn("shrink-0", compact ? "px-1 py-2" : "px-3 py-2")}>
+          {!compact ? (
             <button
               onClick={e => { e.stopPropagation(); e.preventDefault(); navigate("/aan"); }}
               className="k-inset group relative w-full flex items-center gap-2 h-9 rounded-full border border-border/60 bg-surface px-3 text-sm font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-all"
@@ -261,9 +256,9 @@ export function AppSidebar() {
         <div className="mx-3 border-t border-border/30" />
 
         {/* Standalone pages */}
-        <div className={cn("shrink-0 py-1", collapsed ? "px-1 space-y-1" : "")}>
+        <div className={cn("shrink-0 py-1", compact ? "px-1 space-y-1" : "")}>
           {standaloneItems.map(item =>
-            !collapsed ? (
+            !compact ? (
               <NavLink
                 key={item.url}
                 to={item.url}
@@ -302,12 +297,12 @@ export function AppSidebar() {
         <div className="flex-1 overflow-auto py-1">
           {filteredGroups.map(group => (
             <SidebarGroup key={group.label} className="py-0.5">
-              {!collapsed ? (
-                <Collapsible open={openSections.has(group.label)} onOpenChange={() => toggleSection(group.label)}>
+              {!compact ? (
+                <Collapsible open={openSection === group.label} onOpenChange={() => toggleSection(group.label)}>
                   <CollapsibleTrigger asChild>
                     <SidebarGroupLabel className="flex cursor-pointer items-center justify-between px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors rounded-md mx-1">
                       <span>{group.label}</span>
-                      {openSections.has(group.label) ? <ChevronDown className="h-3 w-3 opacity-50" /> : <ChevronRight className="h-3 w-3 opacity-50" />}
+                      {openSection === group.label ? <ChevronDown className="h-3 w-3 opacity-50" /> : <ChevronRight className="h-3 w-3 opacity-50" />}
                     </SidebarGroupLabel>
                   </CollapsibleTrigger>
                   <CollapsibleContent className="overflow-hidden transition-all duration-200 data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
@@ -341,14 +336,12 @@ export function AppSidebar() {
                     <SidebarMenuItem>
                       <SidebarMenuButton asChild>
                         <button
-                          ref={el => { triggerRefs.current[group.label] = el; }}
                           className={cn(
                             "flex items-center justify-center rounded-md p-2 transition-colors text-sidebar-foreground hover:bg-sidebar-accent",
-                            hoveredGroup === group.label && "bg-sidebar-accent"
+                            group.items.some(item => isActive(item.url)) && "bg-primary/10 text-primary-text"
                           )}
-                          title={group.label}
-                          onMouseEnter={() => handleMouseEnter(group.label)}
-                          onMouseLeave={handleMouseLeave}
+                          aria-label={group.label}
+                          onClick={() => { setOpenSection(group.label); setPeek(true); }}
                         >
                           <group.icon className="h-4 w-4" />
                         </button>
@@ -363,10 +356,10 @@ export function AppSidebar() {
 
         {/* Footer: Theme + Profile in single row */}
         <div data-sidebar-foot className="shrink-0 border-t border-border/30 px-2 py-2">
-          {!collapsed ? (
+          {!compact ? (
             <div className="flex items-center gap-2">
               {/* Profile dropdown */}
-              <DropdownMenu>
+              <DropdownMenu onOpenChange={onMenuOpenChange}>
                 <DropdownMenuTrigger asChild>
                   <button className="flex flex-1 items-center gap-2 rounded-md px-1.5 py-1.5 text-sm hover:bg-sidebar-accent transition-colors min-w-0">
                     <Avatar className="h-7 w-7 shrink-0">
@@ -410,7 +403,7 @@ export function AppSidebar() {
             </div>
           ) : (
             <div className="flex flex-col items-center gap-2">
-              <DropdownMenu>
+              <DropdownMenu onOpenChange={onMenuOpenChange}>
                 <DropdownMenuTrigger asChild>
                   <button className="flex items-center justify-center rounded-md p-1.5 hover:bg-sidebar-accent transition-colors">
                     <Avatar className="h-7 w-7">
@@ -459,19 +452,6 @@ export function AppSidebar() {
           )}
         </div>
 
-        {/* Hover popups for collapsed state */}
-        {collapsed && filteredGroups.map(group => (
-          <SidebarHoverPopup
-            key={group.label}
-            items={group.items}
-            isVisible={hoveredGroup === group.label}
-            groupLabel={group.label}
-            triggerRect={triggerRects[group.label] || null}
-            currentPath={currentPath}
-            onMouseEnter={() => handleMouseEnter(group.label)}
-            onMouseLeave={handleMouseLeave}
-          />
-        ))}
       </SidebarContent>
     </Sidebar>
   );

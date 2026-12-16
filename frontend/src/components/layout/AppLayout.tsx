@@ -116,9 +116,12 @@ interface AppLayoutProps {
   showWhenLapsed?: boolean;
 }
 
+/** Every page mounts its own layout, so the collapsed nav is read back from the cookie the sidebar writes. */
+const sidebarStartsOpen = () => typeof document === "undefined" || !document.cookie.includes("sidebar:state=false");
+
 export function AppLayout({ children, fullBleed, showWhenLapsed }: AppLayoutProps) {
   return (
-    <SidebarProvider defaultOpen={true}>
+    <SidebarProvider defaultOpen={sidebarStartsOpen()}>
       <LayoutInner fullBleed={fullBleed} showWhenLapsed={showWhenLapsed}>{children}</LayoutInner>
     </SidebarProvider>
   );

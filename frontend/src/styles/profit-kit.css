@@ -90,7 +90,7 @@
 
 /* Column-group heads: a 2px mood line on top of the header cell (keeps the column divider). */
 /* Column heads carry no mood line any more (the user dropped the colour bars): the same table-line outline as every head. */
-.pf-head { box-shadow: inset -1px 0 0 hsl(var(--table-line)) !important; }
+.pf-head { box-shadow: none !important; }
 
 
 @keyframes pf-fade { from { opacity: 0; } to { opacity: 1; } }

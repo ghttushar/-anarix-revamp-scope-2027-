@@ -22,12 +22,12 @@ const marketplaceOptions: MarketplaceOption[] = [
   { id: "tiktok", label: "TikTok", brandColor: "#000000", logo: "tiktok" },
 ];
 
-export function MarketplaceSelector() {
+export function MarketplaceSelector({ compact }: { compact?: boolean } = {}) {
   const { marketplace, setMarketplace } = useMarketplace();
   const { accounts, currentAccount, setCurrentAccount } = useAccounts();
   const { resolvedTheme } = useTheme();
   const { state } = useSidebar();
-  const collapsed = state === "collapsed";
+  const collapsed = compact ?? state === "collapsed";
 
   const [hoveredMp, setHoveredMp] = useState<Marketplace | null>(null);
   const [pinnedMp, setPinnedMp] = useState<Marketplace | null>(null);
