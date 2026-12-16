@@ -5,6 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { BAR_CHIP_CLASS } from "./tokens";
 import { useBarDensity } from "./density";
+import { useGroupFit } from "./groupFit";
 
 export interface BarOption<V extends string = string> {
   value: V;
@@ -119,14 +120,22 @@ export function BarChip<V extends string = string>(props: BarChipProps<V>) {
     }
   };
 
+  // In a page bar group the menu runs from this segment to the group's end (groupFit).
+  const { ref: triggerRef, fit, measure } = useGroupFit();
+
   const headingText = heading ?? (props.multiple && props.max ? `Up to ${props.max}` : undefined);
 
   return (
-    <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setQuery(""); }}>
-      <PopoverTrigger asChild disabled={disabled}>
+    <Popover open={open} onOpenChange={(o) => { if (o) measure(); setOpen(o); if (!o) setQuery(""); }}>
+      <PopoverTrigger asChild disabled={disabled} ref={triggerRef}>
         <BarChipTrigger label={label} icon={icon} value={face} className={className} disabled={disabled} />
       </PopoverTrigger>
-      <PopoverContent align={align} className="w-auto min-w-[180px] max-w-[280px] p-1" style={menuWidth ? { maxWidth: menuWidth, minWidth: Math.min(menuWidth, 320) } : undefined}>
+      <PopoverContent
+        align={fit ? "start" : align}
+        alignOffset={fit?.offset}
+        className={cn("p-1", !fit && "w-auto min-w-[180px] max-w-[280px]")}
+        style={fit ? { width: fit.width } : menuWidth ? { maxWidth: menuWidth, minWidth: Math.min(menuWidth, 320) } : undefined}
+      >
         {headingText && (
           <p className="px-2 pb-1 pt-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">{headingText}</p>
         )}

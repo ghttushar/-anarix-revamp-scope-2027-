@@ -68,41 +68,45 @@ export function ProductDetails({ product, actions, className }: { product: Produ
   const { formatCurrency } = useCurrency();
   const w = WORDS[marketplace];
   const s = stockFor(product);
-  const dot = <span aria-hidden className="text-faint">·</span>;
+  const dot = <span aria-hidden className="shrink-0 text-faint">·</span>;
   const label = (t: string) => <span className="text-faint">{t}</span>;
 
+  // Two lines, so the row stays at the table's one row height (48px): the title (and any action beside it), then
+  // one quiet line of IDs, price, COGS and stock. Both lines are no-wrap on their own (not relying on the cell), and
+  // when room runs out the ID and SKU give way first so price, COGS and stock stay readable.
   return (
-    <div className={cn("flex min-w-0 flex-1 flex-col gap-0.5", className)}>
-      <div className="flex min-w-0 items-center gap-1 whitespace-nowrap text-2xs tabular-nums text-muted-foreground">
-        <span className="shrink-0">{label(w.id)} {product.itemId}</span>
-        {dot}
-        <span className="truncate">{label("SKU")} {product.sku}</span>
-        {dot}
-        <span className="shrink-0 font-medium text-foreground">{formatCurrency(product.price)}</span>
+    <div data-pd className={cn("flex min-w-0 flex-1 flex-col gap-0.5 whitespace-nowrap", className)}>
+      <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
+        <a
+          href={LISTING[marketplace](product.itemId)}
+          target="_blank"
+          rel="noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          title={product.name}
+          className="block min-w-0 flex-1 truncate whitespace-nowrap text-xs font-medium text-primary-text hover:underline"
+        >
+          {product.name}
+        </a>
+        {actions && <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">{actions}</div>}
       </div>
-      <a
-        href={LISTING[marketplace](product.itemId)}
-        target="_blank"
-        rel="noreferrer"
-        onClick={(e) => e.stopPropagation()}
-        title={product.name}
-        className="truncate text-xs font-medium text-primary-text hover:underline"
-      >
-        {product.name}
-      </a>
-      <div className="flex items-center gap-1 whitespace-nowrap text-2xs tabular-nums text-muted-foreground">
+      <div className="flex min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap text-2xs tabular-nums text-muted-foreground" data-pd-meta>
+        {/* When the line is short of room, the SKU (then the ID) drops out whole, dot and all (index.css, data-pd-meta). */}
+        <span className="min-w-0 truncate" data-pd-id>{label(w.id)} {product.itemId} {dot}</span>
+        <span className="min-w-0 truncate" data-pd-sku>{label("SKU")} {product.sku} {dot}</span>
+        <span className="shrink-0 font-medium text-foreground">{formatCurrency(product.price)}</span>
         {product.cogs != null && (
           <>
-            <span>{label("COGS")} {formatCurrency(product.cogs)}</span>
             {dot}
+            <span className="shrink-0">{label("COGS")} {formatCurrency(product.cogs)}</span>
           </>
         )}
+        {dot}
         <HoverCard openDelay={120} closeDelay={80}>
           <HoverCardTrigger asChild>
             <button
               type="button"
               onClick={(e) => e.stopPropagation()}
-              className="cursor-default rounded-sm underline decoration-dotted decoration-faint underline-offset-2 hover:text-foreground hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:text-foreground"
+              className="shrink-0 cursor-default whitespace-nowrap rounded-sm font-medium text-primary-text underline decoration-primary/50 underline-offset-2 hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:decoration-primary"
             >
               {w.fba}: {s.fba.toLocaleString()}
             </button>
@@ -114,9 +118,8 @@ export function ProductDetails({ product, actions, className }: { product: Produ
           </HoverCardPortal>
         </HoverCard>
         {dot}
-        <span>{w.fbm}: {s.fbm.toLocaleString()}</span>
+        <span className="shrink-0">{w.fbm}: {s.fbm.toLocaleString()}</span>
       </div>
-      {actions && <div className="mt-0.5 flex items-center gap-2">{actions}</div>}
     </div>
   );
 }

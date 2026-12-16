@@ -195,7 +195,7 @@ export function MetricFrequencyChart({
           <ChartLegend items={selectedMetrics.map((m) => ({ key: m, label: METRIC_DEFS.find((d) => d.key === m)!.label, color: colorOf(m) }))} />
           {previous && (
             <span className="inline-flex items-center gap-1 pt-3" data-legend-previous>
-              {/* which periods to draw: the current (solid) and the compared one (dashed) */}
+              {/* which periods to draw: the current (solid) and the compared one (dashed); primary text like the metric legend */}
               {([
                 { k: "current" as const, label: "Current", dash: undefined },
                 { k: "previous" as const, label: "Previous", dash: "4 3" },
@@ -207,10 +207,10 @@ export function MetricFrequencyChart({
                   aria-checked={periods[k]}
                   onClick={() => togglePeriod(k)}
                   title={periods[k] ? `Hide ${label}` : `Show ${label}`}
-                  className={cn("inline-flex items-center gap-1.5 rounded px-1 py-0.5 text-2xs transition-colors hover:bg-hover hover:text-foreground", periods[k] ? "text-foreground/80" : "text-muted-foreground/70")}
+                  className={cn("inline-flex items-center gap-1.5 rounded px-1 py-0.5 text-2xs transition-colors hover:bg-hover", periods[k] ? "text-primary-text" : "text-primary-text/45")}
                 >
-                  <span aria-hidden className={cn("flex h-3 w-3 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors", periods[k] ? "border-foreground/70" : "border-muted-foreground/45")}>
-                    <span className={cn("h-1.5 w-1.5 rounded-full bg-foreground/70 transition-transform duration-150", periods[k] ? "scale-100" : "scale-0")} />
+                  <span aria-hidden className={cn("flex h-3 w-3 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors", periods[k] ? "border-current" : "border-current opacity-70")}>
+                    <span className={cn("h-1.5 w-1.5 rounded-full bg-current transition-transform duration-150", periods[k] ? "scale-100" : "scale-0")} />
                   </span>
                   <svg width="16" height="3" aria-hidden><line x1="1" y1="1.5" x2="15" y2="1.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray={dash} /></svg>
                   {label}

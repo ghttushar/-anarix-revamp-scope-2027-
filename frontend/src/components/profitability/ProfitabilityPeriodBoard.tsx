@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { BreakdownCard } from "@/components/kit/BreakdownPanel";
 import { addDays, differenceInCalendarDays, endOfMonth, format, isSameDay, startOfMonth, startOfWeek, subDays, subMonths, subWeeks, subYears } from "date-fns";
 import { AnimatePresence, motion } from "framer-motion";
-import { Calendar as CalendarIcon, ChevronsDown, ChevronsRight, Sparkles } from "lucide-react";
+import { AnxCalendarSolid } from "@/components/icons";
+import { AanOutlineIcon } from "@/components/aan/AanOutlineIcon";
+import { ChevronsDown, ChevronsRight } from "lucide-react";
 import { DatePicker, DateRangePicker, type Range } from "@/components/kit/DatePicker";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { cn } from "@/lib/utils";
@@ -163,8 +165,9 @@ function PeriodRow({
               onChange={onCustom}
               disabled={{ after: new Date() }}
               align="center"
-              className="h-5 text-xs font-medium border-0 bg-transparent px-1.5 text-primary-text shadow-none hover:bg-primary/10 hover:text-primary-text [&_svg]:text-primary-text"
+              className="h-5 text-xs font-medium border-0 bg-transparent px-1.5 text-primary-text shadow-none hover:bg-primary/10 hover:text-primary-text [&_svg]:text-primary-text [&_span]:!text-primary-text"
               label="Range"
+              icon={<AnxCalendarSolid className="h-3.5 w-3.5 shrink-0 text-primary" />}
             />
           ) : period.pick ? (
             <DatePicker
@@ -173,12 +176,13 @@ function PeriodRow({
               formatValue={() => row.range}
               disabledDays={{ after: new Date() }}
               align="center"
-              className="h-5 w-auto text-xs font-medium border-0 bg-transparent px-1.5 text-primary-text shadow-none hover:bg-primary/10 hover:text-primary-text [&_svg]:text-primary-text"
+              className="h-5 w-auto text-xs font-medium border-0 bg-transparent px-1.5 text-primary-text shadow-none hover:bg-primary/10 hover:text-primary-text [&_svg]:text-primary-text [&_span]:!text-primary-text"
+              icon={<AnxCalendarSolid className="h-3.5 w-3.5 shrink-0 text-primary" />}
               aria-label={`${period.label} ${period.pick === "month" ? "month" : "date"}`}
             />
           ) : (
-            <span className={cn("flex min-w-0 items-center gap-1.5 truncate whitespace-nowrap font-medium", !selected && "text-muted-foreground")}>
-              <CalendarIcon className="h-3 w-3 shrink-0 opacity-80" />
+            <span className="flex min-w-0 items-center gap-1.5 truncate whitespace-nowrap font-medium text-primary-text">
+              <AnxCalendarSolid className="h-3.5 w-3.5 shrink-0 text-primary" />
               <span className="truncate">{row.range}</span>
             </span>
           );
@@ -211,8 +215,7 @@ function PeriodRow({
       className={cn("flex h-6 min-w-6 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded px-1.5 font-medium transition-colors hover:bg-hover hover:text-primary-text", !selected && "text-muted-foreground")}
     >
       {expanded ? <ChevronsRight className="h-3.5 w-3.5" /> : <ChevronsDown className="h-3.5 w-3.5" />}
-      {/* A square card with Compare on needs the header room for "vs …": the label stays for screen readers only. */}
-      <span className={cn(square && row.previous && "sr-only")}>View More</span>
+      <span>View More</span>
     </button>
   );
 
@@ -258,18 +261,18 @@ function PeriodRow({
     );
     return (
       <div {...shell} className={cn(shell.className, "flex min-h-0 flex-col")}>
-        <div data-card-head className="flex h-7 shrink-0 items-center gap-2 border-b border-border px-3 text-xs font-semibold text-foreground transition-colors">
+        <div data-card-head className="flex h-9 shrink-0 items-center gap-2 border-b border-border px-3 text-xs font-semibold text-foreground transition-colors">
           {selected && <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-foreground" />}
-          <span className={cn("shrink-0 truncate", selected && "text-primary-text")}>{period.label}</span>
+          <span className="shrink-0 truncate text-primary-text">{period.label}</span>
           <span className="flex min-w-0 flex-1 items-center gap-1.5 [&>button]:-ml-1" onClick={(e) => e.stopPropagation()}>
             {dateControl}
             {vsLabel}
           </span>
           {viewMore}
         </div>
-        {/* Three bands: money (2 × 2), counts (2 × 2), then Net Profit on one line across the card. With Compare on, the
+        {/* Three bands: money (2 × 2), counts (2 × 2), then Net Profit on one line across the card, as tall as the head (36px). With Compare on, the
             money rows (label over value, vs value) get the most room; with it off every figure is one line, rows alike. */}
-        <div className={cn("grid min-h-0 flex-1 grid-cols-2", row.previous ? "grid-rows-[minmax(0,1.45fr)_minmax(0,1.45fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)]" : "grid-rows-[repeat(4,minmax(0,1fr))_minmax(0,1.1fr)]")}>
+        <div className={cn("grid min-h-0 flex-1 grid-cols-2", row.previous ? "grid-rows-[minmax(0,1.45fr)_minmax(0,1.45fr)_minmax(0,1fr)_minmax(0,1fr)_2.25rem]" : "grid-rows-[repeat(4,minmax(0,1fr))_2.25rem]")}>
           {tiles.map((t, i) => {
             const cls = cn("border-b border-border", i % 2 === 0 && "border-r");
             return row.previous ? cell(t.label, t.fig, cls, "text-sm") : countLine(t.label, t.fig, cls);
@@ -295,8 +298,9 @@ function PeriodRow({
       <div data-card-head className="grid h-7 grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.35fr)] items-center border-b border-border bg-card text-xs font-semibold text-foreground transition-colors">
         <span className="col-span-2 flex min-w-0 items-center gap-2 truncate px-3">
           {selected && <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-foreground" />}
-          {row.forecast && <Sparkles className={cn("h-3 w-3", selected ? "text-primary-text" : "text-muted-foreground")} />}
-          <span className={cn("truncate", selected && "text-primary-text")}>{period.label}</span>
+          {/* The forecast is Aan's projection: Aan's outline mark and the word, all in the accent coral. */}
+          {row.forecast && <AanOutlineIcon className="h-[18px] w-[18px]" />}
+          <span className={cn("truncate", row.forecast ? "text-accent" : "text-primary-text")}>{period.label}</span>
         </span>
         <span className={cn("col-span-2 flex min-w-0 items-center gap-2 px-3 [&>button]:-ml-1.5 justify-start")} onClick={(e) => e.stopPropagation()}>
           {period.custom ? (
@@ -305,8 +309,9 @@ function PeriodRow({
               onChange={onCustom}
               disabled={{ after: new Date() }}
               align="center"
-              className="h-5 text-xs font-medium border-0 bg-transparent px-1.5 text-primary-text shadow-none hover:bg-primary/10 hover:text-primary-text [&_svg]:text-primary-text"
+              className="h-5 text-xs font-medium border-0 bg-transparent px-1.5 text-primary-text shadow-none hover:bg-primary/10 hover:text-primary-text [&_svg]:text-primary-text [&_span]:!text-primary-text"
               label="Range"
+              icon={<AnxCalendarSolid className="h-3.5 w-3.5 shrink-0 text-primary" />}
             />
           ) : period.pick ? (
             <DatePicker
@@ -315,15 +320,16 @@ function PeriodRow({
               formatValue={() => row.range}
               disabledDays={{ after: new Date() }}
               align="center"
-              className="h-5 w-auto text-xs font-medium border-0 bg-transparent px-1.5 text-primary-text shadow-none hover:bg-primary/10 hover:text-primary-text [&_svg]:text-primary-text"
+              className="h-5 w-auto text-xs font-medium border-0 bg-transparent px-1.5 text-primary-text shadow-none hover:bg-primary/10 hover:text-primary-text [&_svg]:text-primary-text [&_span]:!text-primary-text"
+              icon={<AnxCalendarSolid className="h-3.5 w-3.5 shrink-0 text-primary" />}
               aria-label={`${period.label} ${period.pick === "month" ? "month" : "date"}`}
             />
           ) : (
-            <span className={cn("flex min-w-0 items-center gap-1.5 truncate whitespace-nowrap font-medium", !selected && "text-muted-foreground")}>
-              {row.forecast ? <Sparkles className="h-3 w-3 shrink-0 opacity-80" /> : <CalendarIcon className="h-3 w-3 shrink-0 opacity-80" />}
+            <span className={cn("flex min-w-0 items-center gap-1.5 truncate whitespace-nowrap font-medium", row.forecast ? "text-accent" : "text-primary-text")}>
+              {row.forecast ? null : <AnxCalendarSolid className="h-3.5 w-3.5 shrink-0 text-primary" />}
               <span className="truncate">{row.range}</span>
               {row.forecast && (
-                <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-px text-2xs font-medium text-primary-text" title={`${FORECAST_CONFIDENCE}% confidence · ${FORECAST_MULTIPLIER}x the run rate so far`}>{FORECAST_CONFIDENCE}%</span>
+                <span className="shrink-0 rounded-full bg-accent/15 px-1.5 py-px text-2xs font-medium text-accent" title={`${FORECAST_CONFIDENCE}% confidence · ${FORECAST_MULTIPLIER}x the run rate so far`}>{FORECAST_CONFIDENCE}%</span>
               )}
             </span>
           )}

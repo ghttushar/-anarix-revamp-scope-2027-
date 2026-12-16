@@ -27,90 +27,58 @@ import { createHeadDock, createTotalsDock, layoutPinnedOrder, layoutStickyColumn
  *  - plain     a bare list of items (Signals' affected ASINs): no fills, no colours, no tools, just hairlines.
  */
 /**
- * Primary tables end on the shell's line: scrolled to the end, the line above the table footer (pagination) sits level
- * with the line above the profile at the foot of the sidebar, and the page can't scroll past it.
- *  - a table that starts high fills down to that line (no page scroll needed);
- *  - a table that starts low (below charts) gets a screen's worth of rows, ending on that line once scrolled down.
- * The bottom-most table also sets its frame's bottom margin so the page ends exactly there. Blank rows (TableBody) fill
- * whatever the rows don't.
+ * Page tables are counted in rows, not pixels: every row in the app is one height (ROW_H, Campaign Manager's), and a
+ * page table's scroll box is exactly
+ *  - 25 rows tall when the table has the page to itself,
+ *  - 10 rows tall when it shares the page with a chart (or KPI chart),
+ * plus its column heads and totals. Fewer rows are made up with blank rows; more scroll inside the box. A frame can
+ * say `data-table-rows="n"` to set its own count. So at 10 rows every table on every page is the same height.
  */
-const MIN_BOX = 320;
-/** A page table always shows at least this many rows (blank rows make up the difference); with more, no blank rows. */
-const MIN_ROWS = 10;
-/** How tall the box needs to be for its rows, padded up to MIN_ROWS with blank rows (and the empty state as tall as that). */
-function naturalHeight(box: HTMLElement): number | null {
-  const table = box.querySelector("table");
-  const tbody = table?.tBodies[0];
-  if (!table || !tbody) return null;
-  const real = tbody.querySelectorAll<HTMLElement>(":scope > tr:not([data-filler]):not([data-empty-row])");
-  const tpl = real[0];
-  const rowH = box.getAttribute("data-variant") === "primary" ? 48 : tpl?.offsetHeight || 36;
-  const fillers = [...tbody.querySelectorAll<HTMLElement>(":scope > tr[data-filler]")].reduce((a, r) => a + r.offsetHeight, 0);
-  const empty = tbody.querySelector<HTMLElement>(":scope > tr[data-empty-row]");
-  const base = table.offsetHeight - fillers - (empty?.offsetHeight ?? 0);
-  const pad = empty ? MIN_ROWS * rowH : Math.max(0, MIN_ROWS - real.length) * rowH;
-  return base + pad + (box.offsetHeight - box.clientHeight); // plus a sideways scrollbar, if any
-}
-const LOW_TOP = 120; // where a low table's box starts once scrolled to the end: under the sticky page bar
-/** Whether a table's scroll box runs to the page's line: primary tables, and compact ones in a `data-table-fit` frame. */
+/** Every table row in the app (index.css sets the same on every variant). */
+const ROW_H = 48;
+const FULL_ROWS = 25;
+const CHART_ROWS = 10;
+const CHARTS = "[data-chart-card], [data-kpi-chart], .recharts-wrapper";
+/** Whether a table's scroll box is sized in rows: primary tables, and compact ones in a `data-table-fit` frame. */
 function fitsPage(box: Element): boolean {
   const v = box.getAttribute("data-variant");
   if (box.closest("[data-floating-panel], [role=dialog]")) return false;
   return v === "primary" || (v === "compact" && !!box.closest("[data-table-fit]"));
 }
-function sizeBox(box: HTMLElement) {
+/** How many rows a page table shows: its frame's own count, else 10 beside a chart, else 25. */
+function rowCount(box: HTMLElement): number {
   const frame = (box.closest("[data-table-frame]") as HTMLElement | null) ?? box.parentElement!;
+  const own = Number(frame.getAttribute("data-table-rows"));
+  if (own > 0) return own;
+  const page = box.closest("main") ?? document.body;
+  const chart = [...page.querySelectorAll(CHARTS)].some((c) => !frame.contains(c) && (c as HTMLElement).offsetHeight > 0);
+  return chart ? CHART_ROWS : FULL_ROWS;
+}
+/** The box's height for n rows: heads + n rows + totals + a sideways scrollbar, if any. */
+function rowsHeight(box: HTMLElement, n: number): number {
+  const table = box.querySelector("table");
+  const head = table?.tHead?.offsetHeight ?? 0;
+  const foot = table?.tFoot?.offsetHeight ?? 0;
+  return head + n * ROW_H + foot + (box.offsetHeight - box.clientHeight);
+}
+function sizeBox(box: HTMLElement) {
   if (!fitsPage(box)) {
     if (box.style.height) box.style.height = "";
     return;
   }
-  const scroller = box.closest("main") as HTMLElement | null;
-  const view = scroller ? scroller.clientHeight : window.innerHeight;
-  const viewTop = scroller ? scroller.getBoundingClientRect().top : 0;
-  const scrolled = scroller ? scroller.scrollTop : window.scrollY;
-  const foot = document.querySelector<HTMLElement>("[data-sidebar-foot]");
-  const footTop = foot?.getBoundingClientRect().top ?? 0;
-  const line = footTop > viewTop + 200 ? footTop - viewTop : view - 72; // the profile line, within the scroller's view
-  const b = box.getBoundingClientRect();
-  const below = Math.max(0, frame.getBoundingClientRect().bottom - b.bottom); // pagination etc. under the rows
-  const top = b.top - viewTop + scrolled; // where the box starts on the page
-  // Tables side by side (a [data-table-align] group) end on one line: size from the lowest-starting box, then give each
-  // box the extra height of starting higher (a filter row above one table no longer makes the other end short).
+  const frame = (box.closest("[data-table-frame]") as HTMLElement | null) ?? box.parentElement!;
+  if (frame.style.marginBottom) frame.style.marginBottom = ""; // the old "end on the page's line" margin
+  const n = rowCount(box);
+  // Tables side by side (a [data-table-align] group) end on one line: each box gets the extra height of starting
+  // higher than the lowest-starting one (a filter row above one table doesn't make the other end short).
   const group = box.closest("[data-table-align]");
-  const lowest = group
-    ? Math.max(top, ...[...group.querySelectorAll<HTMLElement>("[data-table-scroll]")].map((o) => o.getBoundingClientRect().top - viewTop + scrolled))
-    : top;
-  const base = line - lowest >= MIN_BOX ? line - lowest : Math.max(MIN_BOX, line - LOW_TOP);
-  // Never taller than the rows need (at least MIN_ROWS of them): a short table ends under its rows, not at the page's
-  // line. Tables in a group end where the tallest of them needs to, so they still line up.
   const members = group ? [...group.querySelectorAll<HTMLElement>("[data-table-scroll]")] : [box];
-  const need = Math.max(
-    ...members.map((m) => {
-      const n = naturalHeight(m);
-      const mTop = m.getBoundingClientRect().top - viewTop + scrolled;
-      return n === null ? Infinity : mTop + n - lowest;
-    }),
-  );
-  // Size every table of the group in the same pass, so a neighbour never keeps a height from before this one settled.
+  const top = (m: HTMLElement) => m.getBoundingClientRect().top;
+  const lowest = Math.max(...members.map(top));
+  const h = Math.max(...members.map((m) => rowsHeight(m, n) - (lowest - top(m))));
   for (const m of members) {
-    const mTop = m.getBoundingClientRect().top - viewTop + scrolled;
-    const mh = `${Math.round(Math.min(base, need) + (lowest - mTop))}px`;
+    const mh = `${Math.round(h + (lowest - top(m)))}px`;
     if (m.style.height !== mh) m.style.height = mh;
-  }
-  // The page ends right under the bottom-most table: what follows its frame is sized so that, scrolled to the end,
-  // the footer's top line lands on the profile line.
-  if (!scroller) return;
-  // Margins collapse with the layout around them, so instead of predicting, measure where the footer line would land
-  // with the page scrolled to its end and correct by the difference (a few passes settle it).
-  for (let i = 0; i < 4; i++) {
-    const current = parseFloat(frame.style.marginBottom) || 0;
-    const frameEnd = frame.getBoundingClientRect().bottom - viewTop + scroller.scrollTop; // frame bottom on the page
-    if (scroller.scrollHeight - frameEnd - current > 160) return; // not the last thing on the page
-    const overflow = scroller.scrollHeight - view; // how far the page scrolls
-    const atEnd = frameEnd - Math.max(0, overflow) - below; // the footer line at the end of the scroll
-    const error = Math.round(atEnd - line);
-    if (Math.abs(error) < 1 || (overflow <= 0 && error < 0 && current === 0)) return;
-    frame.style.marginBottom = `${current + (overflow > 0 || error > 0 ? error : 0)}px`;
   }
 }
 
@@ -219,7 +187,6 @@ interface TableBodyProps extends React.HTMLAttributes<HTMLTableSectionElement> {
   empty?: React.ReactNode;
 }
 
-const ROW_H = 48;
 
 /**
  * Every table is the same height app-wide: its scroll box has one fixed height (index.css), and when the rows don't
@@ -254,9 +221,7 @@ function useFillRows(body: React.RefObject<HTMLTableSectionElement>, deps: unkno
     const box = tbody?.closest<HTMLElement>("[data-table-scroll]");
     const table = tbody?.closest("table");
     if (!tbody || !box || !table || !fitsPage(box)) return setFill((f) => (f.rows ? NO_FILL : f));
-    // primary rows are one height; a compact table's blank rows match its own rows
-    const tpl = tbody.querySelector<HTMLElement>(":scope > tr:not([data-filler]):not([data-empty-row])");
-    const rowH = box.getAttribute("data-variant") === "primary" ? ROW_H : tpl?.offsetHeight || 36;
+    const rowH = ROW_H; // one row height app-wide
     const fillers = [...tbody.querySelectorAll<HTMLElement>(":scope > tr[data-filler]")].reduce((a, r) => a + r.offsetHeight, 0);
     const empty = tbody.querySelector<HTMLElement>(":scope > tr[data-empty-row] > td");
     const free = box.clientHeight - (table.offsetHeight - fillers - (empty ? empty.offsetHeight : 0));

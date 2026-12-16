@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useState, type ReactNode } from "react";
+import { useGroupFit } from "@/components/bars/groupFit";
 import {
   differenceInCalendarDays, endOfMonth, endOfQuarter, endOfWeek, format, isSameDay, isSameYear, isValid, parseISO, startOfMonth, startOfQuarter,
   startOfWeek, subDays, subMonths, subQuarters, subWeeks,
@@ -79,7 +80,10 @@ export function DateRangePanel({
   maxDays,
   hint,
   custom,
+  snug,
 }: {
+  /** Tighter padding, for a panel squeezed to a page bar group's width. */
+  snug?: boolean;
   value: Range;
   onApply: (r: Range) => void;
   onCancel?: () => void;
@@ -107,7 +111,7 @@ export function DateRangePanel({
   return (
     <div className="flex" data-date-range-panel>
       {list.length > 0 && (
-        <div className={cn("shrink-0 border-r border-border p-1", custom ? "w-max min-w-[144px]" : "w-[144px]")} role="listbox" aria-label="Quick ranges">
+        <div className={cn("min-w-0 border-r border-border", snug ? "p-0.5" : "p-1", custom ? "w-max min-w-[144px] flex-1" : "w-[144px] shrink-0")} role="listbox" aria-label="Quick ranges">
           {list.map((p) => {
             const on = complete ? sameRange(complete, p.get()) : false;
             const divider = !!p.group && !!lastGroup && lastGroup !== p.group;
@@ -124,9 +128,12 @@ export function DateRangePanel({
                     setDraft(r);
                     setMonth(r.to);
                   }}
+                  title={p.label}
                   className={cn(
-                    "flex h-6 w-full items-center rounded px-2 text-left text-xs transition-colors duration-press",
-                    custom && "whitespace-nowrap",
+                    "flex h-6 w-full items-center rounded text-left text-xs transition-colors duration-press",
+                    // Squeezed to a bar group, a long preset wraps to a second line rather than being cut off.
+                    snug ? "h-auto min-h-6 px-1.5 py-1 leading-tight" : "px-2",
+                    custom && !snug && "block truncate whitespace-nowrap leading-6",
                     on ? "bg-tint font-medium text-primary-text" : "text-foreground hover:bg-hover",
                   )}
                 >
@@ -155,7 +162,7 @@ export function DateRangePanel({
           })()}
         </div>
       )}
-      <div className="flex flex-col">
+      <div className="flex shrink-0 flex-col">
         <Calendar
           mode="range"
           month={month}
@@ -164,7 +171,7 @@ export function DateRangePanel({
           onSelect={(r) => setDraft(r)}
           disabled={disabled}
           numberOfMonths={1}
-          className="pointer-events-auto"
+          className={cn("pointer-events-auto", snug && "p-1.5")}
         />
         {/* Pinned to the bottom: the preset rail is often taller than the month. */}
         <div className="mt-auto flex items-center gap-2 border-t border-border px-2.5 py-2">
@@ -197,7 +204,10 @@ export function DateRangePicker({
   trigger,
   readOnly,
   custom,
+  icon,
 }: {
+  /** The trigger's icon (default the line calendar). */
+  icon?: ReactNode;
   value: Range;
   onChange: (r: Range) => void;
   label?: string;
@@ -216,22 +226,35 @@ export function DateRangePicker({
   custom?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  // In a page bar group the menu runs from this segment to the group's end (groupFit).
+  const { ref: triggerRef, fit, measure } = useGroupFit();
+  const onOpenChange = (next: boolean) => {
+    if (next) measure();
+    setOpen(next);
+  };
   const text = formatRange(value);
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
+    <Popover open={open} onOpenChange={onOpenChange}>
+      <PopoverTrigger asChild ref={triggerRef}>
         {trigger ??
           (variant === "chip" ? (
-            <BarChipTrigger icon={<AnxCalendar />} label={label} value={text} aria-label={label ?? "Date range"} className={className} disabled={readOnly} />
+            <BarChipTrigger icon={icon ?? <AnxCalendar />} label={label} value={text} aria-label={label ?? "Date range"} className={className} disabled={readOnly} />
           ) : (
             <FieldTrigger className={className} aria-label={label ?? "Date range"} disabled={readOnly}>{text}</FieldTrigger>
           ))}
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align={align} side="bottom">
+      <PopoverContent
+        className="w-auto p-0"
+        align={fit ? "start" : align}
+        alignOffset={fit?.offset}
+        style={fit ? { width: fit.width } : undefined}
+        side="bottom"
+      >
         <DateRangePanel
           value={value}
           presets={presets}
           custom={custom}
+          snug={!!fit}
           disabled={disabled}
           maxDays={maxDays}
           hint={hint}
@@ -247,7 +270,7 @@ export function DateRangePicker({
 }
 
 // forwardRef so Radix's PopoverTrigger asChild can hand it a ref (positioning + focus return).
-const FieldTrigger = forwardRef<HTMLButtonElement, { children?: ReactNode; className?: string; placeholder?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>>(function FieldTrigger({ children, className, placeholder, ...rest }, ref) {
+const FieldTrigger = forwardRef<HTMLButtonElement, { children?: ReactNode; className?: string; placeholder?: boolean; icon?: ReactNode } & React.ButtonHTMLAttributes<HTMLButtonElement>>(function FieldTrigger({ children, className, placeholder, icon, ...rest }, ref) {
   return (
     <button
       ref={ref}
@@ -260,7 +283,7 @@ const FieldTrigger = forwardRef<HTMLButtonElement, { children?: ReactNode; class
         className,
       )}
     >
-      <AnxCalendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+      {icon ?? <AnxCalendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
       <span className={cn("min-w-0 flex-1 truncate tabular-nums", placeholder ? "text-muted-foreground" : "text-foreground")}>{children}</span>
     </button>
   );
@@ -279,8 +302,11 @@ export function DatePicker({
   align = "start",
   formatValue = formatDay,
   popoverClassName,
+  icon,
   "aria-label": ariaLabel,
 }: {
+  /** The trigger's icon (default the line calendar). */
+  icon?: ReactNode;
   value?: Date;
   onChange: (d: Date | undefined) => void;
   placeholder?: string;
@@ -300,7 +326,7 @@ export function DatePicker({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <FieldTrigger id={id} className={className} disabled={disabled} placeholder={!value} aria-label={ariaLabel}>
+        <FieldTrigger id={id} className={className} disabled={disabled} placeholder={!value} aria-label={ariaLabel} icon={icon}>
           {value ? formatValue(value) : placeholder}
         </FieldTrigger>
       </PopoverTrigger>

@@ -157,7 +157,7 @@ export function FilterButton(props: FilterButtonProps) {
             </div>
             <div className="flex items-center gap-1 border-t border-border px-2.5 py-2">
               <button type="button" onClick={() => setDraft((d) => [...d, blank(rules.fields)])} className="flex h-[var(--k-control-h)] items-center gap-1 rounded-md px-2 text-xs font-medium text-primary-text hover:bg-hover">
-                <Plus className="h-3.5 w-3.5" />Add rule
+                <Plus className="h-3.5 w-3.5" />Add filter
               </button>
               <span className="flex-1" />
               <Button variant="text" size="xs" onClick={() => setOpen(false)}>Cancel</Button>

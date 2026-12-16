@@ -218,7 +218,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                       }}
                     >
                       <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors border-r border-border/20">
-                        <div className="flex w-[388px] items-center gap-3">
+                        <div className="flex w-[388px] max-w-full items-center gap-3">
                           <button
                             type="button"
                             data-cat-toggle
@@ -267,7 +267,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                       <TableRow key={product.id} className="bg-card hover:bg-hover group">
                         <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors border-r border-border/20">
                           {/* Indented to the parent's name, with a tree line down from the centre of the parent's picture. */}
-                          <div className="relative flex w-[388px] items-center gap-3 pl-20">
+                          <div className="relative flex w-[388px] max-w-full items-center gap-3 pl-20">
                             <TreeLine last={ci === cat.items.length - 1} />
                             <ProductThumb src={product.image} className="h-7 w-7 shrink-0 rounded" info={{ name: product.name, sku: product.sku, itemId: product.itemId, price: product.price }} />
                             <ProductDetails
@@ -279,7 +279,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                                   </button>
                                 )}
                                 {onTrendsClick && (
-                                  <button onClick={(e) => { e.stopPropagation(); onTrendsClick(product); }} className="text-2xs text-primary-text hover:underline flex items-center gap-0.5 cursor-pointer">
+                                  <button onClick={(e) => { e.stopPropagation(); onTrendsClick(product); }} className="text-2xs text-primary-text underline decoration-primary/50 underline-offset-2 hover:decoration-primary flex items-center gap-0.5 cursor-pointer">
                                     <TrendingUp className="h-2.5 w-2.5" />Trends
                                   </button>
                                 )}
@@ -389,7 +389,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                     }}
                   >
                     <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors border-r border-border/20">
-                      <div className="flex w-[348px] items-center gap-3">
+                      <div className="flex w-[348px] max-w-full items-center gap-3">
                         <button
                           type="button"
                           data-row-toggle
@@ -446,7 +446,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                   {isExpanded && order.products.map((product, idx) => (
                     <TableRow key={`${order.id}-${product.id}-${idx}`} className="bg-card hover:bg-hover">
                       <TableCell className="sticky left-0 z-10 bg-card border-r border-border/20">
-                        <div className="relative flex w-[348px] items-center gap-3 pl-12">
+                        <div className="relative flex w-[348px] max-w-full items-center gap-3 pl-12">
                           {/* Orders have no picture: the line drops from the chevron and the items sit past the order id. */}
                           <TreeLine last={idx === order.products.length - 1} order />
                           <ProductThumb src={product.image} className="h-7 w-7 rounded" info={{ name: product.name, sku: product.sku, itemId: product.itemId, price: product.price }} />

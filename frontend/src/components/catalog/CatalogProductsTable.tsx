@@ -171,18 +171,19 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
                 <TableCell className={cn("sticky z-10 bg-card group-hover:bg-hover group-data-[state=selected]:bg-selected min-w-[350px] transition-colors", editing ? "left-10" : "left-0")}>
                   <div className="flex items-center gap-3">
                     <ProductThumb src={product.image} info={{ name: product.name, sku: product.sku, itemId: product.itemId, price: product.price, inventory: product.inventoryCount, status: product.status, rating: product.rating, reviewCount: product.reviewCount }} />
-                    <div className="flex min-w-0 flex-col">
+                    {/* Two lines (name, IDs) with tags to the right, so the row keeps the one 48px row height. */}
+                    <div className="flex min-w-0 items-center gap-2">
                       <NameCell
                         status={product.status}
                         tone={product.status === "published" ? "positive" : product.status === "draft" ? "primary" : "faint"}
                         name={<span className="font-medium text-foreground">{product.name}</span>}
                         extra={[product.itemId, product.sku]}
                       />
-                      {previewPages && <Link to={`/catalog/creative-lab/${product.id}`} className="mt-0.5 inline-flex w-fit items-center gap-1 text-2xs font-medium text-primary-text opacity-0 transition-opacity hover:underline focus-visible:opacity-100 group-hover:opacity-100">
+                      {previewPages && <Link to={`/catalog/creative-lab/${product.id}`} className="inline-flex w-fit shrink-0 items-center gap-1 whitespace-nowrap text-2xs font-medium text-primary-text opacity-0 transition-opacity hover:underline focus-visible:opacity-100 group-hover:opacity-100">
                         <Sparkles className="h-3 w-3" aria-hidden /> Open in Creative Lab
                       </Link>}
                       {product.tags.length > 0 && (
-                        <div className="flex items-center gap-1 mt-0.5 flex-wrap">
+                        <div className="flex shrink-0 items-center gap-1">
                           {product.tags.slice(0, 3).map((tag) => (
                             <Badge key={tag} variant="outline" className="text-2xs px-1.5 py-0">{tag}</Badge>
                           ))}

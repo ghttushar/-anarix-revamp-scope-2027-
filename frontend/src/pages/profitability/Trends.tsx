@@ -230,7 +230,7 @@ export default function ProfitabilityTrends() {
                       <Fragment key={product.id}>
                       <TableRow className="hover:bg-hover group">
                         <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors">
-                          <div className="flex items-start gap-3">
+                          <div className="flex items-center gap-3">
                             <ProductThumb src={product.image} info={{ name: product.name, sku: product.sku, itemId: product.itemId, price: product.price }} />
                             <ProductDetails
                               product={product}
@@ -238,7 +238,7 @@ export default function ProfitabilityTrends() {
                               actions={
                                 <button
                                   onClick={() => setTrendsProduct(product)}
-                                  className="inline-flex items-center gap-0.5 text-2xs text-primary-text hover:underline"
+                                  className="inline-flex items-center gap-0.5 text-2xs text-primary-text underline decoration-primary/50 underline-offset-2 hover:decoration-primary"
                                 >
                                   <TrendingUp className="h-2.5 w-2.5" />
                                   Trends

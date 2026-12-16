@@ -80,7 +80,10 @@ export function UnderlineTabs({ tabs, value, onChange, sticky }: UnderlineTabsPr
   }, [id]);
 
   return (
-    <div role="tablist" className="relative flex items-center gap-1 overflow-x-auto border-b-2 border-border [scrollbar-width:none]" data-tabs data-sticky-tabs={sticky || undefined}>
+    // The grey baseline is the wrapper's ::after; the active tab's line sits on it (same 2px, same place) instead of
+    // on the strip's border, which a sideways-scrolling strip would clip.
+    <div className="relative after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:z-0 after:h-[2px] after:bg-border" data-sticky-tabs={sticky || undefined}>
+    <div role="tablist" className="relative flex items-center gap-1 overflow-x-auto [scrollbar-width:none]" data-tabs>
       {tabs.map((tab, i) => {
         const active = value === tab.value;
         const key = i < 9 ? i + 1 : null;
@@ -122,12 +125,13 @@ export function UnderlineTabs({ tabs, value, onChange, sticky }: UnderlineTabsPr
               <motion.span
                 layoutId={`tab-line-${id}`}
                 transition={ui(0.25)}
-                className="absolute inset-x-1 -bottom-0.5 h-[3px] rounded-full bg-primary"
+                className="absolute inset-x-0 bottom-0 z-[1] h-[2px] bg-primary" // the grey baseline itself, turned primary under the active tab
               />
             )}
           </button>
         );
       })}
+    </div>
     </div>
   );
 }

@@ -154,6 +154,7 @@ export function AanMascot({
         layout
         layoutId={layoutId}
         className={cn("relative inline-flex shrink-0 items-center justify-center", className)}
+        data-aan-mascot
         style={{ width: size, height: size }}
       >
         <AanOrb mode={state} size={size} aura={tier === "full"} />
@@ -171,6 +172,7 @@ export function AanMascot({
       <motion.span
         layoutId={layoutId}
         className={cn("inline-block shrink-0", className)}
+        data-aan-mascot
         animate={{ width: microW, height: microH, borderRadius: microRadius }}
         transition={{ type: "spring", stiffness: 200, damping: 24 }}
         style={{
@@ -233,6 +235,7 @@ export function AanMascot({
       layout
       layoutId={layoutId}
       className={cn("relative inline-flex items-end justify-center select-none", className)}
+      data-aan-mascot
       animate={{ width: containerW, height: containerH }}
       transition={{ type: "spring", stiffness: 180, damping: 22 }}
       style={{ width: containerW, height: containerH }}

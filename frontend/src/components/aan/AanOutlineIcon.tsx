@@ -1,19 +1,21 @@
 import { cn } from "@/lib/utils";
 
 /**
- * AanOutlineIcon - a line-icon version of the Aan mascot (the rounded diamond with two eyes), drawn in
- * currentColor so it sits beside lucide icons and takes the button's text colour. Size it with h-/w- classes.
+ * AanOutlineIcon - Aan's small mark: the coral square the Aan chat shows at small sizes (AanMascot's micro tier), so
+ * every inline Aan mark matches the chat. Size it with h-/w- classes; it ignores text colour (Aan is always coral).
+ * (It used to be a line drawing of the diamond; the name stays so existing call sites keep working.)
  */
-export function AanOutlineIcon({ className, strokeWidth = 1.75 }: { className?: string; strokeWidth?: number }) {
+export function AanOutlineIcon({ className }: { className?: string; strokeWidth?: number }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden className={cn("h-4 w-4 shrink-0", className)}>
-      <rect
-        x="5" y="5" width="14" height="14" rx="3.2"
-        transform="rotate(45 12 12)"
-        stroke="currentColor" strokeWidth={strokeWidth} strokeLinejoin="round"
-      />
-      <circle cx="9.5" cy="12.4" r="1.25" fill="currentColor" />
-      <circle cx="14.5" cy="12.4" r="1.25" fill="currentColor" />
-    </svg>
+    <span
+      aria-hidden
+      data-aan-mascot
+      className={cn("inline-block h-4 w-4 shrink-0", className)}
+      style={{
+        borderRadius: "30%",
+        background: "linear-gradient(140deg, #f88a93 0%, #f46d76 60%, #f05e6a 100%)",
+        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25)",
+      }}
+    />
   );
 }

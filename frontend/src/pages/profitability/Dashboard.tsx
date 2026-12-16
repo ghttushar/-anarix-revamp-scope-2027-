@@ -15,7 +15,7 @@ import { ProductDetailPanel, splitScroll } from "@/components/profitability/Prod
 import { ProductTrendsModal } from "@/components/profitability/ProductTrendsModal";
 import { PeriodBreakdownPanel } from "@/components/profitability/PeriodBreakdownPanel";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
-import { BarChip, SectionBar } from "@/components/bars";
+import { BarChip } from "@/components/bars";
 import { GitCompareArrows } from "lucide-react";
 import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { profitabilityProducts, profitabilityOrders } from "@/data/mockProfitability";
@@ -173,7 +173,6 @@ export default function ProfitabilityDashboard() {
           </AppTaskbar>
 
           <div className="space-y-3">
-          <SectionBar title="Performance by period" />
           <ProfitabilityPeriodBoard
             periodSet={periodSet}
             compare={compare}
