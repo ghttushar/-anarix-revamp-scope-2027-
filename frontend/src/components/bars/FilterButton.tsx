@@ -125,13 +125,13 @@ export function FilterButton(props: FilterButtonProps) {
                 <div key={rule.id} className="flex items-center gap-1.5">
                   <span className="w-11 shrink-0 pl-1 text-xs text-muted-foreground">{idx === 0 ? "Where" : "And"}</span>
                   <Select value={rule.field} onValueChange={(v) => update(rule.id, "field", v)}>
-                    <SelectTrigger className="h-8 w-[160px] px-2 text-xs"><SelectValue placeholder="Field" /></SelectTrigger>
+                    <SelectTrigger className="h-[var(--k-control-h)] w-[160px] px-2 text-xs"><SelectValue placeholder="Field" /></SelectTrigger>
                     <SelectContent>
                       {rules.fields.map((f) => (<SelectItem key={f} value={f} className="text-xs">{f}</SelectItem>))}
                     </SelectContent>
                   </Select>
                   <Select value={rule.operator} onValueChange={(v) => update(rule.id, "operator", v)}>
-                    <SelectTrigger className="h-8 w-[132px] px-2 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-[var(--k-control-h)] w-[132px] px-2 text-xs"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {FILTER_OPERATORS.map((op) => (<SelectItem key={op} value={op} className="text-xs">{op}</SelectItem>))}
                     </SelectContent>
@@ -141,12 +141,12 @@ export function FilterButton(props: FilterButtonProps) {
                     onChange={(e) => update(rule.id, "value", e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter") apply(); }}
                     placeholder="Value"
-                    className="h-8 w-[160px] px-2 text-xs"
+                    className="h-[var(--k-control-h)] w-[160px] px-2 text-xs"
                   />
                   <button
                     type="button"
                     onClick={() => setDraft((d) => d.filter((r) => r.id !== rule.id))}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-foreground"
+                    className="flex h-[var(--k-control-h)] w-[var(--k-control-h)] shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-foreground"
                     title="Remove rule"
                     aria-label="Remove rule"
                   >
@@ -156,12 +156,12 @@ export function FilterButton(props: FilterButtonProps) {
               ))}
             </div>
             <div className="flex items-center gap-1 border-t border-border px-2.5 py-2">
-              <button type="button" onClick={() => setDraft((d) => [...d, blank(rules.fields)])} className="flex h-7 items-center gap-1 rounded px-1.5 text-xs font-medium text-primary-text hover:bg-hover">
+              <button type="button" onClick={() => setDraft((d) => [...d, blank(rules.fields)])} className="flex h-[var(--k-control-h)] items-center gap-1 rounded-md px-2 text-xs font-medium text-primary-text hover:bg-hover">
                 <Plus className="h-3.5 w-3.5" />Add rule
               </button>
               <span className="flex-1" />
-              <Button variant="text" size="sm" onClick={() => setOpen(false)}>Cancel</Button>
-              <Button size="sm" onClick={apply}>Apply</Button>
+              <Button variant="text" size="xs" onClick={() => setOpen(false)}>Cancel</Button>
+              <Button size="xs" onClick={apply}>Apply</Button>
             </div>
           </PopoverContent>
         ) : (

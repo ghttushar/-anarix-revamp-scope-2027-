@@ -22,11 +22,17 @@ interface MatchTypePickerProps {
   part?: "all" | "types" | "bids";
   /** Shown, not editable (the table isn't in edit mode): chips can't be toggled and bids can't be typed. */
   readOnly?: boolean;
+  /** "product": product targets offer Exact and Expanded (stored in the exact and broad slots) instead of keyword match types. */
+  kind?: "keyword" | "product";
 }
 
-const ORDER: MatchType[] = ["broad", "exact", "phrase"];
+const KEYWORD_ORDER: MatchType[] = ["broad", "exact", "phrase"];
+const PRODUCT_ORDER: MatchType[] = ["exact", "broad"];
+const PRODUCT_LABEL: Partial<Record<MatchType, string>> = { exact: "exact", broad: "expanded" };
 
-export function MatchTypePicker({ value, onChange: onChangeProp, part = "all", readOnly = false }: MatchTypePickerProps) {
+export function MatchTypePicker({ value, onChange: onChangeProp, part = "all", readOnly = false, kind = "keyword" }: MatchTypePickerProps) {
+  const ORDER = kind === "product" ? PRODUCT_ORDER : KEYWORD_ORDER;
+  const nameOf = (mt: MatchType) => (kind === "product" ? PRODUCT_LABEL[mt] ?? mt : mt);
   const onChange = readOnly ? undefined : onChangeProp;
   const { currencyConfig } = useCurrency();
   const symbol = currencyConfig.symbol;
@@ -50,13 +56,13 @@ export function MatchTypePicker({ value, onChange: onChangeProp, part = "all", r
           return (
             <label
               key={mt}
-              title={state.selected ? `${mt} bid` : `Tick ${mt} under Match Type to Add to set its bid`}
+              title={state.selected ? `${nameOf(mt)} bid` : `Tick ${nameOf(mt)} under Match Type to Add to set its bid`}
               className={cn(
                 "flex h-7 items-center rounded-md border pl-1.5 transition-colors",
                 state.selected ? "border-primary/40 bg-surface" : "border-border bg-muted/30 opacity-60",
               )}
             >
-              <span className="select-none text-2xs font-semibold uppercase text-muted-foreground">{mt[0]}</span>
+              <span className="select-none text-2xs font-semibold uppercase text-muted-foreground">{nameOf(mt)[0]}</span>
               <span className="ml-1 select-none text-2xs text-muted-foreground">{symbol}</span>
               <Input
                 type="number"
@@ -64,7 +70,7 @@ export function MatchTypePicker({ value, onChange: onChangeProp, part = "all", r
                 step={0.01}
                 min={0}
                 disabled={!state.selected}
-                aria-label={`${mt} bid`}
+                aria-label={`${nameOf(mt)} bid`}
                 onChange={(e) => setBid(mt, Math.max(0, parseFloat(e.target.value) || 0))}
                 className="h-6 w-14 border-0 bg-transparent px-1 text-xs tabular-nums shadow-none focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-100"
               />
@@ -102,7 +108,7 @@ export function MatchTypePicker({ value, onChange: onChangeProp, part = "all", r
                 readOnly && "cursor-default",
               )}
             >
-              {mt}
+              {nameOf(mt)}
             </button>
             {part === "all" && <div className={cn("flex h-full items-center border-l pl-1.5", state.selected ? "border-primary/30 bg-surface" : "border-border bg-muted/30 opacity-60")}>
               <span className="select-none text-2xs text-muted-foreground">{symbol}</span>
@@ -113,7 +119,7 @@ export function MatchTypePicker({ value, onChange: onChangeProp, part = "all", r
                 disabled={disabled}
                 readOnly={readOnly}
                 tabIndex={readOnly ? -1 : undefined}
-                aria-label={`${mt} bid`}
+                aria-label={`${nameOf(mt)} bid`}
                 onChange={(e) => setBid(mt, parseFloat(e.target.value) || 0)}
                 className="h-6 w-14 border-0 bg-transparent px-1 text-xs tabular-nums shadow-none focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-100"
               />

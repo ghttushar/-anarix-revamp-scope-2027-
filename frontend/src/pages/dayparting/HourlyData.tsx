@@ -29,7 +29,7 @@ export default function HourlyData() {
   return (
     <AppLayout>
       <div className="flex flex-1 min-h-0 min-w-0">
-        <div className="flex-1 min-w-0 space-y-6 overflow-auto">
+        <div className="flex-1 min-w-0 space-y-6">
           <PageHeader title="Day Parting" subtitle="When your shoppers buy — and when your ads should be awake" />
           <AppTaskbar
             showDateRange
@@ -55,14 +55,13 @@ export default function HourlyData() {
                 selected={picked}
                 onChange={setPicked}
                 noun="campaigns"
-                placeholder="Search campaigns…"
+                placeholder="Select campaign…"
+                restingPlaceholder="Select campaign"
               />
             }
           />
 
-          <div className="overflow-auto">
-            <HourlyHeatmap data={hourlyData} metric={metric} />
-          </div>
+          <HourlyHeatmap data={hourlyData} metric={metric} />
           {!sectionOpen && (
             <div className="flex justify-start">
               <Button size="sm" data-write-action className="gap-1.5" onClick={openSection}>

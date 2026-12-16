@@ -20,6 +20,7 @@ import {
   mockTargetAdGroups,
   mockTargetingHistory,
   mockTargetingArchive,
+  targetingActionProduct,
   TARGETING_CURRENT_USER,
   TARGETING_MATCH_LABEL,
   type TargetingArchiveEntry,
@@ -42,7 +43,8 @@ import { TableEmpty } from "@/components/kit/EmptyState";
 import { removeWithUndo } from "@/lib/undo";
 import { mockRequest } from "@/lib/mockApi";
 import { BarIconButton, MultiSearchPicker } from "@/components/bars";
-import { ArchiveRestore } from "lucide-react";
+import { ArchiveRestore, Star } from "lucide-react";
+import { ProductThumb } from "@/components/kit/ProductThumb";
 import { isPicked } from "@/lib/adPickerItems";
 
 type TargetingTab = "keyword-action" | "product-action" | "keyword-negation" | "product-negation" | "history" | "archive";
@@ -128,7 +130,12 @@ export default function TargetingActions() {
   const editing = viewMode === "edit";
   // Each row's term type and target, editable inline (edit mode) or in bulk.
   const [rowEdits, setRowEdits] = useState<Record<string, { termType: string; targetCampaignId: string; targetAdGroupId: string }>>(() =>
-    Object.fromEntries(mockTargetingActions.map((a) => [a.id, { termType: a.termType, targetCampaignId: a.targetCampaignId || "", targetAdGroupId: a.targetAdGroupId || "" }])),
+    Object.fromEntries(mockTargetingActions.map((a, i) => {
+      // Each row comes with a suggested target (a campaign and one of its ad groups); edit mode can change it.
+      const campaign = a.targetCampaignId || mockTargetCampaigns[i % mockTargetCampaigns.length].id;
+      const adGroup = a.targetAdGroupId || mockTargetAdGroups.find((g) => g.campaignId === campaign)?.id || "";
+      return [a.id, { termType: a.termType, targetCampaignId: campaign, targetAdGroupId: adGroup }];
+    })),
   );
   const setRowEdit = (id: string, patch: Partial<{ termType: string; targetCampaignId: string; targetAdGroupId: string }>) =>
     setRowEdits((r) => ({ ...r, [id]: { ...r[id], ...patch } }));
@@ -522,7 +529,40 @@ export default function TargetingActions() {
                         <Checkbox checked={isSelected} onCheckedChange={() => toggleRow(action.id)} aria-label={`Select ${action.searchTerm}`} />
                       </TableCell>
                       <TableCell className="sticky left-10 z-10 bg-card group-hover:bg-hover group-data-[state=selected]:bg-selected transition-colors">
-                        {/* term on the left (a long one wraps to a second line); its type menu always at the same spot, right */}
+                        {productTab ? (() => {
+                          // Product Action: the search term with the product it led to (picture, id, title, price · rating · reviews), its type menu under it.
+                          const product = targetingActionProduct(mockTargetingActions.indexOf(action), isWalmart);
+                          return (
+                            <div className="w-[360px] space-y-2">
+                              <div className="flex min-w-0 items-start gap-2.5">
+                                <ProductThumb src={product.image} info={{ name: product.title, itemId: product.itemId, price: product.price, rating: product.ratings, reviewCount: product.reviews }} />
+                                <div className="min-w-0 flex-1 space-y-0.5">
+                                  <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-sm leading-snug">
+                                    <span className="font-medium text-foreground">{action.searchTerm}</span>
+                                    <span className="text-2xs text-muted-foreground">{isWalmart ? "Item ID" : "ASIN"} <span className="tabular-nums">{product.itemId}</span></span>
+                                  </p>
+                                  <p className="truncate text-xs font-medium text-primary-text" title={product.title}>{product.title}</p>
+                                  <p className="flex flex-wrap items-center gap-x-1.5 text-2xs text-muted-foreground tabular-nums">
+                                    <span>{formatCurrency(product.price)}</span>
+                                    <span aria-hidden>|</span>
+                                    <span className="inline-flex items-center gap-0.5">Ratings: {product.ratings.toFixed(1)} <Star className="h-3 w-3 fill-current text-warning" /></span>
+                                    <span aria-hidden>|</span>
+                                    <span>Reviews: {product.reviews.toLocaleString()}</span>
+                                  </p>
+                                </div>
+                              </div>
+                              <Select value={rowEdits[action.id]?.termType} onValueChange={(v) => setRowEdit(action.id, { termType: v })} disabled={!editing}>
+                                <SelectTrigger className={cn("h-8 w-[160px] text-xs", LOCKED)} onClick={(e) => e.stopPropagation()}><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="generic">Generic</SelectItem>
+                                  <SelectItem value="branded">Branded</SelectItem>
+                                  <SelectItem value="competitor">Competitor</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          );
+                        })() : (
+                        /* term on the left (a long one wraps to a second line); its type menu always at the same spot, right */
                         <div className="flex w-[320px] items-center justify-between gap-3">
                           <span className="min-w-0 flex-1 whitespace-normal break-words text-sm font-medium leading-snug text-foreground">{action.searchTerm}</span>
                           <Select value={rowEdits[action.id]?.termType} onValueChange={(v) => setRowEdit(action.id, { termType: v })} disabled={!editing}>
@@ -534,6 +574,7 @@ export default function TargetingActions() {
                             </SelectContent>
                           </Select>
                         </div>
+                        )}
                       </TableCell>
                       <TableCell {...pin("normalizedTerm", "text-muted-foreground text-sm")}>{action.normalizedTerm}</TableCell>
                       <TableCell {...pin("sourceCampaignName", "text-muted-foreground text-sm")}>{action.sourceCampaignName}</TableCell>
@@ -554,6 +595,7 @@ export default function TargetingActions() {
                       <TableCell {...pin("matchTypes", "px-2")}>
                         <MatchTypePicker
                           part={actionTab ? "all" : "types"}
+                          kind={productTab ? "product" : "keyword"}
                           readOnly={!editing}
                           value={matchTypeState[action.id]}
                           onChange={(next) => setMatchTypeState((s) => ({ ...s, [action.id]: next }))}

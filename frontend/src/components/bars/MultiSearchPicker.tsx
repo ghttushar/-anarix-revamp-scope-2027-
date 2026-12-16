@@ -36,11 +36,14 @@ export function MultiSearchPicker({
   ariaLabel,
   className,
   appliedLabel,
+  restingPlaceholder = "Search",
 }: {
   items: PickerItem[];
   selected: string[];
   onChange: (ids: string[]) => void;
   placeholder?: string;
+  /** The text the closed box shows (default "Search"). */
+  restingPlaceholder?: string;
   /** Plural noun for the menu's "Select all (12 campaigns)". */
   noun?: string;
   ariaLabel?: string;
@@ -97,7 +100,7 @@ export function MultiSearchPicker({
           className={cn(
             "relative flex h-[var(--k-control-h)] shrink-0 items-center gap-1.5 overflow-hidden rounded-md border-2 border-primary/40 bg-control pl-2.5 pr-1.5",
             "transition-[width,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-            expanded ? "w-80" : "w-[104px] cursor-pointer hover:bg-hover",
+            expanded ? "w-80" : cn(restingPlaceholder.length > 8 ? "w-[184px]" : "w-[104px]", "cursor-pointer hover:bg-hover"),
             "focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15",
             className,
           )}
@@ -139,7 +142,7 @@ export function MultiSearchPicker({
               }
               if (e.key === "Enter" && matches[0]) toggle(matches[0].id);
             }}
-            placeholder={expanded ? placeholder : "Search"}
+            placeholder={expanded ? placeholder : restingPlaceholder}
             aria-label={ariaLabel ?? `Search ${noun}`}
             className="h-full min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
           />

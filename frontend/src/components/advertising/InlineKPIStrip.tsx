@@ -18,6 +18,8 @@ interface KPIItem {
   accentColor?: string;
   /** The line key's colour when the metric isn't one of the ad metrics (e.g. a COGS series). */
   color?: string;
+  /** Whether a rise is good news. Left out, costs (spend, ACOS, CPC, COGS, returns…) count a rise as bad. */
+  goodWhen?: "up" | "down";
 }
 
 interface AvailableMetric {
@@ -75,6 +77,9 @@ function formatPrevValue(value: number, format: string): string {
   }
 }
 
+/** Metrics where less is better: a rise shows red. */
+const LOWER_IS_BETTER = /acos|tacos|spend|cost|cogs|cpc|cpm|return|refund|shrink|cancel|missing|unpriced|fee|oos|out of stock|bounce/i;
+
 function calculateDelta(current: number, previous: number): number {
   if (previous === 0) return current > 0 ? 100 : 0;
   return ((current - previous) / previous) * 100;
@@ -99,6 +104,8 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
         const delta = calculateDelta(item.value, item.previousValue);
         const isPositive = delta > 0;
         const isNeutral = delta === 0;
+        const rising = (item.goodWhen ?? (LOWER_IS_BETTER.test(item.label) ? "down" : "up")) === "up";
+        const tone = isNeutral ? "text-muted-foreground" : isPositive === rising ? "text-success" : "text-destructive";
         const series = seriesOf(item.label);
         const color = item.color ?? series?.color ?? "hsl(var(--primary))";
 
@@ -158,7 +165,7 @@ export function InlineKPIStrip({ items, availableMetrics, onMetricChange, varian
               <div
                 className={cn(
                   "flex items-center gap-0.5 text-2xs font-medium tabular-nums shrink-0",
-                  zone ? (isNeutral ? "text-muted-foreground" : "text-foreground/70") : "rounded-full bg-muted px-1.5 py-0.5 text-muted-foreground",
+                  tone,
                 )}
                 title={`${isNeutral ? "No change" : isPositive ? "Up" : "Down"} vs the ${compareLabel}`}
               >

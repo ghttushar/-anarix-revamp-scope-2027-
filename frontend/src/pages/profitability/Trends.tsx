@@ -217,7 +217,7 @@ export default function ProfitabilityTrends() {
                         {c}
                       </SortableTableHead>
                     ))}
-                    <SortableTableHead field="total" {...sp} align="right" {...pin("total", "pf-tone-teal pf-head bg-muted text-right min-w-[120px] font-semibold whitespace-nowrap", true)}>Total</SortableTableHead>
+                    <SortableTableHead data-total-col field="total" {...sp} align="right" {...pin("total", "pf-tone-teal pf-head bg-hover text-right min-w-[120px] font-semibold whitespace-nowrap", true)}>Total</SortableTableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -255,7 +255,7 @@ export default function ProfitabilityTrends() {
                             </TableCell>
                           );
                         })}
-                        <TableCell {...pin("total", "pf-tone-teal bg-muted text-right font-semibold whitespace-nowrap")}>
+                        <TableCell data-total-col {...pin("total", "pf-tone-teal bg-hover text-right font-semibold whitespace-nowrap")}>
                           <span className="pf-text">{formatCurrency(total)}</span>
                         </TableCell>
                       </TableRow>

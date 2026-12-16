@@ -193,7 +193,7 @@ export function CampaignInfoCard({ campaign, onUpdate }: CampaignInfoCardProps) 
         <span className="text-xs text-muted-foreground">{schedule}</span>
       </div>
       <div className="flex-1" />
-      <Button type="button" variant="outline" size="sm" className="shrink-0 gap-1.5" onClick={() => setEditing(true)}>
+      <Button type="button" variant="text" size="sm" className="shrink-0 gap-1.5 px-2 text-primary-text hover:bg-hover hover:text-primary-text" onClick={() => setEditing(true)}>
         <Pencil className="h-3.5 w-3.5" />
         Edit
       </Button>
@@ -226,6 +226,7 @@ export function CampaignInfoCard({ campaign, onUpdate }: CampaignInfoCardProps) 
     <form
       className={cn("rounded-lg border bg-card transition-[border-color,box-shadow] duration-300 ease-ui", editing ? "border-primary/30 ring-2 ring-primary/10" : "border-border")}
       data-campaign-edit={editing || undefined}
+      data-settings-card
       onSubmit={(e) => {
         e.preventDefault();
         if (editing) void save();
@@ -253,7 +254,7 @@ export function CampaignInfoCard({ campaign, onUpdate }: CampaignInfoCardProps) 
             transition={reduce ? { duration: 0 } : { height: ui(0.32), opacity: ui(0.24, 0.06) }}
           >
             {/* Four groups, two per row: what it is, when it runs, what it spends, where it bids more. */}
-            <div className="grid border-t border-border lg:grid-cols-2 lg:divide-x lg:divide-border">
+            <div className="grid border-t border-border lg:grid-cols-2 lg:[&>:nth-child(even)]:border-l lg:[&>:nth-child(even)]:border-border">
               <Group title="Campaign">
                 <div className="grid grid-cols-[minmax(0,1fr)_160px] gap-3">
                   <div className="min-w-0">
@@ -386,7 +387,9 @@ export function CampaignInfoCard({ campaign, onUpdate }: CampaignInfoCardProps) 
                             className={cn(
                               "flex h-8 cursor-pointer items-center justify-center gap-2 px-3 text-xs transition-colors duration-200",
                               i > 0 && "border-l border-border",
-                              on ? "bg-selected font-medium text-primary-text" : "text-muted-foreground hover:bg-hover hover:text-foreground",
+                              i === 0 && "rounded-l-[5px]",
+                              i === BIDDING.length - 1 && "rounded-r-[5px]",
+                              on ? "font-medium text-primary-text shadow-[inset_0_0_0_1px_hsl(var(--primary))]" : "text-muted-foreground hover:bg-hover hover:text-foreground",
                             )}
                           >
                             <RadioGroupItem value={b.value} className="sr-only" />

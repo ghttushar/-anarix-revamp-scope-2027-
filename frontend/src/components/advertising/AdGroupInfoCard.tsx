@@ -104,7 +104,7 @@ export function AdGroupInfoCard({ adGroup, onUpdate }: AdGroupInfoCardProps) {
       {fact("Max. Bid", <span className="text-sm font-medium tabular-nums text-foreground">{formatCurrency(adGroup.maxBid)}</span>)}
       {fact("Target ROAS", <span className="text-sm font-medium tabular-nums text-foreground">{adGroup.targetRoas}x</span>)}
       <div className="flex-1" />
-      <Button type="button" variant="outline" size="sm" className="shrink-0 gap-1.5" onClick={() => setEditing(true)}>
+      <Button type="button" variant="text" size="sm" className="shrink-0 gap-1.5 px-2 text-primary-text hover:bg-hover hover:text-primary-text" onClick={() => setEditing(true)}>
         <Pencil className="h-3.5 w-3.5" />
         Edit
       </Button>
@@ -143,6 +143,7 @@ export function AdGroupInfoCard({ adGroup, onUpdate }: AdGroupInfoCardProps) {
 
   return (
     <form
+      data-settings-card
       className={cn("rounded-lg border bg-card transition-[border-color,box-shadow] duration-300 ease-ui", editing ? "border-primary/30 ring-2 ring-primary/10" : "border-border")}
       onSubmit={(e) => {
         e.preventDefault();

@@ -137,6 +137,8 @@ export interface TablePrimaryAction {
   hint?: string;
   /** A write action: hidden on mobile, like the other write actions. */
   write?: boolean;
+  /** "end": a quiet primary-text button at the far right, after the table tools (e.g. a picker table's "Add selections"). */
+  placement?: "start" | "end";
   /** Hold to save (a primary HoldButton): onClick runs once the hold completes (may return a promise → working → done); onDone runs after "done" has shown. */
   hold?: { working?: string; done?: string; onDone?: () => void };
 }
@@ -390,6 +392,20 @@ export function DataTableToolbar({
         <ReasonMark show={Boolean(primaryAction.disabled && primaryAction.hint)} />{primaryAction.label}
       </HoldButton>
     </span>
+  ) : primaryAction && primaryAction.placement === "end" ? (
+    <Button
+      type="button"
+      variant="text"
+      size="xs"
+      className="gap-1 px-2 font-medium text-primary-text hover:bg-hover hover:text-primary-text disabled:text-muted-foreground disabled:opacity-100"
+      onClick={primaryAction.onClick}
+      disabled={primaryAction.disabled}
+      data-write-action={primaryAction.write || undefined}
+      data-tb-primary
+    >
+      {primaryAction.icon ? <primaryAction.icon /> : <Plus />}
+      {primaryAction.label}
+    </Button>
   ) : primaryAction && (
     <Button
       size="xs"
@@ -433,7 +449,7 @@ export function DataTableToolbar({
             )
           )}
           {leading}
-          {primaryWithReason}
+          {primaryAction?.placement !== "end" && primaryWithReason}
           {editing ? (
             <>
               {selection && (
@@ -675,6 +691,12 @@ export function DataTableToolbar({
               </GlideTooltipGroup>
             ) : null;
           })()}
+          {primaryAction?.placement === "end" && (
+            <>
+              <BarDivider className="mx-0.5" />
+              {primaryWithReason}
+            </>
+          )}
 
         </div>
       </div>

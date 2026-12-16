@@ -376,6 +376,7 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
               disabled: staged.size === 0,
               hint: 'Tick products to add them',
               write: true,
+              placement: 'end',
             } : {
               label: `Add to a group${staged.size > 0 ? ` (${staged.size})` : ''}`,
               onClick: () => addStagedToGroup(primaryRect()),

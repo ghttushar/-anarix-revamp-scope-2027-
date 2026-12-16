@@ -160,6 +160,7 @@
     --warning-foreground: 0 0% 100%; /* #FFFFFF */
 
     --border: 240 5.9% 90%; /* #E4E4E7 · Zinc */
+    --table-line: 240 4.9% 83.9%; /* #D4D4D8 · table grid lines (rows and columns) */
     --input: 240 3.8% 46.1%; /* #71717A · Zinc */
     --ring: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
 
@@ -261,6 +262,7 @@
     --warning-foreground: 231.4 18.9% 7.3%; /* #0F1016 */
 
     --border: 208.7 25.3% 17.8%; /* #222E39 · option 4 */
+    --table-line: 208.4 21.7% 26.1%; /* #34414F · table grid lines (rows and columns) */
     --input: 212.3 10.8% 47.1%; /* #6B7785 · option 4 */
     --ring: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
 
@@ -349,6 +351,7 @@
     --control: 0 0% 100%;            /* #FFFFFF */
     --control-border: 240 3.8% 46.1%; /* #71717A · Zinc */
     --border: 240 5.9% 90%; /* #E4E4E7 · Zinc */
+    --table-line: 240 4.9% 83.9%; /* #D4D4D8 · table grid lines (rows and columns) */
     --k-control-h: 30px;
     --k-shadow-e1: 0 1px 0 hsl(var(--haze-200));
     --k-shadow-e2: 0 12px 28px -10px rgb(15 16 32 / 0.22), 0 0 0 1px hsl(var(--haze-200));
@@ -389,6 +392,7 @@
     --control: 210 28.6% 11%; /* #141C24 · option 4 */
     --control-border: 212.3 10.8% 47.1%; /* #6B7785 · option 4 */
     --border: 208.7 25.3% 17.8%; /* #222E39 · option 4 */
+    --table-line: 208.4 21.7% 26.1%; /* #34414F · table grid lines (rows and columns) */
     --k-shadow-e1: 0 1px 0 hsl(240 12% 18%);
     --k-shadow-e2: 0 12px 28px -10px rgb(0 0 0 / 0.6), 0 0 0 1px hsl(var(--primary) / 0.4), 0 0 24px -10px hsl(var(--primary) / 0.35); /* floating surfaces get the action island's rim (primary / 40) in the dark */
     --k-shadow-island: 0 12px 28px -10px rgb(0 0 0 / 0.6), 0 0 0 1px hsl(240 12% 20%); /* the island stays plain until it's picked up */
@@ -1161,9 +1165,9 @@ html[data-view="mobile"] [data-island] {
 /* Tables read in the body tone; names, links and emphasised figures stay strong. Rows use the inner hairline. */
 [data-kit="pro"] .pulse-table tbody td { color: hsl(var(--text-body)); }
 [data-kit="pro"] .pulse-table tbody td .text-foreground:not(.font-medium):not(.font-semibold):not(.font-bold) { color: hsl(var(--text-body)); }
-[data-kit="pro"] .pulse-table tbody tr { border-color: hsl(var(--line-2)); }
+[data-kit="pro"] .pulse-table tbody tr { border-color: hsl(var(--table-line)); }
 /* Selected rows carry a primary bar, like a selected Signals card. */
-[data-kit="pro"] .pulse-table tbody tr[data-state="selected"] > td:first-child { box-shadow: inset 3px 0 0 hsl(var(--primary)), inset -1px 0 0 hsl(var(--border) / 0.6); }
+[data-kit="pro"] .pulse-table tbody tr[data-state="selected"] > td:first-child { box-shadow: inset 3px 0 0 hsl(var(--primary)), inset -1px 0 0 hsl(var(--table-line)); }
 /* Section cards get the website's soft depth instead of reading as flat boxes. */
 [data-kit="pro"] :is([data-table-frame], [data-chart-card], [data-app-taskbar], [data-inline-kpi-strip]),
 [data-kit="pro"] main .rounded-lg.border.bg-card { box-shadow: var(--k-shadow-card); }
@@ -1243,8 +1247,11 @@ html[data-view="mobile"] [data-island] {
    Column dividers: a hairline on each cell's right edge, softer than the row lines. An inset shadow rather than a
    border, because with border-collapse a sticky cell's border stays behind while the cell scrolls. */
 .pulse-table :is(th, td):not(:last-child) {
-  box-shadow: inset -1px 0 0 hsl(var(--border) / 0.6);
+  box-shadow: inset -1px 0 0 hsl(var(--table-line));
 }
+/* Row lines, the head's bottom line and the totals' top line: one grid colour, the same as the column dividers. */
+.pulse-table > :is(thead, tbody, tfoot) > tr,
+.pulse-table > tfoot { border-color: hsl(var(--table-line)); }
 
 /* Hover is the row only, one very light wash (no column crosshair, no deeper cell). The sorted column is tinted.
    Drawn as a background-image so cells with an opaque background (sticky columns) stay opaque. */
@@ -1292,7 +1299,8 @@ html[data-view="mobile"] [data-island] {
    fill (hover:bg-hover on the row, group-hover:bg-hover on sticky cells) is swapped for the card colour + that wash;
    sticky cells stay opaque. Selected rows keep their selected fill. */
 [data-kit="pro"] .pulse-table tbody tr:not([data-state="selected"]):not([data-totals]):hover { background-color: transparent; }
-[data-kit="pro"] .pulse-table tbody tr:not([data-state="selected"]):not([data-totals]):hover > td[class*="bg-hover"] { background-color: hsl(var(--card)); }
+[data-kit="pro"] .pulse-table tbody tr:not([data-state="selected"]):not([data-totals]):hover > td[class*="bg-hover"]:not([data-total-col]) { background-color: hsl(var(--card)); }
+/* A vertical Total column wears the head and totals fill (bg-hover), and keeps it while its row is hovered. */
 [data-kit="pro"] .pulse-table tbody tr:not([data-totals]):hover > td { background-image: linear-gradient(hsl(var(--primary) / 0.025), hsl(var(--primary) / 0.025)); }
 .pulse-table tbody tr[data-totals] td, .pulse-table thead tr[data-totals] td { background-image: none; }
 
@@ -1378,7 +1386,7 @@ html.theme-switching *::after { transition: none !important; }
    the screen ([data-totals-dock], table-columns.ts) at the Campaign Creator footer's level. */
 .pulse-scroll > table > tfoot[data-totals-foot] { border-top: 0; }
 /* Totals are highlighted in the same fill as the Profitability dashboard's "What's left" section (bg-muted), semibold. */
-.pulse-scroll > table > tfoot[data-totals-foot] > tr > td { background: hsl(var(--muted)); box-shadow: inset 0 1px 0 hsl(var(--border)); font-weight: 600; }
+.pulse-scroll > table > tfoot[data-totals-foot] > tr > td { background: hsl(var(--hover)); box-shadow: inset 0 1px 0 hsl(var(--border)); font-weight: 600; }
 .pulse-scroll > table > tfoot[data-totals-foot] > tr > td:is(.sticky, [style*="sticky"]) { z-index: 13; }
 [data-totals-dock] {
   position: fixed; bottom: 0; z-index: 40; overflow: hidden; pointer-events: none;
@@ -1391,7 +1399,7 @@ html.theme-switching *::after { transition: none !important; }
 [data-totals-dock].is-on { opacity: 1; transform: none; pointer-events: auto; }
 [data-totals-dock] > table { border-collapse: collapse; }
 /* the Campaign Creator footer's height: 72px, values centred */
-[data-totals-dock] td { background: hsl(var(--muted)); font-weight: 600; box-shadow: none !important; }
+[data-totals-dock] td { background: hsl(var(--hover)); font-weight: 600; box-shadow: none !important; }
 @media (prefers-reduced-motion: reduce) { [data-totals-dock] { transition: opacity 120ms linear; transform: none; } }
 
 /* ==== Table columns (components/ui/table-columns.ts) ==== */
@@ -1404,7 +1412,7 @@ html.theme-switching *::after { transition: none !important; }
 }
 .dark .pulse-table :is(th, td)[data-sticky-edge]::before { background: linear-gradient(to right, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0)); }
 .pulse-scroll[data-scrolled-x] > .pulse-table :is(th, td)[data-sticky-edge]::before { opacity: 1; }
-.pulse-scroll[data-scrolled-x] > .pulse-table :is(th, td)[data-sticky-edge] { box-shadow: inset -1px 0 0 hsl(var(--border)); }
+.pulse-scroll[data-scrolled-x] > .pulse-table :is(th, td)[data-sticky-edge] { box-shadow: inset -1px 0 0 hsl(var(--table-line)); }
 /* pinned and fixed cells sit above the columns that slide under them */
 .pulse-table > tbody > tr > td[data-sticky-edge] { z-index: 11; }
 
@@ -1799,8 +1807,8 @@ table thead tr > th {
 
 /* One fill for a table's head and its totals: the "What's left" colour (bg-muted), light and dark. */
 .pulse-table > thead > tr > th,
-.pulse-scroll[data-table-scroll] > table > thead > tr:first-child > th { background-color: hsl(var(--muted)) !important; }
-.pulse-table > thead > tr { background-color: hsl(var(--muted)); }
+.pulse-scroll[data-table-scroll] > table > thead > tr:first-child > th { background-color: hsl(var(--hover)) !important; }
+.pulse-table > thead > tr { background-color: hsl(var(--hover)); }
 
 /* ==== Table variants (components/ui/table.tsx): one design, four jobs ==== */
 /* Compact: the primary look with the space cut. */
@@ -1813,7 +1821,7 @@ table thead tr > th {
 .pulse-table[data-variant="secondary"] > tfoot > tr[data-totals] > td { height: 40px; }
 /* Plain: a bare list. No fills, no hover, no colours; hairlines only. */
 .pulse-table[data-variant="plain"] > thead > tr > th,
-.pulse-scroll[data-table-scroll] > table[data-variant="plain"] > thead > tr:first-child > th { background-color: hsl(var(--card)) !important; height: 30px; padding-top: 4px; padding-bottom: 4px; box-shadow: inset 0 -1px 0 hsl(var(--border)) !important; font-weight: 500; }
+.pulse-scroll[data-table-scroll] > table[data-variant="plain"] > thead > tr:first-child > th { background-color: hsl(var(--card)) !important; height: 30px; padding-top: 4px; padding-bottom: 4px; box-shadow: inset 0 -1px 0 hsl(var(--table-line)) !important; font-weight: 500; }
 .pulse-table[data-variant="plain"] > thead { background: transparent; }
 .pulse-table[data-variant="plain"] > thead > tr { background-color: transparent; }
 .pulse-table[data-variant="plain"] > tbody > tr:not([data-empty-row]) > td { height: 36px; padding-top: 4px; padding-bottom: 4px; background-image: none !important; }
@@ -1840,7 +1848,7 @@ html[data-scrolling] main::-webkit-scrollbar-thumb { background: hsl(var(--muted
    band and the totals row read as soft-edged strips; the totals keep the lighter bg-muted fill. */
 .pulse-table:is([data-variant="primary"],[data-variant="compact"]) > thead > tr > th,
 .pulse-scroll[data-table-scroll] > table:is([data-variant="primary"],[data-variant="compact"]) > thead > tr:first-child > th {
-  background-color: hsl(var(--table-head)) !important;
+  background-color: hsl(var(--hover)) !important;
   color: hsl(var(--foreground) / 0.78);
 }
 .pulse-table:is([data-variant="primary"],[data-variant="compact"]) > thead > tr { background-color: transparent; }
@@ -1852,7 +1860,7 @@ html[data-scrolling] main::-webkit-scrollbar-thumb { background: hsl(var(--muted
 /* The totals row (and its screen-bottom dock copy) wears the head's fill, so the table is framed top and bottom alike.
    On the light fill the coloured figures step one shade darker to keep AA (>= 4.5:1). */
 .pulse-table:is([data-variant="primary"],[data-variant="compact"]) > tfoot > tr[data-totals] > td,
-[data-totals-dock] td { background-color: hsl(var(--table-head)) !important; }
+[data-totals-dock] td { background-color: hsl(var(--hover)) !important; }
 :root:not(.dark) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) .text-success { color: #0F7A43; }
 :root:not(.dark) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) :is(.text-destructive, .text-danger) { color: #BF2A30; }
 :root:not(.dark) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) .text-muted-foreground { color: #4A5064; }
@@ -1862,10 +1870,6 @@ html[data-scrolling] main::-webkit-scrollbar-thumb { background: hsl(var(--muted
    Primary-coloured bits (active sort, links) keep their colour. */
 .pulse-table > thead > tr > th,
 .pulse-table > thead > tr > th :is(span, div, button, a, p, label):not([class*="text-primary"]) { color: hsl(var(--foreground)) !important; }
-/* The head band and the totals row have slightly rounded ends (6px). Tables use border-collapse (no cell radius), so
-   the end cells are clipped instead. */
-:is(.pulse-table:not([data-variant="plain"]) > thead > tr:first-child > th, .pulse-table > tfoot > tr[data-totals] > td, [data-totals-dock] td):first-child { clip-path: inset(0 round 6px 0 0 6px); }
-:is(.pulse-table:not([data-variant="plain"]) > thead > tr:first-child > th, .pulse-table > tfoot > tr[data-totals] > td, [data-totals-dock] td):last-child { clip-path: inset(0 round 0 6px 6px 0); }
 
 /* Signals (Alerts / Meetings / Work-station) draws its cards with inline styles, so the rule above can't see them.
    Its column panels, its list cards and the section cards inside a detail float the same way: no outline, the halo
@@ -1943,3 +1947,19 @@ html[data-rail-drag] { user-select: none; cursor: grabbing; }
 [data-head-dock].is-on { opacity: 1; transform: none; pointer-events: auto; }
 [data-head-dock] > table { border-collapse: collapse; }
 @media (prefers-reduced-motion: reduce) { [data-head-dock] { transition: opacity 120ms linear; transform: none; } }
+
+/* Column heads: one rounded band (6px ends) running edge to edge, the table rows starting straight under it. No outline
+   around the band; only the column dividers cross it. Plain and secondary tables keep their own lighter heads. */
+.pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead { background-color: transparent; }
+.pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead > tr { border-bottom-width: 0; }
+.pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead > tr > th,
+.pulse-scroll[data-scrolled-x] > .pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead > tr > th[data-sticky-edge] {
+  box-shadow: inset -1px 0 0 hsl(var(--table-line));
+}
+.pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead > tr > th:last-child { box-shadow: none; }
+:is(.pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead > tr:first-child > th, .pulse-table > tfoot > tr[data-totals] > td, [data-totals-dock] td):first-child { clip-path: inset(0 round 6px 0 0 6px); }
+:is(.pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead > tr:first-child > th, .pulse-table > tfoot > tr[data-totals] > td, [data-totals-dock] td):last-child { clip-path: inset(0 round 0 6px 6px 0); }
+
+/* Campaign and Ad Group settings cards: fields, selects, date fields and outline buttons sit white on the card with
+   just their outline, no periwinkle fill behind them. */
+[data-settings-card] { --field: var(--card); }

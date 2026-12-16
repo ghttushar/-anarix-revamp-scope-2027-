@@ -299,6 +299,26 @@ const logProduct = (i: number, brandName: string): TargetingLogProduct => {
   };
 };
 
+/** Product Action rows: the product a search term led to (one per row, steady across renders). */
+export const targetingActionProduct = (index: number, walmart = false): TargetingLogProduct => {
+  // Only the hand-written catalog products (the synthetic clones carry "#n" names and scaled ratings/reviews).
+  const base = catalogProducts.filter((p) => !/#\d+$/.test(p.name));
+  const p = base[(index * 3 + 1) % base.length];
+  const CH = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  let seed = (index + 1) * 2654435761 >>> 0;
+  let asin = "B0";
+  for (let k = 0; k < 8; k++) { seed = (seed * 1103515245 + 12345) >>> 0; asin += CH[(seed >>> 16) % CH.length]; }
+  return {
+    itemId: walmart ? p.itemId : asin,
+    title: p.name,
+    image: p.image,
+    brandName: "",
+    price: p.price,
+    ratings: Math.min(5, Math.round((p.rating ?? 4.2) * 10) / 10),
+    reviews: Math.round(p.reviewCount ?? 120),
+  };
+};
+
 const hoursAgo = (h: number) => new Date(Date.UTC(2026, 11, 14, 9, 30) - h * 3_600_000).toISOString();
 
 export const mockTargetingHistory: TargetingHistoryEntry[] = [
