@@ -128,6 +128,30 @@ const CURRENT_STORE_KEY = "anarix_current_store";
 
 export const newAccountId = () => `acc_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
 
+/**
+ * Someone opening a shared link for the first time lands in the app, not in onboarding: with nothing saved yet (or only
+ * the demo user's session), they get the demo store, the same as the login screen's "Skip onboarding". A real sign-up
+ * (any other email) still goes through onboarding, and "Restart onboarding" still shows it.
+ */
+function firstVisitSeed(): ConnectedAccount[] | null {
+  if (localStorage.getItem(STORAGE_KEY) || localStorage.getItem(ONBOARDING_KEY)) return null;
+  try {
+    const raw = localStorage.getItem("anarix_session");
+    const session = raw ? (JSON.parse(raw) as { user?: { email?: string } | null }) : null;
+    if (session && session.user?.email !== "john@demobrand.com") return null;
+  } catch {
+    return null;
+  }
+  const demo = normalize({
+    id: newAccountId(), marketplace: "walmart", kind: "seller", accountType: "seller", merchantName: "Demo Store", merchantId: "DEMO123",
+    region: "US", status: "connected", lastSync: new Date().toISOString(),
+  } as ConnectedAccount);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([demo]));
+  localStorage.setItem(ONBOARDING_KEY, "true");
+  localStorage.setItem(CURRENT_ACCOUNT_KEY, demo.id);
+  return [demo];
+}
+
 /** Older saved accounts get a kind so every screen can read them the same way. */
 function normalize(acc: ConnectedAccount): ConnectedAccount {
   return acc.kind ? acc : { ...acc, kind: kindOf(acc) };
@@ -135,6 +159,8 @@ function normalize(acc: ConnectedAccount): ConnectedAccount {
 
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [accounts, setAccounts] = useState<ConnectedAccount[]>(() => {
+    const seeded = firstVisitSeed();
+    if (seeded) return seeded;
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       return stored ? (JSON.parse(stored) as ConnectedAccount[]).map(normalize) : [];

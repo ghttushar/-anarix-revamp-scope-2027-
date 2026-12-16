@@ -175,7 +175,7 @@ function AppRoutes() {
           isOnboarding && !hasAccounts ? (
             <Navigate to="/onboarding" replace />
           ) : (
-            <Navigate to="/profitability/dashboard" replace />
+            <Navigate to="/glance" replace />
           )
         }
       />
