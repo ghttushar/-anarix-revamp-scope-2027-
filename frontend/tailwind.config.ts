@@ -154,6 +154,15 @@ export default {
         "k-fade-up": { from: { opacity: "0", transform: "translateY(6px)" }, to: { opacity: "1", transform: "none" } },
         "k-row-in": { from: { opacity: "0", transform: "translateY(3px)" }, to: { opacity: "1", transform: "none" } },
         "k-pop-in": { from: { opacity: "0", transform: "scale(.96) translateY(-4px)" }, to: { opacity: "1", transform: "none" } },
+        // Collapsible sections (nav groups, marketplace list): height from Radix's own variable, with a soft fade.
+        "collapsible-down": {
+          from: { height: "0", opacity: "0" },
+          to: { height: "var(--radix-collapsible-content-height)", opacity: "1" },
+        },
+        "collapsible-up": {
+          from: { height: "var(--radix-collapsible-content-height)", opacity: "1" },
+          to: { height: "0", opacity: "0" },
+        },
         "accordion-down": {
           from: {
             height: "0",
@@ -173,6 +182,8 @@ export default {
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
+        "collapsible-down": "collapsible-down 0.32s cubic-bezier(0.22, 1, 0.36, 1)",
+        "collapsible-up": "collapsible-up 0.24s cubic-bezier(0.4, 0, 0.2, 1)",
         "accordion-up": "accordion-up 0.2s ease-out",
       },
     },

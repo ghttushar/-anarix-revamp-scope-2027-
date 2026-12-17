@@ -29,14 +29,14 @@ import { createHeadDock, createTotalsDock, layoutPinnedOrder, layoutStickyColumn
 /**
  * Page tables are counted in rows, not pixels: every row in the app is one height (ROW_H, Campaign Manager's), and a
  * page table's scroll box is exactly
- *  - 25 rows tall when the table has the page to itself,
+ *  - 19 rows tall when the table has the page to itself (18 with a totals footer, 17 with a footer and pagination),
  *  - 10 rows tall when it shares the page with a chart (or KPI chart),
  * plus its column heads and totals. Fewer rows are made up with blank rows; more scroll inside the box. A frame can
  * say `data-table-rows="n"` to set its own count. So at 10 rows every table on every page is the same height.
  */
 /** Every table row in the app (index.css sets the same on every variant). */
 const ROW_H = 48;
-const FULL_ROWS = 25;
+const FULL_ROWS = 19;
 const CHART_ROWS = 10;
 const CHARTS = "[data-chart-card], [data-kpi-chart], .recharts-wrapper";
 /** Whether a table's scroll box is sized in rows: primary tables, and compact ones in a `data-table-fit` frame. */
@@ -45,14 +45,18 @@ function fitsPage(box: Element): boolean {
   if (box.closest("[data-floating-panel], [role=dialog], [data-table-natural]")) return false;
   return v === "primary" || (v === "compact" && !!box.closest("[data-table-fit]"));
 }
-/** How many rows a page table shows: its frame's own count, else 10 beside a chart, else 25. */
+/** How many rows a page table shows: its frame's own count, else 10 beside a chart, else a full-page count that gives
+ *  up a row for each bar under the rows — 19 bare, 18 with a totals footer, 17 with a footer and pagination. */
 function rowCount(box: HTMLElement): number {
   const frame = (box.closest("[data-table-frame]") as HTMLElement | null) ?? box.parentElement!;
   const own = Number(frame.getAttribute("data-table-rows"));
   if (own > 0) return own;
   const page = box.closest("main") ?? document.body;
   const chart = [...page.querySelectorAll(CHARTS)].some((c) => !frame.contains(c) && (c as HTMLElement).offsetHeight > 0);
-  return chart ? CHART_ROWS : FULL_ROWS;
+  if (chart) return CHART_ROWS;
+  const hasFooter = !!box.querySelector("table")?.tFoot;
+  const hasPages = !!(frame.querySelector("[data-table-footer]") || frame.nextElementSibling?.matches("[data-table-footer]") || frame.nextElementSibling?.querySelector(":scope > [data-table-footer]"));
+  return FULL_ROWS - (hasFooter ? 1 : 0) - (hasPages ? 1 : 0);
 }
 /** The box's height for n rows: heads + n rows + totals + a sideways scrollbar, if any. */
 function rowsHeight(box: HTMLElement, n: number): number {

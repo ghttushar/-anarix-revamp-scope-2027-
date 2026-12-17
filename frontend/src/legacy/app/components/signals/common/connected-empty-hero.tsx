@@ -11,12 +11,8 @@ function MeetingGlyph({ size, color }: { size: number; color: string }) {
   );
 }
 
-const GLASS = {
-  background: 'rgba(255, 255, 255, 0.65)',
-  backdropFilter: 'blur(16px) saturate(180%)',
-  WebkitBackdropFilter: 'blur(16px) saturate(180%)',
-  border: '1px solid rgba(20, 22, 33, .06)',
-} as React.CSSProperties;
+/* Frosted glass, light and dark: the look lives in index.css (.weh-glass) so it can follow the theme. */
+const GLASS = {} as React.CSSProperties;
 
 interface Tile {
   key: string;
@@ -52,12 +48,11 @@ const PARTICLES = [
 function Pill({ x, y, color, label }: { x: number; y: number; color: string; label: string }) {
   return (
     <div
-      className="weh-pill"
+      className="weh-pill weh-glass"
       style={{
         ...GLASS,
         position: 'absolute', left: x, top: y,
         display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px 4px 7px', borderRadius: 999,
-        boxShadow: '0 10px 22px -8px rgba(20, 22, 33, .22)',
         font: '600 10px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', whiteSpace: 'nowrap' as const,
       }}
     >
@@ -120,13 +115,12 @@ function ConnectedHero() {
       {TILES.map((t) => (
         <div
           key={t.key}
-          className="weh-tile"
+          className="weh-tile weh-glass weh-glass-tile"
           style={{
             ...GLASS,
             '--r': `${t.rotate}deg`, animationDelay: `${t.delay}s`,
             position: 'absolute', left: t.x - 25, top: t.y - 25, width: 50, height: 50, borderRadius: 16,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 18px 34px -12px rgba(20, 22, 33, .3), inset 0 1px 0 rgba(255, 255, 255, .9)',
             transform: `rotate(${t.rotate}deg)`,
           } as React.CSSProperties}
         >
@@ -151,8 +145,12 @@ export function ConnectedEmptyHero({ title = 'Your work.', subtitle, categories 
         <span style={{ background: 'linear-gradient(90deg, hsl(var(--primary)), hsl(var(--highlight)))', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Connected.</span>
       </div>
       <div style={{ font: '400 12.5px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 8, maxWidth: 380, textAlign: 'center' as const }}>{subtitle}</div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(120px, 1fr))', gap: 12, marginTop: 26, width: '100%', maxWidth: 480 }}>
-        {categories.map(({ key, ...c }) => <CategoryCard key={key} {...c} />)}
+      {/* Soft colour behind the glass cards, so their frost has something to blur. */}
+      <div style={{ position: 'relative', marginTop: 26, width: '100%', maxWidth: 480 }}>
+        <div aria-hidden className="weh-backglow" />
+        <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(120px, 1fr))', gap: 12 }}>
+          {categories.map(({ key, ...c }) => <CategoryCard key={key} glass {...c} />)}
+        </div>
       </div>
     </div>
   );

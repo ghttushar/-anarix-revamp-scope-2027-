@@ -1957,6 +1957,8 @@ html[data-rail-drag] { user-select: none; cursor: grabbing; }
 .pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead > tr > th { box-shadow: none; }
 :is(.pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead > tr:first-child > th, .pulse-table > tfoot > tr[data-totals] > td, [data-totals-dock] td):first-child { clip-path: inset(0 round 6px 0 0 6px); }
 :is(.pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead > tr:first-child > th, .pulse-table > tfoot > tr[data-totals] > td, [data-totals-dock] td):last-child { clip-path: inset(0 round 0 6px 6px 0); }
+/* Column heads are square-ended: rounded ends let the rows scrolling under the sticky head show through its corners. */
+:is(.pulse-table:not([data-variant="plain"]):not([data-variant="secondary"]) > thead > tr:first-child > th, [data-head-dock] th):is(:first-child, :last-child) { clip-path: none; border-radius: 0; }
 
 /* Campaign and Ad Group settings cards: fields, selects, date fields and outline buttons sit white on the card with
    just their outline, no periwinkle fill behind them. */
@@ -2042,4 +2044,171 @@ html:not([data-surface-shadows="off"]) main [data-table-toolbar] + [data-table-f
   --cur-move: move; --cur-col-resize: col-resize; --cur-row-resize: row-resize; --cur-nwse-resize: nwse-resize;
   --cur-nesw-resize: nesw-resize; --cur-help: help; --cur-not-allowed: not-allowed; --cur-progress: progress;
   --cur-zoom-in: zoom-in;
+}
+
+/* ==== Dark mode: the earlier palette (restored). Neutral violet-black page (#121217) and cards (#1B1B22), the same
+   primary (#4C64D8, white text) and coral accent (#F26D78) as light mode. Values read from the older deployment;
+   roles it didn't have yet (primary-text, table-line, status tints…) are picked to sit in the same palette. Placed last
+   so it wins over the base .dark, the pro kit and Soft page. ==== */
+html.dark,
+html.dark[data-kit="pro"],
+.dark [data-kit="pro"],
+html[data-soft-page].dark,
+html[data-soft-page].dark[data-kit="pro"] {
+  --background: 240 12% 8%;
+  --surface: 240 12% 8%;
+  --card: 240 12% 12%;
+  --card-foreground: 240 100% 97%;
+  --popover: 240 12% 12%;
+  --popover-foreground: 240 100% 97%;
+  --sidebar-background: 240 12% 12%;
+  --sidebar-foreground: 230 20% 64%;
+  --sidebar-accent: 232 18% 17%;
+  --sidebar-accent-foreground: 240 100% 97%;
+  --sidebar-border: 240 12% 18%;
+  --sidebar-primary: 229.9 65.3% 57.1%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-ring: 229.9 65.3% 57.1%;
+  --muted: 240 12% 12%;
+  --muted-foreground: 230 20% 64%;
+  --field: 240 12% 16%;
+  --control: 240 12% 12%;
+  --control-border: 240 12% 22%;
+  --input: 240 12% 16%;
+  --hover: 232 18% 17%;
+  --selected: 232 28% 22%;
+  --tint: 231 30% 18%;
+  --tint-line: 231 40% 32%;
+  --track: 240 12% 16%;
+  --table-head: 240 12% 14%;
+
+  --foreground: 240 100% 97%;
+  --text-body: 233 26% 82%;
+  --text-faint: 231 14% 50%;
+
+  --primary: 229.9 65.3% 57.1%;
+  --primary-foreground: 0 0% 100%;
+  --primary-hover: 230.5 56.3% 51.6%;
+  --primary-text: 229.9 65.3% 57.1%; /* same as --primary: text, icons and links match light mode's primary */
+  --primary-tint: 231 30% 18%;
+  --ring: 229.9 65.3% 57.1%;
+  --secondary: 234 30% 28%;
+  --secondary-foreground: 240 100% 97%;
+  --secondary-line: 234 25% 36%;
+  --accent: 355.9 83.5% 69%;
+  --accent-foreground: 236.5 36.2% 9.2%;
+  --highlight: 355.9 83.5% 69%;
+  --highlight-soft: 356 32% 17%;
+  --highlight-text: 355.9 83.5% 69%;
+
+  --border: 240 12% 18%;
+  --line-2: 240 12% 15%;
+  --table-line: 240 12% 20%;
+  --line-strong: 231 14% 50%;
+
+  --success: 160 45% 48%;
+  --success-foreground: 0 0% 100%;
+  --success-tint: 160 30% 15%;
+  --warning: 38 70% 50%;
+  --warning-foreground: 0 0% 100%;
+  --warning-graphic: 38 70% 50%;
+  --warning-tint: 38 25% 16%;
+  --destructive: 350 62% 62%;
+  --destructive-foreground: 0 0% 100%;
+  --destructive-text: 350 62% 66%;
+  --destructive-tint: 350 25% 17%;
+
+  --chart-1: 229.9 65.3% 57.1%;
+  --chart-2: 173 55% 50%;
+  --chart-3: 38 90% 58%;
+  --chart-4: 330 65% 65%;
+  --chart-5: 262 60% 72%;
+  --chart-6: 230 20% 64%;
+  --chart-good: 160 45% 48%;
+  --chart-bad: 350 62% 62%;
+}
+
+/* Product tree (Profitability products table): on expand, each child's stem grows down from the row above, then the
+   elbow reaches out to the child and the row fades in — row by row via --tree-i. */
+@keyframes tree-stem-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes tree-elbow-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes tree-row-in { from { opacity: 0; } to { opacity: 1; } }
+.tree-child .tree-stem { transform-origin: top; animation: tree-stem-grow 180ms cubic-bezier(0.4, 0, 0.2, 1) both; animation-delay: calc(var(--tree-i, 0) * 120ms); }
+.tree-child .tree-elbow { transform-origin: left; animation: tree-elbow-grow 140ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--tree-i, 0) * 120ms + 110ms); }
+.tree-child > td:first-child > div > :not(.tree-stem):not(.tree-elbow) { animation: tree-row-in 220ms ease-out both; animation-delay: calc(var(--tree-i, 0) * 120ms + 140ms); }
+@media (prefers-reduced-motion: reduce) { .tree-child .tree-stem, .tree-child .tree-elbow, .tree-child > td:first-child > div > * { animation: none; } }
+
+/* ==== Dark mode: very soft shadows. Page and cards are different shades now, so depth needs only a whisper:
+   a faint edge and a short, low-opacity drop instead of the old heavy black halo. Placed last so it wins. ==== */
+html.dark,
+html.dark[data-kit="pro"],
+.dark [data-kit="pro"],
+html[data-soft-page].dark,
+html[data-soft-page].dark[data-kit="pro"] {
+  --k-shadow-card: 0 0 0 1px rgb(0 0 0 / 0.20), 0 1px 3px rgb(0 0 0 / 0.16), 0 6px 16px -6px rgb(0 0 0 / 0.24); /* main cards */
+  --k-shadow-card-nested: 0 0 0 1px rgb(0 0 0 / 0.34), 0 2px 4px rgb(0 0 0 / 0.26), 0 8px 18px -6px rgb(0 0 0 / 0.38); /* a card on a card: same colour as its parent, so it needs more depth */
+  --k-shadow-e1: 0 1px 0 hsl(240 12% 16%);
+  --k-shadow-e2: 0 12px 28px -12px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.25), 0 0 0 1px hsl(var(--primary) / 0.4); /* keeps the primary rim on floating surfaces, minus the glow */
+  --k-shadow-island: 0 8px 22px -12px rgb(0 0 0 / 0.32), 0 0 0 1px hsl(240 12% 20%);
+  --k-shadow-e3: 0 20px 44px -16px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.25), 0 0 0 1px hsl(240 12% 20%); /* menus, popovers and dialogs sit on cards: a little darker */
+}
+html.dark [data-totals-dock] { box-shadow: 0 -8px 20px -16px rgb(0 0 0 / 0.35); }
+html.dark [data-head-dock] { box-shadow: 0 8px 20px -16px rgb(0 0 0 / 0.35); }
+html.dark [data-toast] { box-shadow: 0 0 0 1px hsl(var(--primary) / 0.3), 0 8px 22px -12px rgb(0 0 0 / 0.32); }
+:root.dark main [data-app-taskbar][data-stuck][data-stuck] {
+  box-shadow:
+    0 0 0 10px hsl(var(--background)),
+    0 -40px 0 10px hsl(var(--background)),
+    0 16px 22px -18px rgb(0 0 0 / 0.35) !important;
+}
+
+/* Dark: a card sitting on another card gets the deeper nested shadow. */
+html.dark main :is(.bg-card, .bg-surface, [data-table-frame], [data-chart-card], [data-kpi-chart]) :is(.rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl):is(.bg-card, .bg-surface, [data-chart-card], [data-table-frame]):not(button, input, td, th, [role="tab"], [data-edit-mode], [data-zone] [data-chart-card]) {
+  box-shadow: var(--k-shadow-card-nested);
+}
+/* Dark: floating panels (View More, breakdowns) open over cards, so they take the darker card-on-card drop. */
+html.dark [data-floating-panel] { filter: drop-shadow(0 12px 26px rgb(0 0 0 / 0.55)) drop-shadow(0 2px 5px rgb(0 0 0 / 0.3)) !important; }
+
+/* Signals empty-state hero: frosted glass tiles, chips and category cards (light + dark). */
+.weh-glass {
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.48));
+  -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow: 0 10px 24px -12px rgb(20 22 33 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+.weh-glass-tile { box-shadow: 0 18px 34px -12px rgb(20 22 33 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.9); }
+.dark .weh-glass {
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.03));
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: 0 10px 26px -14px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.10);
+}
+.dark .weh-glass-tile { box-shadow: 0 18px 34px -14px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.14); }
+.weh-glass.weh-glass-card {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cat) 12%, rgb(255 255 255 / 0.7)), rgb(255 255 255 / 0.45));
+  border-color: color-mix(in srgb, var(--cat) 22%, rgb(255 255 255 / 0.7));
+}
+.dark .weh-glass.weh-glass-card {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cat) 16%, rgb(255 255 255 / 0.06)), rgb(255 255 255 / 0.025));
+  border-color: color-mix(in srgb, var(--cat) 28%, rgb(255 255 255 / 0.08));
+}
+.weh-backglow {
+  position: absolute; inset: -10% 6%; pointer-events: none; filter: blur(42px); opacity: 0.5;
+  background: radial-gradient(40% 55% at 22% 40%, hsl(var(--primary) / 0.45), transparent 70%),
+              radial-gradient(38% 50% at 80% 62%, hsl(var(--highlight) / 0.4), transparent 70%);
+}
+.dark .weh-backglow { opacity: 0.35; }
+
+/* Dark: everything that collapses or pops up in the screen wears the notification panel's rim — a 1px primary ring at 40%
+   with a faint glow: the collapsed side nav (and its hover peek), floating panels, the marketplace hover popup and the
+   Signals list slivers/peeks. Menus, popovers and dialogs already have it (see "Floating surfaces in the dark"). */
+html.dark :is([data-state="collapsed"] > * > [data-app-sidebar], [data-state="collapsed"] [data-app-sidebar], [data-floating-panel], [data-mp-popup], [data-collapsed-peek]):not(:has(> svg[data-notch-frame])) {
+  box-shadow: 0 0 0 1px hsl(var(--primary) / 0.4), 0 0 24px -10px hsl(var(--primary) / 0.35), 0 12px 28px -14px rgb(0 0 0 / 0.5) !important;
+}
+html.dark [data-state="collapsed"] [data-app-sidebar] { border-right-color: transparent; }
+
+/* Notched popups (floating panels, dialogs) are drawn by their NotchFrame SVG, so the dark rim goes on that outline —
+   a box-shadow could only trace the rectangle and would cut straight across the scooped close-button corner. */
+html.dark :is([data-floating-panel], [role="dialog"]) > svg[data-notch-frame] path {
+  stroke: hsl(var(--primary) / 0.4);
+  filter: drop-shadow(0 0 6px hsl(var(--primary) / 0.3));
 }

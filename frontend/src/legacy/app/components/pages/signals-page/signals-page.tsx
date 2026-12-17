@@ -486,7 +486,7 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar, renderBar }: 
       {pageBar && <div className={`np-app ${styles.bar}`}>{pageBar}</div>}
 
       <nav className={styles.tabBar}>
-        <div style={{ display: 'flex', gap: 22 }}>
+        <div style={{ display: 'flex', gap: 36 }}>{/* the app-wide space between tab labels (UnderlineTabs) */}
           {SIGNAL_TABS.map((t) => (
             <button
               key={t.key}

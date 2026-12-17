@@ -54,6 +54,7 @@ export function CollapsedPeek({ col, children }: { col: ResizableColumn; childre
       style={{ flex: `0 0 ${PEEK_SLIVER_WIDTH}px`, position: 'relative', height: '100%' }}
     >
       <div
+        data-collapsed-peek=""
         style={{
           position: 'absolute', left: 0, top: 0, bottom: 0,
           width: hovering ? col.width : PEEK_SLIVER_WIDTH,

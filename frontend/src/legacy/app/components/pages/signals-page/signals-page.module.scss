@@ -2,7 +2,7 @@
 @import '../../../../assets/styles/scrollbar.scss';
 
 .signalsPage {
-  padding: $spacing-8;
+  padding: 33px 27px 27px; // the app-wide page inset: 27px from the nav to the bar, tabs and content; the bar 33px from the top (as Campaign Manager)
   height: 100%; // fills the space under the page level metric bar (was 100vh)
   display: flex;
   flex-direction: column;
@@ -19,7 +19,7 @@
 // The page level metric bar, between the heading and the tabs.
 .bar {
   flex-shrink: 0;
-  margin-bottom: $spacing-8;
+  margin-bottom: 25px; // + the tab bar's 2px = the app-wide 27px from the page bar to the tabs (as Campaign Manager)
 }
 
 .headerTitle {
@@ -77,7 +77,8 @@
 
 .tab {
   position: relative;
-  padding-bottom: 9px;
+  height: 44px; // + the 1px bottom line = the app-wide 45px tab row
+  padding: 0;
   font: 600 14px/1 Noto Sans, sans-serif;
   color: hsl(var(--muted-foreground));
   border-bottom: 2px solid transparent;
@@ -119,7 +120,7 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  margin-top: 6px;
+  margin-top: 27px; // the app-wide gap from the tabs to the content
 }
 
 .tabContent {

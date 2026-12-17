@@ -11,7 +11,7 @@ import {
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AanMascot } from "@/components/aan/AanMascot";
 import {
   appliedRules, ruleTypes, suggestionChips, templatesOf,
@@ -268,7 +268,7 @@ function TypeSection({ title, types, onTemplate, onCustom }: {
 }
 
 /**
- * A rule type: one even card (mark, name, purpose, how many templates). Clicking it opens a small menu with its templates
+ * A rule type: one even card (mark, name, purpose, how many templates). Clicking it opens a popup with its templates
  * (each opens a filled-in rule form) and, once at the bottom, a custom rule of that type.
  */
 function TypeCard({ type, onTemplate, onCustom }: { type: RuleTemplate; onTemplate: (t: RuleTypeTemplate) => void; onCustom: () => void }) {
@@ -277,8 +277,8 @@ function TypeCard({ type, onTemplate, onCustom }: { type: RuleTemplate; onTempla
   const templates = templatesOf(type.id);
   const n = templates.length;
   return (
-    <Popover>
-      <PopoverTrigger asChild>
+    <Dialog>
+      <DialogTrigger asChild>
         <button
           type="button"
           className={cn(
@@ -303,32 +303,44 @@ function TypeCard({ type, onTemplate, onCustom }: { type: RuleTemplate; onTempla
             </span>
           </span>
         </button>
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-1.5">
-        {n > 0 ? (
-          templates.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => onTemplate(t)}
-              title={t.criteria.map((c, i) => `${i + 1}. ${c.name} — ${actionShort(c.action.type, c.action.value)}`).join("\n")}
-              className="group/t flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-hover"
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs font-medium text-foreground">{t.name}</span>
-                <span className="block truncate text-2xs text-muted-foreground">{t.criteria.length} criteria · {doesWhat(t)}</span>
-              </span>
-              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-faint transition-[color,transform] group-hover/t:translate-x-0.5 group-hover/t:text-primary-text" />
-            </button>
-          ))
-        ) : (
-          <p className="px-2.5 py-2 text-2xs text-muted-foreground">No templates for this type yet.</p>
+      </DialogTrigger>
+      {/* The type's templates in a popup: two columns, so ten or more sit on screen without scrolling. */}
+      <DialogContent className="max-w-[760px] gap-0 p-0">
+        <div className={cn(mark.tone, "flex items-start gap-3 px-5 pb-3 pr-14 pt-5")}>
+          <span className="pf-soft pf-text flex h-9 w-9 shrink-0 items-center justify-center rounded-lg">{mark.icon}</span>
+          <div className="min-w-0">
+            <DialogTitle className="text-base font-semibold text-foreground">{type.name}</DialogTitle>
+            <DialogDescription className="mt-0.5 text-xs text-muted-foreground">
+              {n > 0 ? `Pick a template to open a filled-in rule form — ${n} template${n === 1 ? "" : "s"}.` : "No templates for this type yet."}
+            </DialogDescription>
+          </div>
+        </div>
+        {n > 0 && (
+          <div className="grid max-h-[min(540px,calc(100vh-220px))] grid-cols-1 gap-2 overflow-y-auto border-y border-border px-5 py-4 sm:grid-cols-2">
+            {templates.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => onTemplate(t)}
+                title={t.criteria.map((c, i) => `${i + 1}. ${c.name} — ${actionShort(c.action.type, c.action.value)}`).join("\n")}
+                className="group/t flex min-h-[64px] w-full items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 text-left transition-colors hover:border-primary/30 hover:bg-hover"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-foreground">{t.name}</span>
+                  <span className="mt-0.5 block truncate text-2xs text-muted-foreground">{t.criteria.length} criteria · {doesWhat(t)}</span>
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-faint transition-[color,transform] group-hover/t:translate-x-0.5 group-hover/t:text-primary-text" />
+              </button>
+            ))}
+          </div>
         )}
-        <div className="my-1 h-px bg-border" />
-        <button type="button" onClick={onCustom} className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs font-medium text-primary-text transition-colors hover:bg-hover">
-          <Plus className="h-3.5 w-3.5" /> Start a custom rule
-        </button>
-      </PopoverContent>
-    </Popover>
+        <div className="flex items-center justify-between gap-3 px-5 py-3">
+          <span className="text-2xs text-muted-foreground">Or build one yourself, criteria and all.</span>
+          <Button variant="ghost" size="sm" onClick={onCustom} className="gap-1.5 font-medium text-primary-text hover:text-primary-text">
+            <Plus className="h-3.5 w-3.5" /> Start a custom rule
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

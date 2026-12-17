@@ -256,8 +256,6 @@ function AlertRow({ al, selected, status, actioned = 0, unread, onSelect, onOpen
           <MoreVertIcon size={13} />
         </span>
       </div>
-      {/* new (unread): a small coral dot on the card's left edge */}
-      {unread && <span aria-label="New" style={{ position: 'absolute', left: 6, top: 22, width: 6, height: 6, borderRadius: 999, background: 'hsl(var(--highlight))' }} />}
       <div onClick={onSelect} style={{ marginTop: 22 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           {!al.hideValue && (

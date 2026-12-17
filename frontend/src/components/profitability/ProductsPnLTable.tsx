@@ -2,7 +2,7 @@ import { ProductThumb } from "@/components/kit/ProductThumb";
 import { AnimatePresence } from "framer-motion";
 import { OrderCostRow } from "@/components/cogs/OrderCostRow";
 import { ProductDetails } from "./ProductDetails";
-import { Fragment, useState } from "react";
+import React, { Fragment, useState } from "react";
 import { ExternalLink, TrendingUp, ChevronRight } from "lucide-react";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableTotalsRow, TableFooter } from "@/components/ui/table";
@@ -21,6 +21,8 @@ interface ProductsPnLTableProps {
   mode?: "products" | "orders";
   visibleColumns?: string[];
   showDeltas?: boolean;
+  /** Fix the table at this many rows tall (more scroll inside). Default: the page rule (10 beside a chart, else 25). */
+  rows?: number;
   /** The page's Compare (Dashboard page bar): when on, every figure shows its change and "vs <compared value>".
    *  Left out (P&L), totals always show their change and rows follow `showDeltas`. */
   compare?: string;
@@ -53,7 +55,7 @@ const headTone = (id: string) => (COL_TONE[id] ? cn(COL_TONE[id], "pf-head") : u
 /** Net profit reads as gain or loss; every other figure stays neutral. */
 const figTone = (id: string, v: number) => (id === "netProfit" ? (v < 0 ? "text-destructive font-semibold" : "text-success font-semibold") : "text-foreground");
 
-export function ProductsPnLTable({ products, orders = [], mode = "products", visibleColumns, showDeltas = false, compare, onCogsClick, onOrderCogsClick, onTrendsClick, onMoreClick }: ProductsPnLTableProps) {
+export function ProductsPnLTable({ products, orders = [], mode = "products", visibleColumns, showDeltas = false, rows, compare, onCogsClick, onOrderCogsClick, onTrendsClick, onMoreClick }: ProductsPnLTableProps) {
   const { formatCurrency } = useCurrency();
   const [expandedOrders, setExpandedOrders] = useState<Set<string>>(new Set());
   // An order's COGS unfolds its cost breakdown under the order (no popup).
@@ -155,17 +157,28 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
   if (mode === "products") {
     const sortedProducts = sortData(products, sortField, sortDirection);
 
-    // Group by category
-    const grouped = new Map<string, ProfitabilityProduct[]>();
-    sortedProducts.forEach((p) => {
-      const k = getCategoryKey(p);
-      const arr = grouped.get(k) ?? [];
-      arr.push(p);
-      grouped.set(k, arr);
+    // Parent / child families: a fixed, uneven pattern so some parents have 5 children and some none (a product sold on
+    // its own). Families are cut from the unsorted list so they don't reshuffle on sort; sorting orders the children and
+    // puts each family where its best-ranked child sits.
+    const rank = new Map(sortedProducts.map((p, i) => [p.id, i]));
+    const families: { items: ProfitabilityProduct[]; standalone: boolean }[] = [];
+    for (let i = 0, f = 0; i < products.length; f++) {
+      const kids = CHILD_PATTERN[f % CHILD_PATTERN.length];
+      const take = Math.max(kids, 1);
+      families.push({ items: products.slice(i, i + take), standalone: kids === 0 });
+      i += take;
+    }
+    families.forEach((fam) => fam.items.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!));
+    families.sort((a, b) => rank.get(a.items[0].id)! - rank.get(b.items[0].id)!);
+    const grouped = new Map<string, { items: ProfitabilityProduct[]; standalone: boolean }>();
+    families.forEach((fam) => {
+      let k = fam.standalone ? fam.items[0].name : getCategoryKey(fam.items[0]);
+      while (grouped.has(k)) k += " ";
+      grouped.set(k, fam);
     });
 
     // Build a stable list of categories for pagination at the category level
-    const categories = Array.from(grouped.entries()).map(([key, items]) => {
+    const categories = Array.from(grouped.entries()).map(([key, { items, standalone }]) => {
       // Aggregate metrics across children for the parent row
       const agg = items.reduce((acc, p) => {
         ALL_COLUMNS.forEach((col) => {
@@ -175,7 +188,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
       }, {} as Record<string, number>);
       // Parent ASIN: prefix from first child's itemId
       const parentAsin = items[0]?.itemId?.replace(/-\d+$/, "") ?? key;
-      return { key, parentAsin, items, agg, image: items[0]?.image };
+      return { key, parentAsin, items, agg, image: items[0]?.image, standalone };
     });
 
     const paginatedCategories = categories.slice((currentPage - 1) * pageSize, currentPage * pageSize);
@@ -189,7 +202,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
     }, {} as Record<string, number>);
 
     return (
-      <div data-table-frame className="rounded-lg border border-border bg-card">
+      <div data-table-frame data-table-rows={rows} className="rounded-lg border border-border bg-card">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -204,22 +217,23 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
             <TableBody>
               {paginatedCategories.map((cat) => {
                 const isExpanded = expandedCategories.has(cat.key);
-                const childCount = cat.items.length;
+                const childCount = cat.standalone ? 0 : cat.items.length;
                 return (
                   <Fragment key={cat.key}>
                     {/* Parent / category row */}
                     <TableRow
                       key={`cat-${cat.key}`}
-                      className="hover:bg-hover group cursor-pointer"
+                      className={cn("hover:bg-hover group", !cat.standalone && "cursor-pointer")}
                       onClick={(e) => {
                         const isTablet = typeof document !== "undefined" && document.documentElement.getAttribute("data-view") === "tablet";
+                        if (cat.standalone) return;
                         if (isTablet && !(e.target as HTMLElement).closest("[data-cat-toggle]")) return;
                         toggleCategory(cat.key);
                       }}
                     >
                       <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors border-r border-border/20">
                         <div className="flex w-[388px] max-w-full items-center gap-3">
-                          <button
+                          {cat.standalone ? <span aria-hidden className="-ml-1 h-6 w-6 flex-shrink-0" /> : <button
                             type="button"
                             data-cat-toggle
                             onClick={(e) => { e.stopPropagation(); toggleCategory(cat.key); }}
@@ -227,7 +241,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                             aria-label={isExpanded ? "Collapse category" : "Expand category"}
                           >
                             <ChevronRight className={cn("h-4 w-4 transition-transform duration-200 ease-out", isExpanded && "rotate-90")} />
-                          </button>
+                          </button>}
                           {cat.image && (
                             <img src={cat.image} alt={cat.key} className="h-9 w-9 flex-shrink-0 rounded-md object-cover" />
                           )}
@@ -236,7 +250,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                             <div className="flex items-center gap-1.5 text-2xs text-muted-foreground">
                               <span className="font-medium">{cat.parentAsin}</span>
                               <span>·</span>
-                              <span>{childCount} {childCount === 1 ? "product" : "products"}</span>
+                              <span>{cat.standalone ? "No child products" : `${childCount} ${childCount === 1 ? "product" : "products"}`}</span>
                             </div>
                           </div>
                         </div>
@@ -263,8 +277,8 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                     </TableRow>
 
                     {/* Child rows */}
-                    {isExpanded && cat.items.map((product, ci) => (
-                      <TableRow key={product.id} className="bg-card hover:bg-hover group">
+                    {isExpanded && !cat.standalone && cat.items.map((product, ci) => (
+                      <TableRow key={product.id} className="tree-child bg-card hover:bg-hover group" style={{ "--tree-i": ci } as React.CSSProperties}>
                         <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors border-r border-border/20">
                           {/* Indented to the parent's name, with a tree line down from the centre of the parent's picture. */}
                           <div className="relative flex w-[388px] max-w-full items-center gap-3 pl-20">
@@ -360,7 +374,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
   };
 
   return (
-    <div data-table-frame className="rounded-lg border border-border bg-card">
+    <div data-table-frame data-table-rows={rows} className="rounded-lg border border-border bg-card">
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>
@@ -502,13 +516,17 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
   );
 }
 
+/** Children per parent, in order (0 = a product with no children). Deliberately uneven. */
+const CHILD_PATTERN = [5, 0, 2, 0, 4, 1, 3, 0, 5, 2, 0, 1];
+
 /** The tree guide for a child row: a line down from under the parent's picture with a short elbow into the row. The last
- *  child's line stops at the elbow. Spans the cell's vertical padding so lines join across rows. */
+ *  child's line stops at the elbow. Spans the cell's vertical padding so lines join across rows. On expand each segment
+ *  grows down in turn (row by row, via --tree-i) and the elbow reaches out to its child. */
 function TreeLine({ last, order = false }: { last: boolean; order?: boolean }) {
   return (
     <>
-      <span aria-hidden className={cn("absolute top-[-10px] w-px bg-border", order ? "left-2" : "left-[3.125rem]", last ? "h-[calc(50%+10px)]" : "bottom-[-10px]")} />
-      <span aria-hidden className={cn("absolute top-1/2 h-px bg-border", order ? "left-2 w-8" : "left-[3.125rem] w-[1.5rem]")} />
+      <span aria-hidden className={cn("tree-stem absolute top-[-10px] w-px bg-border", order ? "left-2" : "left-[3.125rem]", last ? "h-[calc(50%+10px)]" : "bottom-[-10px]")} />
+      <span aria-hidden className={cn("tree-elbow absolute top-1/2 h-px bg-border", order ? "left-2 w-8" : "left-[3.125rem] w-[1.5rem]")} />
     </>
   );
 }

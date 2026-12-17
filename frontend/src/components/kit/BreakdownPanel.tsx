@@ -6,7 +6,7 @@ import { FloatingPanel } from "@/components/kit/FloatingPanel";
 /*
   The app's one "More" component: the Profitability dashboard's "Where every dollar went" (a period's View More).
   - Money lines, each with an optional change chip; a line with sub-lines expands (chevron), "Expand all" in the header.
-  - A pinned "What's left" footer in the totals fill (bg-muted), its first line green / red by sign.
+  - A pinned "What's left" footer in the totals fill (bg-muted), all lines in black.
   Two frames, one body: <BreakdownCard> sits in the page (the dashboard, beside its cards); <BreakdownPanel> is the
   in-screen popup every other "More" opens (beside the click, the page stays usable).
 */
@@ -106,12 +106,12 @@ function Footer({ footer, footerTitle = "What's left", bordered = true }: { foot
   if (!footer?.length) return null;
   return (
         <div className={cn("shrink-0 bg-muted px-3 py-2", bordered && "border-t border-border")}>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{footerTitle}</p>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-foreground">{footerTitle}</p>
           {footer.map((c, i) => (
-            <div key={c.key} className="flex items-center gap-2 border-t border-border/60 py-1 text-xs first:border-t-0">
-              <span className="min-w-0 flex-1 truncate text-muted-foreground">{c.label}</span>
+            <div key={c.key} className="flex items-center gap-2 border-t border-foreground/20 py-1 text-xs first:border-t-0">
+              <span className="min-w-0 flex-1 truncate text-foreground">{c.label}</span>
               {c.extra}
-              <span className={cn("min-w-[84px] text-right font-semibold tabular-nums", i === 0 ? toneClass(c.tone) : "text-foreground")}>{c.value}</span>
+              <span className="min-w-[84px] text-right font-semibold tabular-nums text-foreground">{c.value}</span>
             </div>
           ))}
         </div>

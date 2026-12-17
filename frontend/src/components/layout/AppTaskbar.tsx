@@ -208,7 +208,7 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
         // pinned over scrolling content it lifts off the page: inset, a clear edge and a real shadow, so it never
         // reads as part of the card sliding under it
         stuck
-          ? "top-2 bg-card/95 backdrop-blur-md" // edge + shadow: index.css [data-app-taskbar][data-stuck] (beats the kit card shadow)
+          ? "top-2 bg-card" // edge + shadow: index.css [data-app-taskbar][data-stuck] (beats the kit card shadow)
           : "border-border shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
       )}
     >

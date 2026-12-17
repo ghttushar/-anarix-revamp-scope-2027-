@@ -41,7 +41,6 @@ export function FloatingActionIsland() {
   const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const dragRef = useRef<{ startX: number; startY: number; startPosX: number; startPosY: number; pointerId: number; el: HTMLElement } | null>(null);
-  const collapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tabletIdleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -101,22 +100,6 @@ export function FloatingActionIsland() {
   if (shouldHide) return null;
 
 
-  const handleMouseEnter = () => {
-    if (isTabletView) return;
-    if (collapseTimer.current) {
-      clearTimeout(collapseTimer.current);
-      collapseTimer.current = null;
-    }
-    setIsExpanded(true);
-  };
-
-  const handleMouseLeave = () => {
-    if (isTabletView) return;
-    collapseTimer.current = setTimeout(() => {
-      setIsExpanded(false);
-    }, 300);
-  };
-
   const toggleTabletExpand = () => {
     setIsExpanded((v) => {
       const next = !v;
@@ -144,7 +127,7 @@ export function FloatingActionIsland() {
   // The notification bell is its own component (IslandBell): it plays the incoming-notification animation and toast.
   void notificationsAction;
   const appActions: ActionItem[] = [
-    { icon: RefreshCw, label: "Refresh", onClick: () => void mockRequest().then(() => toast.success("Data refreshed", { description: "Showing the latest numbers." })) },
+    { icon: RefreshCw, label: "Refresh", onClick: () => { window.dispatchEvent(new Event("anx:app-refresh")); void mockRequest().then(() => toast.success("Data refreshed", { description: "Showing the latest numbers." })); } },
     themeAction,
   ];
 
@@ -162,8 +145,6 @@ export function FloatingActionIsland() {
     <div
       className="fixed z-[60]" /* app < toasts (55) < island: toasts rise from behind it */
       style={style}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
     >
       {/* Invisible expanded hit area */}
       <div className={cn("relative", isExpanded ? "p-4 -m-4" : "")}>
@@ -172,7 +153,9 @@ export function FloatingActionIsland() {
           data-dragging={isDragging || undefined}
           data-tour-id="island"
           className={cn(
-            "k-island bg-card/95 backdrop-blur-md border-2 border-primary/40 rounded-full shadow-lg transition-all duration-300 ease-out",
+            // hover doesn't expand the island, it glows
+            "k-island bg-card/95 backdrop-blur-md border-2 border-primary/40 rounded-full shadow-lg transition-[box-shadow,border-color] duration-300 ease-out",
+            "hover:border-primary/70 hover:shadow-[0_0_0_4px_hsl(var(--primary)/0.12),0_0_22px_4px_hsl(var(--primary)/0.35)]",
             isExpanded ? "px-1.5 py-1" : "px-1.5 py-1",
             isDragging && "cursor-grabbing"
           )}
@@ -234,7 +217,7 @@ export function FloatingActionIsland() {
                     action.highlight && "text-destructive"
                   )}
                 >
-                  <action.icon className="h-3.5 w-3.5 shrink-0" />
+                  <action.icon className="h-[18px] w-[18px] shrink-0" />
                   {(isExpanded || action.alwaysShowLabel) && (
                     <span className="text-xs whitespace-nowrap animate-in fade-in duration-200">{action.label}</span>
                   )}
@@ -248,7 +231,8 @@ export function FloatingActionIsland() {
               })}
             </GlideTooltipGroup>
 
-            {isExpanded && (
+            {/* shortcuts stay on the island at all times */}
+            {(
               <div className="pl-1.5 border-l border-border" data-tour-id="island-shortcuts">
                 <button
                   type="button"

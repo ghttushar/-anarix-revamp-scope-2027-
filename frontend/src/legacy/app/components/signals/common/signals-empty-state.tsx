@@ -48,12 +48,14 @@ function OrbitIcon({ icon, dotColors }: { icon: React.ReactNode; dotColors: stri
   );
 }
 
-export function CategoryCard({ label, count, unit, color, onClick }: EmptyStateCategory) {
+export function CategoryCard({ label, count, unit, color, onClick, glass }: EmptyStateCategory & { glass?: boolean }) {
   return (
     <div
       onClick={onClick}
-      className={onClick ? `${motion.pressable} ${motion.cardHover}` : undefined}
-      style={{ padding: '13px 14px', borderRadius: 12, background: `${withAlpha(color, '0f')}`, border: `1px solid ${withAlpha(color, '20')}`, cursor: onClick ? 'pointer' : 'default', textAlign: 'left' as const }}
+      className={[onClick ? `${motion.pressable} ${motion.cardHover}` : '', glass ? 'weh-glass weh-glass-card' : ''].join(' ').trim() || undefined}
+      style={glass
+        ? { padding: '13px 14px', borderRadius: 12, ['--cat' as string]: color, cursor: onClick ? 'pointer' : 'default', textAlign: 'left' as const }
+        : { padding: '13px 14px', borderRadius: 12, background: `${withAlpha(color, '0f')}`, border: `1px solid ${withAlpha(color, '20')}`, cursor: onClick ? 'pointer' : 'default', textAlign: 'left' as const }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ font: '600 12px/1.3 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', flex: 1, minWidth: 0 }}>{label}</span>

@@ -35,9 +35,13 @@ interface PnLParameterTableProps {
   data: PnLRow[];
   weeks: string[];
   showDeltas?: boolean;
+  /** The page's Compare (P&L page bar): when on, every figure shows its change and "vs <compared value>". */
+  compare?: string;
 }
 
-export function PnLParameterTable({ data, weeks, showDeltas = false }: PnLParameterTableProps) {
+export function PnLParameterTable({ data, weeks, showDeltas = false, compare }: PnLParameterTableProps) {
+  const comparing = !!compare && compare !== "off";
+  const deltasOn = showDeltas || comparing;
   const { formatCurrency } = useCurrency();
   const formatValue = (value: number | null, kind: Kind): string => {
     if (value === null) return "–";
@@ -46,6 +50,24 @@ export function PnLParameterTable({ data, weeks, showDeltas = false }: PnLParame
     if (kind === "count") return new Intl.NumberFormat("en-US").format(value);
     return formatCurrency(value);
   };
+  /** Next to a figure: its change, and with Compare on the compared value ("vs $1,204.10"), seeded by the compare mode
+   *  so switching it changes the numbers (as the Dashboard and the products table do). */
+  const Vs = ({ value, kind, seed }: { value: number; kind: Kind; seed: string }) => {
+    const [rowId, col] = seed.split("|");
+    const d = getDelta(comparing ? `${compare}:${rowId}` : rowId, col);
+    return (
+      <>
+        {comparing && (
+          <span className="whitespace-nowrap text-2xs tabular-nums">
+            <span className="text-muted-foreground">vs </span>
+            <span className="font-medium text-foreground/75">{formatValue(value / (1 + d / 100), kind)}</span>
+          </span>
+        )}
+        <DeltaBadge value={d} />
+      </>
+    );
+  };
+
   // Each money section shows its share of sales beside its name, so the statement reads as proportions too.
   const salesTotal = data.find((r) => /^sales$/i.test(r.parameter))?.total ?? null;
   const shareOfSales = (row: PnLRow) =>
@@ -165,18 +187,14 @@ export function PnLParameterTable({ data, weeks, showDeltas = false }: PnLParame
             <TableCell key={week} {...pin(week, cn("text-right", top ? "py-3 text-sm" : "py-2 text-xs"))}>
               <div className="flex items-center justify-end gap-1.5">
                 <span className={fig(row.weeklyValues[week])}>{formatValue(row.weeklyValues[week], kind)}</span>
-                {showDeltas && row.weeklyValues[week] !== null && (
-                  <DeltaBadge value={getDelta(row.id, week)} />
-                )}
+                {deltasOn && row.weeklyValues[week] !== null && <Vs value={row.weeklyValues[week]!} kind={kind} seed={`${row.id}|${week}`} />}
               </div>
             </TableCell>
           ))}
           <TableCell data-total-col {...pin("total", cn("border-l border-border bg-hover text-right", top ? "py-3 text-sm font-medium" : "py-2 text-xs"))}>
             <div className="flex items-center justify-end gap-1.5">
               <span className={cn(fig(row.total), top && "font-semibold")}>{formatValue(row.total, kind)}</span>
-              {showDeltas && row.total !== null && (
-                <DeltaBadge value={getDelta(row.id, "total")} />
-              )}
+              {deltasOn && row.total !== null && <Vs value={row.total} kind={kind} seed={`${row.id}|total`} />}
             </div>
           </TableCell>
         </TableRow>

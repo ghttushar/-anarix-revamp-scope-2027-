@@ -6,7 +6,9 @@ import { mockRequest } from "@/lib/mockApi";
 import { exportVisibleTable } from "@/lib/exportCsv";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { ProductSearchPicker, BarApplied, BarChipTrigger } from "@/components/bars";
+import { ProductSearchPicker, BarApplied, BarChipTrigger, BarChip } from "@/components/bars";
+import { GitCompareArrows } from "lucide-react";
+import { COMPARE_MODES, type CompareMode } from "@/lib/profitability/periods";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { PnLParameterTable } from "@/components/profitability/PnLParameterTable";
 import { ProductsPnLTable } from "@/components/profitability/ProductsPnLTable";
@@ -101,6 +103,8 @@ export default function ProfitLoss() {
   const [activeFilters, setActiveFilters] = useState<any[]>([]);
   const [detailProduct, setDetailProduct] = useState<ProfitabilityProduct | null>(null);
   const [showDeltas, setShowDeltas] = useState(false);
+  // Page bar Compare (as on the Dashboard): drives both the P&L table and the products/orders table under it.
+  const [compare, setCompare] = useState<CompareMode>("off");
   const [pnlFrequency, setPnlFrequency] = useState<Frequency>("Weekly");
   const [sortField, setSortField] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
@@ -209,10 +213,24 @@ export default function ProfitLoss() {
                 }}
               />
             }
-          />
+          >
+            <BarChip
+              label="Compare"
+              icon={<GitCompareArrows />}
+              value={compare}
+              onChange={(v) => setCompare(v as CompareMode)}
+              align="start"
+              options={COMPARE_MODES.map((m) => ({
+                value: m.value,
+                label: m.value === "off" ? "No compare" : m.label,
+                short: m.value === "off" ? "Off" : m.short,
+                description: m.description,
+              }))}
+            />
+          </AppTaskbar>
 
 
-          <PnLParameterTable data={projectedPnlData} weeks={periods} showDeltas={showDeltas} />
+          <PnLParameterTable data={projectedPnlData} weeks={periods} showDeltas={showDeltas} compare={compare} />
 
           {/* Products / Orders: the same tabs as the Dashboard, right above the table (press 1 or 2). */}
           <UnderlineTabs sticky
@@ -254,8 +272,10 @@ export default function ProfitLoss() {
               orders={filteredOrders}
               mode={tableTab}
               visibleColumns={columns.filter((c) => c.visible).map((c) => c.id)}
-              showDeltas={showDeltas}
+              showDeltas={showDeltas || compare !== "off"}
+              compare={compare}
               onMoreClick={handleOpenDetail}
+              rows={10}
             />
           </div>
         </div>

@@ -97,7 +97,7 @@ export function IslandBell({ unread, open, onToggle, onOpen, showLabel }: Props)
           transition={{ duration: 1, ease: "easeOut" }}
           style={{ transformOrigin: "50% 10%" }}
         >
-          <AnxBell className="h-3.5 w-3.5" />
+          <AnxBell className="h-[18px] w-[18px]" />
         </motion.span>
         {showLabel && <span className="text-xs whitespace-nowrap">Notifications</span>}
         <AnimatePresence>

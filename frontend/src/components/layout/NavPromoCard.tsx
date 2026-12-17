@@ -6,7 +6,12 @@ import { AanGlyph } from "@/components/aan/AanGlyph";
 import { ClaudeLogo, ChatGptLogo, SlackLogo } from "@/components/integrations/BrandLogos";
 import { cn } from "@/lib/utils";
 
-const DISMISS_KEY = "anx:nav-promo-dismissed";
+// × used to hide the card for good; it now hides it only until the next page load, so clear the old saved flag.
+localStorage.removeItem("anx:nav-promo-dismissed");
+/** Closed with × on this page load (kept outside the component: the card remounts when the collapsed nav opens). */
+let closedThisLoad = false;
+const SLIDE_KEY = "anx:nav-promo-slide";
+const ROTATE_MS = 6000;
 const SPRING = { type: "spring", stiffness: 380, damping: 22 } as const;
 
 type Slide = { key: "mcp" | "workspace"; title: string; body: string; cta: string; art: (first: boolean) => ReactNode };
@@ -25,14 +30,18 @@ function Sparkle({ className }: { className?: string }) {
   );
 }
 
-// Each piece has its own entrance (once, on load) and a small hover pose. Nothing loops.
+// Each piece has its own entrance and a small hover pose. Every hover pose also sets the piece visible, so hovering
+// mid-entrance never leaves it hidden.
 const d = (first: boolean, t: number) => (first ? t : 0);
-const fromLeft: Variants = { enter: { opacity: 0, x: -26, rotate: -18 }, rest: (f: boolean) => ({ opacity: 1, x: 0, rotate: -8, transition: { ...SPRING, delay: d(f, 0.12) } }), hover: { x: 5, rotate: -2, transition: SPRING } };
-const fromRight: Variants = { enter: { opacity: 0, x: 26, rotate: 18 }, rest: (f: boolean) => ({ opacity: 1, x: 0, rotate: 8, transition: { ...SPRING, delay: d(f, 0.2) } }), hover: { x: -5, rotate: 2, transition: SPRING } };
-const pop: Variants = { enter: { opacity: 0, scale: 0.4, y: 6 }, rest: (f: boolean) => ({ opacity: 1, scale: 1, y: 0, rotate: 0, transition: { ...SPRING, delay: d(f, 0.3) } }), hover: { y: -4, scale: 1.08, rotate: [0, -6, 6, 0], transition: { ...SPRING, rotate: { duration: 0.5 } } } };
-const twinkle = (delay: number): Variants => ({ enter: { opacity: 0, scale: 0 }, rest: (f: boolean) => ({ opacity: 0.9, scale: 1, rotate: 0, transition: { ...SPRING, delay: d(f, 0.45 + delay) } }), hover: { scale: [1, 1.5, 1], rotate: 90, transition: { duration: 0.5, delay } } });
+const fromLeft: Variants = { enter: { opacity: 0, x: -26, rotate: -18 }, rest: (f: boolean) => ({ opacity: 1, x: 0, rotate: -8, transition: { ...SPRING, delay: d(f, 0.12) } }), hover: { opacity: 1, x: 5, rotate: -2, transition: SPRING } };
+const fromRight: Variants = { enter: { opacity: 0, x: 26, rotate: 18 }, rest: (f: boolean) => ({ opacity: 1, x: 0, rotate: 8, transition: { ...SPRING, delay: d(f, 0.2) } }), hover: { opacity: 1, x: -5, rotate: 2, transition: SPRING } };
+const pop: Variants = { enter: { opacity: 0, scale: 0.4, y: 6 }, rest: (f: boolean) => ({ opacity: 1, scale: 1, y: 0, rotate: 0, transition: { ...SPRING, delay: d(f, 0.3) } }), hover: { opacity: 1, y: -4, scale: 1.08, rotate: [0, -6, 6, 0], transition: { ...SPRING, rotate: { duration: 0.5 } } } };
+const twinkle = (delay: number): Variants => ({ enter: { opacity: 0, scale: 0 }, rest: (f: boolean) => ({ opacity: 0.9, scale: 1, rotate: 0, transition: { ...SPRING, delay: d(f, 0.45 + delay) } }), hover: { opacity: 0.9, scale: [1, 1.5, 1], rotate: 90, transition: { duration: 0.5, delay } } });
 const wire: Variants = { enter: { pathLength: 0 }, rest: (f: boolean) => ({ pathLength: 1, transition: { duration: 0.5, delay: d(f, 0.35) } }), hover: { pathLength: 1 } };
-const sticker: Variants = { enter: { opacity: 0, scale: 0.5, rotate: 30 }, rest: (f: boolean) => ({ opacity: 1, scale: 1, rotate: 12, transition: { ...SPRING, delay: d(f, 0.55) } }), hover: { rotate: -6, scale: 1.1, transition: SPRING } };
+const sticker: Variants = { enter: { opacity: 0, scale: 0.5, rotate: 30 }, rest: (f: boolean) => ({ opacity: 1, scale: 1, rotate: 12, transition: { ...SPRING, delay: d(f, 0.55) } }), hover: { opacity: 1, rotate: -6, scale: 1.1, transition: SPRING } };
+
+/** The whole slide scrolls in from the right as the banners cycle (the old one scrolls out left). */
+const slideIn: Variants = { enter: { opacity: 0, x: 28 }, rest: { opacity: 1, x: 0, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } }, hover: { opacity: 1, x: 0 } };
 
 function Wires({ first }: { first: boolean }) {
   return (
@@ -77,24 +86,64 @@ const SLIDES: Slide[] = [
   },
 ];
 
+/** Each page load shows the next banner (the last one shown is remembered), so a refresh cycles through them. Picked
+ *  once per load: the card remounts whenever the collapsed nav opens on hover, and that mustn't move it on. */
+let pageSlide: number | null = null;
+function loadSlide(): number {
+  if (pageSlide !== null) return pageSlide;
+  const raw = localStorage.getItem(SLIDE_KEY);
+  const last = Number(raw);
+  pageSlide = raw !== null && Number.isInteger(last) ? (last + 1) % SLIDES.length : 0;
+  localStorage.setItem(SLIDE_KEY, String(pageSlide));
+  return pageSlide;
+}
+
 /**
  * The nav's promo card: a small vertical card above the profile, on every page. The whole card opens the page it
- * promotes; a small CTA says where it goes; × hides it for good. It moves once on load and a little on hover.
+ * promotes; a small CTA says where it goes; × hides it until the next refresh (a page reload or the action island's Refresh). It moves once on load and a little on hover.
  */
 export function NavPromoCard() {
   const navigate = useNavigate();
   const reduce = !!useReducedMotion();
-  const [hidden, setHidden] = useState(() => localStorage.getItem(DISMISS_KEY) === "1");
-  const [i, setI] = useState(0);
+  const [hidden, setHidden] = useState(() => closedThisLoad);
+  // The action island's Refresh counts as a refresh too: a closed card comes back, showing the next banner.
+  useEffect(() => {
+    const onRefresh = () => {
+      closedThisLoad = false;
+      pageSlide = null;
+      setI(loadSlide());
+      setHidden(false);
+      setFirst(true);
+      window.setTimeout(() => setFirst(false), 1100);
+    };
+    window.addEventListener("anx:app-refresh", onRefresh);
+    return () => window.removeEventListener("anx:app-refresh", onRefresh);
+  }, []);
+  const [i, setI] = useState(loadSlide);
   const [hover, setHover] = useState(false);
   const [first, setFirst] = useState(true);
   useEffect(() => { const t = window.setTimeout(() => setFirst(false), 1100); return () => window.clearTimeout(t); }, []);
+  // The banners keep cycling (Slack ↔ MCP) every few seconds, paused while the pointer is on the card.
+  useEffect(() => {
+    if (hidden || hover) return;
+    const t = window.setInterval(() => {
+      setI((n) => {
+        const next = (n + 1) % SLIDES.length;
+        pageSlide = next;
+        localStorage.setItem(SLIDE_KEY, String(next));
+        return next;
+      });
+      setFirst(true);
+      window.setTimeout(() => setFirst(false), 1100);
+    }, ROTATE_MS);
+    return () => window.clearInterval(t);
+  }, [hidden, hover]);
   if (hidden) return null;
   const s = SLIDES[i];
   const go = () => navigate("/settings/integrations", { state: { connect: s.key } });
   const close = (e: React.MouseEvent) => {
     e.stopPropagation();
-    localStorage.setItem(DISMISS_KEY, "1");
+    closedThisLoad = true;
     setHidden(true);
   };
 
@@ -120,7 +169,7 @@ export function NavPromoCard() {
         </button>
 
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={s.key} custom={first} initial={reduce ? false : "enter"} animate={hover && !reduce ? "hover" : "rest"} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
+          <motion.div key={s.key} custom={first} variants={slideIn} initial={reduce ? false : "enter"} animate={hover && !reduce ? "hover" : "rest"} exit={reduce ? { opacity: 0 } : { opacity: 0, x: -28, transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }}>
             {/* The scene: a dotted stage with the pieces. */}
             <div className="relative h-[76px] [@media(max-height:700px)]:hidden [background-image:radial-gradient(hsl(var(--primary)/0.18)_1px,transparent_1px)] [background-size:10px_10px]">
               {s.art(first)}

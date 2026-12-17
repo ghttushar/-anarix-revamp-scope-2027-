@@ -152,16 +152,19 @@ export function AppSidebar() {
     if (!open) onRailLeave();
   };
 
-  // One section open at a time: the group that owns the page, else Profitability.
+  // Up to two sections open at a time: opening a third closes the one opened longest ago. The page's own group opens.
   const groupFor = (path: string) => navigationGroups.find(g => g.items.some(item => path.startsWith(item.url)))?.label ?? null;
-  const [openSection, setOpenSection] = useState<string | null>(() => groupFor(currentPath) ?? "Profitability");
+  const MAX_OPEN = 2;
+  const withOpen = (list: string[], label: string) => [...list.filter(l => l !== label), label].slice(-MAX_OPEN);
+  const [openSections, setOpenSections] = useState<string[]>(() => [groupFor(currentPath) ?? "Profitability"]);
 
   useEffect(() => {
     const g = groupFor(currentPath);
-    if (g) setOpenSection(g);
-  }, [currentPath]);
+    if (g) setOpenSections(prev => (prev.includes(g) ? prev : withOpen(prev, g)));
+  }, [currentPath]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const toggleSection = (label: string) => setOpenSection(prev => (prev === label ? null : label));
+  const toggleSection = (label: string) => setOpenSections(prev => (prev.includes(label) ? prev.filter(l => l !== label) : withOpen(prev, label)));
+  const isOpen = (label: string) => openSections.includes(label);
 
   const isActive = (path: string) => currentPath.startsWith(path);
 
@@ -190,27 +193,18 @@ export function AppSidebar() {
         {/* Header: logo left + toggle right; compact, a bigger symbol with the toggle under it (like Aan's rail) */}
         <div className={cn(
           "flex border-b border-border/30 shrink-0",
-          compact ? "flex-col items-center gap-1 px-1 pb-1.5 pt-2.5" : "h-14 items-center justify-between pl-4 pr-2.5"
+          compact ? "flex-col items-center gap-1 px-0 pb-2 pt-2.5" : "h-14 items-center justify-between pl-4 pr-2.5"
         )}>
           {compact ? (
             <>
-              <AnarixLogo variant="symbol" className="h-auto w-11" />
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={toggleSidebar}
-                    aria-label="Expand sidebar"
-                    className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors"
-                  >
-                    <PanelLeft className="h-4 w-4" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="right">Expand sidebar</TooltipContent>
-              </Tooltip>
+              {/* No expand icon on the rail: hovering opens the nav, and the (bigger) logo pins it open. */}
+              <button onClick={toggleSidebar} aria-label="Expand sidebar" className="flex items-center justify-center rounded-md">
+                <AnarixLogo variant="symbol" className="h-auto w-[50px] max-w-none" />
+              </button>
             </>
           ) : (
             <>
-              <AnarixLogo variant="full" className="h-8 w-auto" />
+              <AnarixLogo variant="full" className="h-9 w-auto" />
               <button
                 onClick={toggleSidebar}
                 aria-label={peek ? "Keep sidebar open" : "Collapse sidebar"}
@@ -299,17 +293,17 @@ export function AppSidebar() {
           {filteredGroups.map(group => (
             <SidebarGroup key={group.label} className="py-0.5">
               {!compact ? (
-                <Collapsible open={openSection === group.label} onOpenChange={() => toggleSection(group.label)}>
+                <Collapsible open={isOpen(group.label)} onOpenChange={() => toggleSection(group.label)}>
                   <CollapsibleTrigger asChild>
                     <SidebarGroupLabel className={cn(
                       "mx-1 flex h-9 cursor-pointer items-center justify-between rounded-md px-3 text-sm font-semibold text-foreground transition-colors hover:bg-sidebar-accent",
-                      group.items.some((item) => isActive(item.url)) && openSection !== group.label && "text-primary-text",
+                      group.items.some((item) => isActive(item.url)) && !isOpen(group.label) && "text-primary-text",
                     )}>
                       <span className="flex items-center gap-2.5"><group.icon className="h-4 w-4 shrink-0" />{group.label}</span>
-                      {openSection === group.label ? <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" /> : <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />}
+                      <ChevronRight className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]", isOpen(group.label) && "rotate-90")} />
                     </SidebarGroupLabel>
                   </CollapsibleTrigger>
-                  <CollapsibleContent className="overflow-hidden transition-all duration-200 data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
+                  <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
                     <SidebarGroupContent>
                       <SidebarMenu className="space-y-px">
                         {group.items.map(item => (
@@ -318,13 +312,12 @@ export function AppSidebar() {
                               <NavLink
                                 to={item.url}
                                 className={cn(
-                                  "flex items-center gap-2.5 rounded-md pl-[30px] pr-2 py-1.5 text-sm transition-colors",
+                                  "flex items-center gap-2.5 rounded-md pl-[47px] pr-2 py-1.5 text-sm transition-colors",
                                   isActive(item.url)
-                                    ? "bg-selected text-primary-text font-semibold border-l-2 border-primary ml-0 pl-[28px] cursor-default hover:!bg-selected hover:!text-primary-text active:!bg-selected active:!text-primary-text"
+                                    ? "bg-selected text-primary-text font-semibold border-l-2 border-primary ml-0 pl-[45px] cursor-default hover:!bg-selected hover:!text-primary-text active:!bg-selected active:!text-primary-text"
                                     : "text-foreground hover:bg-sidebar-accent hover:text-foreground"
                                 )}
                               >
-                                <item.icon className="h-4 w-4 shrink-0" />
                                 <span>{item.title}</span>
                               </NavLink>
                             </SidebarMenuButton>
@@ -345,7 +338,7 @@ export function AppSidebar() {
                             group.items.some(item => isActive(item.url)) && "bg-primary/10 text-primary-text"
                           )}
                           aria-label={group.label}
-                          onClick={() => { setOpenSection(group.label); setPeek(true); }}
+                          onClick={() => { setOpenSections(prev => withOpen(prev, group.label)); setPeek(true); }}
                         >
                           <group.icon className="h-4 w-4" />
                         </button>

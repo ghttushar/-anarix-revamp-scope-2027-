@@ -121,7 +121,7 @@ export function MarketplaceSelector({ compact }: { compact?: boolean } = {}) {
           <svg
             aria-hidden
             viewBox="0 0 16 16"
-            className={cn("h-3 w-3 text-faint transition-transform duration-200 ease-out", listOpen && "rotate-180")}
+            className={cn("h-3 w-3 text-faint transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]", listOpen && "rotate-180")}
             fill="none"
             stroke="currentColor"
             strokeWidth={1.6}
@@ -135,7 +135,9 @@ export function MarketplaceSelector({ compact }: { compact?: boolean } = {}) {
 
       <div className={cn("flex flex-col", collapsed ? "items-center" : "gap-0.5")}>
         {/* Collapsed, the selected marketplace leads, so revealing the rest never moves it from under the pointer. */}
-        {(collapsed ? [...marketplaceOptions].sort((a, b) => Number(b.id === marketplace) - Number(a.id === marketplace)) : marketplaceOptions).map((opt) => {
+        {(collapsed ? [...marketplaceOptions].sort((a, b) => Number(b.id === marketplace) - Number(a.id === marketplace)) : marketplaceOptions).map((opt, idx) => {
+          // a light cascade: rows open one after another, close together
+          const cascade = { transitionDelay: listOpen ? `${idx * 30}ms` : "0ms" };
           const isSelected = marketplace === opt.id;
           const popupOpen = hoveredMp === opt.id || pinnedMp === opt.id;
 
@@ -153,8 +155,9 @@ export function MarketplaceSelector({ compact }: { compact?: boolean } = {}) {
               <div
                 key={opt.id}
                 aria-hidden={!shownCollapsed || undefined}
+                style={cascade}
                 className={cn(
-                  "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
+                  "grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
                   shownCollapsed ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0",
                 )}
               >
@@ -203,8 +206,9 @@ export function MarketplaceSelector({ compact }: { compact?: boolean } = {}) {
             <div
               key={opt.id}
               aria-hidden={!shown || undefined}
+              style={cascade}
               className={cn(
-                "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
+                "grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
                 shown ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
               )}
             >
