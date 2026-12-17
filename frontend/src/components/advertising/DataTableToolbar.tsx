@@ -495,7 +495,7 @@ export function DataTableToolbar({
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-0.5" data-tb-actions>
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-0.5 gap-y-1.5" data-tb-actions>
           {/* Edit mode: the bulk actions slide out of the tool dock's left edge, as an extension of the toolbar. */}
           <AnimatePresence initial={false}>
             {bulkStrip && (

@@ -51,7 +51,7 @@ function createCriteria(priority: number): RuleCriteria {
 
 
 const breadcrumbItems = [
-  { label: "Rules", href: "/advertising/rules/create" },
+  { label: "Automation", href: "/advertising/rules/create" },
   { label: "Rule Creation" },
 ];
 export default function RuleCreation() {
@@ -184,7 +184,7 @@ export default function RuleCreation() {
     setSavingDraft(true);
     try {
       await mockRequest();
-      toast.success("Draft saved", { description: `${ruleName || "Untitled rule"} · find it under Rules › Drafts` });
+      toast.success("Draft saved", { description: `${ruleName || "Untitled rule"} · find it under Automation › Drafts` });
       initial.current = JSON.stringify({ ruleName, criteria });
       navigate("/advertising/rules/applied?tab=draft");
     } catch {
@@ -197,7 +197,7 @@ export default function RuleCreation() {
   // Build breadcrumb items
   const breadcrumbItems = [
     { label: "Advertising", href: "/advertising" },
-    { label: "Rules", href: "/advertising/rules/agents" },
+    { label: "Automation", href: "/advertising/rules/agents" },
     { label: "Agents", href: "/advertising/rules/agents" },
     ...(ruleType ? [{ label: ruleType.name }] : []),
     { label: isEdit ? "Edit Rule" : (preset?.name || "Create Rule") },

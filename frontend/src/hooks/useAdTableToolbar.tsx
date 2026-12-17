@@ -20,6 +20,9 @@ import { ProductTargetingTable } from "@/components/tables/ProductTargetingTable
 import { SearchTermsTable } from "@/components/tables/SearchTermsTable";
 import { PageTypeTable } from "@/components/tables/PageTypeTable";
 import { PlatformTable } from "@/components/tables/PlatformTable";
+import { NegativeTargetingTable } from "@/components/tables/NegativeTargetingTable";
+import { PlacementsTable } from "@/components/tables/PlacementsTable";
+import { mockPlacements, negativeTargetsFor } from "@/data/mockCampaignExtras";
 import { mockCampaigns } from "@/data/mockCampaigns";
 import { mockAdGroups } from "@/data/mockAdGroups";
 import { mockProductAds } from "@/data/mockProductAds";
@@ -42,6 +45,8 @@ const initialRows = (): Record<AdTab, Row[]> => ({
   "search-terms": mockSearchTerms as unknown as Row[],
   "page-type": mockPageTypes as unknown as Row[],
   platform: mockPlatforms as unknown as Row[],
+  "negative-targeting": negativeTargetsFor("") as unknown as Row[],
+  placements: mockPlacements as unknown as Row[],
 });
 
 const EMPTY = new Set<string>();
@@ -257,5 +262,7 @@ export function AdLevelTable({ tab, props, onRowClick }: { tab: AdTab; props: Ta
     case "search-terms": return <SearchTermsTable {...p} onRowClick={onRowClick} />;
     case "page-type": return <PageTypeTable {...p} onRowClick={onRowClick} />;
     case "platform": return <PlatformTable {...p} onRowClick={onRowClick} />;
+    case "negative-targeting": return <NegativeTargetingTable {...p} onRowClick={onRowClick} />;
+    case "placements": return <PlacementsTable {...p} onRowClick={onRowClick} />;
   }
 }

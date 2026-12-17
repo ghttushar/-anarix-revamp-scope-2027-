@@ -30,6 +30,7 @@ import { AnarixLogo } from "@/components/branding/AnarixLogo";
 import { useSession } from "@/contexts/SessionContext";
 
 import { AanWord } from "@/components/aan/AanWord";
+import { NavPromoCard } from "./NavPromoCard";
 interface NavItem {
   title: string;
   url: string;
@@ -67,7 +68,7 @@ const navigationGroups: NavGroup[] = [{
     { title: "Targeting Actions", url: "/advertising/targeting", icon: AnxTargeting },
   ]
 }, {
-  label: "Rules",
+  label: "Automation",
   icon: AnxRules,
   items: [
     { title: "Rule Agents", url: "/advertising/rules/agents", icon: AnxRuleAgents },
@@ -189,7 +190,7 @@ export function AppSidebar() {
         {/* Header: logo left + toggle right; compact, a bigger symbol with the toggle under it (like Aan's rail) */}
         <div className={cn(
           "flex border-b border-border/30 shrink-0",
-          compact ? "flex-col items-center gap-1 px-1 pb-1.5 pt-2.5" : "h-12 items-center justify-between px-3"
+          compact ? "flex-col items-center gap-1 px-1 pb-1.5 pt-2.5" : "h-14 items-center justify-between pl-4 pr-2.5"
         )}>
           {compact ? (
             <>
@@ -209,7 +210,7 @@ export function AppSidebar() {
             </>
           ) : (
             <>
-              <AnarixLogo variant="full" className="h-6 w-auto" />
+              <AnarixLogo variant="full" className="h-8 w-auto" />
               <button
                 onClick={toggleSidebar}
                 aria-label={peek ? "Keep sidebar open" : "Collapse sidebar"}
@@ -232,10 +233,10 @@ export function AppSidebar() {
           {!compact ? (
             <button
               onClick={e => { e.stopPropagation(); e.preventDefault(); navigate("/aan"); }}
-              className="k-inset group relative w-full flex items-center gap-2 h-9 rounded-full border border-border/60 bg-surface px-3 text-sm font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-all"
+              className="k-inset group relative w-full flex items-center gap-2.5 h-10 rounded-full border border-border/60 bg-surface pl-2 pr-3 text-sm font-semibold text-foreground hover:border-primary/40 transition-all"
             >
               <div className="absolute inset-0 rounded-full aan-gradient opacity-0 group-hover:opacity-[0.06] transition-opacity" />
-              <AanGlyph className="h-4 w-4 shrink-0 aan-gradient-text" staticEyes />
+              <AanGlyph size={24} className="shrink-0 aan-gradient-text" staticEyes />
               <span><AanWord /></span>
             </button>
           ) : (
@@ -243,9 +244,9 @@ export function AppSidebar() {
               <TooltipTrigger asChild>
                 <button
                   onClick={e => { e.stopPropagation(); e.preventDefault(); navigate("/aan"); }}
-                  className="group relative flex w-full items-center justify-center rounded-md h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors"
+                  className="group relative flex items-center justify-center rounded-md h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors"
                 >
-                  <AanGlyph className="h-4 w-4 aan-gradient-text" staticEyes />
+                  <AanGlyph size={22} className="aan-gradient-text" staticEyes />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="right"><AanWord /></TooltipContent>
@@ -266,7 +267,7 @@ export function AppSidebar() {
                   "flex items-center gap-2.5 rounded-md mx-1 px-3 py-2 text-sm font-semibold transition-colors",
                   isActive(item.url)
                     ? "k-nav-active bg-selected text-primary-text font-semibold cursor-default hover:!bg-selected hover:!text-primary-text"
-                    : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent"
+                    : "text-foreground hover:bg-sidebar-accent"
                 )}
               >
                 <item.icon className="h-4 w-4 shrink-0" />
@@ -294,15 +295,18 @@ export function AppSidebar() {
         <div className="mx-3 border-t border-border/30" />
 
         {/* Navigation Groups */}
-        <div className="flex-1 overflow-auto py-1">
+        <div className="flex-1 overflow-auto py-1 [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
           {filteredGroups.map(group => (
             <SidebarGroup key={group.label} className="py-0.5">
               {!compact ? (
                 <Collapsible open={openSection === group.label} onOpenChange={() => toggleSection(group.label)}>
                   <CollapsibleTrigger asChild>
-                    <SidebarGroupLabel className="flex cursor-pointer items-center justify-between px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors rounded-md mx-1">
-                      <span>{group.label}</span>
-                      {openSection === group.label ? <ChevronDown className="h-3 w-3 opacity-50" /> : <ChevronRight className="h-3 w-3 opacity-50" />}
+                    <SidebarGroupLabel className={cn(
+                      "mx-1 flex h-9 cursor-pointer items-center justify-between rounded-md px-3 text-sm font-semibold text-foreground transition-colors hover:bg-sidebar-accent",
+                      group.items.some((item) => isActive(item.url)) && openSection !== group.label && "text-primary-text",
+                    )}>
+                      <span className="flex items-center gap-2.5"><group.icon className="h-4 w-4 shrink-0" />{group.label}</span>
+                      {openSection === group.label ? <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" /> : <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />}
                     </SidebarGroupLabel>
                   </CollapsibleTrigger>
                   <CollapsibleContent className="overflow-hidden transition-all duration-200 data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
@@ -314,10 +318,10 @@ export function AppSidebar() {
                               <NavLink
                                 to={item.url}
                                 className={cn(
-                                  "flex items-center gap-2.5 rounded-md pl-6 pr-2 py-1.5 text-sm transition-colors",
+                                  "flex items-center gap-2.5 rounded-md pl-[30px] pr-2 py-1.5 text-sm transition-colors",
                                   isActive(item.url)
-                                    ? "bg-selected text-primary-text font-semibold border-l-2 border-primary ml-0 pl-[25px] cursor-default hover:!bg-selected hover:!text-primary-text active:!bg-selected active:!text-primary-text"
-                                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                                    ? "bg-selected text-primary-text font-semibold border-l-2 border-primary ml-0 pl-[28px] cursor-default hover:!bg-selected hover:!text-primary-text active:!bg-selected active:!text-primary-text"
+                                    : "text-foreground hover:bg-sidebar-accent hover:text-foreground"
                                 )}
                               >
                                 <item.icon className="h-4 w-4 shrink-0" />
@@ -353,6 +357,9 @@ export function AppSidebar() {
             </SidebarGroup>
           ))}
         </div>
+
+        {/* The promo card (MCP / Slack): above the profile on every page; hidden in the icon rail. */}
+        {!compact && <NavPromoCard />}
 
         {/* Footer: Theme + Profile in single row */}
         <div data-sidebar-foot className="shrink-0 border-t border-border/30 px-2 py-2">

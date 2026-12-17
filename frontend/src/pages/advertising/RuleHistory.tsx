@@ -48,7 +48,7 @@ export default function RuleHistory() {
     return (
       <AppLayout>
         <div className="space-y-4">
-          <PageHeader title="Rules" />
+          <PageHeader title="Automation" />
           <AppTaskbar breadcrumbs={[{ label: "Applied Rules", href: "/advertising/rules/applied" }, { label: "Rule not found" }]} />
           <div className="rounded-lg border border-border bg-card">
             <HistoryEmpty
@@ -143,7 +143,7 @@ function RuleRuns({ rule }: { rule: AppliedRule }) {
   return (
     <AppLayout>
       <div className="space-y-4">
-        <PageHeader title="Rules" />
+        <PageHeader title="Automation" />
 
         <AppTaskbar
           breadcrumbs={[{ label: "Applied Rules", href: "/advertising/rules/applied" }, { label: rule.name }]}

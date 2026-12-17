@@ -6,7 +6,6 @@ import { useParams, useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
-import { IntegrationsBanner } from "@/components/integrations/IntegrationsBanner";
 import { ProfitabilityPeriodBoard } from "@/components/profitability/ProfitabilityPeriodBoard";
 import { ProductsPnLTable } from "@/components/profitability/ProductsPnLTable";
 import { COGSEditModal } from "@/components/profitability/COGSEditModal";
@@ -153,7 +152,6 @@ export default function ProfitabilityDashboard() {
             accent="Dashboard"
             subtitle="Where your money came from — and where it went"
           />
-          <IntegrationsBanner />
           {/* The cards bring their own dates (Periods), so the page bar has no date range: just which periods and the compare. */}
           <AppTaskbar showRunButton onRun={() => mockRequest()}>
             <BarChip label="Periods" value={periodSet} onChange={(v) => setPeriodSet(v as PeriodSetId)} options={PERIOD_SETS} heading="Cards to show" align="start" menuWidth={420} />

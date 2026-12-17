@@ -5,7 +5,6 @@ import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
-import { IntegrationsBanner } from "@/components/integrations/IntegrationsBanner";
 import { InlineKPIStrip } from "@/components/advertising/InlineKPIStrip";
 import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { DataTableToolbar } from "@/components/advertising/DataTableToolbar";
@@ -160,7 +159,6 @@ function CampaignManagerInner() {
             title="Campaign Manager"
             subtitle="Every campaign in one place — what it spends, what it earns"
           />
-          <IntegrationsBanner />
           <AppTaskbar
             squircle
             showDateRange

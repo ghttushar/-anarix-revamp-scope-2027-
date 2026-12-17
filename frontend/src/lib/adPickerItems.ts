@@ -6,9 +6,10 @@ import { mockKeywords } from "@/data/mockKeywords";
 import { mockProductTargets } from "@/data/mockProductTargeting";
 import { mockSearchTerms } from "@/data/mockSearchTerms";
 import { mockPageTypes, mockPlatforms } from "@/data/mockPageTypePlatform";
+import { mockPlacements, negativeTargetsFor } from "@/data/mockCampaignExtras";
 
 /** The advertising levels the page-bar picker can search. */
-export type AdLevel = "campaigns" | "ad-groups" | "product-ads" | "keywords" | "product-targeting" | "search-terms" | "page-type" | "platform";
+export type AdLevel = "campaigns" | "ad-groups" | "product-ads" | "keywords" | "product-targeting" | "search-terms" | "page-type" | "platform" | "negative-targeting" | "placements";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -37,6 +38,10 @@ export function adPickerItems(level: AdLevel, campaigns: Campaign[] = []): Picke
       return mockPageTypes.map((p) => ({ id: p.id, name: p.pageType }));
     case "platform":
       return mockPlatforms.map((p) => ({ id: p.id, name: p.platform }));
+    case "negative-targeting":
+      return negativeTargetsFor("").map((n) => ({ id: n.id, name: n.negativeTarget, meta: [{ value: n.matchType }, { label: "Ad group", value: n.adGroupName }] }));
+    case "placements":
+      return mockPlacements.map((p) => ({ id: p.id, name: p.placement }));
   }
 }
 
@@ -50,6 +55,8 @@ export const AD_LEVEL_NOUN: Record<AdLevel, string> = {
   "search-terms": "search terms",
   "page-type": "page types",
   platform: "platforms",
+  "negative-targeting": "negative targets",
+  placements: "placements",
 };
 
 /** A row passes when nothing is kept, or it is one of the kept ones. */

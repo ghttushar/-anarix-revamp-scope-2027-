@@ -33,6 +33,7 @@ const BID_FIELDS: Partial<Record<AdTab, { field: string; name: string; pct?: boo
   "product-targeting": [{ field: "targetBid", name: "Bid" }],
   "page-type": [{ field: "bidModifier", name: "Bid modifier", pct: true }],
   platform: [{ field: "bidModifier", name: "Bid modifier", pct: true }],
+  placements: [{ field: "bidModifier", name: "Bid adjustment", pct: true }],
 };
 const HAS_STATUS: AdTab[] = ["ad-groups", "product-ads", "keywords", "product-targeting"];
 

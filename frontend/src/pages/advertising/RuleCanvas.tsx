@@ -127,7 +127,7 @@ export default function RuleCanvas() {
 
   const saveDraft = () => {
     setSaved(true);
-    toast.success("Draft saved", { description: `${draft.name} · find it under Rules › Drafts` });
+    toast.success("Draft saved", { description: `${draft.name} · find it under Automation › Drafts` });
     navigate("/advertising/rules/applied?tab=draft");
   };
   const activate = () => {
@@ -151,7 +151,7 @@ export default function RuleCanvas() {
           {/* Top bar */}
           <div className="flex flex-wrap items-center gap-3 border-b border-border bg-card px-5 py-2.5">
             <BackButton size="xs" onClick={() => (step === "campaigns" ? setStep("build") : guard(() => navigate("/advertising/rules/agents")))}>
-              {step === "campaigns" ? "Back to rule" : "Rules"}
+              {step === "campaigns" ? "Back to rule" : "Automation"}
             </BackButton>
             <span className="h-4 w-px bg-border" aria-hidden />
             {editingName ? (
@@ -206,7 +206,7 @@ export default function RuleCanvas() {
             <div className="px-6 pb-[64px]">
               <StepFooter
                 onBack={() => guard(() => navigate("/advertising/rules/agents"))}
-                backLabel="Rules"
+                backLabel="Automation"
                 step={{ current: 1, total: 2, label: "Build the rule" }}
                 draft={{ onSave: () => mockRequest().then(saveDraft), disabled: empty, hold: false }}
                 onNext={() => setStep("campaigns")}

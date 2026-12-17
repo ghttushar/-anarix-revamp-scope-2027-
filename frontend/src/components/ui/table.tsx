@@ -42,7 +42,7 @@ const CHARTS = "[data-chart-card], [data-kpi-chart], .recharts-wrapper";
 /** Whether a table's scroll box is sized in rows: primary tables, and compact ones in a `data-table-fit` frame. */
 function fitsPage(box: Element): boolean {
   const v = box.getAttribute("data-variant");
-  if (box.closest("[data-floating-panel], [role=dialog]")) return false;
+  if (box.closest("[data-floating-panel], [role=dialog], [data-table-natural]")) return false;
   return v === "primary" || (v === "compact" && !!box.closest("[data-table-fit]"));
 }
 /** How many rows a page table shows: its frame's own count, else 10 beside a chart, else 25. */

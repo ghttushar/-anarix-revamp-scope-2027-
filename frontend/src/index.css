@@ -1671,6 +1671,8 @@ body:has([data-dragging]), body:has([data-dragging]) * { cursor: var(--cur-grabb
 /* Compact tables that fit the page (inside [data-table-fit]) are sized from script too: no cap, so they reach the bottom. */
 [data-table-fit] .pulse-scroll[data-table-scroll][data-variant="compact"]:not([data-floating-panel] *) { max-height: none; }
 .pulse-table > tbody > tr[data-filler]:last-child { border-bottom: 0; }
+/* A table that keeps its natural height (P&L's line items): no fixed box, no blank rows; it ends at its last row. */
+[data-table-natural] .pulse-scroll[data-table-scroll] { height: auto !important; max-height: none !important; }
 .pulse-scroll[data-table-scroll] > table > thead > tr:first-child > th { position: sticky; top: 0; z-index: 12; background-color: hsl(var(--card)); }
 /* Pinned columns (inline sticky left) sit above the scrolling header / totals cells (12), below the first column (14). */
 .pulse-scroll[data-table-scroll] > table > thead > tr:first-child > th[style*="sticky"],
@@ -1897,7 +1899,7 @@ html:not([data-surface-shadows="off"]) [data-panel-host] div[class*="_alertCard_
   background-color: hsl(var(--card)) !important;
   border-color: hsl(var(--input)) !important;
 }
-.pulse-table tbody td :is(button[role="combobox"], input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea):hover { border-color: hsl(var(--primary) / 0.5) !important; }
+.pulse-table tbody td :is(button[role="combobox"], input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [data-date-field]):hover { border-color: hsl(var(--primary) / 0.5) !important; }
 
 /* Tables draw their vertical scrollbar outside the card (OutsideScrollRail in ui/table.tsx), so the box hides its own
    vertical bar and keeps only the sideways one. Standard scrollbar props go back to auto so the webkit rules apply. */

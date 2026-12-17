@@ -6,7 +6,7 @@ import { num, pick, plural, unit, whole } from './shared';
 
 // More for Rules: what automation did this week, and which rules are broken, idle or fighting each other.
 
-const CTA = { label: 'Open Rules', to: '/advertising/rules/agents' };
+const CTA = { label: 'Open Automation', to: '/advertising/rules/agents' };
 const TYPE_LABEL = Object.fromEntries(RULE_TYPES.map((t) => [t.id, t.label])) as Record<string, string>;
 const ACTION: Record<string, string> = { bidding: 'bids changed', budget: 'budgets adjusted', daypart: 'hourly bid changes', harvest: 'keywords added or negated' };
 

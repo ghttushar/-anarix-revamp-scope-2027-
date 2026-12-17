@@ -275,6 +275,7 @@ const FieldTrigger = forwardRef<HTMLButtonElement, { children?: ReactNode; class
     <button
       ref={ref}
       type="button"
+      data-date-field=""
       {...rest}
       className={cn(
         "flex h-8 w-full items-center gap-2 rounded-md border border-input bg-field px-2.5 text-left text-xs transition-colors duration-press hover:bg-hover",

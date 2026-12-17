@@ -84,6 +84,14 @@ export const AD_COLUMNS: Record<AdTab, AdColumnMeta[]> = {
   ],
   "page-type": [l("pageType", "Page Type", { fixed: true, width: "min-w-[180px]" }), r("bidModifier", "Bid Modifier %", { width: "w-32" }), ...MODIFIER_PERF],
   platform: [l("platform", "Platform", { fixed: true, width: "min-w-[180px]" }), r("bidModifier", "Bid Modifier %", { width: "w-32" }), ...MODIFIER_PERF],
+  "negative-targeting": [
+    l("negativeTarget", "Negative Target", { fixed: true, width: "min-w-[220px]" }),
+    l("matchType", "Match Type", { width: "w-36" }),
+    l("adGroupName", "Ad Group", { width: "min-w-[160px]" }),
+    l("addedBy", "Added By", { width: "min-w-[180px]" }),
+    l("addedOn", "Added On", { width: "w-32" }),
+  ],
+  placements: [l("placement", "Placement", { fixed: true, width: "min-w-[220px]" }), r("bidModifier", "Bid Adjustment %", { width: "w-36" }), ...MODIFIER_PERF],
 };
 
 /** The toolbar's Columns menu for a level. */
@@ -106,6 +114,8 @@ export const FILTER_FIELDS: Record<AdTab, string[]> = {
   "search-terms": ["Search Term", "Targeting", "Match Type", "Ad Group", "Campaign", "Impressions", "Clicks", "Ad Spend"],
   "page-type": ["Page Type", "Bid Modifier", "Impressions", "Ad Spend", "ROAS", "ACOS"],
   platform: ["Platform", "Bid Modifier", "Impressions", "Ad Spend", "ROAS", "ACOS"],
+  "negative-targeting": ["Negative Target", "Match Type", "Ad Group", "Added By"],
+  placements: ["Placement", "Bid Adjustment", "Impressions", "Ad Spend", "ROAS", "ACOS"],
 };
 
 /** Status filters read the state (Live / Paused / Archived); Delivery reads the note (Scheduled / Out of budget / Ended). */
@@ -154,6 +164,13 @@ export const FILTER_GETTERS: Record<AdTab, FilterGetters<any>> = {
     Platform: (r) => r.platform, "Bid Modifier": (r) => r.bidModifier, Impressions: (r) => r.impressions,
     "Ad Spend": (r) => r.adSpend, ROAS: (r) => r.roas, ACOS: (r) => r.acos,
   },
+  "negative-targeting": {
+    "Negative Target": (r) => r.negativeTarget, "Match Type": (r) => r.matchType, "Ad Group": (r) => r.adGroupName, "Added By": (r) => r.addedBy,
+  },
+  placements: {
+    Placement: (r) => r.placement, "Bid Adjustment": (r) => r.bidModifier, Impressions: (r) => r.impressions,
+    "Ad Spend": (r) => r.adSpend, ROAS: (r) => r.roas, ACOS: (r) => r.acos,
+  },
 };
 
 /** What one row of a level is called, singular and plural ("1 keyword", "3 keywords"). */
@@ -166,6 +183,8 @@ export const AD_TAB_NOUN: Record<AdTab, [string, string]> = {
   "search-terms": ["search term", "search terms"],
   "page-type": ["page type", "page types"],
   platform: ["platform", "platforms"],
+  "negative-targeting": ["negative target", "negative targets"],
+  placements: ["placement", "placements"],
 };
 
 export const nounFor = (tab: AdTab, n: number) => `${n} ${AD_TAB_NOUN[tab][n === 1 ? 0 : 1]}`;

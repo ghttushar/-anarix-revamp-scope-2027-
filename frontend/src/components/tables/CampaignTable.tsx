@@ -212,7 +212,7 @@ export function CampaignTable({
                           <DateField
                             value={campaign.startDate ?? ""}
                             onChange={(date) => onCampaignUpdate?.(campaign.id, { startDate: date })}
-                            className="h-7 w-[130px]"
+                            className="h-8 w-[140px]"
                             aria-label="Start date"
                           />
                         </span>
@@ -226,7 +226,7 @@ export function CampaignTable({
                             onChange={(date) => onCampaignUpdate?.(campaign.id, { endDate: date || undefined })}
                             placeholder="No end date"
                             clearable
-                            className="h-7 w-[130px]"
+                            className="h-8 w-[140px]"
                             aria-label="End date"
                           />
                         </span>

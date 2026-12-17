@@ -17,16 +17,25 @@ import { mockCampaigns, mockChartData, mockKPIData } from "@/data/mockCampaigns"
 import { Button } from "@/components/ui/button";
 import { Play } from "lucide-react";
 import { useFilter } from "@/contexts/FilterContext";
+import { useMarketplace } from "@/contexts/MarketplaceContext";
+import { CampaignAutomation, CampaignHistory } from "@/components/advertising/CampaignAutomation";
 import { toast } from "@/lib/toast";
 import type { Campaign } from "@/types/campaign";
-type TabValue = "ad-groups" | "product-ads" | "keywords" | "search-terms";
+type TabValue = "ad-groups" | "product-ads" | "keywords" | "search-terms" | "negative-targeting" | "placements" | "automation" | "history";
 
 const tabs = [
   { value: "ad-groups", label: "Ad Groups" },
   { value: "product-ads", label: "Product Ads" },
-  { value: "keywords", label: "Keywords" },
+  { value: "keywords", label: "Targeting" },
   { value: "search-terms", label: "Search Terms" },
+  { value: "negative-targeting", label: "Negative Targeting (Ad Group)" },
+  { value: "placements", label: "Placement Percentage" },
+  { value: "automation", label: "Automation" },
+  { value: "history", label: "History" },
 ];
+const TAB_VALUES = tabs.map((t) => t.value);
+/** Automation and History aren't ad tables: they bring their own table and toolbar. */
+const OWN_TABLE: TabValue[] = ["automation", "history"];
 
 
 const staticBreadcrumbItems = [
@@ -38,11 +47,15 @@ export default function CampaignDetail() {
   const navigate = useNavigate();
   const { adType } = useFilter();
   const viewKey = useLocation().pathname; // this view's saved state (§15)
-  const [activeTab, setActiveTab] = usePersistentState<TabValue>(`${viewKey}:activeTab`, "ad-groups");
+  const [savedTab, setActiveTab] = usePersistentState<TabValue>(`${viewKey}:activeTab`, "ad-groups");
+  const activeTab: TabValue = TAB_VALUES.includes(savedTab) ? savedTab : "ad-groups";
+  const { marketplace } = useMarketplace();
+  const ownTable = OWN_TABLE.includes(activeTab);
   const [searchQuery, setSearchQuery] = usePersistentState(`${viewKey}:searchQuery`, "");
   // The page bar's multi-select search: what's kept on each tab (empty = everything shows).
   const [pickedByTab, setPickedByTab] = usePersistentState<Record<string, string[]>>(`${viewKey}:picked`, {});
-  const level = activeTab as AdLevel;
+  // Placement Percentage is placements on Amazon and page types on Walmart; Automation/History fall back to ad groups for the (hidden) ad toolbar.
+  const level: AdLevel = activeTab === "placements" ? (marketplace === "walmart" ? "page-type" : "placements") : ownTable ? "ad-groups" : (activeTab as AdLevel);
   const picked = pickedByTab[level] ?? [];
   const setPicked = (ids: string[]) => setPickedByTab((prev) => ({ ...prev, [level]: ids }));
   const [showImpact, setShowImpact] = useState(false);
@@ -85,7 +98,7 @@ export default function CampaignDetail() {
           <AppTaskbar
             breadcrumbs={[{ label: "Campaign Manager", href: "/advertising/campaigns" }, { label: campaignName }]}
             showDateRange showFrequency
-            searchSlot={
+            searchSlot={ownTable ? undefined : (
               <MultiSearchPicker
                 key={level}
                 items={adPickerItems(level)}
@@ -94,7 +107,7 @@ export default function CampaignDetail() {
                 noun={AD_LEVEL_NOUN[level]}
                 placeholder={`Search ${AD_LEVEL_NOUN[level]}…`}
               />
-            }
+            )}
           />
           <UnderlineTabs sticky tabs={tabs} value={activeTab} onChange={(v) => setActiveTab(v as TabValue)} />
 
@@ -106,9 +119,14 @@ export default function CampaignDetail() {
           </div>
 
 
-          <DataTableToolbar {...table.toolbarProps} />
-
-          <AdLevelTable key={activeTab} tab={level} props={table.tableProps} onRowClick={onRowClick} />
+          {activeTab === "automation" ? <CampaignAutomation />
+            : activeTab === "history" ? <CampaignHistory campaignName={campaignName} />
+            : (
+              <>
+                <DataTableToolbar {...table.toolbarProps} />
+                <AdLevelTable key={`${activeTab}-${level}`} tab={level} props={table.tableProps} onRowClick={onRowClick} />
+              </>
+            )}
 
         </div>
 

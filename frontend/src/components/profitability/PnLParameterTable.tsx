@@ -130,7 +130,6 @@ export function PnLParameterTable({ data, weeks, showDeltas = false }: PnLParame
               "sticky left-0 z-10 transition-colors",
               top ? "py-3" : "py-2",
               bottomLine ? "bg-[color-mix(in_srgb,hsl(var(--muted))_45%,hsl(var(--card)))]" : "bg-card group-hover:bg-hover",
-              tone && top && "pf-bar",
             )}
           >
             {/* Clean indent, no tree lines: each level steps in by the chevron + gap (28px), so a child's chevron sits
@@ -189,7 +188,7 @@ export function PnLParameterTable({ data, weeks, showDeltas = false }: PnLParame
   };
 
   return (
-    <div data-table-frame className="rounded-lg border border-border bg-card overflow-hidden">
+    <div data-table-frame data-table-natural className="rounded-lg border border-border bg-card overflow-hidden">
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>

@@ -44,7 +44,7 @@ const SORT_KEYS: SortKey[] = ["name", "ruleType", "entitiesCount", "frequency", 
 
 
 const breadcrumbItems = [
-  { label: "Rules", href: "/advertising/rules/applied" },
+  { label: "Automation", href: "/advertising/rules/applied" },
   { label: "Applied Rules" },
 ];
 export default function AppliedRules() {

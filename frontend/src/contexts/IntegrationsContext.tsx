@@ -130,7 +130,7 @@ export const SERVICE_META: Record<
 > = {
   profitability: { label: "Profitability", description: "Margin drops, COGS swings, P&L anomalies." },
   advertising: { label: "Advertising", description: "ACoS spikes, budget pacing, campaign issues." },
-  rules: { label: "Rules", description: "Rule triggers, execution errors, applied changes." },
+  rules: { label: "Automation", description: "Rule triggers, execution errors, applied changes." },
   catalog: { label: "Catalog", description: "Stockouts, listing suppressions, inventory risks." },
   bi: { label: "Business Intelligence", description: "Share of voice shifts, keyword anomalies." },
   dayparting: { label: "Day Parting", description: "Schedule changes, missed windows, overrides." },

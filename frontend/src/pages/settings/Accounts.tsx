@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MoreHorizontal, Plus, RefreshCw, RotateCcw, Unplug } from "lucide-react";
+import { MoreVertical, Plus, RefreshCw, RotateCcw, Unplug } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { MarketplaceMark } from "@/components/layout/MarketplaceMark";
@@ -9,7 +9,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { HoldButton } from "@/components/motion/HoldButton";
 import { EmptyState } from "@/components/kit";
-import { AccountTree, type TreeAccount } from "@/components/onboarding/AccountTree";
+import type { TreeAccount } from "@/components/onboarding/AccountTree";
+import { AccountCard } from "@/components/settings/AccountCard";
 import { ConsentSheet } from "@/components/onboarding/ConsentSheet";
 import { Notes } from "@/components/onboarding/AmazonConnect";
 import { useAccounts, kindOf, storesOf, type ConnLink, type ConnectedAccount } from "@/contexts/AccountContext";
@@ -118,42 +119,54 @@ export default function Accounts() {
             />
           </div>
         ) : (
-          <AccountTree
-            accounts={tree}
-            accountActions={(acc) => (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${acc.name}`} loading={syncing === acc.key}>
-                    <MoreHorizontal className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-52">
-                  <DropdownMenuItem className="gap-2 text-xs" onClick={() => sync(acc)}>
-                    <RefreshCw className="h-3.5 w-3.5" /> Sync now
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="gap-2 text-xs" onClick={() => add(acc.marketplace)}>
-                    <RotateCcw className="h-3.5 w-3.5" /> Reconnect or add a region
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem className="gap-2 text-xs text-destructive focus:text-destructive" onClick={() => setDisconnect(acc)}>
-                    <Unplug className="h-3.5 w-3.5" /> Disconnect…
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+          // One merchant card per store, in a grid (the old app's account cards).
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
+            {tree.flatMap((acc) =>
+              acc.countries.map((c) => {
+                const fixBtn = (what: Fix["what"]) => {
+                  const walmartAds = acc.marketplace === "walmart" && what === "ads";
+                  return (
+                    <Button size="xs" variant="text" className="h-6 px-1.5 text-primary-text hover:underline" onClick={() => (walmartAds ? add("walmart") : setFix({ acc, c, what }))}>
+                      Connect {what === "ads" ? "ads" : "catalog"}
+                    </Button>
+                  );
+                };
+                return (
+                  <div key={`${acc.key}:${c.id ?? c.code}`} className="flex flex-col gap-1.5">
+                    <AccountCard
+                      acc={acc}
+                      c={c}
+                      addedBy="john.doe"
+                      adsFix={fixBtn("ads")}
+                      catalogFix={fixBtn("catalog")}
+                      actions={
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon-sm" className="-mr-2 h-7 w-7" aria-label={`Actions for ${acc.name} ${c.code}`} loading={syncing === acc.key}>
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-52">
+                            <DropdownMenuItem className="gap-2 text-xs" onClick={() => sync(acc)}>
+                              <RefreshCw className="h-3.5 w-3.5" /> Sync now
+                            </DropdownMenuItem>
+                            <DropdownMenuItem className="gap-2 text-xs" onClick={() => add(acc.marketplace)}>
+                              <RotateCcw className="h-3.5 w-3.5" /> Reconnect or add a region
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem className="gap-2 text-xs text-destructive focus:text-destructive" onClick={() => setDisconnect(acc)}>
+                              <Unplug className="h-3.5 w-3.5" /> Disconnect…
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      }
+                    />
+                    <Notes notes={[c.ads.note, c.catalog.note]} />
+                  </div>
+                );
+              }),
             )}
-            rowActions={(acc, c) => {
-              const needs: Fix["what"] | null =
-                c.catalog.status === "missing" || c.catalog.status === "error" ? "catalog" : c.ads.status === "missing" || c.ads.status === "error" ? "ads" : null;
-              if (!needs) return <span className="w-[110px]" />;
-              const walmartAds = acc.marketplace === "walmart" && needs === "ads";
-              return (
-                <Button size="xs" variant="outline" className="w-[110px]" onClick={() => (walmartAds ? add("walmart") : setFix({ acc, c, what: needs }))}>
-                  Connect {needs === "ads" ? "ads" : "catalog"}
-                </Button>
-              );
-            }}
-            rowFooter={(_, c) => <Notes notes={[c.ads.note, c.catalog.note]} />}
-          />
+          </div>
         )}
       </div>
 
