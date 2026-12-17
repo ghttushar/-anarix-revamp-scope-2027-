@@ -23,6 +23,29 @@ import type { DayPartingSchedule } from "@/types/dayparting";
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
 
+const MAX_WINDOWS = 6;
+/** Hours a window covers (end exclusive; a window may run past midnight, e.g. 22 → 02). */
+function windowHours(r: { start: string; end: string }): number[] {
+  const a = Number(r.start), b = Number(r.end);
+  const out: number[] = [];
+  for (let h = a; h !== b; h = (h + 1) % 24) out.push(h);
+  return out;
+}
+/** A new window: the first free hours after the latest window, up to 2 hours long, never overlapping another. */
+function nextFreeWindow(ranges: { start: string; end: string }[]): { start: string; end: string } | null {
+  const used = new Set(ranges.flatMap(windowHours));
+  if (used.size >= 24) return null;
+  const from = ranges.length ? Number(ranges[ranges.length - 1].end) : 0;
+  for (let k = 0; k < 24; k++) {
+    const st = (from + k) % 24;
+    if (used.has(st)) continue;
+    let len = 1;
+    while (len < 2 && !used.has((st + len) % 24) && len < 24 - used.size) len++;
+    return { start: HOURS[st], end: HOURS[(st + len) % 24] };
+  }
+  return null;
+}
+
 type BidAction = "increase" | "decrease" | "pause";
 type Draft = {
   campaigns: string[];
@@ -100,7 +123,14 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
     endDate: draft.endDate && draft.endDate < draft.startDate ? "End date must be after the start date" : null,
     days: draft.recurrence === "weekly" && draft.days.length === 0 ? "Pick at least one day" : null,
     bid: draft.bidAction === "pause" || (Number.isFinite(pct) && pct > 0 && pct <= 900) ? null : "Use 1–900%",
-    hours: draft.hourMode === "range" && draft.ranges.some((r) => r.start === r.end) ? "A window needs a different start and end hour" : null,
+    hours:
+      draft.hourMode !== "range"
+        ? null
+        : draft.ranges.some((r) => r.start === r.end)
+          ? "A window needs a different start and end hour"
+          : new Set(draft.ranges.flatMap(windowHours)).size < draft.ranges.reduce((n, r) => n + windowHours(r).length, 0)
+            ? "Windows can't overlap"
+            : null,
   };
   const show = (e: string | null) => (tried ? e : null);
   const err = (e: string | null) => e && <p className="mt-1 text-2xs text-destructive">{e}</p>;
@@ -264,7 +294,7 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
 
             <Group title="Hours of day" className="border-t border-border">
               <Label tip="The hour windows the adjustment applies to, in the marketplace's time zone.">Hours of day</Label>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="space-y-2">
                 <BarSegmented<"all" | "range">
                   value={draft.hourMode}
                   onChange={(v) => set("hourMode", v)}
@@ -274,37 +304,59 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
                     { value: "range", label: "Time windows" },
                   ]}
                 />
-                {draft.hourMode === "range" &&
-                  draft.ranges.map((r, idx) => (
-                    <div key={idx} className="flex items-center gap-1 rounded-md border border-border px-1.5 py-0.5">
-                      {(["start", "end"] as const).map((k, j) => (
-                        <span key={k} className="contents">
-                          {j === 1 && <span className="text-2xs text-muted-foreground">to</span>}
-                          <Select value={r[k]} onValueChange={(v) => set("ranges", draft.ranges.map((x, i) => (i === idx ? { ...x, [k]: v } : x)))}>
-                            <SelectTrigger className="h-7 w-[72px] border-0 px-1.5 text-xs tabular-nums shadow-none" aria-label={`Window ${idx + 1} ${k}`}>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {HOURS.map((h) => (
-                                <SelectItem key={h} value={h} className="text-xs tabular-nums">
-                                  {h}:00
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </span>
-                      ))}
-                      {draft.ranges.length > 1 && (
-                        <button type="button" onClick={() => set("ranges", draft.ranges.filter((_, i) => i !== idx))} className="rounded p-0.5 text-muted-foreground hover:bg-hover hover:text-foreground" aria-label={`Remove window ${idx + 1}`}>
-                          <X className="h-3 w-3" />
-                        </button>
-                      )}
-                    </div>
-                  ))}
                 {draft.hourMode === "range" && (
-                  <Button type="button" variant="text" size="xs" className="gap-1" onClick={() => set("ranges", [...draft.ranges, { start: "18", end: "22" }])}>
-                    <Plus className="h-3 w-3" /> Add window
-                  </Button>
+                  <div className="space-y-2">
+                    {/* One window per row, every row the same size: label, from, to, remove. */}
+                    {draft.ranges.map((r, idx) => (
+                      <div key={idx} className="flex h-[var(--k-control-h)] w-fit items-center gap-1 rounded-md border border-border bg-surface pl-2.5 pr-1">
+                        <span className="w-[62px] shrink-0 text-2xs font-medium text-muted-foreground">Window {idx + 1}</span>
+                        {(["start", "end"] as const).map((k, j) => (
+                          <span key={k} className="contents">
+                            {j === 1 && <span className="px-1 text-2xs text-muted-foreground">to</span>}
+                            <Select value={r[k]} onValueChange={(v) => set("ranges", draft.ranges.map((x, i) => (i === idx ? { ...x, [k]: v } : x)))}>
+                              <SelectTrigger className="h-[calc(var(--k-control-h)-8px)] w-[84px] px-2 text-xs tabular-nums" aria-label={`Window ${idx + 1} ${k === "start" ? "from" : "to"}`}>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {HOURS.map((h) => (
+                                  <SelectItem key={h} value={h} className="text-xs tabular-nums">
+                                    {h}:00
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </span>
+                        ))}
+                        <button
+                          type="button"
+                          disabled={draft.ranges.length < 2}
+                          onClick={() => set("ranges", draft.ranges.filter((_, i) => i !== idx))}
+                          className="ml-1 flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
+                          aria-label={`Remove window ${idx + 1}`}
+                          title={draft.ranges.length < 2 ? "At least one window" : "Remove window"}
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                    {(() => {
+                      const next = nextFreeWindow(draft.ranges);
+                      const full = draft.ranges.length >= MAX_WINDOWS || !next;
+                      return (
+                        <Button
+                          type="button"
+                          variant="text"
+                          size="xs"
+                          className="gap-1"
+                          disabled={full}
+                          title={full ? (next ? `Up to ${MAX_WINDOWS} windows` : "Every hour is already covered") : `Adds ${next!.start}:00 to ${next!.end}:00`}
+                          onClick={() => next && set("ranges", [...draft.ranges, next])}
+                        >
+                          <Plus className="h-3 w-3" /> Add window
+                        </Button>
+                      );
+                    })()}
+                  </div>
                 )}
               </div>
               {err(show(errors.hours))}

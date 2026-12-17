@@ -226,7 +226,8 @@ export function DateRangePicker({
   custom?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  // In a page bar group the menu runs from this segment to the group's end (groupFit).
+  // In a page bar group the menu starts at the group's edge (groupFit) but keeps its own, universal width: squeezed to a
+  // short group (Day Parting's date + Metric) the presets and calendar overlapped.
   const { ref: triggerRef, fit, measure } = useGroupFit();
   const onOpenChange = (next: boolean) => {
     if (next) measure();
@@ -247,14 +248,12 @@ export function DateRangePicker({
         className="w-auto p-0"
         align={fit ? "start" : align}
         alignOffset={fit?.offset}
-        style={fit ? { width: fit.width } : undefined}
         side="bottom"
       >
         <DateRangePanel
           value={value}
           presets={presets}
           custom={custom}
-          snug={!!fit}
           disabled={disabled}
           maxDays={maxDays}
           hint={hint}
