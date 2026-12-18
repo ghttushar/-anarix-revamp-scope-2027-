@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Megaphone, Plus, X } from "lucide-react";
 import { HoldButton } from "@/components/motion/HoldButton";
@@ -115,6 +115,7 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
   const dirty = open && JSON.stringify(draft) !== JSON.stringify(base);
   useLeaveGuard(dirty, "This schedule hasn't been saved.");
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => ({ ...d, [k]: v }));
+  const windowsRef = useRef<HTMLDivElement>(null);
 
   const pct = Number(draft.bidPercent);
   const errors = {
@@ -171,9 +172,12 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
         >
           {/* Head: the actions stay on the left, where the Create schedule button was before it opened; then what's being edited. */}
           <motion.div className="flex min-h-[3.25rem] items-center gap-3 px-4 py-2.5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
-            <HoldButton tone="primary" size="sm" className="min-w-16" disabled={!!schedule && !dirty} onConfirm={save}>
-              {schedule ? "Save" : "Create schedule"}
-            </HoldButton>
+            {/* A new schedule can't be created until at least one campaign is selected below. */}
+            <span title={!schedule && draft.campaigns.length === 0 ? "Select at least one campaign first" : undefined}>
+              <HoldButton tone="primary" size="sm" className="min-w-16" disabled={schedule ? !dirty : draft.campaigns.length === 0} onConfirm={save}>
+                {schedule ? "Save" : "Create schedule"}
+              </HoldButton>
+            </span>
             <Button type="button" variant="text" size="sm" onClick={onClose}>
               Cancel
             </Button>
@@ -191,21 +195,22 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
               selected={draft.campaigns}
               onChange={(ids) => set("campaigns", ids)}
               noun="campaigns"
-              placeholder="Search campaigns to add…"
-              ariaLabel="Search campaigns"
+              placeholder="Select campaign"
+              restingPlaceholder="Select campaign"
+              ariaLabel="Select campaign"
               className="max-w-md"
             />
             <AppliedRow label={`${draft.campaigns.length} selected`} icon={Megaphone} onClearAll={draft.campaigns.length ? () => set("campaigns", []) : undefined} className="mt-1.5">
               {draft.campaigns.length ? (
                 draft.campaigns.map((id) => <AppliedChip key={id} value={campaignName(id)} onRemove={() => set("campaigns", draft.campaigns.filter((c) => c !== id))} />)
               ) : (
-                <span className="flex h-6 items-center text-2xs text-muted-foreground">No campaigns yet — search above to add them.</span>
+                <span className="flex h-6 items-center text-2xs text-muted-foreground">No campaigns yet: select at least one above to create the schedule.</span>
               )}
             </AppliedRow>
             {err(show(errors.campaigns))}
           </Group>
 
-          <div className="grid border-t border-border lg:grid-cols-2 lg:divide-x lg:divide-border">
+          <div className="grid border-t border-border lg:grid-cols-2">
             <Group title="Schedule">
               <div className="grid grid-cols-[minmax(0,1fr)_150px_150px] gap-3">
                 <div className="min-w-0">
@@ -294,7 +299,9 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
 
             <Group title="Hours of day" className="border-t border-border">
               <Label tip="The hour windows the adjustment applies to, in the marketplace's time zone.">Hours of day</Label>
-              <div className="space-y-2">
+              {/* Fixed height (toggle + three window rows + Add window), whatever the mode or the number of windows: the
+                  card never grows; more windows scroll inside the list. */}
+              <div className="h-[178px] space-y-2">
                 <BarSegmented<"all" | "range">
                   value={draft.hourMode}
                   onChange={(v) => set("hourMode", v)}
@@ -306,7 +313,9 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
                 />
                 {draft.hourMode === "range" && (
                   <div className="space-y-2">
-                    {/* One window per row, every row the same size: label, from, to, remove. */}
+                    {/* One window per row, every row the same size: label, from, to, remove. Past three rows the list
+                        scrolls on its own, so adding windows never makes the card taller. */}
+                    <div ref={windowsRef} className="max-h-[106px] w-fit space-y-2 overflow-y-auto overscroll-contain pr-1">
                     {draft.ranges.map((r, idx) => (
                       <div key={idx} className="flex h-[var(--k-control-h)] w-fit items-center gap-1 rounded-md border border-border bg-surface pl-2.5 pr-1">
                         <span className="w-[62px] shrink-0 text-2xs font-medium text-muted-foreground">Window {idx + 1}</span>
@@ -339,6 +348,7 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
                         </button>
                       </div>
                     ))}
+                    </div>
                     {(() => {
                       const next = nextFreeWindow(draft.ranges);
                       const full = draft.ranges.length >= MAX_WINDOWS || !next;
@@ -350,7 +360,12 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
                           className="gap-1"
                           disabled={full}
                           title={full ? (next ? `Up to ${MAX_WINDOWS} windows` : "Every hour is already covered") : `Adds ${next!.start}:00 to ${next!.end}:00`}
-                          onClick={() => next && set("ranges", [...draft.ranges, next])}
+                          onClick={() => {
+                            if (!next) return;
+                            set("ranges", [...draft.ranges, next]);
+                            // bring the new window into view inside the list
+                            window.setTimeout(() => windowsRef.current?.scrollTo({ top: windowsRef.current.scrollHeight, behavior: reduce ? "auto" : "smooth" }), 0);
+                          }}
                         >
                           <Plus className="h-3 w-3" /> Add window
                         </Button>

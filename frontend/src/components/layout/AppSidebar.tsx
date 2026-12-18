@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { AnarixLogo } from "@/components/branding/AnarixLogo";
 import { useSession } from "@/contexts/SessionContext";
+import { useMarketplace } from "@/contexts/MarketplaceContext";
 
 import { AanWord } from "@/components/aan/AanWord";
 import { NavPromoCard } from "./NavPromoCard";
@@ -48,6 +49,8 @@ const standaloneItems: NavItem[] = [
   { title: "Signals", url: "/signals", icon: AnxSignals },
 ];
 
+// Order: Profitability, Catalog, Advertising, Automation, Day Parting, Business Intelligence, AMC. AMC is Amazon-only
+// (navGroupsFor drops it on other marketplaces).
 const navigationGroups: NavGroup[] = [{
   label: "Profitability",
   icon: AnxProfitLoss,
@@ -57,6 +60,13 @@ const navigationGroups: NavGroup[] = [{
     { title: "Profit & Loss", url: "/profitability/pnl", icon: AnxProfitLoss },
     { title: "COGS", url: "/profitability/cogs", icon: AnxUploadCogs },
     { title: "Geographical Data", url: "/profitability/geo", icon: AnxGeo },
+  ]
+}, {
+  label: "Catalog",
+  icon: AnxCatalog,
+  items: [
+    { title: "Products", url: "/catalog/products", icon: AnxCatalog },
+    { title: "Creative Lab", url: "/catalog/creative-lab", icon: AnxInsights },
   ]
 }, {
   label: "Advertising",
@@ -75,11 +85,20 @@ const navigationGroups: NavGroup[] = [{
     { title: "Applied Rules", url: "/advertising/rules/applied", icon: AnxRules },
   ]
 }, {
-  label: "Catalog",
-  icon: AnxCatalog,
+  label: "Day Parting",
+  icon: AnxDayParting,
   items: [
-    { title: "Products", url: "/catalog/products", icon: AnxCatalog },
-    { title: "Creative Lab", url: "/catalog/creative-lab", icon: AnxInsights },
+    { title: "Day Parting", url: "/dayparting", icon: AnxDayParting },
+    { title: "Scheduled Jobs", url: "/dayparting/scheduled", icon: AnxSchedule },
+  ]
+}, {
+  label: "Business Intelligence",
+  icon: AnxBi,
+  items: [
+    { title: "Brand SOV", url: "/bi/brand-sov", icon: AnxBi },
+    { title: "Keyword Tracker", url: "/bi/keyword-tracker", icon: AnxSearch },
+    { title: "Keyword SOV", url: "/bi/keyword-sov", icon: AnxBi },
+    { title: "Product SOV", url: "/bi/product-sov", icon: AnxCatalog },
   ]
 }, {
   label: "AMC",
@@ -92,23 +111,12 @@ const navigationGroups: NavGroup[] = [{
     { title: "Created Audiences", url: "/amc/created-audiences", icon: AnxTeam },
     { title: "Instances", url: "/amc/instances", icon: AnxDashboard },
   ]
-}, {
-  label: "Business Intelligence",
-  icon: AnxBi,
-  items: [
-    { title: "Brand SOV", url: "/bi/brand-sov", icon: AnxBi },
-    { title: "Keyword Tracker", url: "/bi/keyword-tracker", icon: AnxSearch },
-    { title: "Keyword SOV", url: "/bi/keyword-sov", icon: AnxBi },
-    { title: "Product SOV", url: "/bi/product-sov", icon: AnxCatalog },
-  ]
-}, {
-  label: "Day Parting",
-  icon: AnxDayParting,
-  items: [
-    { title: "Day Parting", url: "/dayparting", icon: AnxDayParting },
-    { title: "Scheduled Jobs", url: "/dayparting/scheduled", icon: AnxSchedule },
-  ]
 }];
+
+/** The groups a marketplace shows: AMC (Amazon Marketing Cloud) exists only on Amazon. */
+export function navGroupsFor(isAmazon: boolean): NavGroup[] {
+  return isAmazon ? navigationGroups : navigationGroups.filter((g) => g.label !== "AMC");
+}
 
 export { navigationGroups, standaloneItems };
 export type { NavItem, NavGroup };
@@ -170,7 +178,9 @@ export function AppSidebar() {
 
   // Geographical Data and Creative Lab only show while preview pages are on (Preferences › Developer).
   const previewPages = usePreviewPages();
-  const filteredGroups = previewPages ? navigationGroups : navigationGroups.map((g) => ({ ...g, items: g.items.filter((i) => !isPreviewUrl(i.url)) }));
+  const { isAmazon } = useMarketplace();
+  const shownGroups = navGroupsFor(isAmazon);
+  const filteredGroups = previewPages ? shownGroups : shownGroups.map((g) => ({ ...g, items: g.items.filter((i) => !isPreviewUrl(i.url)) }));
 
   return (
     <Sidebar

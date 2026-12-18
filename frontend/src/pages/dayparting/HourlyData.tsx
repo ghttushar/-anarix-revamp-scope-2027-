@@ -49,7 +49,8 @@ export default function HourlyData() {
                 { value: "ctr", label: "CTR" },
               ] },
             ]}
-            searchSlot={
+            // While the schedule form is open it has its own campaign picker, so the bar's search steps aside.
+            searchSlot={sectionOpen ? undefined :
               <MultiSearchPicker
                 items={dayPartingCampaigns.map((c) => ({ id: c.id, name: c.name, meta: [{ value: c.status === "enabled" ? "Live" : "Paused" }] }))}
                 selected={picked}

@@ -6,7 +6,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAan } from "@/components/aan";
 import { SidebarHoverPopup } from "./SidebarHoverPopup";
-import { navigationGroups, standaloneItems } from "./AppSidebar";
+import { navGroupsFor, standaloneItems } from "./AppSidebar";
+import { useMarketplace } from "@/contexts/MarketplaceContext";
 import { AnarixLogo } from "@/components/branding/AnarixLogo";
 
 export function MiniSidebar() {
@@ -24,7 +25,9 @@ export function MiniSidebar() {
 
   // Geographical Data and Creative Lab only show while preview pages are on (Preferences › Developer).
   const previewPages = usePreviewPages();
-  const filteredGroups = previewPages ? navigationGroups : navigationGroups.map((g) => ({ ...g, items: g.items.filter((i) => !isPreviewUrl(i.url)) }));
+  const { isAmazon } = useMarketplace();
+  const shownGroups = navGroupsFor(isAmazon);
+  const filteredGroups = previewPages ? shownGroups : shownGroups.map((g) => ({ ...g, items: g.items.filter((i) => !isPreviewUrl(i.url)) }));
 
   const handleMouseEnter = useCallback((label: string) => {
     if (hoverTimeoutRef.current) { clearTimeout(hoverTimeoutRef.current); hoverTimeoutRef.current = null; }
