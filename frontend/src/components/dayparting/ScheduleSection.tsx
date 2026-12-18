@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DateField } from "@/components/kit/DatePicker";
 import { AppliedChip, AppliedRow } from "@/components/kit/AppliedRow";
+import { ReasonMark, WithReason } from "@/components/kit/DisabledHint";
 import { MultiSearchPicker } from "@/components/bars/MultiSearchPicker";
 import { BarSegmented } from "@/components/bars/BarSegmented";
 import { Group, Label } from "@/components/advertising/CampaignInfoCard";
@@ -116,6 +117,7 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
   useLeaveGuard(dirty, "This schedule hasn't been saved.");
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => ({ ...d, [k]: v }));
   const windowsRef = useRef<HTMLDivElement>(null);
+  const needsCampaign = !schedule && draft.campaigns.length === 0;
 
   const pct = Number(draft.bidPercent);
   const errors = {
@@ -173,11 +175,16 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
           {/* Head: the actions stay on the left, where the Create schedule button was before it opened; then what's being edited. */}
           <motion.div className="flex min-h-[3.25rem] items-center gap-3 px-4 py-2.5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
             {/* A new schedule can't be created until at least one campaign is selected below. */}
-            <span title={!schedule && draft.campaigns.length === 0 ? "Select at least one campaign first" : undefined}>
-              <HoldButton tone="primary" size="sm" className="min-w-16" disabled={schedule ? !dirty : draft.campaigns.length === 0} onConfirm={save}>
+            <WithReason
+              reason={needsCampaign ? "Select at least one campaign to create the schedule" : null}
+              side="bottom"
+              onPoint={() => document.querySelector<HTMLInputElement>('#schedule-section input[type="search"]')?.focus()}
+            >
+              <HoldButton tone="primary" size="sm" className="min-w-16" disabled={schedule ? !dirty : needsCampaign} onConfirm={save}>
+                <ReasonMark show={needsCampaign} />
                 {schedule ? "Save" : "Create schedule"}
               </HoldButton>
-            </span>
+            </WithReason>
             <Button type="button" variant="text" size="sm" onClick={onClose}>
               Cancel
             </Button>

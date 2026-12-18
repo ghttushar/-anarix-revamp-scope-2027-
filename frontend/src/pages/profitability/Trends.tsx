@@ -255,8 +255,8 @@ export default function ProfitabilityTrends() {
                             </TableCell>
                           );
                         })}
-                        <TableCell data-total-col {...pin("total", "pf-tone-teal bg-hover text-right font-semibold whitespace-nowrap")}>
-                          <span className="pf-text">{formatCurrency(total)}</span>
+                        <TableCell data-total-col {...pin("total", "text-right font-bold text-foreground whitespace-nowrap")}>
+                          {formatCurrency(total)}
                         </TableCell>
                       </TableRow>
                       </Fragment>

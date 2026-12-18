@@ -191,9 +191,9 @@ export function PnLParameterTable({ data, weeks, showDeltas = false, compare }: 
               </div>
             </TableCell>
           ))}
-          <TableCell data-total-col {...pin("total", cn("border-l border-border bg-hover text-right", top ? "py-3 text-sm font-medium" : "py-2 text-xs"))}>
+          <TableCell data-total-col {...pin("total", cn("border-l border-border text-right font-bold", top ? "py-3 text-sm" : "py-2 text-xs"))}>
             <div className="flex items-center justify-end gap-1.5">
-              <span className={cn(fig(row.total), top && "font-semibold")}>{formatValue(row.total, kind)}</span>
+              <span className={cn(fig(row.total), "font-bold")}>{formatValue(row.total, kind)}</span>
               {deltasOn && row.total !== null && <Vs value={row.total} kind={kind} seed={`${row.id}|total`} />}
             </div>
           </TableCell>
