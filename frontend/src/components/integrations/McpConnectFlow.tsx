@@ -98,9 +98,9 @@ interface Props {
   onOpenChange: (o: boolean) => void;
 }
 
-/** Connect MCP: an AI assistant (Claude or ChatGPT) connected to Aan, in four steps. Opens as a right side panel. */
+/** Connect MCP: an AI assistant (Claude or ChatGPT) connected to Ann, in four steps. Opens as a right side panel. */
 export function McpConnectFlow({ open, onOpenChange }: Props) {
-  const { setMcpConnected } = useIntegrations();
+  const { addMcpClient } = useIntegrations();
   const [step, setStep] = useState(0);
   const [client, setClient] = useState<ClientKey>("claude");
   const [section, setSection] = useState<null | "team" | "individual" | "codex">(null);
@@ -128,8 +128,8 @@ export function McpConnectFlow({ open, onOpenChange }: Props) {
     window.setTimeout(() => {
       setVerifying(false);
       setSuccess(true);
-      setMcpConnected(true);
-      toast.success("MCP connected", { description: "Your AI assistant is now connected to Aan." });
+      addMcpClient(client);
+      toast.success("MCP connected", { description: "Your AI assistant is now connected to Ann." });
       closeTimer.current = window.setTimeout(() => onOpenChange(false), 2000);
     }, 1500);
   };
@@ -217,7 +217,7 @@ export function McpConnectFlow({ open, onOpenChange }: Props) {
                         items={[
                           <>Open <strong>Settings</strong> → <strong>Connectors</strong>.</>,
                           <>Click <strong>Add Custom Connector</strong>.</>,
-                          <CopyField label="Connector name" value="Aan" />,
+                          <CopyField label="Connector name" value="Ann" />,
                           <CopyField label="Paste the MCP server URL" value={MCP_SERVER_URL} />,
                           <>Click <strong>Save</strong>, then verify <strong><AanWord /></strong> appears in the connector list.</>,
                         ]}

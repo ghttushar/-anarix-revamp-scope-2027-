@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Switch } from "@/components/ui/switch";
 import { useTrial } from "@/contexts/TrialContext";
 import { useMaintenance } from "@/contexts/MaintenanceContext";
+import { useBilling, type DevBillingState } from "@/contexts/BillingContext";
 import { setPageMock, usePageMock } from "@/lib/mockStates";
 import { Button } from "@/components/ui/button";
 import { resetSessionStorage } from "@/contexts/SessionContext";
@@ -31,6 +32,8 @@ export function BillingFlowControls() {
   const { trial, holdState } = useTrial();
   const { maintenanceMode, setMaintenanceMode } = useMaintenance();
   const pageMock = usePageMock();
+  const { devState, setDevState } = useBilling();
+  const billingRow = (s: DevBillingState) => ({ checked: devState === s, onChange: (on: boolean) => setDevState(on ? s : "normal") });
 
   return (
     <section className="space-y-3 rounded-xl border border-border bg-card p-4">
@@ -53,13 +56,13 @@ export function BillingFlowControls() {
         />
         <MockStateRow
           title="Maintenance mode"
-          hint="Every page shows the tune-up screen; Aan invites you to a round of tic-tac-toe."
+          hint="Every page shows the tune-up screen; Ann invites you to a round of tic-tac-toe."
           checked={maintenanceMode}
           onChange={(on) => setMaintenanceMode(on)}
         />
         <MockStateRow
           title="Loading state"
-          hint="Keeps the loading state on (it also plays briefly on every refresh). Pages work, Aan chats, a toast stays up."
+          hint="Keeps the loading state on (it also plays briefly on every refresh). Pages work, Ann chats, a toast stays up."
           checked={pageMock === "loading"}
           onChange={(on) => setPageMock(on ? "loading" : null)}
         />
@@ -81,6 +84,10 @@ export function BillingFlowControls() {
           checked={pageMock === "notFound"}
           onChange={(on) => setPageMock(on ? "notFound" : null)}
         />
+        <MockStateRow title="Billing · payment failed" hint="The last invoice failed: Billing shows Pay now and the card to update." {...billingRow("past_due")} />
+        <MockStateRow title="Billing · cancel scheduled" hint="The App plan ends at the period end: Billing shows Resume plan." {...billingRow("cancel_scheduled")} />
+        <MockStateRow title="Billing · low credits" hint="About 50 Ann credits left: Billing nudges a top-up or a bigger Ann Plus." {...billingRow("low_credits")} />
+        <MockStateRow title="Billing · monthly plan" hint="The App plan is billed monthly: Billing offers yearly savings." {...billingRow("monthly")} />
       </div>
       <div className="flex items-center gap-4 rounded-lg border border-border px-3 py-2.5">
         <div className="min-w-0 flex-1">

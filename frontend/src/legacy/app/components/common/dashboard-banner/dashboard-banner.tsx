@@ -15,8 +15,8 @@ const AUTO_ADVANCE_MS = 7000;
 const SLIDE_COUNT = 2;
 
 /**
- * The Slack slide's illustration: a tiny Slack thread. A teammate asks @Aan why profit fell, Aan types, then replies
- * with a mini chart and an "Approve fix" chip that flips to Approved. Aan's avatar wears a Slack badge, the way an app
+ * The Slack slide's illustration: a tiny Slack thread. A teammate asks @Ann why profit fell, Ann types, then replies
+ * with a mini chart and an "Approve fix" chip that flips to Approved. Ann's avatar wears a Slack badge, the way an app
  * shows up in a workspace, over a soft brand glow.
  */
 function SlackMessageVisual() {
@@ -35,7 +35,7 @@ function SlackMessageVisual() {
         <div className={styles.askBubble}>
           <span className={styles.askAvatar}>RS</span>
           <span>
-            <b className={styles.mention}>@Aan</b> why is profit down?
+            <b className={styles.mention}>@Ann</b> why is profit down?
           </span>
         </div>
 
@@ -159,7 +159,7 @@ export default function DashboardBanner({ onConnect, wrapperClassName }: { onCon
           <div className={styles.textWrap}>
             <div className={styles.headlineRow}>
               <h2 className={styles.headline}>
-                Connect Claude &amp; ChatGPT to Aan
+                Connect Claude &amp; ChatGPT to Ann
               </h2>
               <span className={styles.badgeNew}>New</span>
             </div>
@@ -187,7 +187,7 @@ export default function DashboardBanner({ onConnect, wrapperClassName }: { onCon
 
           <div className={styles.textWrap}>
             <div className={styles.headlineRow}>
-              <h2 className={styles.headline}>Bring Aan into Slack</h2>
+              <h2 className={styles.headline}>Bring Ann into Slack</h2>
               <span className={styles.badgeNew}>New</span>
             </div>
             <p className={styles.subline}>

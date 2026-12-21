@@ -88,7 +88,7 @@ export function WorkStation({
 }: Props) {
   const [tasks, setTasks] = useState<WorkstationTask[]>(() => [...(preview?.extraTasks ?? []), ...WORKSTATION_TASKS]);
   const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);
-  // The task the Aan side panel is answering about (set when "Complete with Aan" opens it).
+  // The task the Ann side panel is answering about (set when "Complete with Ann" opens it).
   const [aanTaskId, setAanTaskId] = useState<string | null>(null);
   const { openAan } = useAan();
   const [readTaskIds, setReadTaskIds] = useState<Set<string>>(new Set([...(initialSelectedId ? [initialSelectedId] : []), ...(preview?.readTaskIds ?? [])]));

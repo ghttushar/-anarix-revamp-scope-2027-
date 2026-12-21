@@ -32,6 +32,14 @@ export default function AddProducts() {
   const draft = useMemo(() => ({ ...EMPTY_DRAFT, marketplace: "amazon" as const, productIds, productGroups: [] }), [productIds]);
   const selectedProducts = useMemo(() => flattenProducts(products).filter((p) => productIds.includes(p.id)), [products, productIds]);
   const n = productIds.length;
+  // The date range lives in the page bar (like every page); the picker's figures follow it.
+  const [range, setRange] = useState(() => {
+    const to = new Date();
+    const from = new Date(to);
+    from.setDate(to.getDate() - 29);
+    return { from, to };
+  });
+  const days = Math.max(1, Math.round((range.to.getTime() - range.from.getTime()) / 86_400_000) + 1);
 
   return (
     <AppLayout>
@@ -47,16 +55,17 @@ export default function AddProducts() {
             { label: "Targeting", href: "/advertising/targeting" },
             { label: "Add products" },
           ]}
+          showDateRange
+          dateRangeOverride={range}
+          onDateRangeOverrideChange={setRange}
         />
         <StepProducts
           plain
-          heading={(dateRange) => (
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <p className="text-xs text-muted-foreground">
-                {adGroupName ? <>They run as product ads in <span className="font-medium text-foreground">{adGroupName}</span>.</> : "Pick the products to advertise."}
-              </p>
-              {dateRange}
-            </div>
+          days={days}
+          heading={() => (
+            <p className="mb-3 text-xs text-muted-foreground">
+              {adGroupName ? <>They run as product ads in <span className="font-medium text-foreground">{adGroupName}</span>.</> : "Pick the products to advertise."}
+            </p>
           )}
           draft={draft}
           products={products}

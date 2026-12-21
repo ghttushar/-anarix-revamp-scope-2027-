@@ -12,7 +12,8 @@ import {
 import { DataTableToolbar } from '@/components/advertising/DataTableToolbar';
 import { BarIconButton } from '@/components/bars/BarIconButton';
 import { HoldButton } from '@/components/motion/HoldButton';
-import { Layers, Sparkles, Trash2 } from 'lucide-react';
+import { Layers, Trash2, type LucideIcon } from 'lucide-react';
+import { AanOutlineIcon } from '@/components/aan/AanOutlineIcon';
 import { matchesFilters as passesRules, type FilterGetters, type FilterRule } from '@/lib/tableFilters';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -182,11 +183,13 @@ function Metrics({ inventory, sales, adSpend, adSales, acos, seed, all = true, f
  * `plain` drops everything about groups (for adding product ads to an existing ad group from Campaign Manager):
  * the left action becomes "Add selections" and there is no Group column, Groups menu or recommended groups.
  */
-export default function StepProducts({ draft, products, selectedProducts, onChange, plain = false, heading }: {
+export default function StepProducts({ draft, products, selectedProducts, onChange, plain = false, heading, days }: {
   draft: CcDraft; products: CcProduct[]; selectedProducts: CcProduct[]; onChange: (patch: Partial<CcDraft>) => void;
   plain?: boolean;
   /** Replaces the step heading (the Add products page has its own page heading): gets the date range control to place. */
   heading?: (dateRange: React.ReactNode) => React.ReactNode;
+  /** The page's own date range (in days), when it sits in the page bar: then the step draws no date control. */
+  days?: number;
 }) {
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<FilterRule[]>([]);
@@ -224,7 +227,7 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
       after: ids.length > 1 ? () => setStagedRemove(new Set()) : undefined,
     });
   }, []);
-  const factor = daysIn(range) / 30;
+  const factor = (days ?? daysIn(range)) / 30;
   // Ticked in the left table, waiting for "Add Selections".
   const [staged, setStaged] = useState<Set<string>>(new Set());
   // Ticked in the right table, waiting for "Clear".
@@ -356,7 +359,7 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
 
   return (
     <div>
-      {heading ? heading(<DateRangeSelect value={range} onChange={setRange} />) : <StepHeading title="Choose products to promote" aside={<DateRangeSelect value={range} onChange={setRange} />} />}
+      {heading ? heading(days !== undefined ? null : <DateRangeSelect value={range} onChange={setRange} />) : <StepHeading title="Choose products to promote" aside={<DateRangeSelect value={range} onChange={setRange} />} />}
 
       <div className="ccd-product-stage">
       <div data-table-align className="ccd-product-grid">
@@ -386,7 +389,7 @@ export default function StepProducts({ draft, products, selectedProducts, onChan
             }}
             tools={!plain && (
               <BarIconButton
-                icon={Sparkles} label="Recommended groups" name="Suggested" badge={suggestions.length || undefined}
+                icon={AanOutlineIcon as unknown as LucideIcon} label="Recommended groups" name="Suggested" badge={suggestions.length || undefined}
                 hint="Ready-made groups of your products" disabled={suggestions.length === 0}
                 onClick={(e) => layerRef.current?.openRecommendations(e.currentTarget.getBoundingClientRect())}
               />

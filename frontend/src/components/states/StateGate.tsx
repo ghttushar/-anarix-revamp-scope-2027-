@@ -108,7 +108,7 @@ function EmptyBanner() {
     >
       <DotCanvas mode="drift" tone="primary" className="-z-10" />
       <div aria-hidden className="absolute -left-16 -top-24 -z-10 h-64 w-64 rounded-full bg-[radial-gradient(circle,hsl(var(--primary)/0.14),transparent_65%)]" />
-      {/* Aan peeking up from the bottom edge, in its own column */}
+      {/* Ann peeking up from the bottom edge, in its own column */}
       <div aria-hidden className="relative -mb-5 hidden w-14 shrink-0 self-stretch sm:block">
       <motion.span
         aria-hidden

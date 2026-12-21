@@ -78,9 +78,12 @@ export function StepFooter({ onBack, backLabel = "Back", onNext, nextLabel, next
   }, []);
   return (
     <footer
+      data-step-footer
       className={cn(
-        "sticky -bottom-[64px] z-20 -mx-6 -mb-[64px] mt-auto grid h-[64px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center border-t border-border px-8",
-        "bg-card/95 shadow-[0_-10px_28px_-28px_rgb(32_32_41)] backdrop-blur-[18px]",
+        // The page bar's twin at the foot of the page: the same boxed card, edges and height. It rests 24px above the
+        // page's end and, over a long page, stays pinned 8px off the bottom on a ring of page background (index.css
+        // [data-step-footer]) so the content scrolling under it never shows around it.
+        "sticky -bottom-[56px] z-20 -mb-[40px] mt-auto grid min-h-12 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center rounded-lg border border-border bg-card px-2 py-2",
         className,
       )}
     >

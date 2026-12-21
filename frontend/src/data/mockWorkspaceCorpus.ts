@@ -1,4 +1,4 @@
-// Mock cross-source corpus used by Aan's Universal Workspace Search.
+// Mock cross-source corpus used by Ann's Universal Workspace Search.
 export interface WorkspaceItem {
   id: string;
   source: "Slack" | "Email" | "Meeting" | "Amazon" | "Walmart" | "Doc";

@@ -41,7 +41,7 @@ interface Props {
   initialFilterOpen?: boolean;
   /** Forces the Yesterday group collapsed on mount — for the design-handoff preview, not used by the real app. */
   initialYesterdayCollapsed?: boolean;
-  /** Splits this column evenly with its siblings instead of the usual fixed ~35% — used only when list, detail and Ask Aan are all showing at once. */
+  /** Splits this column evenly with its siblings instead of the usual fixed ~35% — used only when list, detail and Ask Ann are all showing at once. */
   /** Explicit pixel width from the drag-resize handle — supersedes the default fixed ~35%. */
   width?: number;
   /** A category to apply as the sole active filter — bump `nonce` to reapply the same category again (e.g. from the empty state's category cards). */
@@ -144,7 +144,7 @@ export function AlertListPanel({ selectedAlertId, alertStatusMap, actionedCounts
               ))}
             </FilterFacet>
             <FilterFacet label="Source">
-              {['Anarix', 'Aan', 'Meeting', 'Slack', 'Workspace', 'Email'].map((k) => (
+              {['Anarix', 'Ann', 'Meeting', 'Slack', 'Workspace', 'Email'].map((k) => (
                 <FilterOption key={k} label={k} checked={!!sourceFilters[k]} onToggle={() => toggleSource(k)} />
               ))}
             </FilterFacet>

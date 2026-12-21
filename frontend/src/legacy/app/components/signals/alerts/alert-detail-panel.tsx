@@ -155,7 +155,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
   const latest = applied[applied.length - 1];
   const actionLabel = pickedOption?.label ?? 'Execute';
 
-  // Ask Aan and the approval gate don't act on items, so they skip the item picker.
+  // Ask Ann and the approval gate don't act on items, so they skip the item picker.
   const handleExecute = () => {
     if (pickedOption?.isOther) { onAskAan?.(); return; }
     if (pickedOption?.isMeetingAsk) { setActionPickerOpen(true); return; }
@@ -406,7 +406,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
               <AanGlyph className="h-3.5 w-3.5" staticEyes />
-              <span style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))' }}>Aan's analysis</span>
+              <span style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: 'hsl(var(--text-faint))' }}>Ann's analysis</span>
             </div>
             <div className={motion.contentFadeIn} style={{ font: '400 13px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{sel.why}</div>
             <div className={motion.contentFadeIn} style={{ font: '400 13px/1.6 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', marginTop: 4, animationDelay: '110ms', animationFillMode: 'backwards' }}>{sel.root}</div>
@@ -445,8 +445,8 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
                 <span style={{ width: 14, height: 14, borderRadius: '50%', border: optId === o.id ? '4px solid hsl(var(--primary))' : '1px solid hsl(var(--border))', flex: 'none', marginTop: 2, transition: 'border 140ms ease-out' }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' as const }}>
-                    <span style={{ font: '600 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>{o.isOther ? 'Ask Aan' : o.label}</span>
-                    {o.recommended && <AiDraftBadge label="Aan recommends" />}
+                    <span style={{ font: '600 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>{o.isOther ? 'Ask Ann' : o.label}</span>
+                    {o.recommended && <AiDraftBadge label="Ann recommends" />}
                   </span>
                   {(o.expected || o.confidence !== undefined) && (
                     <div style={{ font: '400 11px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))', marginTop: 3 }}>

@@ -22,7 +22,7 @@ export default function NotificationDayPicker({ value, onChange }: INotification
         disabledDays={{ after: new Date() }}
         align="end"
         popoverClassName="z-[1402]"
-        className="w-[132px]"
+        variant="chip"
         aria-label={value ? 'Change day' : 'Pick a day'}
       />
     </span>

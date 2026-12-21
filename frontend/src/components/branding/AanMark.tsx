@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Monochrome Aan mark — small diamond silhouette that echoes the AanMascot
+ * Monochrome Ann mark — small diamond silhouette that echoes the AanMascot
  * brand shape. Renders in currentColor so it inherits row text color.
  */
 export function AanMark({ className, size = 14 }: { className?: string; size?: number }) {

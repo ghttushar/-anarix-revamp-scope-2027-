@@ -303,10 +303,13 @@ export function DatePicker({
   formatValue = formatDay,
   popoverClassName,
   icon,
+  variant = "field",
   "aria-label": ariaLabel,
 }: {
   /** The trigger's icon (default the line calendar). */
   icon?: ReactNode;
+  /** "chip": the page level metric bar's date chip face (calendar, value in primary, caret) instead of a form field. */
+  variant?: "field" | "chip";
   value?: Date;
   onChange: (d: Date | undefined) => void;
   placeholder?: string;
@@ -326,9 +329,14 @@ export function DatePicker({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <FieldTrigger id={id} className={className} disabled={disabled} placeholder={!value} aria-label={ariaLabel} icon={icon}>
-          {value ? formatValue(value) : placeholder}
-        </FieldTrigger>
+        {variant === "chip" ? (
+          // Empty: just the placeholder as the chip's name; picked: the day in primary, like the page bar's date range.
+          <BarChipTrigger data-bar-outline="" id={id} className={className} disabled={disabled} aria-label={ariaLabel} icon={icon ?? <AnxCalendar />} label={value ? undefined : placeholder} value={value ? formatValue(value) : undefined} />
+        ) : (
+          <FieldTrigger id={id} className={className} disabled={disabled} placeholder={!value} aria-label={ariaLabel} icon={icon}>
+            {value ? formatValue(value) : placeholder}
+          </FieldTrigger>
+        )}
       </PopoverTrigger>
       <PopoverContent className={cn("w-auto p-0", popoverClassName)} align={align}>
         <Calendar

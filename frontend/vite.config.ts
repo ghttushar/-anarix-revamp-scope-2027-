@@ -27,7 +27,8 @@ export default defineConfig(({ mode }) => ({
       overlay: false,
     },
   },
-  plugins: [react(), mcpPlugin(), spaFallback()],
+  // jsxImportSource: the app's JSX runtime (src/lib/annJsx), React's own plus "Ann" in Ann's face in every sentence.
+  plugins: [react({ jsxImportSource: "@ann-jsx" }), mcpPlugin(), spaFallback()],
   build: {
     outDir: path.resolve(__dirname, "../dist"),
     emptyOutDir: true,
@@ -39,6 +40,8 @@ export default defineConfig(({ mode }) => ({
     // React copy, which manifests as: "Cannot read properties of null (reading 'useEffect')".
     dedupe: ["react", "react-dom", "react/jsx-runtime"],
     alias: {
+      "@ann-jsx/jsx-runtime": path.resolve(__dirname, "./src/lib/annJsx/jsx-runtime.ts"),
+      "@ann-jsx/jsx-dev-runtime": path.resolve(__dirname, "./src/lib/annJsx/jsx-dev-runtime.ts"),
       "@": path.resolve(__dirname, "./src"),
       // Pages ported from anarix-ui (Campaign Creator, Dashboard, Signals) keep their own import tree.
       "@legacy": path.resolve(__dirname, "./src/legacy"),

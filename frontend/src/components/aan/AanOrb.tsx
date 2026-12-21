@@ -4,10 +4,10 @@ import { ThinkingOrb } from "thinking-orbs";
 import { cn } from "@/lib/utils";
 
 /**
- * Aan's thinking and working states, drawn with Thinking Orbs (libraries.dev/orbs, MIT, © Jakub Antalik):
+ * Ann's thinking and working states, drawn with Thinking Orbs (libraries.dev/orbs, MIT, © Jakub Antalik):
  *  - thinking → "searching": a scan meridian sweeps a dotted globe
  *  - working  → "solving":   dotted bands scramble in quarter turns, then click back solved (the Rubik's cube)
- * Tinted Aan coral. Idle, hover, listening and speaking stay the AanMascot diamond / ball.
+ * Tinted Ann coral. Idle, hover, listening and speaking stay the AanMascot diamond / ball.
  */
 export type AanOrbMode = "thinking" | "working";
 
@@ -65,7 +65,7 @@ export function AanOrb({ mode, size = 64, aura = size >= 24, className }: AanOrb
         size={presetFor(size)}
         color={dark ? AAN_CORAL_ON_DARK : AAN_CORAL}
         theme="auto"
-        aria-label={mode === "thinking" ? "Aan is thinking" : "Aan is working"}
+        aria-label={mode === "thinking" ? "Ann is thinking" : "Ann is working"}
         style={{ position: "relative", width: size, height: size }}
       />
     </motion.span>

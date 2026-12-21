@@ -1,4 +1,4 @@
-// Aan automation policies — user-approved rules that let Aan execute
+// Ann automation policies — user-approved rules that let Ann execute
 // hands-free within specified guardrails.
 export interface Policy {
   id: string;

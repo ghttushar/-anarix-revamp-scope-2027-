@@ -175,7 +175,7 @@ const labelOf = (status: string) => {
 /** "● Active": a status as a quiet coloured mark for a meta line. */
 export function ToneMark({ status, label, tone, title }: { status: string; label?: string; tone?: MarkTone; title?: string }) {
   return (
-    <span title={title} className={cn("inline-flex items-center gap-1 whitespace-nowrap text-2xs font-medium leading-none", TONE_CLASS[tone ?? toneOf(status)])}>
+    <span title={title} className={cn("inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-2xs font-medium leading-none", TONE_CLASS[tone ?? toneOf(status)])}>
       <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
       {label ?? labelOf(status)}
     </span>

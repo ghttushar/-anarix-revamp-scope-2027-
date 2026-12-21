@@ -139,7 +139,7 @@ function UnavailablePanel({ total, available, alternatives, onPick, onJiva }: {
       <ul style={{ margin: '0 0 0 21px', padding: '0 0 0 16px', display: 'flex', flexDirection: 'column', gap: 4 }}>
         {alternatives.map((a) => <li key={a.id}><TextButton onClick={() => onPick(a.id)}>{a.label}</TextButton></li>)}
         <li><span style={{ color: TEXT_MUTED }}>Reduce the number of selected products</span></li>
-        <li><TextButton onClick={onJiva}>Use Custom Structure with Aan</TextButton></li>
+        <li><TextButton onClick={onJiva}>Use Custom Structure with Ann</TextButton></li>
       </ul>
     </div>
   );
@@ -200,7 +200,7 @@ function CompareTable({ activeId, estimateFor, limit, catalog, mode }: { activeI
   );
 }
 
-// ── Structure built from a list of campaigns (used for Aan's custom structure, and for every structure's written view) ──
+// ── Structure built from a list of campaigns (used for Ann's custom structure, and for every structure's written view) ──
 
 const campaignLabel = (c: CcCampaign) => (c.kind === 'auto' ? c.targetingLabel.replace('Automatic', 'Auto') : c.targetingLabel);
 
@@ -260,7 +260,7 @@ function StructureCard({ view, onView, title, empty, legend, graphic, written, c
 
 export default function StepStructure({ draft, selectedProducts, campaignLimit, onChange, onAskAan }: {
   draft: CcDraft; selectedProducts: CcProduct[]; campaignLimit: number; onChange: (patch: Partial<CcDraft>) => void;
-  /** Opens the Aan side panel, which proposes a custom structure onto this step. */
+  /** Opens the Ann side panel, which proposes a custom structure onto this step. */
   onAskAan: () => void;
 }) {
   const [viewId, setViewId] = useState<StructureId | null>(null);
@@ -386,7 +386,7 @@ export default function StepStructure({ draft, selectedProducts, campaignLimit, 
             // Custom is shown but locked; a structure over the limit stays pickable, as the splits change its count.
             const locked = isCustom && customLocked(draft.marketplace);
             const disabled = locked || (!amazon && !isCustom && !check.ok);
-            const meta = isCustom ? (locked ? 'AI prompt' : 'Built with Aan') : '';
+            const meta = isCustom ? (locked ? 'AI prompt' : 'Built with Ann') : '';
             const open = showVariants && !isCustom && activeId === s.id;
             return (
               // Open, the card and its variations share one frame; the card stays its own radio inside it.
@@ -483,8 +483,8 @@ export default function StepStructure({ draft, selectedProducts, campaignLimit, 
             <>
               <StructureCard
                 view={view} onView={setView} legend
-                title={draft.customCampaigns ? `Aan's proposal · ${draft.customCampaigns.length} campaigns` : undefined}
-                empty={draft.customCampaigns ? undefined : 'Ask Aan to build a structure and it will appear here.'}
+                title={draft.customCampaigns ? `Ann's proposal · ${draft.customCampaigns.length} campaigns` : undefined}
+                empty={draft.customCampaigns ? undefined : 'Ask Ann to build a structure and it will appear here.'}
                 graphic={draft.customCampaigns ? <StructureMap structureId="custom" campaigns={draft.customCampaigns} products={selectedProducts} /> : null}
                 written={draft.customCampaigns ? <WrittenStructure campaigns={draft.customCampaigns} products={selectedProducts} /> : null}
                 count={catalog.length}

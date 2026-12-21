@@ -21,11 +21,11 @@ import { buildAccounts, emptyDraft, importCount, STEP_LABEL, stepsFor, useDraft,
 
 export const ONBOARDING_DRAFT_KEY = "anarix_onboarding_draft";
 
-/** What Aan says at the top of each step: one line of why, never instructions the form already shows. */
+/** What Ann says at the top of each step: one line of why, never instructions the form already shows. */
 function aanLine(step: StepId, d: Draft, first?: string): string {
   switch (step) {
     case "workspace":
-      return `Hi ${first ?? "there"}, I'm Aan. Let's set up your workspace; it takes about five minutes, and I'll take it from there.`;
+      return `Hi ${first ?? "there"}, I'm Ann. Let's set up your workspace; it takes about five minutes, and I'll take it from there.`;
     case "where":
       return "Tell me where you sell and how. I'll only ask for what's needed there, nothing more.";
     case "amazon":

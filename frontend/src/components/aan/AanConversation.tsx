@@ -34,7 +34,7 @@ export function AanConversation({ compact = false }: { compact?: boolean }) {
   }, [messages, isGenerating, generationProgress, replyPhase]);
 
   // Register the reply-status row's anchor - the travelling presence shows the searching orb (thinking), then the
-  // solving orb (working) there while Aan prepares a reply
+  // solving orb (working) there while Ann prepares a reply
   useEffect(() => {
     if (replyPhase) registerAnchor("pending", pendingAnchorEl, 48);
     else registerAnchor("pending", null);
@@ -116,7 +116,7 @@ export function AanConversation({ compact = false }: { compact?: boolean }) {
         </div>
       ))}
 
-      {/* Reply status - Aan is preparing a reply; the presence docks here as the searching, then solving orb */}
+      {/* Reply status - Ann is preparing a reply; the presence docks here as the searching, then solving orb */}
       {replyPhase && !isGenerating && (
         <div className={cn("flex flex-row items-center", compact ? "gap-2" : "gap-3")}>
           <div

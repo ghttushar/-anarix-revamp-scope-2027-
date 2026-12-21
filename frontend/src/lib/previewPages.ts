@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
  * Preview pages: Geographical Data and Creative Lab are hidden for everyone until switched on in
  * Settings › Preferences › Developer. Off by default; the choice is kept on this browser.
  * Hidden means: gone from the nav and the command palette, their routes send you back to a page next door, and links
- * into them from other pages (Catalog products, the order cost breakdown, Image Studio, Aan's Creative filter) go.
+ * into them from other pages (Catalog products, the order cost breakdown, Image Studio, Ann's Creative filter) go.
  */
 const KEY = "anarix:preview-pages";
 const listeners = new Set<() => void>();

@@ -38,7 +38,7 @@ function Sparks() {
   );
 }
 
-/** Aan's invite: a message first, the game only if you say yes. */
+/** Ann's invite: a message first, the game only if you say yes. */
 function HangOut() {
   const [phase, setPhase] = useState<"wait" | "invite" | "later" | "play">("wait");
   const [line, setLine] = useState(TALK.start[0]);
@@ -115,7 +115,7 @@ function HangOut() {
 
 /**
  * Maintenance: every page is reachable, none of it is usable. Each page shows this instead: a light apology, a status
- * line, and an invite from Aan to hang out (tic-tac-toe) while the work finishes.
+ * line, and an invite from Ann to hang out (tic-tac-toe) while the work finishes.
  */
 export function MaintenanceStage({ variant = "takeover" }: { variant?: "card" | "takeover" }) {
   const reduce = useReducedMotion();

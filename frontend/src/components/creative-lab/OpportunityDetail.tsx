@@ -30,7 +30,7 @@ const PHASES: { id: LabPhase; label: string; icon: typeof Images }[] = [
 ];
 const shortDate = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
-/** Creative Lab's right pane, laid out like an alert: header, Aan's analysis, the phase at hand, and a pinned footer. */
+/** Creative Lab's right pane, laid out like an alert: header, Ann's analysis, the phase at hand, and a pinned footer. */
 export function OpportunityDetail({ productId, isWalmart, marketLabel, onClose, onStageChange, onBusyChange }: {
   productId: string;
   isWalmart: boolean;
@@ -150,7 +150,7 @@ export function OpportunityDetail({ productId, isWalmart, marketLabel, onClose, 
           <div>
             <div className="mb-2 flex items-center gap-1.5">
               <AanGlyph className="h-3.5 w-3.5" staticEyes />
-              <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-faint">Aan's analysis</span>
+              <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-faint">Ann's analysis</span>
             </div>
             <p className="text-[13px] leading-relaxed text-[hsl(var(--text-body))]">{opp.hypothesis}</p>
             <p className="mt-1 text-[13px] leading-relaxed text-[hsl(var(--text-body))]">Shoppers ask: “{opp.shopperQuestion}”</p>

@@ -189,13 +189,13 @@ export function FloatingActionIsland() {
               </button>
             )}
             <div className="h-4 w-px bg-border" />
-            {/* On Rule Agents, Aan lives in the page's own composer instead (the mascot flies there via layoutId). */}
+            {/* On Rule Agents, Ann lives in the page's own composer instead (the mascot flies there via layoutId). */}
             {mode !== "copilot" && !location.pathname.startsWith("/advertising/rules/agents") && (
               <button
                 type="button"
                 onClick={openCopilot}
                 className="k-inset group flex items-center gap-2.5 h-7 pl-0.5 pr-2.5 rounded-full bg-card border border-border shadow-sm hover:shadow-md hover:border-primary/40 transition-all"
-                title="Ask Aan"
+                title="Ask Ann"
               >
                 <span className="-my-1 flex shrink-0">{/* bigger mascot overflows the pill a touch instead of making it taller */}<AanMascot size={38} state="idle" interactive floating layoutId="aan-island-mascot" /></span>
                 <span className="text-xs font-medium text-primary-text whitespace-nowrap">Ask <AanWord /></span>

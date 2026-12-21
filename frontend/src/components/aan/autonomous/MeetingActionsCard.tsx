@@ -8,7 +8,7 @@ const MEETING = {
   items: [
     { owner: "Mike", due: "Fri", task: "Relist SKU X on Staples portal" },
     { owner: "You", due: "Today", task: "Approve Q4 pricing memo shared in thread" },
-    { owner: "Aan", due: "Auto", task: "Prepare Prime Day draft (12 SKUs) for review", done: true },
+    { owner: "Ann", due: "Auto", task: "Prepare Prime Day draft (12 SKUs) for review", done: true },
     { owner: "Dorothy", due: "Mon", task: "Send updated forecast to Staples buyer" },
   ],
 };

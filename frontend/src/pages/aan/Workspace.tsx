@@ -15,7 +15,7 @@ export default function AanWorkspacePage() {
   // A new chat (nothing asked yet) opens on the greeting hero; the first question turns it into the conversation.
   const isNewChat = !messages.some((m) => m.role === "user") && !isGenerating && !replyPhase;
 
-  // The full page owns Aan while it is open (it continues the side panel's conversation); leaving hands it back.
+  // The full page owns Ann while it is open (it continues the side panel's conversation); leaving hands it back.
   useEffect(() => {
     openWorkspace();
     return () => setMode("closed");
@@ -27,7 +27,7 @@ export default function AanWorkspacePage() {
     <AanPresenceProvider>
       <div className="fixed inset-0 z-[60] flex bg-background">
         {/* the app's own left nav (expand / collapse, marketplace, groups, profile), starting collapsed to give the chat
-            room; on this page it sits on the page grey like Aan's rail */}
+            room; on this page it sits on the page grey like Ann's rail */}
         <SidebarProvider defaultOpen={false} className="!min-h-0 h-full w-auto shrink-0 [&_[data-sidebar=sidebar]]:!bg-background">
           <AppSidebar />
         </SidebarProvider>
@@ -35,7 +35,7 @@ export default function AanWorkspacePage() {
         <StateGate fullBleed>
         <div className="flex-1 flex min-w-0 overflow-hidden">
           <AanWorkspaceSidebar />
-          {/* full-page Aan swaps the shell colours: the left rails sit on the page grey, the chat on the white */}
+          {/* full-page Ann swaps the shell colours: the left rails sit on the page grey, the chat on the white */}
           <main className="flex-1 flex flex-col overflow-hidden min-w-0 bg-sidebar">
             {isNewChat ? (
               <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto py-10">

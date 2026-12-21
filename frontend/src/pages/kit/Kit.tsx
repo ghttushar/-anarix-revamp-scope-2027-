@@ -182,7 +182,7 @@ export default function Kit() {
               <Spec label="Back (text + arrow)"><BackButton size="xs" /></Spec>
               <Spec label="ghost"><Button size="xs" variant="ghost">Reset</Button></Spec>
               <Spec label="hold to delete / archive"><HoldButton size="xs" onConfirm={() => undefined}>Archive</HoldButton></Spec>
-              <Spec label="Ask Aan (opens the side panel)"><AskAanButton onClick={() => openAan({ context: { page: "Kit" } })} /></Spec>
+              <Spec label="Ask Ann (opens the side panel)"><AskAanButton onClick={() => openAan({ context: { page: "Kit" } })} /></Spec>
               <Spec label="disabled"><Button size="xs" disabled>Run</Button></Spec>
               <Spec label="icon actions · active · badge">
                 <BarIconButton icon={Pencil} label="Edit" />

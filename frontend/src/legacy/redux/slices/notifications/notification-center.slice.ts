@@ -43,7 +43,12 @@ export const notificationCenterSlice = createSlice({
     setNotificationPreview: (state, action: PayloadAction<NotificationPreviewState>) => {
       state.preview = action.payload;
     },
+    /** Adds a notification without counting it as an arrival (no toast, no bell animation). Skips one already there. */
+    seedNotification: (state, action: PayloadAction<INotificationItem>) => {
+      if (!state.items.some((n) => n.id === action.payload.id)) state.items.push(action.payload);
+    },
     addNotification: (state, action: PayloadAction<INotificationItem>) => {
+      if (state.items.some((n) => n.id === action.payload.id)) return;
       state.items.unshift(action.payload);
       // Only the newest few made by the Incoming preview are kept.
       let live = 0;
@@ -58,6 +63,7 @@ export const {
   markNotificationUnread,
   markAllNotificationsRead,
   addNotification,
+  seedNotification,
   removeNotification,
   setNotificationPreview,
 } = notificationCenterSlice.actions;

@@ -45,7 +45,7 @@ export interface AmcQueryDef {
   access: AmcAccess;
   /** Custom queries are built for one instance; default ones are on every instance. */
   instanceId?: string;
-  /** Built-in questions Aan offers on the query's report (the old app's GPT prompts). */
+  /** Built-in questions Ann offers on the query's report (the old app's GPT prompts). */
   prompts: { title: string; answer: string }[];
 }
 

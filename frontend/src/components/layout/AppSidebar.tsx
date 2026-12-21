@@ -5,7 +5,7 @@ import {
   AnxGlance, AnxSignals, AnxProfitLoss, AnxUploadCogs, AnxDashboard, AnxTrends, AnxGeo, AnxAdvertising, AnxCampaignManager,
   AnxCampaignCreator, AnxImpact, AnxTargeting, AnxRules, AnxRuleAgents, AnxHistory, AnxCatalog, AnxInsights, AnxAmc, AnxLogs, AnxSchedule,
   AnxTeam, AnxBi, AnxSearch, AnxDayParting,
-  AnxPin, AnxChevronDown as ChevronDown, AnxChevronRight as ChevronRight, AnxSettings as Settings,
+  AnxPin, AnxPinSolid, AnxChevronDown as ChevronDown, AnxChevronRight as ChevronRight, AnxSettings as Settings,
   AnxLink as Link, AnxIntegrations as Plug, AnxTeam as Users, AnxBilling as CreditCard, AnxLogs as ScrollText,
   AnxUser as User, AnxLogout as LogOut, AnxConfiguration as SlidersHorizontal,
 } from "@/components/icons";
@@ -19,7 +19,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { MarketplaceSelector } from "./MarketplaceSelector";
 
-import { AanGlyph } from "@/components/aan/AanGlyph";
+import { AanOutlineIcon } from "@/components/aan/AanOutlineIcon";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -31,7 +31,6 @@ import { useSession } from "@/contexts/SessionContext";
 import { useMarketplace } from "@/contexts/MarketplaceContext";
 
 import { AanWord } from "@/components/aan/AanWord";
-import { NavPromoCard } from "./NavPromoCard";
 interface NavItem {
   title: string;
   url: string;
@@ -134,10 +133,12 @@ export function AppSidebar() {
     navigate("/login", { replace: true });
   };
   const currentPath = location.pathname;
-  // (the Aan pill navigates to /aan via react-router; "Ask Aan" is only the minimized Aan)
+  // (the Ann pill navigates to /aan via react-router; "Ask Ann" is only the minimized Ann)
   // theme toggle moved to Floating Action Island
   // Collapsed, hovering the rail opens the whole nav over the page ("peek"); leaving folds it back.
   const [peek, setPeek] = useState(false);
+  // The pin's press-in plays only when the user pins (clicks the pin), not every time the nav mounts on a page change.
+  const [justPinned, setJustPinned] = useState(false);
   const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const menuOpen = useRef(false); // a profile menu portals outside the rail: don't fold while it's open
   const clearPeekTimer = () => { if (peekTimer.current) { clearTimeout(peekTimer.current); peekTimer.current = null; } };
@@ -197,10 +198,10 @@ export function AppSidebar() {
       collapsible="icon"
     >
       {/* overflow-hidden defeats shadcn SidebarContent's default overflow-auto so
-          header/Aan/marketplace/footer stay pinned and only the nav-groups
+          header/Ann/marketplace/footer stay pinned and only the nav-groups
           section scrolls (critical for tablet portrait viewports). */}
       <SidebarContent className="flex flex-col h-full overflow-hidden">
-        {/* Header: logo left + toggle right; compact, a bigger symbol with the toggle under it (like Aan's rail) */}
+        {/* Header: logo left + toggle right; compact, a bigger symbol with the toggle under it (like Ann's rail) */}
         <div className={cn(
           "flex border-b border-border/30 shrink-0",
           compact ? "flex-col items-center gap-1 px-0 pb-2 pt-2.5" : "h-14 items-center justify-between pl-4 pr-2.5"
@@ -216,7 +217,7 @@ export function AppSidebar() {
             <>
               <AnarixLogo variant="full" className="h-9 w-auto" />
               <button
-                onClick={toggleSidebar}
+                onClick={() => { if (peek) setJustPinned(true); toggleSidebar(); }}
                 aria-label={peek ? "Pin sidebar open" : "Unpin sidebar"}
                 aria-pressed={!peek}
                 title={peek ? "Pin sidebar open" : "Unpin sidebar"}
@@ -226,7 +227,8 @@ export function AppSidebar() {
                   peek ? "text-muted-foreground hover:text-foreground" : "text-primary-text",
                 )}
               >
-                <AnxPin className="h-4 w-4" />
+                {/* Pinned: a solid pin that presses in (keyed, so the motion replays on each pin); peeking: the outline pin. */}
+                {peek ? <AnxPin key="pin-out" className="h-4 w-4" /> : <AnxPinSolid key="pin-in" className={cn("h-4 w-4", justPinned && "nav-pin-in")} onAnimationEnd={() => setJustPinned(false)} />}
               </button>
             </>
           )}
@@ -237,7 +239,7 @@ export function AppSidebar() {
 
         <div className="mx-3 border-t border-border/30" />
 
-        {/* Aan Button — slim pill */}
+        {/* Ann Button — slim pill */}
         <div className={cn("shrink-0", compact ? "px-1 py-2" : "px-3 py-2")}>
           {!compact ? (
             <button
@@ -245,7 +247,7 @@ export function AppSidebar() {
               className="k-inset group relative w-full flex items-center gap-2.5 h-10 rounded-full border border-border/60 bg-surface pl-2 pr-3 text-sm font-semibold text-foreground hover:border-primary/40 transition-all"
             >
               <div className="absolute inset-0 rounded-full aan-gradient opacity-0 group-hover:opacity-[0.06] transition-opacity" />
-              <AanGlyph size={24} className="shrink-0 aan-gradient-text" staticEyes />
+              <AanOutlineIcon className="h-6 w-6" />
               <span><AanWord /></span>
             </button>
           ) : (
@@ -255,7 +257,7 @@ export function AppSidebar() {
                   onClick={e => { e.stopPropagation(); e.preventDefault(); navigate("/aan"); }}
                   className="group relative flex items-center justify-center rounded-md h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors"
                 >
-                  <AanGlyph size={22} className="aan-gradient-text" staticEyes />
+                  <AanOutlineIcon className="h-[22px] w-[22px]" />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="right"><AanWord /></TooltipContent>
@@ -365,9 +367,6 @@ export function AppSidebar() {
             </SidebarGroup>
           ))}
         </div>
-
-        {/* The promo card (MCP / Slack): above the profile on every page; hidden in the icon rail. */}
-        {!compact && <NavPromoCard />}
 
         {/* Footer: Theme + Profile in single row */}
         <div data-sidebar-foot className="shrink-0 border-t border-border/30 px-2 py-2">

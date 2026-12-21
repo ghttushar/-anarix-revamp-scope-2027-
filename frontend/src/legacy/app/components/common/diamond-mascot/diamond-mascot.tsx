@@ -33,7 +33,7 @@ interface DiamondMascotProps {
   rounded?: boolean;
 }
 
-/** The Aan (Aan) chat mascot — a coral diamond that morphs shape with state and, when interactive, leans/looks toward the cursor. */
+/** The Ann (Ann) chat mascot — a coral diamond that morphs shape with state and, when interactive, leans/looks toward the cursor. */
 export function DiamondMascot({
   size = 24,
   className,

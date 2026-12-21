@@ -8,14 +8,14 @@ interface FloatingDotsProps {
 }
 
 /**
- * Three-dot thinking indicator. Used while Aan is docked in the generation card.
+ * Three-dot thinking indicator. Used while Ann is docked in the generation card.
  * Each dot fades + rises in sequence on a 1.2s loop.
  */
 export function FloatingDots({ className, dotClassName, size = 6 }: FloatingDotsProps) {
   return (
     <div
       className={cn("inline-flex items-end gap-1.5", className)}
-      aria-label="Aan is thinking"
+      aria-label="Ann is thinking"
       role="status"
     >
       {[0, 1, 2].map((i) => (

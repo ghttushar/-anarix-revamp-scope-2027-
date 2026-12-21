@@ -431,6 +431,11 @@ function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: nu
                   {t.description}
                 </span>
               )}
+              {t.media && (
+                <span data-tc className={cn("mt-2 block overflow-hidden rounded-lg border border-primary/15 bg-surface", hideWords && "opacity-0")}>
+                  {t.media}
+                </span>
+              )}
               {(t.details || t.link) && (
                 <span data-tc className={cn("mt-1.5 flex items-center gap-3", hideWords && "opacity-0")}>
                   {t.details && (

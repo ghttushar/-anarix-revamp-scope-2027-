@@ -237,7 +237,7 @@ export default function AppliedRules() {
                 picked.length > 0 ? (
                   <TableEmpty colSpan={cols} kind="filtered" title="None of the kept rules match the filters" tip="Clear the search in the page bar to see every rule." action={{ label: "Clear search", onClick: () => setPicked([]) }} />
                 ) : !filtersOn ? (
-                  <TableEmpty colSpan={cols} title="No rules yet" tip="Rules watch your campaigns and adjust bids and budgets for you. Start from a template or describe one to Aan." action={{ label: "Create rule", onClick: () => navigate("/advertising/rules/agents") }} />
+                  <TableEmpty colSpan={cols} title="No rules yet" tip="Rules watch your campaigns and adjust bids and budgets for you. Start from a template or describe one to Ann." action={{ label: "Create rule", onClick: () => navigate("/advertising/rules/agents") }} />
                 ) : (
                   <TableEmpty colSpan={cols} kind="filtered" title="No rules match these filters" tip="Try another status, rule type or schedule." action={{ label: "Clear filters", onClick: clearFilters }} />
                 )

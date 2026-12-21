@@ -134,7 +134,7 @@ export function AanWorkspaceSidebar() {
       <div className="flex items-center justify-between h-12 px-3 shrink-0">
         <div className="flex items-center gap-2">
           <AanGlyph className="h-5 w-5 aan-gradient-text" staticEyes />
-          <span className="font-aan text-aan aan-gradient-text font-bold">Aan</span>
+          <span className="font-aan text-aan aan-gradient-text font-bold">Ann</span>
         </div>
         <button
           onClick={() => setIsCollapsed(true)}
@@ -145,7 +145,7 @@ export function AanWorkspaceSidebar() {
         </button>
       </div>
 
-      {/* Sub-account: which store Aan answers about */}
+      {/* Sub-account: which store Ann answers about */}
       <div className="px-2 pb-1.5">
         <StoreSwitcher />
       </div>
@@ -265,7 +265,7 @@ export function AanWorkspaceSidebar() {
   );
 }
 
-/** The store (sub-account) Aan answers about: the same stores as the page bar's switcher, as a nav-width row. */
+/** The store (sub-account) Ann answers about: the same stores as the page bar's switcher, as a nav-width row. */
 function StoreSwitcher() {
   const navigate = useNavigate();
   const { marketplace } = useMarketplace();

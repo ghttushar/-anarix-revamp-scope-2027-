@@ -18,7 +18,7 @@ interface AanMascotProps {
   className?: string;
   /** Render eyes as static dots with no motion. Forces tier ≥ compact eye visibility and disables all animation. */
   staticEyes?: boolean;
-  /** With staticEyes: draw the eyes closed (a little lid line), for a napping Aan. "peek" opens one eye. */
+  /** With staticEyes: draw the eyes closed (a little lid line), for a napping Ann. "peek" opens one eye. */
   sleeping?: boolean | "peek";
 }
 
@@ -166,16 +166,19 @@ export function AanMascot({
   if (tier === "micro") {
     const microRadius =
       shape === "circle" ? "50%" : shape === "bar" ? "999px" : "30%";
-    const microW = shape === "bar" ? size * 1.6 : size;
-    const microH = shape === "bar" ? size * 0.5 : size;
+    // the diamond is the square turned 45°, shrunk so its corners stay inside the size box
+    const diamond = shape === "diamond";
+    const microW = shape === "bar" ? size * 1.6 : diamond ? size * 0.76 : size;
+    const microH = shape === "bar" ? size * 0.5 : diamond ? size * 0.76 : size;
     return (
       <motion.span
         layoutId={layoutId}
         className={cn("inline-block shrink-0", className)}
         data-aan-mascot
-        animate={{ width: microW, height: microH, borderRadius: microRadius }}
+        animate={{ width: microW, height: microH, borderRadius: diamond ? "34%" : microRadius, rotate: diamond ? 45 : 0 }}
         transition={{ type: "spring", stiffness: 200, damping: 24 }}
         style={{
+          margin: diamond ? size * 0.12 : undefined,
           background: `linear-gradient(140deg, ${CORAL.light} 0%, ${CORAL.base} 60%, ${CORAL.deep} 100%)`,
           boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25)",
         }}

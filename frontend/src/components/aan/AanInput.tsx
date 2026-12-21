@@ -106,7 +106,7 @@ function formatFileSize(bytes: number): string {
   return (bytes / (1024 * 1024)).toFixed(1) + " MB";
 }
 
-/** compact: the narrow side panel (nav width). hero: the full page with no question asked yet - Aan large in the
+/** compact: the narrow side panel (nav width). hero: the full page with no question asked yet - Ann large in the
  *  middle, a greeting, the input centred under it and an "Explore by" list of starters. */
 export function AanInput({ compact = false, hero = false }: { compact?: boolean; hero?: boolean } = {}) {
   const { user } = useSession();
@@ -132,7 +132,7 @@ export function AanInput({ compact = false, hero = false }: { compact?: boolean;
   // Bumped by Stop (and unmount) so an in-flight prepareReply knows to drop its reply.
   const replyTokenRef = useRef(0);
 
-  // Register the top-left input slot as the resting anchor for the travelling Aan presence
+  // Register the top-left input slot as the resting anchor for the travelling Ann presence
   useEffect(() => {
     registerAnchor("input", inputAnchorEl, hero ? 72 : 44);
     return () => registerAnchor("input", null);
@@ -162,7 +162,7 @@ export function AanInput({ compact = false, hero = false }: { compact?: boolean;
     };
   }, [messages, isLoading]);
 
-  // Consume pending prompt from openAan / Insights / Ask Aan tooltip: seed the input, or send it with autoSend.
+  // Consume pending prompt from openAan / Insights / Ask Ann tooltip: seed the input, or send it with autoSend.
   useEffect(() => {
     if (pendingPrompt) {
       const prompt = pendingPrompt;
@@ -173,7 +173,7 @@ export function AanInput({ compact = false, hero = false }: { compact?: boolean;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingPrompt]);
-  /** Every mock reply is staged: Aan thinks (searching orb) for 2s, works (solving orb) for 2s, then answers.
+  /** Every mock reply is staged: Ann thinks (searching orb) for 2s, works (solving orb) for 2s, then answers.
    *  Resolves false when Stop interrupted it, so the caller drops the reply. */
   const prepareReply = async () => {
     const token = ++replyTokenRef.current;
@@ -210,7 +210,7 @@ export function AanInput({ compact = false, hero = false }: { compact?: boolean;
     setAttachedFiles([]);
     addMessage(userMessage, "user");
 
-    // Aan thinks, then works, before any reply (Stop cancels it).
+    // Ann thinks, then works, before any reply (Stop cancels it).
     if (!(await prepareReply())) return;
 
     // A mounted page (alert, meeting, task, rule canvas, campaign creator…) answers in its own voice.
@@ -235,7 +235,7 @@ export function AanInput({ compact = false, hero = false }: { compact?: boolean;
         fireScenario(id);
         setDataPanel("aan-inbox");
         addMessage(
-          `Fired scenario **${found.title}**. Check the Aan Inbox — it will progress through detection → analysis → approval.`,
+          `Fired scenario **${found.title}**. Check the Ann Inbox — it will progress through detection → analysis → approval.`,
           "assistant"
         );
         return;
@@ -392,14 +392,14 @@ export function AanInput({ compact = false, hero = false }: { compact?: boolean;
       <div className={compact ? "px-3 pb-3 pt-2" : hero ? "mx-auto w-full max-w-2xl px-6" : "pb-4 pt-3 px-[max(1rem,calc((100%-48rem)/2))]"}>
         {hero && (
           <div className="mb-6 flex flex-col items-center text-center">
-            {/* Aan rests here, large, until the first question; it then travels down to the input slot */}
+            {/* Ann rests here, large, until the first question; it then travels down to the input slot */}
             <div ref={setInputAnchorEl} data-aan-anchor="input" className="mb-3 flex h-[88px] w-[88px] items-center justify-center" />
             <h1 className="font-aan text-[1.75rem] leading-tight text-foreground">Hi, {user?.firstName || "there"}</h1>
             <p className="mt-1 font-heading text-lg font-medium text-muted-foreground">How can I help you today?</p>
           </div>
         )}
         <div className="relative">
-          {/* Aan presence slot - sits above the input, left-aligned. Reserves height even when no suggestion is active. */}
+          {/* Ann presence slot - sits above the input, left-aligned. Reserves height even when no suggestion is active. */}
           <div className={cn("flex items-center gap-3 pl-3 mb-2 h-[52px]", hero && "hidden")}>
             <div
               ref={hero ? undefined : setInputAnchorEl}
@@ -476,7 +476,7 @@ export function AanInput({ compact = false, hero = false }: { compact?: boolean;
               onKeyDown={handleKeyDown}
               onFocus={() => { setIsFocused(true); setInputFocused(true); }}
               onBlur={() => { setIsFocused(false); setInputFocused(input.trim().length > 0); }}
-              placeholder={compact ? "Ask Aan…" : "Ask Aan anything..."}
+              placeholder={compact ? "Ask Ann…" : "Ask Ann anything..."}
               className={cn("min-h-[44px] max-h-[120px] resize-none border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 pl-0", hero ? "pr-44 text-sm" : "pr-12")}
               rows={1}
               disabled={isLoading}

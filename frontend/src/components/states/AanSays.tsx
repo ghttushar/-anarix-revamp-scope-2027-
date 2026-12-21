@@ -28,7 +28,7 @@ export function useTypewriter(text: string, { speed = 22, delay = 0, enabled = t
 }
 
 /**
- * How Aan speaks in every mock state: a small mascot and a chat bubble whose text types itself out with a caret.
+ * How Ann speaks in every mock state: a small mascot and a chat bubble whose text types itself out with a caret.
  * `actions` fade in once the text has finished typing.
  */
 export function AanSays({

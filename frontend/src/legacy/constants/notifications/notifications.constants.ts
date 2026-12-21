@@ -23,6 +23,7 @@ export const NOTIFICATION_CATEGORY_LABELS: Record<NotificationCategory, string> 
   rule: 'Rules',
   report: 'Reports',
   account: 'Account',
+  whatsnew: "What's new",
 };
 
 export const NOTIFICATIONS_PAGE_URL = '/settings/appearance';

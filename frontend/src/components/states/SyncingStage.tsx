@@ -58,7 +58,7 @@ function useCreep() {
 const R = 98; // orbit radius
 const RING = 62; // progress ring radius
 
-/** Aan's orb inside a progress ring, with the four marketplaces orbiting and streaming packets in. */
+/** Ann's orb inside a progress ring, with the four marketplaces orbiting and streaming packets in. */
 function SyncOrbit({ pct }: { pct: number }) {
   const reduce = useReducedMotion();
   const circ = 2 * Math.PI * RING;

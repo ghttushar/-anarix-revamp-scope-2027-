@@ -6,7 +6,9 @@ import useModalLock from '@legacy/app/components/notifications/use-modal-lock';
 import { INCOMING_INTERVAL_MS } from '@legacy/constants/notifications/notifications.constants';
 import { SIMULATED_NOTIFICATIONS } from '@legacy/constants/notifications/notifications-mock';
 import { legacyStore } from '@legacy/redux/store';
-import { addNotification, setNotificationPreview } from '@legacy/redux/slices/notifications/notification-center.slice';
+import { addNotification, seedNotification, setNotificationPreview } from '@legacy/redux/slices/notifications/notification-center.slice';
+import type { INotificationItem } from '@legacy/interfaces/notifications/notification.interface';
+import { WHATS_NEW, type WhatsNewItem } from '@/components/whats-new/WhatsNew';
 import { LegacyMuiTheme } from './legacy-mui-theme';
 
 /**
@@ -91,6 +93,47 @@ export function useDemoNotificationArrival(delayMs = 8000) {
     }, delayMs);
     return () => window.clearTimeout(t);
   }, [delayMs]);
+}
+
+const whatsNewNotification = (w: WhatsNewItem, createdAt: number): INotificationItem => ({
+  id: `wn-${w.key}`,
+  category: 'whatsnew',
+  tone: 'info',
+  title: w.title,
+  preview: w.body,
+  cta: { label: w.cta, path: w.path },
+  whatsNew: w.key,
+  createdAt,
+  read: false,
+});
+
+/**
+ * What's new announcements arrive as push notifications: the first time the app opens in a session each one lands a
+ * few seconds apart (toast out of the bell, unread badge). Later page loads in the session put them back quietly, so
+ * they stay in the list without popping up again.
+ */
+let whatsNewStarted = false;
+export function useWhatsNewArrivals(firstDelayMs = 3000, gapMs = 9000) {
+  useEffect(() => {
+    // Once per page load: the island remounts on page changes, and a removed announcement mustn't come back.
+    if (whatsNewStarted) return;
+    whatsNewStarted = true;
+    let pushed = false;
+    try {
+      pushed = Boolean(sessionStorage.getItem('anx-whats-new-pushed'));
+      sessionStorage.setItem('anx-whats-new-pushed', '1');
+    } catch {
+      /* storage blocked: push them */
+    }
+    if (pushed) {
+      const now = Date.now();
+      WHATS_NEW.forEach((w, i) => legacyStore.dispatch(seedNotification(whatsNewNotification(w, now - (i + 1) * 60_000))));
+      return;
+    }
+    WHATS_NEW.forEach((w, i) =>
+      window.setTimeout(() => legacyStore.dispatch(addNotification(whatsNewNotification(w, Date.now()))), firstDelayMs + i * gapMs)
+    );
+  }, [firstDelayMs, gapMs]);
 }
 
 /* ---- Developer mock controls (Preferences › Developer) ---- */

@@ -1,25 +1,22 @@
 import { INotificationItem } from '@legacy/interfaces/notifications/notification.interface';
 import { relativeTimeAgo } from '@legacy/utils/relative-time.utils';
-import {
-  ArrowRightIcon,
-  AtomIcon,
-  CaretDownIcon,
-  ChartBarIcon,
-  MegaphoneSimpleIcon,
-  UserCircleGearIcon,
-  XIcon,
-} from '@phosphor-icons/react';
+import { ArrowRightIcon, CaretDownIcon, XIcon } from '@phosphor-icons/react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
 import { HoldButton } from '@/components/motion/HoldButton';
+import { AnxCampaignManager, AnxDashboard, AnxIntegrations, AnxRules, AnxSettings, type AnxIcon } from '@/components/icons';
+import { WhatsNewStage } from '@/components/whats-new/WhatsNew';
+import { NotificationCategory } from '@legacy/interfaces/notifications/notification.interface';
 import styles from './notifications.module.scss';
 
-// Only icons from the left navigation: Advertising, Rules, Reports and Settings.
-const CATEGORY_ICON = {
-  campaign: MegaphoneSimpleIcon,
-  rule: AtomIcon,
-  report: ChartBarIcon,
-  account: UserCircleGearIcon,
+// The same icons as the left navigation: Campaign Manager, Rules, Dashboard (reports), Settings, and Integrations for
+// What's new (the announcements are integrations).
+const CATEGORY_ICON: Record<NotificationCategory, AnxIcon> = {
+  campaign: AnxCampaignManager,
+  rule: AnxRules,
+  report: AnxDashboard,
+  account: AnxSettings,
+  whatsnew: AnxIntegrations,
 };
 
 interface INotificationRowProps {
@@ -30,24 +27,28 @@ interface INotificationRowProps {
   onRead: (id: string) => void;
   /** The X in the top right corner: removes the notification. */
   onDismiss: (id: string) => void;
-  onNavigate: (path: string) => void;
+  onNavigate: (path: string, state?: unknown) => void;
+  /** Open state lives in the list, which keeps at most two notifications open. */
+  expanded: boolean;
+  onToggle: (id: string) => void;
 }
 
-export default function NotificationRow({ item, now, isNew, onRead, onDismiss, onNavigate }: INotificationRowProps) {
-  const [expanded, setExpanded] = useState(false);
+export default function NotificationRow({ item, now, isNew, onRead, onDismiss, onNavigate, expanded, onToggle }: INotificationRowProps) {
   const reduceMotion = useReducedMotion();
-  // Only notifications with more to say can be opened; the rest show their text as they are.
-  const expandable = Boolean(item.details || (item.facts && item.facts.length > 0));
+  const [stageHover, setStageHover] = useState(false);
+  // Only notifications with more to say can be opened; the rest show their text as they are. What's new always opens
+  // (to its graphic).
+  const expandable = Boolean(item.whatsNew || item.details || (item.facts && item.facts.length > 0));
   const Icon = CATEGORY_ICON[item.category];
   const time = relativeTimeAgo(item.createdAt, now);
 
   const open = () => {
     if (!item.read) onRead(item.id);
-    if (expandable) setExpanded((v) => !v);
+    if (expandable) onToggle(item.id);
   };
 
   const cta = item.cta && (
-    <button type="button" className={styles.cta} onClick={() => { onRead(item.id); onNavigate(item.cta!.path); }}>
+    <button type="button" className={styles.cta} onClick={() => { onRead(item.id); onNavigate(item.cta!.path, item.whatsNew ? { connect: item.whatsNew } : undefined); }}>
       {item.cta.label}
       <ArrowRightIcon size={14} weight="bold" />
     </button>
@@ -55,7 +56,7 @@ export default function NotificationRow({ item, now, isNew, onRead, onDismiss, o
 
   return (
     <motion.li
-      className={`${styles.row}${item.read ? '' : ` ${styles.rowUnread}`}${isNew ? ` ${styles.rowNew}` : ''}`}
+      className={`${styles.row}${item.read ? '' : ` ${styles.rowUnread}`}${isNew ? ` ${styles.rowNew}` : ''}${expandable && expanded ? ` ${styles.rowExpanded}` : ''}`}
       layout={reduceMotion ? false : 'position'}
       initial={isNew && !reduceMotion ? { opacity: 0, y: -12 } : false}
       animate={{ opacity: 1, y: 0 }}
@@ -71,7 +72,7 @@ export default function NotificationRow({ item, now, isNew, onRead, onDismiss, o
           aria-expanded={expandable ? expanded : undefined}
         >
           <span className={styles.iconTile} aria-hidden>
-            <Icon size={17} weight={item.read ? 'regular' : 'fill'} />
+            <Icon size={17} />
           </span>
           <span className={styles.text}>
             <span className={`${styles.title}${item.read ? '' : ` ${styles.titleUnread}`}`}>
@@ -121,6 +122,11 @@ export default function NotificationRow({ item, now, isNew, onRead, onDismiss, o
             transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
           >
             <div className={styles.expandInner}>
+              {item.whatsNew ? (
+                <div className={styles.whatsNewStage} onMouseEnter={() => setStageHover(true)} onMouseLeave={() => setStageHover(false)}>
+                  <WhatsNewStage item={item.whatsNew} hover={stageHover} />
+                </div>
+              ) : null}
               {/* The subtext shows only when the notification is opened; folded up it is just the title. */}
               <p className={styles.details}>{item.preview}</p>
               {item.details ? <p className={styles.details}>{item.details}</p> : null}

@@ -1,16 +1,17 @@
 import { cn } from "@/lib/utils";
 
 /**
- * The word "Aan" in its own face (Righteous), wherever it appears in running text: same size as the text around it,
+ * The word "Ann" in its own face (Righteous), wherever it appears in running text: same size as the text around it,
  * on its baseline, without changing the line height.
  */
 export function AanWord({ className }: { className?: string }) {
-  return <span className={cn("font-aan inline-block text-[1.05em] leading-none tracking-normal normal-case", className)}>Aan</span>;
+  return <span className={cn("font-aan inline-block text-[1.05em] leading-none tracking-normal normal-case", className)}>Ann</span>;
 }
 
-/** A plain string with every "Aan" set in the Aan cursive. For copy that arrives as a string (labels, messages). */
+/** A plain string with every "Ann" set in the Ann cursive. For copy that arrives as a string (labels, messages). */
 export function withAanWord(text: string) {
-  const parts = text.split(/\b(Aan)\b/g);
+  const parts = text.split(/\b(Ann)\b/g);
   if (parts.length === 1) return text;
-  return parts.map((p, i) => (p === "Aan" ? <AanWord key={i} /> : p));
+  return parts.map((p, i) => (p === "Ann" ? <AanWord key={i} /> : p));
 }
+

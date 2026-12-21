@@ -541,7 +541,8 @@ export function DataTableToolbar({
                     label={viewMode === "edit" ? (ownMode && !onEditSave ? "Exit edit mode" : "Save & exit edit mode") : "Edit table"}
                     name={viewMode === "edit" ? (ownMode && !onEditSave ? "Done" : "Save") : "Edit"}
                     active={viewMode === "edit"}
-                    tone="danger"
+                    // green while editing: a change in progress, not a mistake (red is kept for errors)
+                    tone="success"
                     disabled={!!editDisabledReason && viewMode !== "edit"}
                     hint={viewMode !== "edit" ? editDisabledReason : undefined}
                     onClick={handleEditToggle}

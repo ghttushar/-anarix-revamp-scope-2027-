@@ -31,7 +31,7 @@ export function AanInboxPanel({ standalone = false, focusScenarioId, onlyMorning
   const { dataPanel, closeDataPanel } = useActivePanel();
   const { events, pendingCount, liveMode, setLiveMode, clearFulfilled } = useAanEvents();
   const [detailFor, setDetailFor] = useState<AanEvent | null>(null);
-  // The item the Aan side panel is answering about, once Ask Aan was pressed on its sheet.
+  // The item the Ann side panel is answering about, once Ask Ann was pressed on its sheet.
   const [aanEvent, setAanEvent] = useState<AanEvent | null>(null);
   useAanResponder(aanEvent ? (q) => aanReplyFor(q, aanEvent) : null);
   const [open, setOpen] = useState<Record<SectionKey, boolean>>({

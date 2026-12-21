@@ -52,6 +52,7 @@ export function BudgetInput({ value, onCommit, limit = BUDGET_LIMIT, className }
         inputMode="decimal"
         value={text}
         aria-invalid={over || undefined}
+        data-shakes=""
         aria-label="Daily budget"
         title={over ? `At most ${formatCurrency(limit)}` : undefined}
         onChange={(e) => {

@@ -9,7 +9,7 @@ import { createContext, useContext, useState, useEffect, ReactNode } from "react
           ├─ ads      the advertising connection (Amazon Ads profile / Walmart Connect advertiser)
           ├─ catalog  the sales & catalog connection (SP-API / Walmart Marketplace / Supplier One)
           └─ stores:  one per country the account sells in (US, CA, UK…); each has its own ads + catalog link
-                      (the page bar's store switcher and Aan's sub-account switcher list these)
+                      (the page bar's store switcher and Ann's sub-account switcher list these)
 
   A brand selling both 1P and 3P ("hybrid") has two accounts joined by `linkedAccountId`.
 */

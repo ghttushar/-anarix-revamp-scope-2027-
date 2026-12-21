@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Ink, StatePill, StateStage } from "./parts";
 
 /**
- * Error 404: the page asked for isn't there. Aan stands in for the zero of "404", glancing around for it.
+ * Error 404: the page asked for isn't there. Ann stands in for the zero of "404", glancing around for it.
  * Used by the real catch-all route and by the "Error 404" mock state (Preferences › Developer).
  */
 export function NotFoundStage({ path }: { path?: string }) {

@@ -13,7 +13,7 @@ interface Props {
   onPublish: () => void;
 }
 
-const TOOLS = ['Aan Studio · Fast', 'Aan Studio · HD', 'Background remover'];
+const TOOLS = ['Ann Studio · Fast', 'Ann Studio · HD', 'Background remover'];
 
 interface ImageResult {
   id: string;
@@ -98,7 +98,7 @@ export function ImageGenStudio({ alert, onBack, onPublish }: Props) {
       <div style={{ padding: '14px 20px', borderBottom: '1px solid hsl(var(--muted))', display: 'flex', alignItems: 'center', gap: 10, flex: 'none' }}>
         <span onClick={onBack} className={motion.pressable} style={{ display: 'flex', cursor: 'pointer', padding: '2px 4px' }}><BackArrowIcon size={14} /></span>
         <span style={{ font: '700 14px/1 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Image Studio</span>
-        <AiDraftBadge label="Aan" />
+        <AiDraftBadge label="Ann" />
         {/* the full research → plan → review flow lives in Catalog › Creative Lab */}
         {previewPages ? <Link to="/catalog/creative-lab" className="ml-auto text-xs font-medium text-primary-text hover:underline">Open in Creative Lab →</Link> : <span className="ml-auto" />}
         <span style={{ position: 'relative' }}>
@@ -123,7 +123,7 @@ export function ImageGenStudio({ alert, onBack, onPublish }: Props) {
               {t.role === 'assistant' && !t.generating && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 6 }}>
                   <SparkleIcon size={10} />
-                  <span style={{ font: '700 10px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))' }}>Aan</span>
+                  <span style={{ font: '700 10px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))' }}>Ann</span>
                 </div>
               )}
               {t.text && (

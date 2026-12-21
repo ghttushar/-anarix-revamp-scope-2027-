@@ -27,8 +27,8 @@ const NO_FLASH: Record<BlockKey, number> = { when: 0, scope: 0, if: 0, then: 0, 
 const DOTS = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Ccircle cx='1' cy='1' r='1' fill='%23a3a8c3' fill-opacity='0.35'/%3E%3C/svg%3E")`;
 
 /**
- * Create a rule with Aan: an empty canvas that fills in as you talk. The rule is a flow of five blocks
- * (WHEN → APPLIES TO → IF → THEN → GUARDRAILS); Aan, in the app's side panel, turns sentences into blocks, every block can be edited by
+ * Create a rule with Ann: an empty canvas that fills in as you talk. The rule is a flow of five blocks
+ * (WHEN → APPLIES TO → IF → THEN → GUARDRAILS); Ann, in the app's side panel, turns sentences into blocks, every block can be edited by
  * hand, "Preview impact" dry-runs it, then you pick campaigns and save it as a draft or activate it.
  */
 export default function RuleCanvas() {
@@ -49,7 +49,7 @@ export default function RuleCanvas() {
   const { openAan, addMessage } = useAan();
   const lightUp = (blocks: BlockKey[]) => setFlash((f) => blocks.reduce((acc, b) => ({ ...acc, [b]: acc[b] + 1 }), { ...f }));
 
-  /** Applies one chat message to the canvas and returns Aan's reply. (The side panel shows Aan thinking first.) */
+  /** Applies one chat message to the canvas and returns Ann's reply. (The side panel shows Ann thinking first.) */
   const apply = (text: string) => {
     const r = understand(text, draftRef.current);
     draftRef.current = r.draft;
@@ -59,14 +59,14 @@ export default function RuleCanvas() {
     return r.followUps.length ? `${r.reply}\n\nTry: ${r.followUps.map((f) => `"${f}"`).join(" · ")}` : r.reply;
   };
 
-  /** Runs the dry run and returns Aan's summary of it. */
+  /** Runs the dry run and returns Ann's summary of it. */
   const previewReply = () => {
     const res = dryRun(draftRef.current);
     setPreview(res);
     return `If it ran now, it would change ${res.wouldChange.toLocaleString()} of ${res.evaluated.toLocaleString()} ${res.entityLabel} and leave ${res.wouldSkip.toLocaleString()} alone. A few examples are on the canvas. Happy with it? Say "Choose campaigns", "Make it gentler" or "Add a guardrail".`;
   };
 
-  // The Aan side panel drives the canvas while this page is open: every message builds or edits the flow.
+  // The Ann side panel drives the canvas while this page is open: every message builds or edits the flow.
   const onChat = (text: string): string => {
     if (/^choose campaigns$/i.test(text)) {
       if (!isReady(draftRef.current)) return "The rule needs a condition and an action before you choose campaigns.";
@@ -92,7 +92,7 @@ export default function RuleCanvas() {
   const askAan = (prompt?: string) =>
     openAan({ context: { page: "Rule builder", detail: draftRef.current.name }, welcome, prompt, autoSend: !!prompt });
 
-  // Open Aan beside the canvas once (with the prompt from the Rules home, sent straight away).
+  // Open Ann beside the canvas once (with the prompt from the Rules home, sent straight away).
   const opened = useRef(false);
   useEffect(() => {
     if (opened.current) return;
@@ -101,7 +101,7 @@ export default function RuleCanvas() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Hand edits: apply instantly; when the block's editor closes, Aan notes the change in the chat.
+  // Hand edits: apply instantly; when the block's editor closes, Ann notes the change in the chat.
   const onEdit = (next: RuleDraft, block: BlockKey) => {
     if (!beforeEdit.current) beforeEdit.current = draftRef.current;
     setDraft(next);
@@ -140,7 +140,7 @@ export default function RuleCanvas() {
   const empty = !draft.conditions.length && !draft.actions.length && !draft.schedule.frequency && !draft.scope.entity;
   // Leaving a half-built rule asks first (§12.3); saving or activating clears it.
   const [saved, setSaved] = useState(false);
-  const guard = useLeaveGuard(!empty && !saved, "This rule isn't saved yet — the canvas and your chat with Aan will be lost if you leave.");
+  const guard = useLeaveGuard(!empty && !saved, "This rule isn't saved yet — the canvas and your chat with Ann will be lost if you leave.");
   const continueWhy = !draft.conditions.length ? "Add a condition to continue" : !draft.actions.length ? "Add an action to continue" : "Finish the rule to continue";
 
   return (
@@ -212,7 +212,7 @@ export default function RuleCanvas() {
                 onNext={() => setStep("campaigns")}
                 nextLabel="Choose campaigns"
                 nextDisabled={!ready}
-                reason={empty ? "Describe the rule to Aan, or click a block to start" : continueWhy}
+                reason={empty ? "Describe the rule to Ann, or click a block to start" : continueWhy}
               />
             </div>
           </>

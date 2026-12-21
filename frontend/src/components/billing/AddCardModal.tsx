@@ -40,7 +40,9 @@ export function AddCardModal({ open, onClose, onSave }: AddCardModalProps) {
     try {
       await mockRequest();
       const last4 = number.replace(/\s/g, "").slice(-4);
-      onSave({ last4, brand: "Visa", exp, name });
+      const first = number.replace(/\s/g, "")[0];
+      const brand = first === "5" || first === "2" ? "Mastercard" : first === "3" ? "Amex" : "Visa";
+      onSave({ last4, brand, exp, name });
       setNumber(""); setName(""); setExp(""); setCvc("");
       v.clear();
       onClose();

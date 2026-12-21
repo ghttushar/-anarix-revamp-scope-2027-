@@ -33,7 +33,7 @@ export function CreativeFeatures({ children }: CreativeFeaturesProps) {
 }
 
 
-/** The action island, except on the full-page Aan screen, which has its own input and controls. */
+/** The action island, except on the full-page Ann screen, which has its own input and controls. */
 function IslandOffAan() {
   const { pathname } = useLocation();
   if (pathname === "/aan" || pathname.startsWith("/aan/")) return null;

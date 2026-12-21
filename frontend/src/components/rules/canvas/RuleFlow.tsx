@@ -10,7 +10,7 @@ import {
 import { NodeEditor } from "./NodeEditors";
 
 const BLOCKS: { key: BlockKey; eyebrow: string; title: string; tone: string; icon: ReactNode; empty: string; optional?: boolean }[] = [
-  { key: "when", eyebrow: "When", title: "Runs", tone: "pf-tone-sky", icon: <AnxSchedule className="h-3.5 w-3.5" />, empty: "Tell Aan how often it should run" },
+  { key: "when", eyebrow: "When", title: "Runs", tone: "pf-tone-sky", icon: <AnxSchedule className="h-3.5 w-3.5" />, empty: "Tell Ann how often it should run" },
   { key: "scope", eyebrow: "For", title: "Looks at", tone: "pf-tone-lilac", icon: <AnxTargeting className="h-3.5 w-3.5" />, empty: "Which keywords, targets or campaigns" },
   { key: "if", eyebrow: "If", title: "Conditions", tone: "pf-tone-peach", icon: <AnxFilter className="h-3.5 w-3.5" />, empty: "Waiting for a condition — e.g. ACOS over 35%" },
   { key: "then", eyebrow: "Then", title: "Actions", tone: "pf-tone-teal", icon: <AnxRun className="h-3.5 w-3.5" />, empty: "Waiting for an action — e.g. lower the bid 10%" },
@@ -74,7 +74,7 @@ function Lines({ block, draft }: { block: BlockKey; draft: RuleDraft }) {
 
 interface FlowProps {
   draft: RuleDraft;
-  /** Bumped per block whenever Aan changes it, to replay the arrival highlight. */
+  /** Bumped per block whenever Ann changes it, to replay the arrival highlight. */
   flash: Record<BlockKey, number>;
   onEdit: (next: RuleDraft, block: BlockKey) => void;
   /** Called when a block's editor closes after a hand edit. */

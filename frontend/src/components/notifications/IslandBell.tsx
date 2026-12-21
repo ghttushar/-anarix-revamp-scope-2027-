@@ -4,8 +4,9 @@ import { AnxBell } from "@/components/icons";
 import { RollingNumber } from "@/components/motion/RollingNumber";
 import { cn } from "@/lib/utils";
 import { NOTIFICATION_PEEK_MS } from "@legacy/constants/notifications/notifications.constants";
-import { useDemoNotificationArrival, useLegacyNotificationArrival } from "@legacy/shell/notifications-bridge";
+import { useDemoNotificationArrival, useLegacyNotificationArrival, useWhatsNewArrivals } from "@legacy/shell/notifications-bridge";
 import { toast } from "@/lib/toast";
+import { WhatsNewStage } from "@/components/whats-new/WhatsNew";
 
 interface Props {
   unread: number;
@@ -25,6 +26,7 @@ export function IslandBell({ unread, open, onToggle, onOpen, showLabel }: Props)
   const reduce = useReducedMotion();
   const { arrival, item } = useLegacyNotificationArrival();
   useDemoNotificationArrival();
+  useWhatsNewArrivals();
   const btnRef = useRef<HTMLButtonElement>(null);
   const [ring, setRing] = useState(0);
   const [announce, setAnnounce] = useState("");
@@ -37,7 +39,14 @@ export function IslandBell({ unread, open, onToggle, onOpen, showLabel }: Props)
     if (item && !open) {
       setAnnounce(`New notification: ${item.title}`);
       toastId.current = `notif-${item.id}`;
-      toast.notify(item.title, { id: toastId.current, description: item.preview, duration: NOTIFICATION_PEEK_MS + 1200, onClick: onOpen });
+      // A What's new announcement comes out of the bell with its graphic, and stays up a little longer to be seen.
+      toast.notify(item.title, {
+        id: toastId.current,
+        description: item.preview,
+        media: item.whatsNew ? <WhatsNewStage item={item.whatsNew} badge className="h-[76px]" /> : undefined,
+        duration: NOTIFICATION_PEEK_MS + (item.whatsNew ? 3200 : 1200),
+        onClick: onOpen,
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arrival?.at]);

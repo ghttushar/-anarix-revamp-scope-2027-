@@ -58,7 +58,7 @@ function WorkspaceRow({ app, connected, onConnect, onDisconnect }: {
   );
 }
 
-/** Workspace AI: Aan as a bot in the chat tools a team already uses. Opens as a right side panel. */
+/** Workspace AI: Ann as a bot in the chat tools a team already uses. Opens as a right side panel. */
 export function WorkspaceConnectFlow({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const { workspaces, setWorkspaceConnected } = useIntegrations();
   return (
@@ -87,7 +87,7 @@ export function WorkspaceConnectFlow({ open, onOpenChange }: { open: boolean; on
                 connected={workspaces.includes(app.id)}
                 onConnect={() => {
                   setWorkspaceConnected(app.id, true);
-                  toast.success(`${app.name} connected`, { description: "Aan can now post alerts and answer questions there." });
+                  toast.success(`${app.name} connected`, { description: "Ann can now post alerts and answer questions there." });
                 }}
                 onDisconnect={() => {
                   setWorkspaceConnected(app.id, false);

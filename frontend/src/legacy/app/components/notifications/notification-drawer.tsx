@@ -20,6 +20,7 @@ import { useNavigate } from 'react-router-dom';
 import NotificationDayPicker from './notification-day-picker';
 import NotificationEmpty from './notification-empty';
 import NotificationRow from './notification-row';
+import { WHATS_NEW, WhatsNewCard } from '@/components/whats-new/WhatsNew';
 import styles from './notifications.module.scss';
 import useNotificationFeed from './use-notification-feed';
 
@@ -43,10 +44,15 @@ function DrawerBody({ onClose }: { onClose: () => void }) {
   const reduceMotion = useReducedMotion();
   const arrival = useAppSelector(selectLastNotificationArrival);
   const preview = useAppSelector(selectNotificationPreview);
-  const [tab, setTab] = useState<NotificationTab>('all');
+  const [tab, setTab] = useState<NotificationTab | 'whatsnew'>('all');
+  // At most two notifications are open at once: opening a third closes the one opened first.
+  const [openIds, setOpenIds] = useState<string[]>([]);
+  const toggleOpen = (id: string) => setOpenIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id].slice(-2)));
   const [day, setDay] = useState('');
   const dayBounds = useMemo(() => notificationDayBounds(day), [day]);
-  const { visible, unreadCount, markRead, dismiss, markAllRead } = useNotificationFeed(tab, { range: tab === 'all' ? dayBounds : null }, true);
+  const { visible, unreadCount, markRead, dismiss, markAllRead } = useNotificationFeed(tab === 'whatsnew' ? 'all' : tab, { range: tab === 'all' ? dayBounds : null }, true);
+  const allItems = useAppSelector((s) => s.notificationCenter.items);
+  const whatsNewUnread = WHATS_NEW.filter((w) => !allItems.find((n) => n.id === `wn-${w.key}`)?.read).length;
   const panelRef = useRef<HTMLElement>(null);
 
   // Focus moves into the panel when it opens; Tab stays inside it; Escape closes it.
@@ -74,9 +80,9 @@ function DrawerBody({ onClose }: { onClose: () => void }) {
     }
   };
 
-  const go = (path: string) => {
+  const go = (path: string, state?: unknown) => {
     onClose();
-    navigate(path);
+    navigate(path, state ? { state } : undefined);
   };
 
   const spring = reduceMotion ? { duration: 0 } : { type: 'spring' as const, stiffness: 320, damping: 34 };
@@ -118,7 +124,7 @@ function DrawerBody({ onClose }: { onClose: () => void }) {
 
         <div className={styles.tabsRow}>
           <div className={styles.tabs} role="tablist" aria-label="Notification filter">
-            {(['all', 'unread'] as NotificationTab[]).map((id) => (
+            {(['all', 'unread', 'whatsnew'] as const).map((id) => (
               <button
                 key={id}
                 type="button"
@@ -127,8 +133,9 @@ function DrawerBody({ onClose }: { onClose: () => void }) {
                 className={styles.tab}
                 onClick={() => setTab(id)}
               >
-                {id === 'all' ? 'All' : 'Unread'}
+                {id === 'all' ? 'All' : id === 'unread' ? 'Unread' : "What's new"}
                 {id === 'unread' && unreadCount > 0 ? <span className={styles.tabCount}>{unreadCount}</span> : null}
+                {id === 'whatsnew' && whatsNewUnread > 0 ? <span className={styles.tabDot} aria-label={`${whatsNewUnread} new`} /> : null}
                 {tab === id ? (
                   <motion.span layoutId="notification-tab-underline" className={styles.tabUnderline} transition={spring} />
                 ) : null}
@@ -136,7 +143,7 @@ function DrawerBody({ onClose }: { onClose: () => void }) {
             ))}
           </div>
           {/* The date range belongs to All; Unread only offers "Mark all as read". */}
-          {tab === 'unread' ? (
+          {tab === 'whatsnew' ? null : tab === 'unread' ? (
             <button type="button" className={styles.textButton} disabled={unreadCount === 0} onClick={markAllRead}>
               Mark all as read
             </button>
@@ -148,7 +155,22 @@ function DrawerBody({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className={styles.list} role="tabpanel">
-          {visible.length === 0 ? (
+          {tab === 'whatsnew' ? (
+            // The announcements stacked as cards, each with its graphic; opening one marks its notification read.
+            <div className={styles.whatsNewList}>
+              {WHATS_NEW.map((w) => (
+                <WhatsNewCard
+                  key={w.key}
+                  item={w}
+                  unread={!allItems.find((n) => n.id === `wn-${w.key}`)?.read}
+                  onOpen={() => {
+                    markRead(`wn-${w.key}`);
+                    go(w.path, { connect: w.key });
+                  }}
+                />
+              ))}
+            </div>
+          ) : visible.length === 0 ? (
             <NotificationEmpty tab={tab} filtered={tab === 'all' && Boolean(day)} />
           ) : (
             <ul className={styles.group}>
@@ -162,6 +184,8 @@ function DrawerBody({ onClose }: { onClose: () => void }) {
                   onRead={markRead}
                   onDismiss={dismiss}
                   onNavigate={go}
+                  expanded={openIds.includes(item.id)}
+                  onToggle={toggleOpen}
                 />
               ))}
               </AnimatePresence>

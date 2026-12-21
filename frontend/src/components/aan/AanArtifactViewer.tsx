@@ -300,7 +300,7 @@ export function AanArtifactViewer({ artifact, onClose }: AanArtifactViewerProps)
           <Input
             value={editInput}
             onChange={(e) => setEditInput(e.target.value)}
-            placeholder="Message Aan to edit this artifact..."
+            placeholder="Message Ann to edit this artifact..."
             className="flex-1"
             onKeyDown={(e) => e.key === "Enter" && handleEditSubmit()}
           />

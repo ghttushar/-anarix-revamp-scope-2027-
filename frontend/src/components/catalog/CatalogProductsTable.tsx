@@ -167,27 +167,28 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
                     <Checkbox checked={isTicked} onCheckedChange={(v) => onTick?.([product.id], !!v)} aria-label={`Tick ${product.name}`} />
                   </TableCell>
                 )}
-                <TableCell className={cn("sticky z-10 bg-card group-hover:bg-hover group-data-[state=selected]:bg-selected min-w-[350px] transition-colors", editing ? "left-10" : "left-0")}>
+                <TableCell className={cn("sticky z-10 bg-card group-hover:bg-hover group-data-[state=selected]:bg-selected min-w-[590px] transition-colors", editing ? "left-10" : "left-0")}>
                   <div className="flex items-center gap-3">
                     <ProductThumb src={product.image} info={{ name: product.name, sku: product.sku, itemId: product.itemId, price: product.price, inventory: product.inventoryCount, status: product.status, rating: product.rating, reviewCount: product.reviewCount }} />
-                    {/* Two lines (name, IDs) with tags to the right, so the row keeps the one 48px row height. */}
-                    <div className="flex min-w-0 items-center gap-2">
+                    {/* Name + ID line take the free width (truncating); the tags sit in a 224px slot at the cell's right, so they start at
+                        the same x on every row. Squeezing the column shrinks the tag slot first (it fades out at its edge),
+                        then the name and IDs end in an ellipsis. */}
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
                       <NameCell
                         status={product.status}
                         tone={product.status === "published" ? "positive" : product.status === "draft" ? "primary" : "faint"}
                         name={<span className="font-medium text-foreground">{product.name}</span>}
                         extra={[product.itemId, product.sku]}
+                        className="flex-[1_1_auto]"
                       />
                       {previewPages && <Link to={`/catalog/creative-lab/${product.id}`} className="inline-flex w-fit shrink-0 items-center gap-1 whitespace-nowrap text-2xs font-medium text-primary-text opacity-0 transition-opacity hover:underline focus-visible:opacity-100 group-hover:opacity-100">
                         <Sparkles className="h-3 w-3" aria-hidden /> Open in Creative Lab
                       </Link>}
-                      {product.tags.length > 0 && (
-                        <div className="flex shrink-0 items-center gap-1">
-                          {product.tags.slice(0, 3).map((tag) => (
-                            <Badge key={tag} variant="outline" className="text-2xs px-1.5 py-0">{tag}</Badge>
-                          ))}
-                        </div>
-                      )}
+                      <div data-clip-fade className="flex min-w-0 flex-[0_999_224px] items-center gap-1">
+                        {product.tags.slice(0, 3).map((tag) => (
+                          <span key={tag} className="shrink-0 whitespace-nowrap rounded border border-border bg-muted px-1.5 text-2xs leading-[18px] text-muted-foreground">{tag}</span>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </TableCell>

@@ -111,11 +111,11 @@ export function NotificationsPanelRoute() {
 
 /** Index/registry — useful for docs and for the html-to-figma workflow. */
 export const PANEL_ROUTES = [
-  { path: "/panels/aan-inbox", label: "Aan Inbox — full" },
-  { path: "/panels/aan-inbox/morning", label: "Aan Inbox — morning briefing" },
-  { path: "/panels/aan-inbox/meeting-actions", label: "Aan Inbox — action items from last meeting" },
-  { path: "/panels/aan-inbox/card/:scenarioId", label: "Aan Inbox — focused card" },
-  { path: "/panels/aan-inbox/details/:scenarioId", label: "Aan Inbox — execution artifact" },
+  { path: "/panels/aan-inbox", label: "Ann Inbox — full" },
+  { path: "/panels/aan-inbox/morning", label: "Ann Inbox — morning briefing" },
+  { path: "/panels/aan-inbox/meeting-actions", label: "Ann Inbox — action items from last meeting" },
+  { path: "/panels/aan-inbox/card/:scenarioId", label: "Ann Inbox — focused card" },
+  { path: "/panels/aan-inbox/details/:scenarioId", label: "Ann Inbox — execution artifact" },
   { path: "/panels/insights", label: "Insights panel" },
   { path: "/panels/notifications", label: "Alerts panel" },
 ];

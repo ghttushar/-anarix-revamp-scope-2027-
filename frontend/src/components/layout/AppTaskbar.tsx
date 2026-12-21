@@ -222,9 +222,9 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
                 <span key={i} className="flex min-w-0 items-center gap-1">
                   {i > 0 && <ChevronRight className="h-2.5 w-2.5 shrink-0 text-faint" />}
                   {c.href && !last ? (
-                    <Link to={c.href} title={c.label} className="min-w-0 max-w-[12rem] truncate rounded px-0.5 text-faint transition-colors hover:text-primary-text">{c.label}</Link>
+                    <Link to={c.href} title={c.label} className="min-w-0 max-w-[12rem] truncate rounded px-0.5 text-primary-text transition-colors hover:underline hover:underline-offset-2">{c.label}</Link>
                   ) : (
-                    <span title={c.label} aria-current={last ? "page" : undefined} className={cn("min-w-0 max-w-[20rem] truncate px-0.5", last ? "font-medium text-muted-foreground" : "text-faint")}>{c.label}</span>
+                    <span title={c.label} aria-current={last ? "page" : undefined} className={cn("min-w-0 max-w-[20rem] truncate px-0.5", last ? "font-medium text-muted-foreground" : "text-primary-text")}>{c.label}</span>
                   )}
                 </span>
               );
@@ -311,7 +311,7 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
             />
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon-sm" aria-label="Ask Aan" onClick={() => openAan()}>
+                <Button variant="ghost" size="icon-sm" aria-label="Ask Ann" onClick={() => openAan()}>
                   <AanGlyph className="h-4 w-4 text-primary-text" staticEyes />
                 </Button>
               </TooltipTrigger>

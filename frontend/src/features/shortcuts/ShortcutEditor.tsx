@@ -136,7 +136,7 @@ export function ShortcutEditor({ compact = false }: ShortcutEditorProps) {
   const all = useMemo(() => defaultShortcuts.flatMap((c) => c.shortcuts.map((s) => ({ ...s, category: c.category }))), []);
   const effective = (s: ShortcutDef) => custom[s.description] ?? s.keys;
 
-  // Two actions on the same keys inside one category clash (Esc closing a row and the Aan panel is fine).
+  // Two actions on the same keys inside one category clash (Esc closing a row and the Ann panel is fine).
   const conflicts = useMemo(() => {
     const keysOf = (s: ShortcutDef) => custom[s.description] ?? s.keys;
     const map: Record<string, string> = {};

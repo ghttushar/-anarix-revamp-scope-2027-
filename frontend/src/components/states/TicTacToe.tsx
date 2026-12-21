@@ -15,7 +15,7 @@ function winner(b: Cell[]): { who: "X" | "O"; line: number[] } | null {
   return null;
 }
 
-/** Aan is good, not perfect: takes a win or a block most of the time, sometimes gets distracted. */
+/** Ann is good, not perfect: takes a win or a block most of the time, sometimes gets distracted. */
 function aanMove(b: Cell[]): number {
   const free = b.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
   const finish = (who: "X" | "O") =>
@@ -49,8 +49,8 @@ const draw = (delay = 0, duration = 0.32) => ({
 });
 
 /**
- * Tic-tac-toe against Aan, drawn as lines only: four thin strokes for the grid, marks that draw themselves, and a stroke
- * through the winning three. Aan is X in coral; you are O in primary. Aan's comments go out through `onLine`.
+ * Tic-tac-toe against Ann, drawn as lines only: four thin strokes for the grid, marks that draw themselves, and a stroke
+ * through the winning three. Ann is X in coral; you are O in primary. Ann's comments go out through `onLine`.
  */
 export function TicTacToe({ onLine }: { onLine?: (line: string) => void }) {
   const reduce = useReducedMotion();
@@ -82,7 +82,7 @@ export function TicTacToe({ onLine }: { onLine?: (line: string) => void }) {
     return false;
   };
 
-  // Aan's turn
+  // Ann's turn
   useEffect(() => {
     if (turn !== "X" || over) return;
     setLine(pick(TALK.thinking));
@@ -185,7 +185,7 @@ export function TicTacToe({ onLine }: { onLine?: (line: string) => void }) {
             );
           })()}
         </svg>
-        <div role="grid" aria-label="Tic-tac-toe against Aan" className="absolute inset-0 grid grid-cols-3 grid-rows-3">
+        <div role="grid" aria-label="Tic-tac-toe against Ann" className="absolute inset-0 grid grid-cols-3 grid-rows-3">
           {board.map((v, i) => (
             <button
               key={i}
@@ -197,7 +197,7 @@ export function TicTacToe({ onLine }: { onLine?: (line: string) => void }) {
               onKeyDown={(e) => onKey(e, i)}
               onClick={() => play(i)}
               aria-disabled={!!v || over || turn !== "O"}
-              aria-label={`Row ${Math.floor(i / 3) + 1}, column ${(i % 3) + 1}: ${v === "X" ? "Aan" : v === "O" ? "you" : "empty"}`}
+              aria-label={`Row ${Math.floor(i / 3) + 1}, column ${(i % 3) + 1}: ${v === "X" ? "Ann" : v === "O" ? "you" : "empty"}`}
               className={cn(
                 "group m-1 flex items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 !v && !over && turn === "O" ? "cursor-pointer" : "cursor-default",
@@ -220,7 +220,7 @@ export function TicTacToe({ onLine }: { onLine?: (line: string) => void }) {
             <RotateCcw className="h-3 w-3" /> Play again
           </button>
         ) : (
-          <span className={cn(turn === "X" && "text-highlight")}>{turn === "O" ? "Your move" : "Aan's thinking…"}</span>
+          <span className={cn(turn === "X" && "text-highlight")}>{turn === "O" ? "Your move" : "Ann's thinking…"}</span>
         )}
       </div>
       <span className="sr-only" aria-live="polite">{line}</span>

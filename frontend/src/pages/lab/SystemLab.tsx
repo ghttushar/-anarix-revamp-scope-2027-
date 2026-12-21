@@ -229,7 +229,7 @@ function CompareOneTrigger() {
 /* ───────────── page ───────────── */
 
 const SECTIONS = [
-  ["aan", "Ask Aan button"],
+  ["aan", "Ask Ann button"],
   ["range", "Date range"],
   ["single", "Single date"],
   ["footer", "Date picker footer"],
@@ -279,10 +279,10 @@ export default function SystemLab() {
           <Section
             id="aan"
             n={1}
-            title="Ask Aan button (inside pages)"
-            note="Every one of these will open the same minimized Aan side panel with the page's context. The island pill and the left-nav pill stay as they are (the left nav is the only way, besides the panel's expand button, into the full Aan page). Pick the look for in-page Ask Aan buttons: Signals alerts, Work-station, Meetings, Campaign Creator, Rule Canvas, Insights, chart tooltips."
+            title="Ask Ann button (inside pages)"
+            note="Every one of these will open the same minimized Ann side panel with the page's context. The island pill and the left-nav pill stay as they are (the left nav is the only way, besides the panel's expand button, into the full Ann page). Pick the look for in-page Ask Ann buttons: Signals alerts, Work-station, Meetings, Campaign Creator, Rule Canvas, Insights, chart tooltips."
           >
-            <Variant code="A1" name="Mini island pill" where="Same as the island's Ask Aan, smaller" current>
+            <Variant code="A1" name="Mini island pill" where="Same as the island's Ask Ann, smaller" current>
               <button type="button" className="k-inset flex h-8 items-center gap-1.5 rounded-full border border-border bg-card pl-0.5 pr-3 shadow-sm transition-all hover:border-primary/40 hover:shadow-md">
                 <AanMascot size={26} state="idle" interactive={false} />
                 <span className="text-xs font-medium text-foreground">Ask <AanWord /></span>
@@ -300,7 +300,7 @@ export default function SystemLab() {
                 Ask <AanWord />
               </Button>
             </Variant>
-            <Variant code="A4" name="Aan wordmark chip" where="Uses the panel's Aan logo">
+            <Variant code="A4" name="Ann wordmark chip" where="Uses the panel's Ann logo">
               <button type="button" className="inline-flex h-8 items-center rounded-full border border-primary/25 bg-primary/[0.06] px-3 transition-colors hover:bg-primary/10">
                 <AanLogo showByAnarix={false} className="[&_span]:text-sm" />
               </button>

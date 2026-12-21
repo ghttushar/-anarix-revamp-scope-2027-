@@ -7,7 +7,7 @@ import { NotchFrame, NOTCH_POPUP, NOTCH_DISC_CLASS, notchDisc } from "@/componen
 
 /*
   In-screen popups (more info, details, breakdowns). App rule:
-  - Only Aan and Notifications slide in from the side.
+  - Only Ann and Notifications slide in from the side.
   - Edits / creates open ABOVE the screen: a Dialog over a blurred page, only the dialog is usable.
   - Info / "More" opens IN the screen: this panel floats beside what was clicked, nothing is blurred and the rest of
     the page keeps working (scroll, sort, open another row's More, which swaps the content in place).

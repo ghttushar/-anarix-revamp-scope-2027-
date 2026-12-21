@@ -80,7 +80,7 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar, renderBar }: 
   const [alertStatusMap, setAlertStatusMap] = useState<Record<string, AlertStatus>>({ a3: 'in_progress', a5: 'resolved', a6: 'needs_attention' });
   const [readAlertIds, setReadAlertIds] = useState<Set<string>>(new Set(['a2']));
   const [filteredAlertIds, setFilteredAlertIds] = useState<string[]>(() => PROTOTYPE_ALERTS.map((a) => a.id));
-  // What the Aan side panel is talking about, when Signals opened it: answers come from that alert or meeting.
+  // What the Ann side panel is talking about, when Signals opened it: answers come from that alert or meeting.
   const [aanTopic, setAanTopic] = useState<{ kind: 'alert' | 'meeting'; id: string } | null>(null);
   const { openAan } = useAan();
   const [applyCategoryFilter, setApplyCategoryFilter] = useState<{ category: string; nonce: number } | null>(null);
@@ -124,7 +124,7 @@ export function SignalsPage({ initialTab = 'alerts', preview, bar, renderBar }: 
     openAan({ context: { page: 'Meeting', detail: meetingTitle(id) }, prompt: 'Build the presentation for this meeting', autoSend: true });
   }, [openAan]);
 
-  // Column widths: List and Aan are user-resizable (drag the handle on their shared border);
+  // Column widths: List and Ann are user-resizable (drag the handle on their shared border);
   // Detail always just fills whatever's left. Only the list/overview column collapses below a
   // minimum — dragged past that point it snaps into its own tab-specific collapsed rail instead
   // of clamping at an unreadable width.

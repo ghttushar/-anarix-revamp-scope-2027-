@@ -94,7 +94,7 @@ function MetricsTab() {
   return (
     <>
       <p className="text-xs text-muted-foreground">
-        The goals your account optimises toward. Rules, Aan and the dashboards use them so decisions go beyond ROAS and revenue, toward profit.
+        The goals your account optimises toward. Rules, Ann and the dashboards use them so decisions go beyond ROAS and revenue, toward profit.
       </p>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
@@ -145,7 +145,7 @@ function MetricsTab() {
         label="Save metrics"
         disabled={!dirty || invalid}
         reason={invalid ? "Fix the highlighted targets" : "No changes to save"}
-        onSave={() => mockRequest().then(() => { setSaved(m); toast.success("Metrics saved", { description: "Rules and Aan use the new targets from now on." }); })}
+        onSave={() => mockRequest().then(() => { setSaved(m); toast.success("Metrics saved", { description: "Rules and Ann use the new targets from now on." }); })}
       />
     </>
   );
@@ -166,7 +166,7 @@ function HeroItemsTab() {
         plain
         heading={(dateRange) => (
           <div className="mb-3 flex items-center justify-between gap-3">
-            <p className="text-xs text-muted-foreground">Your hero items get priority in rules, Aan's suggestions and the dashboards. Add the products that matter most.</p>
+            <p className="text-xs text-muted-foreground">Your hero items get priority in rules, Ann's suggestions and the dashboards. Add the products that matter most.</p>
             {dateRange}
           </div>
         )}
@@ -388,7 +388,7 @@ export default function Configuration() {
   return (
     <AppLayout>
       <div className="flex min-h-full min-w-0 flex-1 flex-col gap-4 [&_.bg-field]:bg-card">
-        <PageHeader title="Configuration" subtitle="The goals, hero items and ad group mappings your rules and Aan work toward" />
+        <PageHeader title="Configuration" subtitle="The goals, hero items and ad group mappings your rules and Ann work toward" />
         <UnderlineTabs sticky tabs={TABS} value={tab} onChange={(v) => navigate(`/settings/configuration/${v}`, { replace: true })} />
         {tab === "metrics" && <MetricsTab />}
         {tab === "hero-items" && <HeroItemsTab />}

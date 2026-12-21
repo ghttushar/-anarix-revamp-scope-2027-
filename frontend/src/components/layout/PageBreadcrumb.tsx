@@ -26,7 +26,7 @@ export function PageBreadcrumb({ items, className }: PageBreadcrumbProps) {
             {item.href && !isLast ? (
               <Link
                 to={item.href}
-                className="text-muted-foreground hover:text-foreground transition-colors"
+                className="text-primary-text transition-colors hover:underline hover:underline-offset-2"
               >
                 {item.label}
               </Link>

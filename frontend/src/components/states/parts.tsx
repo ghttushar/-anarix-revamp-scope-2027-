@@ -60,7 +60,7 @@ export function StatusTicker({ lines, every = 2600, className }: { lines: string
 }
 
 /**
- * The stage every full state uses: dot field behind, pill on top, a hero slot (Aan acting the state), headline, body,
+ * The stage every full state uses: dot field behind, pill on top, a hero slot (Ann acting the state), headline, body,
  * actions and a footnote. `takeover` fills the content area; `card` floats as a card (maintenance, over a dimmed page).
  */
 export function StateStage({

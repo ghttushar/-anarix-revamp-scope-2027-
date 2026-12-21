@@ -6,7 +6,7 @@ import motion from './motion.module.scss';
 import { SearchField } from '@/components/bars';
 
 export const DEFAULT_ASSIGNEES: AssigneeOption[] = [
-  { id: 'jiva', name: 'Aan', role: 'AI' },
+  { id: 'jiva', name: 'Ann', role: 'AI' },
   { id: 'mike', name: 'Mike Torres', role: 'Ops' },
   { id: 'sarah', name: 'Sarah Kim', role: 'Marketing' },
   { id: 'self', name: 'Myself', role: 'You' },
@@ -23,7 +23,7 @@ export function initials(name: string): string {
 
 /** `vivid` is the saturated-blue treatment used for the "currently assigned" avatar on the Alerts row; the default muted tone stays for the assign lists/popups. */
 export function Avatar({ name, size = 24, vivid = false }: { name: string; size?: number; vivid?: boolean }) {
-  const isJiva = name.includes('Aan');
+  const isJiva = name.includes('Ann');
   const bg = isJiva ? 'hsl(var(--tint))' : vivid ? 'hsl(var(--primary))' : 'hsl(var(--line-2))';
   const fg = isJiva ? 'hsl(var(--primary))' : vivid ? 'hsl(var(--card))' : 'hsl(var(--muted-foreground))';
   return (

@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
  * The family's signature texture: one canvas of dots that reacts to the cursor (dots near it brighten and lean away)
  * and moves in a pattern per state:
  *  - wave:   a diagonal pulse (loading, generic)
- *  - flow:   rings pulsing inward to the centre (data syncing: everything flows to Aan)
- *  - stars:  a dim night sky with random twinkles (plan expired: Aan is asleep)
+ *  - flow:   rings pulsing inward to the centre (data syncing: everything flows to Ann)
+ *  - stars:  a dim night sky with random twinkles (plan expired: Ann is asleep)
  *  - hazard: diagonal bands sliding past, like caution tape (maintenance)
  *  - drift:  a sparse, slow breathing field (empty)
  * DPR-aware; draws one still frame under reduced motion; rAF stops on its own in hidden tabs.

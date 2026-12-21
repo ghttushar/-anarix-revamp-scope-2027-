@@ -2,14 +2,14 @@ import { createIcon } from "./create-icon";
 
 /*
   Anarix icon set. 16×16 grid, content kept inside 2–14 (1.5–2px padding),
-  1.7 round stroke, no fills except tiny dots. The brand detail — Aan's
+  1.7 round stroke, no fills except tiny dots. The brand detail — Ann's
   rounded diamond — appears in Glance, Insights and Sparkle only.
 */
 
 /** A tiny filled dot (the only filled shape in the set). */
 const dot = (cx: number, cy: number, r = 0.9) => <circle cx={cx} cy={cy} r={r} fill="currentColor" stroke="none" />;
 
-/** Aan's rounded diamond: a soft-cornered square rotated 45°, `h` = half-diagonal. */
+/** Ann's rounded diamond: a soft-cornered square rotated 45°, `h` = half-diagonal. */
 const diamond = (cx: number, cy: number, h: number, rx = 1.25) => {
   const s = h * Math.SQRT2;
   return <rect x={cx - s / 2} y={cy - s / 2} width={s} height={s} rx={rx} transform={`rotate(45 ${cx} ${cy})`} />;
@@ -77,6 +77,9 @@ export const AnxSortDown = createIcon("AnxSortDown", <path d="M8 3v10M4.5 9.5 8 
 
 const PIN = "M5.75 2.5h4.5M6.5 2.5v3.25L4.5 8.5v1h7v-1L9.5 5.75V2.5M8 9.5v4";
 export const AnxPin = createIcon("AnxPin", <path d={PIN} />);
+
+/** The pin, filled: "pinned" (the nav pinned open). Same outline as AnxPin with the head filled in. */
+export const AnxPinSolid = createIcon("AnxPinSolid", <><path d="M6.5 2.5v3.25L4.5 8.5v1h7v-1L9.5 5.75V2.5Z" fill="currentColor" /><path d={PIN} /></>);
 
 export const AnxPinOff = createIcon("AnxPinOff", <path d={`${PIN}M2.5 2.5l11 11`} />);
 

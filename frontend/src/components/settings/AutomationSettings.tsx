@@ -70,10 +70,10 @@ function Block({ title, hint, meta, action, children }: { title: string; hint: R
 }
 
 /**
- * Settings › Preferences › Automation: everything about what Aan watches and does, in one place.
+ * Settings › Preferences › Automation: everything about what Ann watches and does, in one place.
  *  1. Alerts — which situations reach the Alerts stream.
- *  2. Autonomy — the policies Aan may act on without asking, with their guardrails.
- *  3. Connections — the systems and workspaces Aan reads context from.
+ *  2. Autonomy — the policies Ann may act on without asking, with their guardrails.
+ *  3. Connections — the systems and workspaces Ann reads context from.
  */
 export function AutomationSettings() {
   const [categories, setCategories] = useState<Record<string, boolean>>(() =>

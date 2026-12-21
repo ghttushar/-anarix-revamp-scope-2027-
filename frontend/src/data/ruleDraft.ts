@@ -1,5 +1,5 @@
 /**
- * The rule canvas's model and its mock "Aan" brain.
+ * The rule canvas's model and its mock "Ann" brain.
  *
  * A rule is five blocks, read left to right: WHEN (schedule) → APPLIES TO (scope) → IF (conditions) → THEN (actions)
  * → GUARDRAILS. `understand()` turns a sentence into changes to those blocks (keyword / regex matching, no model),
@@ -223,7 +223,7 @@ const opOf = (w: string): Operator | null => {
 };
 const toNumber = (v: string, suffix?: string) => parseFloat(v) * (suffix === "k" ? 1000 : 1);
 
-/** Conditions Aan filled in from vague words, so it can say what it assumed. */
+/** Conditions Ann filled in from vague words, so it can say what it assumed. */
 let assumed: string[] = [];
 
 function findConditions(text: string): Condition[] {
@@ -252,7 +252,7 @@ function findConditions(text: string): Condition[] {
       // "10+ clicks"
       const plus = new RegExp(`(\\d+)\\+\\s*${a}\\b`, "i").exec(text);
       if (!cond && plus) cond = C(m.key, "gte", parseFloat(plus[1]));
-      // vague: "high ACOS", "low conversions", "ACOS is high" → the metric's usual threshold (Aan says it assumed it)
+      // vague: "high ACOS", "low conversions", "ACOS is high" → the metric's usual threshold (Ann says it assumed it)
       const vague = new RegExp(`\\b(high|higher|poor|bad|low|lower|weak|strong|good)\\s+${a}\\b|\\b${a}\\s+(?:is|are|that is|that are)?\\s*(high|low|too high|too low)\\b`, "i").exec(text);
       if (!cond && vague) {
         const w = (vague[1] ?? vague[2]).toLowerCase();
@@ -304,7 +304,7 @@ function findActions(text: string): Action[] {
   return out;
 }
 
-/** Turn one message into changes to the draft, plus Aan's reply and follow-up chips. */
+/** Turn one message into changes to the draft, plus Ann's reply and follow-up chips. */
 export function understand(message: string, current: RuleDraft): Understood {
   const text = message.trim();
   const t = text.toLowerCase();

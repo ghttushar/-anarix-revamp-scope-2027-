@@ -1,4 +1,4 @@
-// Aan Feed — chronological log of the autonomous coworker's day.
+// Ann Feed — chronological log of the autonomous coworker's day.
 export interface FeedEntry {
   id: string;
   time: string; // "9:02 AM"

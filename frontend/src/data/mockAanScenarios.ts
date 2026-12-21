@@ -1,4 +1,4 @@
-// Aan autonomous scenarios — all 10 automation templates plus morning briefing,
+// Ann autonomous scenarios — all 10 automation templates plus morning briefing,
 // meeting summary, and workspace search. Every scenario carries a full lifecycle
 // payload (Input → Value → Action → Execution → Fulfillment) so the mockup can
 // render a complete story without any backend.
@@ -124,7 +124,7 @@ export const SCENARIOS: ScenarioTemplate[] = [
       { field: "Scope", before: "Recurring", after: "Today only (auto-revert 12 AM)" },
       { field: "Bid strategy", before: "Dynamic – down only", after: "Dynamic – down only" },
     ],
-    fulfillmentNote: "Budget increased. Aan will monitor and auto-revert at midnight local time.",
+    fulfillmentNote: "Budget increased. Ann will monitor and auto-revert at midnight local time.",
   },
   {
     id: "keyword-promotion",
@@ -163,7 +163,7 @@ export const SCENARIOS: ScenarioTemplate[] = [
       { field: "New keywords (Manual)", before: "—", after: "3 × Exact @ $0.98" },
       { field: "New negatives (Auto)", before: "—", after: "3 × Negative Exact" },
     ],
-    fulfillmentNote: "Migration complete. Aan will report first-week performance in the morning brief.",
+    fulfillmentNote: "Migration complete. Ann will report first-week performance in the morning brief.",
   },
   {
     id: "event-campaign",
@@ -192,14 +192,14 @@ export const SCENARIOS: ScenarioTemplate[] = [
     meetingRef: {
       title: "Prime Day '26 Planning",
       when: "Fri 2:00 PM · 60 min",
-      attendees: ["Dorothy (host)", "Mike", "Priya", "Ravi (Finance)", "You", "Aan"],
+      attendees: ["Dorothy (host)", "Mike", "Priya", "Ravi (Finance)", "You", "Ann"],
       decisions: [
         "12 Mount-It hero SKUs selected for Prime Day '26 event coverage.",
         "Event daily budget capped at $680; +35% top-of-search modifier approved.",
-        "Aan owns pre-event checklist delivery on Jul 7 at 9 AM.",
+        "Ann owns pre-event checklist delivery on Jul 7 at 9 AM.",
       ],
       actionItems: [
-        { owner: "Aan", due: "Today", task: "Draft SP | Prime Day '26 campaign with 12 SKUs for approval" },
+        { owner: "Ann", due: "Today", task: "Draft SP | Prime Day '26 campaign with 12 SKUs for approval" },
         { owner: "Mike", due: "Jul 6", task: "Confirm inventory buffer for all 12 hero SKUs" },
         { owner: "Priya", due: "Jul 7", task: "Finalize creatives + A+ pages for event SKUs" },
         { owner: "You", due: "Today", task: "Approve $680/day budget and event schedule" },
@@ -225,7 +225,7 @@ export const SCENARIOS: ScenarioTemplate[] = [
       { field: "SKUs", before: "—", after: "12 product ads" },
       { field: "Daily budget", before: "—", after: "$680.00" },
     ],
-    fulfillmentNote: "Prime Day campaign scheduled. Aan will send a pre-event checklist Jul 7 at 9 AM.",
+    fulfillmentNote: "Prime Day campaign scheduled. Ann will send a pre-event checklist Jul 7 at 9 AM.",
   },
   {
     id: "launch-coverage",
@@ -260,20 +260,20 @@ export const SCENARIOS: ScenarioTemplate[] = [
     meetingRef: {
       title: "Mount-It Launch Sync",
       when: "Tue 11:00 AM · 25 min",
-      attendees: ["Dorothy (host)", "Mike", "You", "Aan"],
+      attendees: ["Dorothy (host)", "Mike", "You", "Ann"],
       decisions: [
         "Every new Mount-It SKU launches with SP Manual + SP Auto coverage from day one.",
         "Launch budget defaults to $30/SKU/day for the first 14 days.",
       ],
       actionItems: [
-        { owner: "Aan", due: "Auto", task: "Detect any launched SKU with zero ad coverage and propose campaigns" },
+        { owner: "Ann", due: "Auto", task: "Detect any launched SKU with zero ad coverage and propose campaigns" },
         { owner: "Mike", due: "Wed", task: "Confirm seed keyword list for MI-311/312" },
         { owner: "You", due: "Today", task: "Approve launch campaign structure for MI-311/312" },
       ],
       callouts: [
         "Dorothy: 'Please make sure MI-311 and MI-312 are supported from day one.'",
       ],
-      notes: "Launch coverage gap is the #1 slow-ramp predictor in this category. Team agreed Aan should auto-draft campaigns within 24h of a new SKU going live.",
+      notes: "Launch coverage gap is the #1 slow-ramp predictor in this category. Team agreed Ann should auto-draft campaigns within 24h of a new SKU going live.",
     },
     recommendation: "Create 1 SP Manual + 1 SP Auto campaign covering both SKUs, $60/day combined.",
     actionLabel: "Create launch campaigns",
@@ -318,7 +318,7 @@ export const SCENARIOS: ScenarioTemplate[] = [
     meetingRef: {
       title: "Walmart P&L Review — Weekly",
       when: "Yesterday 3:00 PM · 30 min",
-      attendees: ["Mike (host)", "Dorothy", "Ravi (Finance)", "You", "Aan"],
+      attendees: ["Mike (host)", "Dorothy", "Ravi (Finance)", "You", "Ann"],
       decisions: [
         "SKUs posting negative net margin > 10d get paused pending pricing review.",
         "Mike owns Walmart pricing decisions for Mount-It line.",
@@ -326,7 +326,7 @@ export const SCENARIOS: ScenarioTemplate[] = [
       actionItems: [
         { owner: "Mike", due: "Thu 11 AM", task: "Review MI-088 pricing — decide pause vs. +$2.99 price bump" },
         { owner: "Ravi", due: "Fri", task: "Confirm updated COGS from supplier for MI-088 batch" },
-        { owner: "Aan", due: "Auto", task: "Notify #retail-pricing when MI-088 breaches −10% margin", done: true },
+        { owner: "Ann", due: "Auto", task: "Notify #retail-pricing when MI-088 breaches −10% margin", done: true },
       ],
       callouts: [
         "Dorothy: 'If we can't fix MI-088 margin this week, we pause. No ad-attributed losses on my line.'",
@@ -427,7 +427,7 @@ export const SCENARIOS: ScenarioTemplate[] = [
       { field: "Schedule", before: "—", after: "Overnight pause 02:00–05:00 PT (daily)" },
       { field: "Campaigns attached", before: "0", after: "18" },
     ],
-    fulfillmentNote: "Overnight pause active. Projected savings: $840/wk. Aan will report actual savings after 7 days.",
+    fulfillmentNote: "Overnight pause active. Projected savings: $840/wk. Ann will report actual savings after 7 days.",
   },
   {
     id: "suppression",
@@ -472,7 +472,7 @@ export const SCENARIOS: ScenarioTemplate[] = [
       { field: "Main image", before: "IMG_MAIN_v4 (with overlay)", after: "IMG_MAIN_v5 (compliant)" },
       { field: "Listing state", before: "SUPPRESSED", after: "PENDING_REVIEW" },
     ],
-    fulfillmentNote: "Fix submitted. Amazon typically re-reviews within 4 hours. Aan will notify on state change.",
+    fulfillmentNote: "Fix submitted. Amazon typically re-reviews within 4 hours. Ann will notify on state change.",
   },
   {
     id: "buybox",
@@ -513,7 +513,7 @@ export const SCENARIOS: ScenarioTemplate[] = [
       { field: "MI-107 price", before: "$28.99", after: "$28.56" },
       { field: "Buy Box status", before: "LOST (2 SKUs)", after: "RECOVERING (typically < 15 min)" },
     ],
-    fulfillmentNote: "Prices updated. Aan will notify when Buy Box is recovered.",
+    fulfillmentNote: "Prices updated. Ann will notify when Buy Box is recovered.",
   },
   {
     id: "reviews",
@@ -548,14 +548,14 @@ export const SCENARIOS: ScenarioTemplate[] = [
     meetingRef: {
       title: "Monday QBR — Retail Sync",
       when: "Mon 9:00 AM · 45 min",
-      attendees: ["Bharath (host)", "Priya", "Dorothy", "Mike", "You", "Aan"],
+      attendees: ["Bharath (host)", "Priya", "Dorothy", "Mike", "You", "Ann"],
       decisions: [
         "Any product-quality review signals must be flagged same-day.",
         "Priya owns cross-functional quality escalations for hero SKUs.",
       ],
       actionItems: [
         { owner: "Priya", due: "Fri 5 PM", task: "Investigate 'thin cushioning' theme on MI-101" },
-        { owner: "Aan", due: "Auto", task: "Compile review summary + trend chart when signal appears", done: true },
+        { owner: "Ann", due: "Auto", task: "Compile review summary + trend chart when signal appears", done: true },
         { owner: "You", due: "Wed", task: "Approve refreshed QA checklist for hero SKUs" },
       ],
       callouts: [
@@ -577,7 +577,7 @@ export const SCENARIOS: ScenarioTemplate[] = [
       { field: "Owner", before: "—", after: "@Priya (Product)" },
       { field: "Due date", before: "—", after: "Fri 5 PM" },
     ],
-    fulfillmentNote: "Quality escalation posted. Priya acknowledged. Aan will follow up Fri 3 PM if no update.",
+    fulfillmentNote: "Quality escalation posted. Priya acknowledged. Ann will follow up Fri 3 PM if no update.",
   },
 ];
 

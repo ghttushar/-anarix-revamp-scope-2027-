@@ -6,10 +6,10 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Satoshi (Fontshare) for headings, Noto Sans for body, Righteous (OFL) only for the word "Aan". */
+/* Satoshi (Fontshare) for headings, Noto Sans for body, Righteous (OFL) only for the word "Ann". */
 
 /* CONTRAST SYSTEM (WCAG 2.2 AA) - replaces Periwinkle System 01 after the user test (people missed buttons and text).
-   Kept exact: Primary blue #4A62D9 (actions, brand) · Coral #F26E77 (Aan, brand moments) · Lilac #ABB5F2 (fills behind dark text).
+   Kept exact: Primary blue #4A62D9 (actions, brand) · Coral #F26E77 (Ann, brand moments) · Lilac #ABB5F2 (fills behind dark text).
    Rules every role below meets, in light and dark:
    - Text >= 4.5:1 on every surface it sits on (card, canvas, well, tints). Muted #5A6072 is the lowest text tone; faint is
      for placeholders / disabled / decoration only.
@@ -101,13 +101,13 @@
     --caution-400: 40 82% 56%; /* #EBAD33 */
     --caution-500: 33 80% 52%; /* #E78E23 */
     --caution-600: 38 75% 45%; /* #C98A1D */
-    /* Coral (highlight): 4. Aan's own colour (AanMascot CORAL), now the palette's accent: the one warm note against
+    /* Coral (highlight): 4. Ann's own colour (AanMascot CORAL), now the palette's accent: the one warm note against
        the periwinkle, never a white. Used sparingly to make something stand off the page — a pinned bar, a floating
        surface's rim in the dark, something new, unsaved edits. Not for status (danger stays the deeper crimson). */
     --coral-300: 355 87% 88%; /* #FBC4C8 */
-    --coral-400: 355 89% 76%; /* #F88A93 — Aan light */
+    --coral-400: 355 89% 76%; /* #F88A93 — Ann light */
     --coral-500: 355.9 83.5% 69%; /* #F26E77 */
-    --coral-600: 355 83% 65%; /* #F05E6A — Aan deep */
+    --coral-600: 355 83% 65%; /* #F05E6A — Ann deep */
     /* ==== end Periwinkle palette ==== */
     /* Light Mode - Periwinkle System 01 */
     --background: 0 0% 100%; /* #FFFFFF · halo + vivid */
@@ -188,7 +188,7 @@
     --font-body: 'Noto Sans', system-ui, sans-serif;
     --font-aan: 'Righteous', system-ui, sans-serif;
 
-    /* Aan AI Gradient - Purple to Indigo to Blue (left to right) */
+    /* Ann AI Gradient - Purple to Indigo to Blue (left to right) */
     --aan-gradient-start: 258 90% 66%; /* #8B5CF6 Violet-500 */
     --aan-gradient-mid: 239 84% 67%;   /* #6366F1 Indigo-500 */
     --aan-gradient-end: 217 91% 60%;   /* #3B82F6 Blue-500 */
@@ -547,7 +547,7 @@
     @apply bg-muted text-muted-foreground;
   }
 
-  /* Aan AI Gradient - Only for Aan workspace/copilot */
+  /* Ann AI Gradient - Only for Ann workspace/copilot */
   .aan-gradient {
     background: linear-gradient(
       90deg,
@@ -569,7 +569,7 @@
     background-clip: text;
   }
 
-  /* Aan Typography - Righteous: one weight (400), so never fake a bold */
+  /* Ann Typography - Righteous: one weight (400), so never fake a bold */
   .font-aan {
     font-family: var(--font-aan);
     font-weight: 400;
@@ -727,7 +727,7 @@ html[data-view="tablet"] tr:focus-within [class*="opacity-0"] {
   opacity: 1 !important;
 }
 
-/* 5. Disable Aan mascot pointer-tracking transforms on tablet — pointer
+/* 5. Disable Ann mascot pointer-tracking transforms on tablet — pointer
       events from finger/stylus should not drive idle animation. */
 html[data-view="tablet"] [data-aan-mascot] {
   pointer-events: none;
@@ -1234,10 +1234,10 @@ html[data-view="mobile"] [data-island] {
 [data-kit="pro"] [data-radix-popper-content-wrapper] > :not(.k-tooltip) { border-color: transparent; box-shadow: var(--k-shadow-e2); }
 [data-kit="pro"] [role="dialog"] { border-color: transparent; box-shadow: var(--k-shadow-e3); }
 [data-kit="pro"] .k-tooltip { background: hsl(var(--popover)); color: hsl(var(--foreground)); border-color: transparent; box-shadow: var(--k-shadow-e2); font-size: 0.6722rem; }
-/* Inset wells instead of white-on-white: Aan's composer, model pill, artifact cards and generating card; the sidebar's Ask Aan pill. */
+/* Inset wells instead of white-on-white: Ann's composer, model pill, artifact cards and generating card; the sidebar's Ask Ann pill. */
 [data-kit="pro"] .k-inset { background: hsl(var(--field)); border-color: transparent; box-shadow: none; }
 [data-kit="pro"] .k-inset:focus-within { border-color: hsl(var(--primary) / 0.45); }
-/* Aan messages: the assistant speaks in plain text (no box); the user's own messages are a tinted bubble. */
+/* Ann messages: the assistant speaks in plain text (no box); the user's own messages are a tinted bubble. */
 [data-kit="pro"] .k-msg-ai { background: transparent; border-color: transparent; padding-left: 0; padding-right: 0; }
 [data-kit="pro"] .k-msg-user { background: hsl(var(--selected)); color: hsl(var(--foreground)); }
 /* Statuses: a tinted pill with a dot in the tone's colour (as Signals and the website). */
@@ -1445,12 +1445,32 @@ html.theme-switching *::after { transition: none !important; }
 [data-col-limit-glow][data-out] { opacity: 0; }
 @keyframes col-limit-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { [data-col-limit-glow] { animation: none; transition: none; } }
-/* A resized column's text that doesn't fit carries over to the next line (no ellipsis, nothing hidden). */
-.pulse-table td[data-col-clipped] { white-space: normal !important; text-overflow: clip !important; }
-.pulse-table td[data-col-clipped] * { min-width: 0; }
-.pulse-table td[data-col-clipped] :is(span, a, p, div):not([data-pd], [data-pd] *) { white-space: normal !important; text-overflow: clip !important; overflow-wrap: anywhere; }
-/* Product details keep their fixed two-line shape in a resized column: the name truncates, the meta line drops parts. */
-.pulse-table td[data-col-clipped] [data-pd] { min-width: 0; }
+/* A squeezed (resized) column, every table app-wide: each line stays ONE line and text that doesn't fit ends in an
+   ellipsis — never wrapped mid-word. Rows keep their height; a two-line cell (name + meta line) keeps two lines, each
+   cut on its own. Pictures, icons, checkboxes, buttons and status marks keep their size; only text gives way. The column
+   can't go narrower than those fixed parts plus a short run of text (table-columns.ts, columnBounds). Hovering cut text
+   shows it in full (title). */
+.pulse-table td[data-col-clipped] { white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; }
+.pulse-table td[data-col-clipped] :is(div, span, a, p, label, li) { min-width: 0; white-space: nowrap !important; overflow-wrap: normal !important; word-break: normal !important; }
+/* text holders (no element children) cut with an ellipsis; blocks that hold inline text do too */
+.pulse-table td[data-col-clipped] :is(span, a, p, div, label):not(:has(*)),
+.pulse-table td[data-col-clipped] :is(div, p):not(:has(> :is(div, img, svg, button, [role="checkbox"], input, ul, table))) {
+  overflow: hidden; text-overflow: ellipsis;
+}
+/* fixed parts never shrink */
+.pulse-table td[data-col-clipped] :is(img, svg, button, input, [role="checkbox"], [role="switch"], [aria-hidden="true"], .shrink-0) { flex-shrink: 0; }
+/* a group of pills / chips (tags) stays on one line and fades out at the cell's edge instead of wrapping */
+.pulse-table td[data-col-clipped] [data-clip-fade] { flex-wrap: nowrap !important; overflow: hidden; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
+.pulse-table td[data-col-clipped] [data-clip-fade] > * { flex-shrink: 0; }
+/* Probe used to measure a column's min width (table-columns.ts): text holders collapse to nothing, fixed parts
+   (pictures, icons, checkboxes, status marks, dot separators) keep their size and tag groups go — so the probe's width
+   is the cell's fixed parts; the code adds a short run of text on top. */
+[data-col-probe-min] td :is(span, a, p, div, label):not(:has(*)):not([aria-hidden="true"]) { max-width: 0; min-width: 0; overflow: hidden; white-space: nowrap; display: inline-block; vertical-align: middle; }
+[data-col-probe-min] td [data-clip-fade] { display: none !important; }
+[data-col-probe-min] td * { min-width: 0 !important; } /* inner min-w-* classes set the default look, not the squeeze limit */
+[data-col-probe-min] td > * { width: auto !important; } /* nor does a fixed-width (w-[340px]) box around the content */
+/* ...and in a squeezed column that box fits the column instead of running past it */
+.pulse-table td[data-col-clipped] > * { max-width: 100%; }
 
 /* Toasts: in the dark a card-coloured drop disappears into the page, so the liquid and the card get the action
    island's rim (primary / 40) and a faint glow (the goo filter reads --toast-rim; light mode keeps it borderless). */
@@ -1464,11 +1484,44 @@ html.theme-switching *::after { transition: none !important; }
 .dark :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], .k-tooltip) {
   box-shadow: 0 0 0 1px hsl(var(--primary) / 0.4), 0 0 24px -10px hsl(var(--primary) / 0.35), 0 18px 40px -18px rgb(0 0 0 / 0.8);
 }
-/* Edit mode: the table's frame takes a coral edge; each campaign with unsaved changes gets a coral bar and tint. */
-[data-table-frame][data-edit-mode] { border-color: hsl(var(--highlight) / 0.5); box-shadow: 0 0 0 3px hsl(var(--highlight) / 0.08); }
-[data-table-toolbar]:has(+ [data-table-frame][data-edit-mode]) { border-color: hsl(var(--highlight) / 0.5) !important; }
-.pulse-table > tbody > tr[data-edited] > td { background-color: hsl(var(--highlight-soft)); }
-.pulse-table > tbody > tr[data-edited] > td:first-child { box-shadow: inset 3px 0 0 hsl(var(--highlight)); }
+/* Edit mode: the table's frame takes the brand edge. Red/coral is kept for mistakes only; a change isn't one, so
+   every row with unsaved changes is green (a green bar and tint), and each field changed in it has a green border
+   until it's saved (lib/editedFields.ts marks them, in every table). */
+[data-table-frame][data-edit-mode] { border-color: hsl(var(--primary) / 0.4); box-shadow: 0 0 0 3px hsl(var(--primary) / 0.08); }
+[data-table-toolbar]:has(+ [data-table-frame][data-edit-mode]) { border-color: hsl(var(--primary) / 0.4) !important; }
+.pulse-table > tbody > tr:is([data-edited], :has([data-field-edited])) > td { background-color: color-mix(in srgb, hsl(var(--success)) 7%, hsl(var(--card))); }
+.pulse-table > tbody > tr:is([data-edited], :has([data-field-edited])) > td:first-child { box-shadow: inset 3px 0 0 hsl(var(--success)); }
+.dark .pulse-table > tbody > tr:is([data-edited], :has([data-field-edited])) > td { background-color: color-mix(in srgb, hsl(var(--success)) 11%, hsl(var(--card))); }
+.pulse-table [data-field-edited] {
+  border-color: hsl(var(--success)) !important;
+  box-shadow: 0 0 0 1px hsl(var(--success)) !important;
+}
+/* Fields drawn without a border of their own (switches, the match-type chips) get a ring just outside them. */
+.pulse-table :is(button[role="switch"], button[aria-pressed])[data-field-edited] {
+  box-shadow: 0 0 0 2px hsl(var(--card)), 0 0 0 3.5px hsl(var(--success)) !important;
+}
+/* Over a limit (aria-invalid, e.g. a budget past the account's cap): red wins over green. The field goes red and
+   shakes once as it tips over, and its whole row turns red until the value is back within the limit. Fields that
+   run their own shake (data-shakes) skip the CSS one. */
+.pulse-table > tbody > tr:has([aria-invalid="true"]) > td { background-color: color-mix(in srgb, hsl(var(--destructive)) 7%, hsl(var(--card))) !important; }
+.pulse-table > tbody > tr:has([aria-invalid="true"]) > td:first-child { box-shadow: inset 3px 0 0 hsl(var(--destructive)) !important; }
+.dark .pulse-table > tbody > tr:has([aria-invalid="true"]) > td { background-color: color-mix(in srgb, hsl(var(--destructive)) 12%, hsl(var(--card))) !important; }
+.pulse-table [aria-invalid="true"][aria-invalid] {
+  border-color: hsl(var(--destructive)) !important;
+  box-shadow: 0 0 0 1px hsl(var(--destructive)) !important;
+  color: hsl(var(--destructive));
+}
+.pulse-table [aria-invalid="true"]:not([data-shakes]) { animation: k-field-shake 0.36s ease-in-out; }
+@keyframes k-field-shake {
+  0%, 100% { transform: translateX(0); }
+  16% { transform: translateX(-6px); }
+  33% { transform: translateX(6px); }
+  50% { transform: translateX(-4px); }
+  66% { transform: translateX(4px); }
+  83% { transform: translateX(-2px); }
+}
+@media (prefers-reduced-motion: reduce) { .pulse-table [aria-invalid="true"] { animation: none !important; } }
+
 /* The action island, picked up: a coral rim and glow while it's being dragged. */
 [data-island][data-dragging] {
   border-color: hsl(var(--highlight)) !important;
@@ -1557,8 +1610,8 @@ html[data-dragging], html[data-dragging] * { cursor: var(--cur-grabbing) !import
 /* last, so it wins: things you can't use right now */
 :is(:disabled, [aria-disabled="true"], .cursor-not-allowed, [style*="cursor: not-allowed"]) { cursor: var(--cur-not-allowed) !important; }
 
-/* Rule Agents: Aan's live section — a coral edge drawn in on arrival, then a comet of light that circles it once and
-   fades out (it only loops while Aan is building). */
+/* Rule Agents: Ann's live section — a coral edge drawn in on arrival, then a comet of light that circles it once and
+   fades out (it only loops while Ann is building). */
 .rules-hero-edge { fill: none; stroke: hsl(var(--highlight) / 0.55); stroke-width: 1.5; stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: rules-edge-in 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.35s forwards; }
 .rules-hero-comet { fill: none; stroke: hsl(var(--highlight)); stroke-width: 2.25; stroke-linecap: round; stroke-dasharray: 70 930; opacity: 0; filter: drop-shadow(0 0 4px hsl(var(--highlight) / 0.85)); animation: rules-comet-once 4.5s linear 1.4s 1 forwards; }
 [data-rules-hero] { box-shadow: 0 18px 40px -28px hsl(var(--highlight) / 0.55); }
@@ -1737,7 +1790,6 @@ table thead tr > th {
    island's rim colour (primary / 40) instead. */
 .dark [data-table-frame][data-edit-mode] { border-color: hsl(var(--primary) / 0.4); box-shadow: 0 0 0 3px hsl(var(--primary) / 0.08); }
 .dark [data-table-toolbar]:has(+ [data-table-frame][data-edit-mode]) { border-color: hsl(var(--primary) / 0.4) !important; }
-.dark .pulse-table > tbody > tr[data-edited] > td:first-child { box-shadow: inset 3px 0 0 hsl(var(--primary) / 0.6); }
 .dark [data-island][data-dragging] {
   border-color: hsl(var(--primary) / 0.6) !important;
   box-shadow: 0 0 0 3px hsl(var(--primary) / 0.16), 0 0 28px -6px hsl(var(--primary) / 0.4), 0 12px 28px -12px rgb(0 0 0 / 0.5) !important;
@@ -1746,7 +1798,7 @@ table thead tr > th {
 .dark .rules-hero-comet { stroke: hsl(var(--primary)); filter: drop-shadow(0 0 4px hsl(var(--primary) / 0.7)); }
 .dark [data-rules-hero] { box-shadow: 0 18px 40px -28px hsl(var(--primary) / 0.45); }
 
-/* ==== Mock-state family (components/states): scan line, glow, Aan's bubble, data veil ==== */
+/* ==== Mock-state family (components/states): scan line, glow, Ann's bubble, data veil ==== */
 .st-scan { position: absolute; inset-inline: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.35), transparent); box-shadow: 0 0 14px 1px hsl(var(--primary) / 0.1); animation: st-scan 3.6s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
 @keyframes st-scan { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateY(var(--st-scan-h, 640px)); opacity: 0; } }
 .st-glow { position: absolute; left: 50%; top: 38%; width: 520px; height: 520px; transform: translate(-50%, -50%); border-radius: 9999px; background: radial-gradient(circle, hsl(var(--primary) / 0.05), transparent 65%); pointer-events: none; }
@@ -1983,9 +2035,9 @@ html[data-soft-page] main :is(.bg-card, .bg-surface, [data-table-frame], [data-c
 }
 /* Squircle corners everywhere a radius exists; true circles stay round. */
 html[data-soft-page] :is(*, ::before, ::after) { corner-shape: squircle; }
-/* Circles stay circles: rounded-full, switches, radios, and shapes rounded inline to 50% / 999px (Aan's eyes, dots). */
+/* Circles stay circles: rounded-full, switches, radios, and shapes rounded inline to 50% / 999px (Ann's eyes, dots). */
 html[data-soft-page] :is(.rounded-full, [role="switch"], [role="radio"], [style*="border-radius: 50%"], [style*="border-radius: 999"], [style*="border-radius: 9999"]) { corner-shape: round; }
-/* Aan keeps its own shape: the mascot's body and everything in it use plain round corners, never squircles. */
+/* Ann keeps its own shape: the mascot's body and everything in it use plain round corners, never squircles. */
 html[data-soft-page] :is([data-aan-mascot], [data-aan-mascot] *) { corner-shape: round; }
 /* Toolbar + column heads + rows are one card: in Soft page none of it has an outline, the band included. */
 html[data-soft-page] [data-table-toolbar]:has(+ [data-table-frame]) { border-color: transparent; }
@@ -1993,11 +2045,14 @@ html[data-soft-page] [data-table-toolbar] + [data-table-frame] { border-top-colo
 
 /* Page-level metric bar and chart bars (Metrics, Daily, Area): every outlined control wears the search box's outline (2px secondary line, primary on
    focus), so the date, period, compare and store controls read as one family with the search. */
-:is([data-app-taskbar], [data-chart-bar]) :is([data-bar-seg], [class~="border"]):not([data-bar-search], [data-bar-search] *, [data-bar-seg] > *) {
+/* [data-bar-outline]: a bar chip used on its own outside a bar (e.g. Notifications' day chip) wears the same outline. */
+:is([data-app-taskbar], [data-chart-bar]) :is([data-bar-seg], [class~="border"]):not([data-bar-search], [data-bar-search] *, [data-bar-seg] > *),
+[data-bar-outline] {
   border-width: 2px !important;
   border-color: hsl(var(--secondary-line)) !important;
 }
-:is([data-app-taskbar], [data-chart-bar]) :is([data-bar-seg], [class~="border"]):not([data-bar-search], [data-bar-search] *, [data-bar-seg] > *):focus-within {
+:is([data-app-taskbar], [data-chart-bar]) :is([data-bar-seg], [class~="border"]):not([data-bar-search], [data-bar-search] *, [data-bar-seg] > *):focus-within,
+[data-bar-outline]:focus-visible, [data-bar-outline][data-state="open"] {
   border-color: hsl(var(--primary) / 0.5) !important;
   box-shadow: 0 0 0 2px hsl(var(--primary) / 0.15);
 }
@@ -2229,4 +2284,34 @@ html.dark :has(> svg[data-notch-frame]) > svg[data-notch-frame] path { stroke: h
 }
 html.dark :has(> svg[data-notch-frame]):is([role="dialog"], [role="alertdialog"], [data-floating-panel], [data-radix-popper-content-wrapper] > *) {
   filter: drop-shadow(0 22px 36px rgb(0 0 0 / 0.7)) drop-shadow(0 4px 10px rgb(0 0 0 / 0.45)) drop-shadow(0 0 6px hsl(var(--primary) / 0.3)) !important;
+}
+
+/* Left nav pin: pinning presses the (now solid) pin in — it tips, drops into place, and settles with a small bounce. */
+@keyframes nav-pin-in {
+  0% { transform: translateY(-3px) rotate(-28deg) scale(1.1); }
+  55% { transform: translateY(1px) rotate(4deg) scale(0.92); }
+  80% { transform: translateY(-0.5px) rotate(-1deg) scale(1.03); }
+  100% { transform: none; }
+}
+.nav-pin-in { transform-origin: 50% 85%; animation: nav-pin-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .nav-pin-in { animation: none; } }
+
+/* Drag-to-select rows (lib/dragSelectRows.ts): while sweeping, no text selection and a row cursor (on the root only:
+   no per-element rule, so starting a sweep doesn't restyle a big table). */
+html[data-row-sweep] { user-select: none; cursor: ns-resize; }
+html[data-row-sweep] .pulse-table, html[data-row-sweep] tbody { cursor: ns-resize; }
+
+/* The step footer (components/kit/StepFooter): boxed like the page bar. Pinned over a long page it sits on a ring of
+   page background with the bar's soft shadow, mirrored upward. */
+[data-step-footer] {
+  box-shadow:
+    0 0 0 10px hsl(var(--background)),
+    0 40px 0 10px hsl(var(--background)),
+    0 -18px 26px -22px rgb(16 20 60 / 0.3);
+}
+.dark [data-step-footer] {
+  box-shadow:
+    0 0 0 10px hsl(var(--background)),
+    0 40px 0 10px hsl(var(--background)),
+    0 -18px 28px -18px rgb(0 0 0 / 0.85);
 }

@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { useAanResponder } from '@/components/aan/AanContext';
 import { generateCampaigns, totalAdGroups, type CcCampaign, type CcDraft, type CcProduct, type StructureId } from './campaign-creator.types';
 
-/** Starting points Aan offers for a custom structure. */
+/** Starting points Ann offers for a custom structure. */
 export const STRUCTURE_SUGGESTIONS = [
   'Separate campaigns for Exact and Phrase keywords; keep Broad and Product Targeting together.',
   'One Auto campaign per product, and a single Manual campaign for everything else.',
@@ -42,7 +42,7 @@ function describe(proposal: CcCampaign[], selectedProducts: CcProduct[]): string
 }
 
 /**
- * While the Structure step is showing, the Aan side panel builds the custom campaign structure: a description becomes a
+ * While the Structure step is showing, the Ann side panel builds the custom campaign structure: a description becomes a
  * proposal on the page (draft.customCampaigns), "accept" applies it, "again" re-runs it, "start over" clears it.
  */
 export function useAanStructureResponder(active: boolean, draft: CcDraft, selectedProducts: CcProduct[], onChange: (patch: Partial<CcDraft>) => void) {

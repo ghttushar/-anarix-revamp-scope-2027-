@@ -41,6 +41,8 @@ export interface ExternalToast {
   details?: ReactNode;
   /** A text link to the relevant page. */
   link?: ToastLink;
+  /** A graphic under the text (What's new announcements show theirs). */
+  media?: ReactNode;
   // sonner options the app may pass but which don't apply here
   position?: unknown;
   className?: string;
@@ -67,6 +69,7 @@ export interface ToastItem {
   meta?: ReactNode;
   details?: ReactNode;
   link?: ToastLink;
+  media?: ReactNode;
   onDismiss?: (t: ToastItem) => void;
   onAutoClose?: (t: ToastItem) => void;
   /** Bumps when the same id is updated (loading → success), so the card restarts its timer. */
@@ -119,6 +122,7 @@ function upsert(kind: ToastKind, title: ReactNode, opts: ExternalToast = {}) {
     meta: opts.meta,
     details: opts.details,
     link: opts.link,
+    media: opts.media,
     onDismiss: opts.onDismiss,
     onAutoClose: opts.onAutoClose,
     version: (prev?.version ?? 0) + 1,

@@ -153,22 +153,28 @@ function applyWidth(table: HTMLTableElement, colIndex: number, w: number | null)
 
 /**
  * How narrow / wide a dragged column may go, from what's in it (measured when the drag starts):
- *  - min: the header's full label + its sort / pin controls, and the body's content up to 220px (so short values —
- *    numbers, dates, statuses — are never cut; only long text like product names can be squeezed, to 220px).
+ *  - min: the header's full label + its sort / pin controls, and for the body:
+ *      short values (numbers, dates, statuses — content up to 180px): their full width, so they're never cut;
+ *      long text (names, products): the cell's fixed parts (picture, checkbox, icons, status) + ~96px of text, at
+ *      least 140px. Below that a cell can't hold its parts on one line; above it text ends in an ellipsis.
  *  - max: the content's natural width plus room to breathe (+240px), capped at 720px.
  */
-function naturalWidth(table: HTMLTableElement, cells: HTMLTableCellElement[]): number {
+function naturalWidth(table: HTMLTableElement, cells: HTMLTableCellElement[], shortest = false): number {
   if (!cells.length || !table.parentElement) return 0;
   // an off-screen copy of the table holding just these cells, laid out at their natural (max-content) width
   const probe = table.cloneNode(false) as HTMLTableElement;
   probe.removeAttribute("style");
+  // shortest: index.css collapses every bit of text and hides tag groups, so the width is just the cell's fixed parts
+  // (picture, checkbox, icons, status mark, separators); columnBounds adds a short run of text to it.
+  // A cell's own min-w-* class is ignored (inline min-width 0): it sets the default width, not the squeeze limit.
+  probe.toggleAttribute("data-col-probe-min", shortest);
   Object.assign(probe.style, { position: "absolute", visibility: "hidden", left: "0", top: "0", width: "max-content", tableLayout: "auto", pointerEvents: "none" });
   const body = document.createElement("tbody");
   for (const cell of cells) {
     const tr = document.createElement("tr");
     const copy = cell.cloneNode(true) as HTMLTableCellElement;
     copy.removeAttribute("data-col-clipped");
-    Object.assign(copy.style, { width: "", minWidth: "", maxWidth: "", overflow: "", textOverflow: "", position: "static", transform: "", left: "" });
+    Object.assign(copy.style, { width: "", minWidth: "0px", maxWidth: "", overflow: "", textOverflow: "", position: "static", transform: "", left: "" });
     copy.querySelectorAll("[data-col-resize]").forEach((n) => n.remove());
     copy.querySelectorAll<HTMLElement>("[data-head-label]").forEach((n) => n.classList.remove("truncate"));
     tr.appendChild(copy);
@@ -192,9 +198,11 @@ function columnBounds(table: HTMLTableElement, th: HTMLTableCellElement, colInde
   }
   const head = naturalWidth(table, [th]);
   const content = naturalWidth(table, bodyCells);
-  // min: the full header + short content (long text may squeeze to 220px and ellipsis);
+  const SHORT = 180;
+  const TEXT = 96; // the run of text a squeezed long-text column still shows (then "…")
+  const body = content <= SHORT ? content : Math.min(content, Math.max(140, naturalWidth(table, bodyCells, true) + TEXT));
   // max: the widest content / header plus a little air — no growing into empty space
-  const min = Math.max(56, head, Math.min(content, 220));
+  const min = Math.max(56, head, body);
   const max = Math.max(min, Math.min(Math.max(head, content) + 24, 720));
   return { min, max };
 }
@@ -229,9 +237,32 @@ function hideLimit(glow: HTMLElement | null) {
 }
 
 /** Put a drag grip on each header cell (once) and re-apply remembered widths (new rows need them too). */
+/** Cut (ellipsised) text in a squeezed column shows in full on hover: the nearest truncated element under the pointer
+ *  gets a title with its text (one listener per table; titles a component set itself are left alone). */
+function showCutTextOnHover(table: HTMLTableElement) {
+  if (table.hasAttribute("data-col-titles")) return;
+  table.setAttribute("data-col-titles", "");
+  table.addEventListener("pointerover", (e) => {
+    const target = e.target as HTMLElement | null;
+    const cell = target?.closest<HTMLElement>("td[data-col-clipped]");
+    if (!target || !cell) return;
+    for (let el: HTMLElement | null = target; el && cell.contains(el); el = el.parentElement) {
+      const cut = el.scrollWidth > el.clientWidth + 1;
+      const auto = el.hasAttribute("data-auto-title");
+      if (cut && (auto || !el.title)) {
+        el.title = (el.textContent || "").replace(/\s+/g, " ").trim();
+        el.setAttribute("data-auto-title", "");
+        return;
+      }
+      if (!cut && auto) { el.removeAttribute("title"); el.removeAttribute("data-auto-title"); }
+    }
+  });
+}
+
 export function setupResizableColumns(table: HTMLTableElement, onChange: () => void) {
   const head = table.tHead?.rows[0];
   if (!head) return;
+  showCutTextOnHover(table);
   let c = 0;
   for (const th of Array.from(head.cells)) {
     const index = c;

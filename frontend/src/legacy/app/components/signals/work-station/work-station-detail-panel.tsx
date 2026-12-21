@@ -58,7 +58,7 @@ interface Props {
   onSetDescription: (description: string) => void;
   onOpenAlert?: (id: string) => void;
   onOpenMeeting?: (id: string) => void;
-  /** Opens the Aan side panel about this task ("Complete with Aan", or the linked alert's Ask Aan option). */
+  /** Opens the Ann side panel about this task ("Complete with Ann", or the linked alert's Ask Ann option). */
   onAskAan: () => void;
   /** Pings the assignee on a delegated task — the footer's "Remind" button. Only rendered when the task is delegated. */
   onRemind?: () => void;
@@ -305,8 +305,8 @@ export function WorkStationDetailPanel({
                     <span style={{ width: 14, height: 14, borderRadius: '50%', border: optId === o.id ? '4px solid hsl(var(--primary))' : '1px solid hsl(var(--border))', flex: 'none', marginTop: 2, transition: 'border 140ms ease-out' }} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' as const }}>
-                        <span style={{ font: '600 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>{o.isOther ? 'Ask Aan' : o.label}</span>
-                        {o.recommended && <AiDraftBadge label="Aan recommends" />}
+                        <span style={{ font: '600 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>{o.isOther ? 'Ask Ann' : o.label}</span>
+                        {o.recommended && <AiDraftBadge label="Ann recommends" />}
                       </span>
                       {(o.expected || o.confidence !== undefined) && (
                         <div style={{ font: '400 11px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))', marginTop: 3 }}>
@@ -485,7 +485,7 @@ export function WorkStationDetailPanel({
               {activityOpen && <span style={{ position: 'absolute', left: 10.5, top: 6, bottom: 6, width: 1, background: 'hsl(var(--border))' }} />}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 10 }}>
                 {activityEntries.map((l, i) => {
-                  const byJiva = l.by === 'Aan';
+                  const byJiva = l.by === 'Ann';
                   return (
                     <div key={i} style={{ display: 'flex', gap: 10, position: 'relative' }}>
                       <span style={{ width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', zIndex: 1 }}>
@@ -545,7 +545,7 @@ export function WorkStationDetailPanel({
             <BellIcon size={13} color="#ffffff" /> Remind {task.assignee}
           </span>
         ) : (
-          <AskAanButton onClick={onAskAan}>Complete with Aan</AskAanButton>
+          <AskAanButton onClick={onAskAan}>Complete with Ann</AskAanButton>
         )}
         <div style={{ display: 'flex', gap: 8, marginLeft: 'auto' }}>
           <span style={{ position: 'relative' }}>

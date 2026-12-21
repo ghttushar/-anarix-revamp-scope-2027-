@@ -4,13 +4,13 @@ import { AanMascot } from "./AanMascot";
 
 import { AanWord } from "./AanWord";
 interface AskAanButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
-  /** Defaults to "Ask Aan". */
+  /** Defaults to "Ask Ann". */
   children?: ReactNode;
 }
 
 /**
- * The one in-page "Ask Aan" button: a mini version of the action island's pill. Every in-page Ask Aan uses it, and it
- * always opens the minimized Aan side panel (pass `onClick={() => openAan({ context, prompt })}`).
+ * The one in-page "Ask Ann" button: a mini version of the action island's pill. Every in-page Ask Ann uses it, and it
+ * always opens the minimized Ann side panel (pass `onClick={() => openAan({ context, prompt })}`).
  */
 export const AskAanButton = forwardRef<HTMLButtonElement, AskAanButtonProps>(function AskAanButton({ children = <>Ask <AanWord /></>, className, ...props }, ref) {
   return (

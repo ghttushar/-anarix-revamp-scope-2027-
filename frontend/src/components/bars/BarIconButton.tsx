@@ -17,7 +17,7 @@ interface Props extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "chi
   active?: boolean;
   /** A count (filters applied) or a dot (true) in the corner. */
   badge?: number | boolean;
-  tone?: "default" | "danger";
+  tone?: "default" | "danger" | "success";
   tooltipSide?: "top" | "bottom" | "left" | "right";
   /** A short visible name next to the icon (the table toolbar names its actions); the tooltip keeps label + hint. */
   name?: string;
@@ -57,6 +57,7 @@ export const BarIconButton = forwardRef<HTMLButtonElement, Props>(function BarIc
             "relative text-muted-foreground hover:bg-hover hover:text-foreground data-[state=open]:bg-selected data-[state=open]:text-foreground",
             active && "bg-primary/10 text-primary-text hover:bg-primary/15 hover:text-primary-text",
             tone === "danger" && active && "bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive",
+            tone === "success" && active && "bg-success/10 text-success hover:bg-success/15 hover:text-success",
             className,
           )}
           {...props}

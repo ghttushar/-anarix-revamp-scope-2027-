@@ -20,13 +20,13 @@ import { AanWord } from "@/components/aan/AanWord";
 interface Props {
   event: AanEvent;
   onClose: () => void;
-  /** Called after Ask Aan opens the side panel about this item, so the host can keep answering once this closes. */
+  /** Called after Ask Ann opens the side panel about this item, so the host can keep answering once this closes. */
   onAskAan?: (event: AanEvent) => void;
 }
 
 const contextIcons = { slack: Slack, email: Mail, meeting: Video, doc: FileText };
 
-/** Aan's first-person answers about one action item (used by the Aan side panel while it's about this item). */
+/** Ann's first-person answers about one action item (used by the Ann side panel while it's about this item). */
 export function aanReplyFor(question: string, event: AanEvent): string {
   const s = event.scenario;
   const q = question.toLowerCase();
@@ -165,7 +165,7 @@ export function ExecutionArtifact({ event, onClose, onAskAan }: Props) {
 
   const handleEditAlert = () => navigate("/settings/appearance#edit-alerts");
 
-  // Talking about this item happens in the Aan side panel; this sheet steps aside so the panel is in view.
+  // Talking about this item happens in the Ann side panel; this sheet steps aside so the panel is in view.
   useAanResponder(asked ? (q) => aanReplyFor(q, event) : null);
   const handleAskAan = () => {
     setAsked(true);
@@ -513,7 +513,7 @@ export function ExecutionArtifact({ event, onClose, onAskAan }: Props) {
           </div>
         )}
 
-        {/* Talk to Aan about this item: opens the Aan side panel with this item as its context */}
+        {/* Talk to Ann about this item: opens the Ann side panel with this item as its context */}
         <div className="border-t border-border shrink-0 bg-card flex items-center gap-3 px-5 py-3">
           <AskAanButton onClick={handleAskAan} />
           <span className="text-2xs text-muted-foreground">Why, what if, alternatives — in the <AanWord /> panel</span>

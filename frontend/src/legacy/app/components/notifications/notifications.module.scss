@@ -295,6 +295,17 @@ $warn-tint: var(--nt-warn-tint);
   font-variant-numeric: tabular-nums;
 }
 
+// What's new has news: a small brand dot instead of a count.
+.tabDot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: $primary-color;
+  vertical-align: 2px;
+}
+
 .tabUnderline {
   position: absolute;
   left: 0;
@@ -398,6 +409,13 @@ $read-hover: var(--nt-read-hover);
   &:hover {
     background: $unread-hover;
   }
+}
+
+// An open notification: the whole of it (head and what opened) sits on the app's hover colour, light and dark, so you
+// can see how much of the list belongs to it.
+.row.rowExpanded,
+.row.rowExpanded:hover {
+  background: hsl(var(--hover));
 }
 
 @keyframes arrive {
@@ -590,6 +608,23 @@ button.meta {
 
 .expandInner {
   padding: 0 18px 16px 60px;
+}
+
+// What's new: announcements stacked as cards with their graphic.
+.whatsNewList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+// An opened What's new notification shows its graphic above the text.
+.whatsNewStage {
+  margin: 0 0 12px;
+  overflow: hidden;
+  border: 1px solid hsl(var(--primary) / 0.15);
+  border-radius: 12px;
+  background: hsl(var(--primary) / 0.04);
 }
 
 .details {

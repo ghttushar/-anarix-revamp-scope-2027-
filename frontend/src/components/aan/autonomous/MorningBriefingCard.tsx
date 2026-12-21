@@ -16,7 +16,7 @@ const BRIEFING = {
     { severity: "critical" as const, label: "Buy Box", detail: "Lost on MI-101 and MI-107 to FastShipDeals ($0.42 gap)." },
     { severity: "high" as const, label: "Promotion", detail: "'Office Essentials' failed validation — 23 SKUs affected, ~$1,100/day impact." },
     { severity: "opp" as const, label: "Opportunity", detail: "Desk Accessories ROAS +18%. Budget top-up recommended." },
-    { severity: "meeting" as const, label: "10:00 AM", detail: "Staples Review — Aan will attend and produce summary." },
+    { severity: "meeting" as const, label: "10:00 AM", detail: "Staples Review — Ann will attend and produce summary." },
     { severity: "info" as const, label: "Inbox", detail: "6 unread client emails • 3 pending approvals • 2 overdue action items." },
   ],
 };

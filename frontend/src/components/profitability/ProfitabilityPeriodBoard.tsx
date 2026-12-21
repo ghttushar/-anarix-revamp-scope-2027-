@@ -298,7 +298,7 @@ function PeriodRow({
       <div data-card-head className="grid h-7 grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.35fr)] items-center border-b border-border bg-card text-xs font-semibold text-foreground transition-colors">
         <span className="col-span-2 flex min-w-0 items-center gap-2 truncate px-3">
           {selected && <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-foreground" />}
-          {/* The forecast is Aan's projection: Aan's outline mark and the word, all in the accent coral. */}
+          {/* The forecast is Ann's projection: Ann's outline mark and the word, all in the accent coral. */}
           {row.forecast && <AanOutlineIcon className="h-[18px] w-[18px]" />}
           <span className={cn("truncate", row.forecast ? "text-accent" : "text-primary-text")}>{period.label}</span>
         </span>

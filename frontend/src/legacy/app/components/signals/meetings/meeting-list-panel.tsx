@@ -18,7 +18,7 @@ interface Props {
   initialCollapsedGroups?: Partial<Record<GroupKey, boolean>>;
   /** A filter to apply from outside (e.g. the empty state's category cards) — bump `nonce` to reapply. */
   applyFilter?: { kind: 'day' | 'status' | 'clear'; value?: string; nonce: number } | null;
-  /** Splits this column evenly with its siblings instead of the usual fixed ~35% — used only when list, detail and Ask Aan are all showing at once. */
+  /** Splits this column evenly with its siblings instead of the usual fixed ~35% — used only when list, detail and Ask Ann are all showing at once. */
   /** Explicit pixel width from the drag-resize handle — supersedes the default fixed ~35%. */
   width?: number;
   /** Search and filter from the page level metric bar. When given, the list drops its own search/filter row. */

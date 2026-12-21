@@ -61,7 +61,7 @@ const REPORTS: Record<string, ReportShape> = {
   },
 };
 
-/** AMC › Executed Queries › a run's report: the results chart and table, and Aan for the query's built-in questions. */
+/** AMC › Executed Queries › a run's report: the results chart and table, and Ann for the query's built-in questions. */
 export default function AMCReport() {
   const { executionId = "" } = useParams();
   const navigate = useNavigate();
@@ -74,7 +74,7 @@ export default function AMCReport() {
   const report = exec ? REPORTS[exec.workflowId] : undefined;
   const prompts = query?.prompts ?? [];
 
-  // Aan answers the query's built-in questions about this run (the old GPT chat); anything else gets a pointer back.
+  // Ann answers the query's built-in questions about this run (the old GPT chat); anything else gets a pointer back.
   useAanResponder(
     prompts.length
       ? (text: string) => {

@@ -12,13 +12,13 @@ import { cn } from "@/lib/utils";
 
 const PROOF = [
   "Ads, sales and fees for Amazon and Walmart, in one place.",
-  "Aan watches your accounts overnight and tells you what changed.",
+  "Ann watches your accounts overnight and tells you what changed.",
   "Profit per ASIN, after fees, ads and cost of goods.",
   "Rules that move bids while you sleep, with a full history.",
 ];
 
 /**
- * The frame for every signed-out screen: a calm brand panel (the dot field, Aan, a rotating line about the product)
+ * The frame for every signed-out screen: a calm brand panel (the dot field, Ann, a rotating line about the product)
  * and the form on the right. `aside` replaces the panel's headline when a screen has something more useful to say.
  */
 export function AuthShell({ title, subtitle, children, footer, headline }: { title: ReactNode; subtitle?: ReactNode; children: ReactNode; footer?: ReactNode; headline?: ReactNode }) {

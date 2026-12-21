@@ -13,6 +13,7 @@ import { SessionProvider, useSession } from "@/contexts/SessionContext";
 import { IntegrationsProvider } from "@/contexts/IntegrationsContext";
 import { VisualEffectsProvider } from "@/contexts/VisualEffectsContext";
 import { BillingFlowProvider } from "@/contexts/BillingFlowContext";
+import { BillingProvider } from "@/contexts/BillingContext";
 import { TrialProvider } from "@/contexts/TrialContext";
 import { MaintenanceProvider, useMaintenance } from "@/contexts/MaintenanceContext";
 import { ActivePanelProvider } from "@/contexts/ActivePanelContext";
@@ -90,7 +91,7 @@ import TabsLab2 from "./pages/lab/TabsLab2";
 import FiltersLab from "./pages/lab/FiltersLab";
 import SystemLab from "./pages/lab/SystemLab";
 
-// Aan
+// Ann
 import AanWorkspacePage from "./pages/aan/Workspace";
 import AanFeedPage from "./pages/aan/Feed";
 import AanPoliciesPage from "./pages/aan/Policies";
@@ -111,10 +112,10 @@ import Accounts from "./pages/settings/Accounts";
 import ConnectMarketplace from "./pages/settings/ConnectMarketplace";
 import SettingsTeam from "./pages/settings/Team";
 import Integrations from "./pages/settings/Integrations";
+import IntegrationDetail from "./pages/settings/IntegrationDetail";
 import Billing from "./pages/settings/Billing";
 import Logs from "./pages/settings/Logs";
 import Configuration from "./pages/settings/Configuration";
-import ChangePlan from "./pages/settings/ChangePlan";
 import CancelPlan from "./pages/settings/CancelPlan";
 
 // Brand
@@ -262,7 +263,7 @@ function AppRoutes() {
       <Route path="/dayparting/scheduled" element={<ScheduledJobs />} />
       <Route path="/dayparting/scheduled/:scheduleId" element={<ScheduleJobs />} />
 
-      {/* Aan */}
+      {/* Ann */}
       <Route path="/aan" element={<AanWorkspacePage />} />
       <Route path="/aan/feed" element={<AanFeedPage />} />
       <Route path="/aan/policies" element={<AanPoliciesPage />} />
@@ -288,10 +289,12 @@ function AppRoutes() {
       <Route path="/settings/appearance" element={<Preferences />} />
       <Route path="/settings/accounts" element={<Accounts />} />
       <Route path="/settings/integrations" element={<Integrations />} />
+      <Route path="/settings/integrations/:id" element={<IntegrationDetail />} />
       <Route path="/settings/accounts/connect/:marketplace" element={<ConnectMarketplace />} />
       <Route path="/settings/team" element={<SettingsTeam />} />
-      <Route path="/settings/billing/change-plan" element={<ChangePlan mode="change" />} />
-      <Route path="/settings/billing/downgrade" element={<ChangePlan mode="downgrade" />} />
+      {/* The old plan pages now live in Billing › Plans. */}
+      <Route path="/settings/billing/change-plan" element={<Navigate to="/settings/billing/plans" replace />} />
+      <Route path="/settings/billing/downgrade" element={<Navigate to="/settings/billing/plans" replace />} />
       <Route path="/settings/billing/cancel" element={<CancelPlan />} />
       <Route path="/settings/logs" element={<Logs />} />
       <Route path="/settings/configuration" element={<Configuration />} />
@@ -312,6 +315,7 @@ const App = () => (
         <SessionProvider>
         <AccountProvider>
           <IntegrationsProvider>
+          <BillingProvider>
           <MarketplaceProvider defaultMarketplace="walmart">
             <FilterProvider>
               <ActivePanelProvider>
@@ -346,6 +350,7 @@ const App = () => (
               </ActivePanelProvider>
             </FilterProvider>
           </MarketplaceProvider>
+          </BillingProvider>
           </IntegrationsProvider>
         </AccountProvider>
         </SessionProvider>

@@ -63,7 +63,7 @@ export function ActivePanelProvider({ children }: { children: ReactNode }) {
     setAiPanelState("none");
   }, []);
 
-  // Only real side panels (Aan, its inbox, notifications, insights) push the page; details are in-screen popups and
+  // Only real side panels (Ann, its inbox, notifications, insights) push the page; details are in-screen popups and
   // creates / edits are dialogs, so they leave the sidebar alone.
   const IN_PLACE: DataPanelType[] = ["productDetail", "periodBreakdown", "createSchedule", "createCampaign", "addProductAd"];
   const hasAnyPanel = (dataPanel !== "none" && !IN_PLACE.includes(dataPanel)) || aiPanel !== "none";

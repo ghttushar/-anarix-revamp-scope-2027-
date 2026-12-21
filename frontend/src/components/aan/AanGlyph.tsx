@@ -10,7 +10,7 @@ interface AanGlyphProps {
 }
 
 /**
- * AanGlyph - the AanMascot diamond that marks Aan AI surfaces, sized from the
+ * AanGlyph - the AanMascot diamond that marks Ann AI surfaces, sized from the
  * icon-style height class it is given (h-3 … h-8).
  */
 export function AanGlyph({ className, state = "idle", size, interactive = false, staticEyes = false }: AanGlyphProps) {

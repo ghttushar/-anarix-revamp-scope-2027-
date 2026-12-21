@@ -34,15 +34,15 @@ export function AanCopilotPanel() {
       >
         {isOpen && (
           <>
-          {/* Header with Aan gradient */}
+          {/* Header with Ann gradient */}
           <div className="border-b border-border shrink-0">
             <div className="flex items-center justify-between gap-2 px-3 py-3">
               <AanLogo />
               <div className="flex shrink-0 items-center">
-                <Button variant="ghost" size="icon" onClick={expand} className="h-8 w-8" title="Open full Aan page" aria-label="Open full Aan page">
+                <Button variant="ghost" size="icon" onClick={expand} className="h-8 w-8" title="Open full Ann page" aria-label="Open full Ann page">
                   <Maximize2 className="h-4 w-4" />
                 </Button>
-                <Button variant="ghost" size="icon" onClick={closeAan} className="h-8 w-8" aria-label="Close Aan">
+                <Button variant="ghost" size="icon" onClick={closeAan} className="h-8 w-8" aria-label="Close Ann">
                   <X className="h-4 w-4" />
                 </Button>
               </div>

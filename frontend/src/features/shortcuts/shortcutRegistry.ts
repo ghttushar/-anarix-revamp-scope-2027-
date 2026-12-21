@@ -43,9 +43,9 @@ export const defaultShortcuts: ShortcutCategory[] = [
     ],
   },
   {
-    category: "AI (Aan)",
+    category: "AI (Ann)",
     shortcuts: [
-      { id: "aan-open", keys: ["⌘", "J"], description: "Open Aan AI panel" },
+      { id: "aan-open", keys: ["⌘", "J"], description: "Open Ann AI panel" },
       { id: "aan-send", keys: ["⌘", "Enter"], description: "Send message" },
       { id: "aan-close", keys: ["Esc"], description: "Close AI panel" },
     ],
@@ -79,7 +79,7 @@ export function formatKeyCombo(e: KeyboardEvent): string[] {
   return parts;
 }
 
-/** The keys that open the Aan side panel: the user's custom binding for "Open Aan AI panel", else ⌘J (Ctrl+J). */
+/** The keys that open the Ann side panel: the user's custom binding for "Open Ann AI panel", else ⌘J (Ctrl+J). */
 export function aanShortcutKeys(): string[] {
   const def = defaultShortcuts.flatMap((c) => c.shortcuts).find((x) => x.id === "aan-open");
   const custom = def ? loadCustomShortcuts()[def.description] : undefined;

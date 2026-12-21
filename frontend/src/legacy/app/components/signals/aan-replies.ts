@@ -2,8 +2,8 @@ import { MEETING_LIST, COMPLETED_MEETINGS, MEETING_DETAILS, PREP_RECORDS, type P
 import { formatAlertValue } from './alerts/format-money';
 
 /**
- * How Aan answers about one alert, meeting or task. Signals registers these with useAanResponder while that thing is
- * the side panel's context, so questions typed in the Aan side panel get answers about it.
+ * How Ann answers about one alert, meeting or task. Signals registers these with useAanResponder while that thing is
+ * the side panel's context, so questions typed in the Ann side panel get answers about it.
  */
 
 export function alertReply(alert: PrototypeAlert, question: string): string {

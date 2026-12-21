@@ -59,7 +59,7 @@ function actionShort(type: string, value: number): string {
 
 /**
  * Rules home. Rule types are what a rule acts on (inventory, placement, budget, bids…); each type is a card listing its
- * templates — ready sets of prioritised criteria that prefill the rule form — and a custom rule of that type. Aan sits in one quiet line above: describe a rule and it builds it on the canvas.
+ * templates — ready sets of prioritised criteria that prefill the rule form — and a custom rule of that type. Ann sits in one quiet line above: describe a rule and it builds it on the canvas.
  */
 export default function RuleAgents() {
   const navigate = useNavigate();
@@ -74,7 +74,7 @@ export default function RuleAgents() {
     el.style.height = `${el.scrollHeight}px`;
   };
 
-  // Building with a prompt: Aan thinks for a beat (the trail speeds up) before the canvas opens.
+  // Building with a prompt: Ann thinks for a beat (the trail speeds up) before the canvas opens.
   const [building, setBuilding] = useState(false);
   const build = (text = prompt) => {
     const t = text.trim();
@@ -119,13 +119,13 @@ export default function RuleAgents() {
       <div className="space-y-5">
         <PageHeader title="Rule Agents" />
 
-        {/* Ask Aan */}
+        {/* Ask Ann */}
         {/* One quiet composer: a title line, a single growing field with its send button inside, and a strip of
             ideas underneath. Nothing explains itself twice. */}
-        {/* Aan's own section: a coral edge, and it opens from the middle out to both sides. The island's Ask Aan
+        {/* Ann's own section: a coral edge, and it opens from the middle out to both sides. The island's Ask Ann
             steps aside on this page and its mascot flies in here (shared layoutId), so the section feels alive. */}
-        {/* Aan's live section. It unfolds from the middle; a coral light trail draws its border, then keeps
-            circling it like a pulse; the field types out example rules on its own until you click in; Aan listens
+        {/* Ann's live section. It unfolds from the middle; a coral light trail draws its border, then keeps
+            circling it like a pulse; the field types out example rules on its own until you click in; Ann listens
             while you type and thinks while it builds. */}
         <motion.section
           className="relative rounded-xl border border-border bg-card"
@@ -138,8 +138,8 @@ export default function RuleAgents() {
             <motion.button
               type="button"
               onClick={openCopilot}
-              title="Ask Aan"
-              aria-label="Ask Aan"
+              title="Ask Ann"
+              aria-label="Ask Ann"
               className="shrink-0 rounded-full"
               initial={reduce ? false : { y: -14, scale: 0.6, rotate: -12 }}
               animate={{ y: 0, scale: 1, rotate: 0 }}
@@ -183,7 +183,7 @@ export default function RuleAgents() {
                 className="h-8 shrink-0 gap-1.5 rounded-lg px-3"
                 onClick={() => build()}
                 disabled={!prompt.trim() || building}
-                aria-label="Build with Aan"
+                aria-label="Build with Ann"
               >
                 Build <ArrowRight className="h-3.5 w-3.5" />
               </Button>

@@ -167,7 +167,7 @@ export default function CampaignCreator() {
   const rawViewUpdate = (patch: Partial<CcDraft>) => setDraft((prev) => ({ ...prev, ...(activeScopeId ? applyScopedPatch(prev, activeScopeId, patch) : patch) }));
   const viewUpdate = (patch: Partial<CcDraft>) => guard(() => rawViewUpdate(patch), patch, viewDraft);
 
-  // Ask Aan on the Structure step opens the Aan side panel, which builds the custom structure onto this page.
+  // Ask Ann on the Structure step opens the Ann side panel, which builds the custom structure onto this page.
   const { openAan } = useAan();
   useAanStructureResponder(step === 'structure', viewDraft, viewProducts, viewUpdate);
   const askAanForStructure = () => openAan({ context: { page: 'Campaign Creator', detail: 'Campaign structure' }, welcome: STRUCTURE_WELCOME });

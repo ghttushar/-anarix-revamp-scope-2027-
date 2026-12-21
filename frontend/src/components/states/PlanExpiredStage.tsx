@@ -53,7 +53,7 @@ export function PlanExpiredStage() {
       below={<NightSky />}
       pill={<StatePill tone="muted">Plan paused</StatePill>}
       hero={
-        // hovering near Aan wakes it a little
+        // hovering near Ann wakes it a little
         <div
           className="relative flex h-36 w-52 items-end justify-center"
           onPointerEnter={() => setStir(true)}
@@ -102,7 +102,7 @@ export function PlanExpiredStage() {
       }
       actions={
         <>
-          <Button onClick={() => navigate("/settings/billing/change-plan")} className="gap-1.5">
+          <Button onClick={() => navigate("/settings/billing/plans")} className="gap-1.5">
             <RotateCw className="h-3.5 w-3.5" /> Renew my plan
           </Button>
           <Button variant="outline" onClick={() => window.open("mailto:support@anarix.ai?subject=Renewing%20my%20plan", "_self")} className="gap-1.5">

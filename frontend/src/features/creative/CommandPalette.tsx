@@ -45,7 +45,7 @@ const quickActions = [
   { name: "New Campaign", action: "new-campaign", icon: Plus, keywords: ["create", "add"] },
   { name: "Sync Data", action: "sync", icon: RefreshCw, keywords: ["refresh", "update"] },
   { name: "Export Report", action: "export", icon: Download, keywords: ["download", "pdf"] },
-  { name: "Ask Aan AI", action: "aan", icon: Sparkles, keywords: ["ai", "help", "question"] },
+  { name: "Ask Ann AI", action: "aan", icon: Sparkles, keywords: ["ai", "help", "question"] },
 ];
 
 export function CommandPalette({ children }: { children: React.ReactNode }) {
@@ -73,7 +73,7 @@ export function CommandPalette({ children }: { children: React.ReactNode }) {
     return () => document.removeEventListener("keydown", down);
   }, []);
 
-  // ⌘J (Ctrl+J on Windows), or the user's own binding: open the Aan side panel from anywhere.
+  // ⌘J (Ctrl+J on Windows), or the user's own binding: open the Ann side panel from anywhere.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey)) return;

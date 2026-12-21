@@ -1,4 +1,4 @@
-// Aan Events — self-contained in-memory event store for the autonomous
+// Ann Events — self-contained in-memory event store for the autonomous
 // operations mockup. Manages lifecycle transitions
 // (detected → analyzing → awaiting_approval → executing → fulfilled | rejected)
 // and a Live-mode timer that periodically fires seeded events.

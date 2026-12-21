@@ -74,11 +74,11 @@ export interface WorkspaceApp {
   Logo: (p: LogoProps) => JSX.Element;
 }
 
-/** Workspace AI: the chat tools Aan can join as a bot. */
+/** Workspace AI: the chat tools Ann can join as a bot. */
 export const WORKSPACE_APPS: WorkspaceApp[] = [
   { id: "slack", name: "Slack", desc: "Alerts, answers and approvals in your channels", Logo: SlackLogo },
-  { id: "teams", name: "Microsoft Teams", desc: "Chat with Aan in Teams chats and channels", Logo: TeamsLogo },
-  { id: "google", name: "Google Workspace", desc: "Aan in Google Chat spaces", Logo: GoogleLogo },
+  { id: "teams", name: "Microsoft Teams", desc: "Chat with Ann in Teams chats and channels", Logo: TeamsLogo },
+  { id: "google", name: "Google Workspace", desc: "Ann in Google Chat spaces", Logo: GoogleLogo },
   { id: "discord", name: "Discord", desc: "Updates and alerts in your Discord server", Logo: DiscordLogo },
   { id: "zoom", name: "Zoom Team Chat", desc: "Alerts and answers in Zoom Team Chat", Logo: ZoomLogo },
 ];

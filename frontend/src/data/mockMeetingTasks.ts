@@ -1,5 +1,5 @@
 // Meeting-originated action bundles. These are Flow B: a meeting happened,
-// decisions were made, and Aan surfaced a list of things the user needs to
+// decisions were made, and Ann surfaced a list of things the user needs to
 // execute inside Anarix. Distinct from event-driven alerts (Flow A).
 
 export type MeetingItemStatus = "pending" | "approved" | "rejected";
@@ -54,11 +54,11 @@ export const MEETING_TASK_BUNDLES: MeetingTaskBundle[] = [
       "Dorothy: Q3 came in 6% under plan on Staples - mostly from the SKU-X suppression.",
       "Mike: I'll get SKU-X relisted by Friday. Portal ticket already open.",
       "Priya: For Prime Day, let's front-load bids on the top 12 hero SKUs.",
-      "You: Agreed. I'll have Aan draft the bid adjustments for review.",
+      "You: Agreed. I'll have Ann draft the bid adjustments for review.",
       "Dorothy: Buyer wants a competitor pricing memo before the Friday sync.",
       "Priya: We should also refresh creative on the 3 lowest-CTR SKUs.",
       "Mike: I'll own the buyer forecast update - Monday.",
-      "You: Aan can pull the pricing memo automatically. I'll approve before send.",
+      "You: Ann can pull the pricing memo automatically. I'll approve before send.",
     ],
     tags: ["Staples", "Q4 Planning", "Prime Day"],
     actionItems: [
@@ -73,7 +73,7 @@ export const MEETING_TASK_BUNDLES: MeetingTaskBundle[] = [
       {
         id: "t-2",
         title: "Draft Prime Day bid adjustments (12 hero SKUs)",
-        owner: "Aan → You",
+        owner: "Ann → You",
         due: "Wed",
         detail: "Front-load bids +18% for 72h window. Draft ready for your review before push.",
         status: "pending",
@@ -81,7 +81,7 @@ export const MEETING_TASK_BUNDLES: MeetingTaskBundle[] = [
       {
         id: "t-3",
         title: "Prepare competitor pricing memo",
-        owner: "Aan → You",
+        owner: "Ann → You",
         due: "Thu",
         detail: "Pull last-14-day pricing vs. top 4 competitors across 20 SKUs. Auto-generated draft.",
         status: "pending",
@@ -120,9 +120,9 @@ export const MEETING_TASK_BUNDLES: MeetingTaskBundle[] = [
     transcriptExcerpt: [
       "Sam: TACoS is up 2.1pt - the 'Winter Push' campaign is the main drag.",
       "Priya: Let's pause it and shift the budget to 'Launch - Series 4'.",
-      "You: I'll get Aan to draft the reallocation.",
+      "You: I'll get Ann to draft the reallocation.",
       "Sam: Also, the negative keyword list on 'Evergreen' hasn't been refreshed in 3 weeks.",
-      "You: Adding to the list - Aan can propose negatives from search terms.",
+      "You: Adding to the list - Ann can propose negatives from search terms.",
     ],
     tags: ["Advertising", "TACoS", "Budget"],
     actionItems: [
@@ -137,7 +137,7 @@ export const MEETING_TASK_BUNDLES: MeetingTaskBundle[] = [
       {
         id: "t-2",
         title: "Reallocate $2.4K/day to 'Launch - Series 4'",
-        owner: "Aan → You",
+        owner: "Ann → You",
         due: "Today",
         detail: "Launch campaign is pacing 22% under target ROAS ceiling. Room to scale.",
         status: "pending",
@@ -145,7 +145,7 @@ export const MEETING_TASK_BUNDLES: MeetingTaskBundle[] = [
       {
         id: "t-3",
         title: "Refresh negative keywords on 'Evergreen'",
-        owner: "Aan → You",
+        owner: "Ann → You",
         due: "Wed",
         detail: "142 candidate negatives identified from last-21-day search terms. Draft ready.",
         status: "pending",
@@ -169,7 +169,7 @@ export const MEETING_TASK_BUNDLES: MeetingTaskBundle[] = [
     transcriptExcerpt: [
       "Aisha: Walmart is where we're bleeding - 34% under plan.",
       "Priya: Let's stand up two SB campaigns on Walmart this week.",
-      "You: I'll draft them - Aan can pre-fill audiences from the Amazon setup.",
+      "You: I'll draft them - Ann can pre-fill audiences from the Amazon setup.",
       "Aisha: On Amazon, day-parting is loose after 10pm. Tighten it.",
       "Priya: I want a monthly profit-by-SKU report from now on.",
     ],
@@ -178,7 +178,7 @@ export const MEETING_TASK_BUNDLES: MeetingTaskBundle[] = [
       {
         id: "t-1",
         title: "Launch 2 SB campaigns on Walmart",
-        owner: "You + Aan",
+        owner: "You + Ann",
         due: "Fri",
         detail: "Pre-filled from Amazon SB setup. Budget $400/day each. Ready for review.",
         status: "pending",
@@ -186,7 +186,7 @@ export const MEETING_TASK_BUNDLES: MeetingTaskBundle[] = [
       {
         id: "t-2",
         title: "Tighten Amazon day-parting after 10pm",
-        owner: "Aan → You",
+        owner: "Ann → You",
         due: "Wed",
         detail: "Reduce bids -40% between 10pm-6am on 8 campaigns. Preserves 96% of conversions.",
         status: "pending",
@@ -194,7 +194,7 @@ export const MEETING_TASK_BUNDLES: MeetingTaskBundle[] = [
       {
         id: "t-3",
         title: "Set up monthly profit-by-SKU report",
-        owner: "Aan",
+        owner: "Ann",
         due: "Auto",
         detail: "Recurring on the 1st of each month. Delivered to Priya via email + Slack.",
         status: "approved",

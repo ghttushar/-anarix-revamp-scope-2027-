@@ -56,16 +56,16 @@ export interface OpenAanOptions {
   /** Seeded into the input (or sent straight away with autoSend). */
   prompt?: string;
   autoSend?: boolean;
-  /** Aan's opening line in the fresh thread (defaults to a short "I'm looking at … with you"). */
+  /** Ann's opening line in the fresh thread (defaults to a short "I'm looking at … with you"). */
   welcome?: string;
 }
 
 interface AanContextType {
-  /** The one way to open Aan from anywhere: the minimized side panel, with the page's context. */
+  /** The one way to open Ann from anywhere: the minimized side panel, with the page's context. */
   openAan: (opts?: OpenAanOptions) => void;
   /** Set by AanInput's consumer when a seeded prompt should be sent rather than just placed in the input. */
   pendingAutoSend: boolean;
-  /** The responder the mounted page registered (null → Aan's default replies). */
+  /** The responder the mounted page registered (null → Ann's default replies). */
   getResponder: () => AanResponder | null;
   registerResponder: (handler: AanResponder) => () => void;
   mode: AanMode;
@@ -106,7 +106,7 @@ interface AanContextType {
   setPendingPrompt: (prompt: string | null) => void;
   inputFocused: boolean;
   setInputFocused: (focused: boolean) => void;
-  /** Aan is preparing a reply: thinking (searching orb), then working (solving orb), then the reply lands. */
+  /** Ann is preparing a reply: thinking (searching orb), then working (solving orb), then the reply lands. */
   replyPhase: AanReplyPhase;
   setReplyPhase: (phase: AanReplyPhase) => void;
 }
@@ -140,7 +140,7 @@ const initialConversations: Conversation[] = [
     id: "conv-3", title: "New Bid Strategy Discussion", type: "general",
     createdAt: new Date(Date.now() - 604800000), updatedAt: new Date(Date.now() - 604800000),
     messages: [
-      { id: "msg-3-1", role: "assistant", content: "Hello! I'm Aan, your AI assistant for Anarix. I can help you analyze campaign performance, create rules, and optimize your advertising strategy. What would you like to explore?", timestamp: new Date(Date.now() - 604800000) },
+      { id: "msg-3-1", role: "assistant", content: "Hello! I'm Ann, your AI assistant for Anarix. I can help you analyze campaign performance, create rules, and optimize your advertising strategy. What would you like to explore?", timestamp: new Date(Date.now() - 604800000) },
     ],
     artifacts: [],
   },
@@ -198,7 +198,7 @@ export function AanProvider({ children }: { children: ReactNode }) {
     return () => { respondersRef.current = respondersRef.current.filter((r) => r.id !== id); };
   }, []);
   const getResponder = useCallback(() => {
-    // Loading mock state: Aan answers every ask with a friendly "yes, once the data lands".
+    // Loading mock state: Ann answers every ask with a friendly "yes, once the data lands".
     if (readEffectivePageMock() === "loading") return loadingResponder;
     const list = respondersRef.current;
     return list.length ? list[list.length - 1].handler : null;
@@ -362,7 +362,7 @@ export function useAan() {
 }
 
 /**
- * While the calling page is mounted, messages sent in the Aan side panel are answered by `handler` instead of Aan's
+ * While the calling page is mounted, messages sent in the Ann side panel are answered by `handler` instead of Ann's
  * default mock replies (the panel keeps its thinking → working presentation). Pass null to opt out.
  */
 export function useAanResponder(handler: AanResponder | null, deps: ReadonlyArray<unknown> = []) {
