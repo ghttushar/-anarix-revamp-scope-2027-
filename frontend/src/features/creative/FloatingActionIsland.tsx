@@ -40,6 +40,12 @@ export function FloatingActionIsland() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  // While the island is dragged the whole page shows the grabbing hand (index.css html[data-dragging]). A flag on <html>,
+  // not "body:has([data-dragging])": that :has made every DOM change anywhere restyle the entire page.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-dragging", isDragging);
+    return () => document.documentElement.removeAttribute("data-dragging");
+  }, [isDragging]);
   const dragRef = useRef<{ startX: number; startY: number; startPosX: number; startPosY: number; pointerId: number; el: HTMLElement } | null>(null);
   const tabletIdleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const location = useLocation();

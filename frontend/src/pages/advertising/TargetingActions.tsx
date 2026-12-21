@@ -63,6 +63,7 @@ const FILTER_FIELDS = ["Search Term", "Term Type", "Match Type", "ROAS", "ACOS",
 
 const SORTABLE_FIELDS = [
   { id: "searchTerm", label: "Search Term" },
+  { id: "termType", label: "Term Type" },
   { id: "impressions", label: "Impressions" },
   { id: "clicks", label: "Clicks" },
   { id: "adSpend", label: "Ad Spend" },
@@ -71,7 +72,7 @@ const SORTABLE_FIELDS = [
 ];
 
 /** Data columns that can be pinned (the checkbox and Search Term columns are already fixed). */
-const PINNABLE = ["normalizedTerm", "sourceCampaignName", "sourceAdGroupName", "targetCampaign", "targetAdGroup", "matchTypes", "impressions", "clicks", "ctr", "cpc", "adSpend", "adSales", "adUnits", "cvr", "roas", "acos"];
+const PINNABLE = ["termType", "normalizedTerm", "sourceCampaignName", "sourceAdGroupName", "targetCampaign", "targetAdGroup", "matchTypes", "impressions", "clicks", "ctr", "cpc", "adSpend", "adSales", "adUnits", "cvr", "roas", "acos"];
 /** A row control outside edit mode: shown as it is, not greyed out, and not clickable. */
 const LOCKED = "disabled:cursor-default disabled:opacity-100 data-[disabled]:cursor-default [&[disabled]>svg]:hidden";
 
@@ -166,6 +167,7 @@ export default function TargetingActions() {
   // Header and toolbar share one sort. Computed columns sort by what the cell shows.
   const filteredActions = sortRows(matchingActions, sortField, sortDirection, (a, f) => {
     if (f === "acos") return a.adSales > 0 ? (a.adSpend / a.adSales) * 100 : 0;
+    if (f === "termType") return rowEdits[a.id]?.termType ?? a.termType;
     if (f === "targetCampaign") return mockTargetCampaigns.find((c) => c.id === a.targetCampaignId)?.name ?? null;
     if (f === "targetAdGroup") return mockTargetAdGroups.find((g) => g.id === a.targetAdGroupId)?.name ?? null;
     return (a as unknown as Record<string, unknown>)[f];
@@ -498,7 +500,9 @@ export default function TargetingActions() {
                       aria-label="Select all rows"
                     />
                   </TableHead>
-                  <SortableTableHead field="searchTerm" {...sp} isFixed className="min-w-[200px] sticky left-10 z-10 bg-card">Search Term</SortableTableHead>
+                  <SortableTableHead field="searchTerm" {...sp} isFixed className="min-w-[200px] sticky left-10 z-10 bg-card">{productTab ? "Product" : "Search Term"}</SortableTableHead>
+                  {/* Generic / Branded / Competitor: its own column on both action tabs (was a menu tucked inside the term cell). */}
+                  <SortableTableHead field="termType" {...sp} {...pin("termType", "min-w-[140px]", true)}>Term Type</SortableTableHead>
                   <SortableTableHead field="normalizedTerm" {...sp} {...pin("normalizedTerm", "min-w-[160px]", true)}>Normalized Term</SortableTableHead>
                   <SortableTableHead field="sourceCampaignName" {...sp} {...pin("sourceCampaignName", "min-w-[140px]", true)}>Source Campaign</SortableTableHead>
                   <SortableTableHead field="sourceAdGroupName" {...sp} {...pin("sourceAdGroupName", "min-w-[130px]", true)}>Source AdGroup</SortableTableHead>
@@ -530,51 +534,38 @@ export default function TargetingActions() {
                       </TableCell>
                       <TableCell className="sticky left-10 z-10 bg-card group-hover:bg-hover group-data-[state=selected]:bg-selected transition-colors">
                         {productTab ? (() => {
-                          // Product Action: the search term with the product it led to (picture, id, title, price · rating · reviews), its type menu under it.
+                          // Product Action, in Campaign Manager's product-row style: picture, name, one quiet meta line under it.
                           const product = targetingActionProduct(mockTargetingActions.indexOf(action), isWalmart);
                           return (
-                            <div className="w-[360px] space-y-2">
-                              <div className="flex min-w-0 items-start gap-2.5">
-                                <ProductThumb src={product.image} info={{ name: product.title, itemId: product.itemId, price: product.price, rating: product.ratings, reviewCount: product.reviews }} />
-                                <div className="min-w-0 flex-1 space-y-0.5">
-                                  <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-sm leading-snug">
-                                    <span className="font-medium text-foreground">{action.searchTerm}</span>
-                                    <span className="text-2xs text-muted-foreground">{isWalmart ? "Item ID" : "ASIN"} <span className="tabular-nums">{product.itemId}</span></span>
-                                  </p>
-                                  <p className="truncate text-xs font-medium text-primary-text" title={product.title}>{product.title}</p>
-                                  <p className="flex flex-wrap items-center gap-x-1.5 text-2xs text-muted-foreground tabular-nums">
-                                    <span>{formatCurrency(product.price)}</span>
-                                    <span aria-hidden>|</span>
-                                    <span className="inline-flex items-center gap-0.5">Ratings: {product.ratings.toFixed(1)} <Star className="h-3 w-3 fill-current text-warning" /></span>
-                                    <span aria-hidden>|</span>
-                                    <span>Reviews: {product.reviews.toLocaleString()}</span>
-                                  </p>
+                            <div className="flex w-[340px] items-center gap-3">
+                              <ProductThumb src={product.image} info={{ name: product.title, itemId: product.itemId, price: product.price, rating: product.ratings, reviewCount: product.reviews }} />
+                              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                                <span className="truncate font-medium text-foreground" title={product.title}>{product.title}</span>
+                                <div className="flex items-center gap-1.5 text-2xs leading-none text-muted-foreground tabular-nums">
+                                  <span className="whitespace-nowrap">{isWalmart ? "Item ID" : "ASIN"} {product.itemId}</span>
+                                  <span aria-hidden className="text-faint">·</span>
+                                  <span className="whitespace-nowrap">{formatCurrency(product.price)}</span>
+                                  <span aria-hidden className="text-faint">·</span>
+                                  <span className="inline-flex items-center gap-0.5 whitespace-nowrap">{product.ratings.toFixed(1)} <Star className="h-3 w-3 fill-current text-warning" /></span>
+                                  <span aria-hidden className="text-faint">·</span>
+                                  <span className="whitespace-nowrap">{product.reviews.toLocaleString()} reviews</span>
                                 </div>
                               </div>
-                              <Select value={rowEdits[action.id]?.termType} onValueChange={(v) => setRowEdit(action.id, { termType: v })} disabled={!editing}>
-                                <SelectTrigger className={cn("h-8 w-[160px] text-xs", LOCKED)} onClick={(e) => e.stopPropagation()}><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="generic">Generic</SelectItem>
-                                  <SelectItem value="branded">Branded</SelectItem>
-                                  <SelectItem value="competitor">Competitor</SelectItem>
-                                </SelectContent>
-                              </Select>
                             </div>
                           );
                         })() : (
-                        /* term on the left (a long one wraps to a second line); its type menu always at the same spot, right */
-                        <div className="flex w-[320px] items-center justify-between gap-3">
-                          <span className="min-w-0 flex-1 whitespace-normal break-words text-sm font-medium leading-snug text-foreground">{action.searchTerm}</span>
-                          <Select value={rowEdits[action.id]?.termType} onValueChange={(v) => setRowEdit(action.id, { termType: v })} disabled={!editing}>
-                            <SelectTrigger className={cn("h-6 w-[104px] shrink-0 border-dashed text-2xs", LOCKED)} onClick={(e) => e.stopPropagation()}><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="generic">Generic</SelectItem>
-                              <SelectItem value="branded">Branded</SelectItem>
-                              <SelectItem value="competitor">Competitor</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
+                        <span className="block w-[260px] whitespace-normal break-words font-medium leading-snug text-foreground">{action.searchTerm}</span>
                         )}
+                      </TableCell>
+                      <TableCell {...pin("termType")}>
+                        <Select value={rowEdits[action.id]?.termType} onValueChange={(v) => setRowEdit(action.id, { termType: v })} disabled={!editing}>
+                          <SelectTrigger className={cn("h-8 w-[124px] text-xs", LOCKED)} onClick={(e) => e.stopPropagation()}><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="generic">Generic</SelectItem>
+                            <SelectItem value="branded">Branded</SelectItem>
+                            <SelectItem value="competitor">Competitor</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </TableCell>
                       <TableCell {...pin("normalizedTerm", "text-muted-foreground text-sm")}>{action.normalizedTerm}</TableCell>
                       <TableCell {...pin("sourceCampaignName", "text-muted-foreground text-sm")}>{action.sourceCampaignName}</TableCell>

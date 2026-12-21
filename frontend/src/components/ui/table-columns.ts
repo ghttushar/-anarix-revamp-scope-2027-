@@ -296,6 +296,27 @@ export function setupResizableColumns(table: HTMLTableElement, onChange: () => v
   }
 }
 
+/**
+ * Line every copied cell up with its original (pinned / sticky / scrolled cells included). All the measuring happens
+ * first and all the writing after: measuring a cell right after moving the previous one forced a fresh layout per
+ * column (~60 ms a render on a wide table). A transform doesn't change offsetLeft, so the reads stay valid.
+ */
+function alignCopies(inner: HTMLTableElement, originals: HTMLTableCellElement[], copies: HTMLTableCellElement[]) {
+  const n = Math.min(originals.length, copies.length);
+  const innerLeft = inner.getBoundingClientRect().left;
+  const shifts: number[] = [];
+  for (let i = 0; i < n; i++) shifts.push(originals[i].getBoundingClientRect().left - (innerLeft + copies[i].offsetLeft));
+  for (let i = 0; i < n; i++) {
+    const c = copies[i];
+    const dx = shifts[i];
+    const transform = Math.abs(dx) < 0.5 ? "" : `translateX(${dx.toFixed(1)}px)`;
+    if (c.style.transform !== transform) c.style.transform = transform;
+    const z = originals[i].classList.contains("sticky") || originals[i].style.position === "sticky" ? "2" : "";
+    if (c.style.zIndex !== z) c.style.zIndex = z;
+    if (c.style.position !== "relative") c.style.position = "relative";
+  }
+}
+
 /* ───── totals dock ───── */
 
 /**
@@ -335,18 +356,7 @@ export function createTotalsDock(table: HTMLTableElement) {
     dock.style.width = `${scroller.clientWidth}px`;
     if (!on) return;
     // line every copied cell up with its original (pinned / sticky / scrolled cells included)
-    const copies = inner.tBodies[0]?.rows[0]?.cells ?? inner.querySelector("tr")!.cells;
-    const originals = tr.cells;
-    const innerLeft = inner.getBoundingClientRect().left;
-    for (let i = 0; i < copies.length && i < originals.length; i++) {
-      const o = originals[i].getBoundingClientRect();
-      const c = copies[i] as HTMLElement;
-      const dx = o.left - (innerLeft + c.offsetLeft);
-      c.style.transform = Math.abs(dx) < 0.5 ? "" : `translateX(${dx.toFixed(1)}px)`;
-      const sticky = originals[i].classList.contains("sticky") || originals[i].style.position === "sticky";
-      c.style.zIndex = sticky ? "2" : "";
-      c.style.position = "relative";
-    }
+    alignCopies(inner, Array.from(tr.cells), Array.from(inner.tBodies[0]?.rows[0]?.cells ?? inner.querySelector("tr")!.cells));
   };
 
   /** Copy the current totals row (call after each render: values, columns or widths may have changed). */
@@ -440,26 +450,24 @@ export function createHeadDock(table: HTMLTableElement) {
     if (!on) return;
     // Widths first, from the real head as it is now (columns resize after the copy is made: content, pins, drags), so
     // every copied cell is exactly as wide as its column and nothing shows between them.
+    // (read every width first, then write: see alignCopies)
     const first = Array.from(head.rows[0].cells);
+    const widths = first.map((th) => th.getBoundingClientRect().width / th.colSpan);
+    const tableW = table.getBoundingClientRect().width;
     const cols = Array.from(inner.querySelectorAll("col"));
     let k = 0;
-    for (const th of first) {
-      const w = th.getBoundingClientRect().width / th.colSpan;
-      for (let j = 0; j < th.colSpan && k < cols.length; j++, k++) cols[k].style.width = `${w}px`;
-    }
-    inner.style.width = `${table.getBoundingClientRect().width}px`;
-    const originals = Array.from(head.rows).flatMap((r) => Array.from(r.cells));
-    const copies = Array.from(inner.tHead?.rows ?? []).flatMap((r) => Array.from(r.cells));
-    const innerLeft = inner.getBoundingClientRect().left;
-    for (let i = 0; i < copies.length && i < originals.length; i++) {
-      const o = originals[i].getBoundingClientRect();
-      const c = copies[i] as HTMLElement;
-      const dx = o.left - (innerLeft + c.offsetLeft);
-      c.style.transform = Math.abs(dx) < 0.5 ? "" : `translateX(${dx.toFixed(1)}px)`;
-      const sticky = originals[i].classList.contains("sticky") || originals[i].style.position === "sticky";
-      c.style.zIndex = sticky ? "2" : "";
-      c.style.position = "relative";
-    }
+    first.forEach((th, i) => {
+      for (let j = 0; j < th.colSpan && k < cols.length; j++, k++) {
+        const w = `${widths[i]}px`;
+        if (cols[k].style.width !== w) cols[k].style.width = w;
+      }
+    });
+    if (inner.style.width !== `${tableW}px`) inner.style.width = `${tableW}px`;
+    alignCopies(
+      inner,
+      Array.from(head.rows).flatMap((r) => Array.from(r.cells)),
+      Array.from(inner.tHead?.rows ?? []).flatMap((r) => Array.from(r.cells)),
+    );
   };
 
   /** A click on the copy goes to the same element in the real head (found by its child-index path). */

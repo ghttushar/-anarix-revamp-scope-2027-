@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef, lazy, Suspense, useCallback } from "react";
+import { ReactNode, useEffect, useRef, lazy, Suspense, useCallback, memo } from "react";
 import { useScrollRestore } from "@/hooks/useScrollRestore";
 import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
@@ -7,6 +7,10 @@ import { useActivePanel } from "@/contexts/ActivePanelContext";
 import { cn } from "@/lib/utils";
 import { StateGate } from "@/components/states/StateGate";
 
+
+/** The nav takes no props: memo keeps a page's own state changes (a KPI pick, ticking rows) from re-rendering the whole
+ *  nav. It still updates from its own contexts (route, sidebar, marketplace). */
+const Nav = memo(AppSidebar);
 
 const AanCopilotPanel = lazy(() => import("@/components/aan/AanCopilotPanel").then(m => ({ default: m.AanCopilotPanel })));
 
@@ -79,7 +83,7 @@ function LayoutInner({ children, fullBleed = false, showWhenLapsed = false }: { 
 
   return (
     <div className="flex min-h-screen w-full overflow-x-hidden">
-      <AppSidebar />
+      <Nav />
       <div data-panel-host className="relative flex flex-1 min-w-0 h-screen overflow-hidden">
         <main
           ref={mainRef}

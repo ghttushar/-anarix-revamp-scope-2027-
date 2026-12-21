@@ -1164,7 +1164,10 @@ html[data-view="mobile"] [data-island] {
 @keyframes k-indeterminate { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
 /* Tables read in the body tone; names, links and emphasised figures stay strong. Rows use the inner hairline. */
 [data-kit="pro"] .pulse-table tbody td { color: hsl(var(--text-body)); }
-[data-kit="pro"] .pulse-table tbody td .text-foreground:not(.font-medium):not(.font-semibold):not(.font-bold) { color: hsl(var(--text-body)); }
+[data-kit="pro"] .pulse-table tbody td:not(.text-right) .text-foreground:not(.font-medium):not(.font-semibold):not(.font-bold) { color: hsl(var(--text-body)); }
+/* Numbers (the right-aligned cells) are full black app-wide; names and labels keep the softer body tone. Coloured marks
+   inside (deltas, badges) bring their own colour. */
+[data-kit="pro"] .pulse-table tbody td.text-right { color: hsl(var(--foreground)); }
 [data-kit="pro"] .pulse-table tbody tr { border-color: hsl(var(--table-line)); }
 /* Selected rows carry a primary bar, like a selected Signals card. */
 [data-kit="pro"] .pulse-table tbody tr[data-state="selected"] > td:first-child { box-shadow: inset 3px 0 0 hsl(var(--primary)); }
@@ -1296,7 +1299,8 @@ html[data-view="mobile"] [data-island] {
    fill (hover:bg-hover on the row, group-hover:bg-hover on sticky cells) is swapped for the card colour + that wash;
    sticky cells stay opaque. Selected rows keep their selected fill. */
 [data-kit="pro"] .pulse-table tbody tr:not([data-state="selected"]):not([data-totals]):hover { background-color: transparent; }
-[data-kit="pro"] .pulse-table tbody tr:not([data-state="selected"]):not([data-totals]):hover > td[class*="bg-hover"]:not([data-total-col]) { background-color: hsl(var(--card)); }
+/* (class selectors, not td[class*="bg-hover"]: a substring match made every row select/hover restyle the whole row slowly) */
+[data-kit="pro"] .pulse-table tbody tr:not([data-state="selected"]):not([data-totals]):hover > td:is(.bg-hover, .hover\:bg-hover):not([data-total-col]) { background-color: hsl(var(--card)); }
 /* A vertical Total column wears the head and totals fill (bg-hover), and keeps it while its row is hovered. */
 [data-kit="pro"] .pulse-table tbody tr:not([data-totals]):hover > td { background-image: linear-gradient(hsl(var(--primary) / 0.025), hsl(var(--primary) / 0.025)); }
 .pulse-table tbody tr[data-totals] td, .pulse-table thead tr[data-totals] td { background-image: none; }
@@ -1540,7 +1544,7 @@ html, body, .cursor-default, .cursor-auto { cursor: var(--cur-default); }
 /* drag handles: open on hover, closed while dragging */
 :is(.cursor-grab, [data-drag-handle], [aria-roledescription="sortable"], [style*="cursor: grab"]) { cursor: var(--cur-grab) !important; }
 :is(.cursor-grabbing, .active\:cursor-grabbing:active, .cursor-grab:active, [data-drag-handle]:active, [style*="cursor: grabbing"]),
-body:has([data-dragging]), body:has([data-dragging]) * { cursor: var(--cur-grabbing) !important; }
+html[data-dragging], html[data-dragging] * { cursor: var(--cur-grabbing) !important; }
 :is(.cursor-move, [style*="cursor: move"]) { cursor: var(--cur-move) !important; }
 :is(.cursor-col-resize, .cursor-ew-resize, [style*="cursor: col-resize"], [style*="cursor: ew-resize"], [data-col-resize], .pulse-table[data-resizing]),
 .pulse-table[data-resizing] * { cursor: var(--cur-col-resize) !important; }
@@ -1581,6 +1585,9 @@ body:has([data-dragging]), body:has([data-dragging]) * { cursor: var(--cur-grabb
    pages' cards / panels / widgets) have squircle (superellipse) corners. Everything inside a card — buttons, inputs,
    chips, inner boxes, even a card nested in a card — keeps plain circular corners. (corner-shape: Chrome / Edge;
    other browsers show circular corners throughout.) */
+/* Performance: this used to be "container :is(…) container :is(…)", which made every element walk all its ancestors
+   against the whole list on every style change (≈30ms per click). Now a container marks itself and its subtree with an
+   inherited --in-card, and a style query (it reads the parent's value) gives a nested container round corners. */
 :is(
   [data-chart-card],
   [data-table-frame],
@@ -1600,43 +1607,29 @@ body:has([data-dragging]), body:has([data-dragging]) * { cursor: var(--cur-grabb
   .np-scope [class*="drawer" i]
 ) {
   corner-shape: squircle;
+  --in-card: 1;
 }
-:is(
-  [data-chart-card],
-  [data-table-frame],
-  [data-table-toolbar],
-  [data-app-taskbar],
-  [data-inline-kpi-strip],
-  [data-rules-hero],
-  main .rounded-lg.border,
-  main .rounded-xl.border,
-  [role="dialog"],
-  [role="alertdialog"],
-  [data-radix-popper-content-wrapper] > :not([role="tooltip"]),
-  .np-scope [class*="card" i],
-  .np-scope [class*="panel" i],
-  .np-scope [class*="widget" i],
-  .np-scope [class*="modal" i],
-  .np-scope [class*="drawer" i]
-) :is(
-  [data-chart-card],
-  [data-table-frame],
-  [data-table-toolbar],
-  [data-app-taskbar],
-  [data-inline-kpi-strip],
-  [data-rules-hero],
-  main .rounded-lg.border,
-  main .rounded-xl.border,
-  [role="dialog"],
-  [role="alertdialog"],
-  [data-radix-popper-content-wrapper] > :not([role="tooltip"]),
-  .np-scope [class*="card" i],
-  .np-scope [class*="panel" i],
-  .np-scope [class*="widget" i],
-  .np-scope [class*="modal" i],
-  .np-scope [class*="drawer" i]
-) {
-  corner-shape: round;
+@container style(--in-card: 1) {
+  :is(
+    [data-chart-card],
+    [data-table-frame],
+    [data-table-toolbar],
+    [data-app-taskbar],
+    [data-inline-kpi-strip],
+    [data-rules-hero],
+    main .rounded-lg.border,
+    main .rounded-xl.border,
+    [role="dialog"],
+    [role="alertdialog"],
+    [data-radix-popper-content-wrapper] > :not([role="tooltip"]),
+    .np-scope [class*="card" i],
+    .np-scope [class*="panel" i],
+    .np-scope [class*="widget" i],
+    .np-scope [class*="modal" i],
+    .np-scope [class*="drawer" i]
+  ) {
+    corner-shape: round;
+  }
 }
 
 /* ───────────── Concentric corners: inner radius = outer radius − the padding between them ─────────────
