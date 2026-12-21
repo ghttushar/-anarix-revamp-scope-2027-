@@ -2055,7 +2055,7 @@ html[data-soft-page].dark[data-kit="pro"] {
   --popover: 240 12% 12%;
   --popover-foreground: 240 100% 97%;
   --sidebar-background: 240 12% 12%;
-  --sidebar-foreground: 230 20% 64%;
+  --sidebar-foreground: 230 22% 73%; /* lifted from 64%: grey text read too dull on dark */
   --sidebar-accent: 232 18% 17%;
   --sidebar-accent-foreground: 240 100% 97%;
   --sidebar-border: 240 12% 18%;
@@ -2063,7 +2063,7 @@ html[data-soft-page].dark[data-kit="pro"] {
   --sidebar-primary-foreground: 0 0% 100%;
   --sidebar-ring: 229.9 65.3% 57.1%;
   --muted: 240 12% 12%;
-  --muted-foreground: 230 20% 64%;
+  --muted-foreground: 230 22% 73%;
   --field: 240 12% 16%;
   --control: 240 12% 12%;
   --control-border: 240 12% 22%;
@@ -2076,8 +2076,8 @@ html[data-soft-page].dark[data-kit="pro"] {
   --table-head: 240 12% 14%;
 
   --foreground: 240 100% 97%;
-  --text-body: 233 26% 82%;
-  --text-faint: 231 14% 50%;
+  --text-body: 233 28% 87%;
+  --text-faint: 231 16% 60%;
 
   --primary: 229.9 65.3% 57.1%;
   --primary-foreground: 0 0% 100%;
@@ -2204,4 +2204,29 @@ html.dark [data-state="collapsed"] [data-app-sidebar] { border-right-color: tran
 html.dark :is([data-floating-panel], [role="dialog"]) > svg[data-notch-frame] path {
   stroke: hsl(var(--primary) / 0.4);
   filter: drop-shadow(0 0 6px hsl(var(--primary) / 0.3));
+}
+
+/* ==== Popups: a primary rim and a deeper shadow, light and dark ====
+   Every in-screen popup (menus, popovers, selects, hover cards, dialogs, sheets, floating panels, the marketplace popup)
+   gets a 1px primary edge and a stronger lift off the page. Tooltips stay quiet. Placed last so it wins over the pro-kit
+   elevation tokens and the dark rim above. */
+:root { --pop-rim: 0 0 0 1px hsl(var(--primary) / 0.55); --pop-lift: 0 24px 48px -14px rgb(16 20 60 / 0.28), 0 6px 14px -4px rgb(16 20 60 / 0.14); }
+html.dark { --pop-rim: 0 0 0 1px hsl(var(--primary) / 0.6); --pop-lift: 0 26px 52px -14px rgb(0 0 0 / 0.75), 0 6px 16px -4px rgb(0 0 0 / 0.45); }
+:is(html, html.dark, [data-kit="pro"]) :is(
+  [data-radix-popper-content-wrapper] > :not([role="tooltip"]):not(.k-tooltip),
+  [role="dialog"], [role="alertdialog"], [data-floating-panel], [data-mp-popup]
+):not(:has(> svg[data-notch-frame])) {
+  border-color: transparent !important;
+  box-shadow: var(--pop-rim), var(--pop-lift) !important;
+}
+/* Notched popups draw their outline with an SVG: the rim goes on its stroke and the lift on the drop-shadow filter. */
+:is(html, html.dark) :is(*):has(> svg[data-notch-frame]) > svg[data-notch-frame] path {
+  stroke: hsl(var(--primary) / 0.55) !important;
+}
+html.dark :has(> svg[data-notch-frame]) > svg[data-notch-frame] path { stroke: hsl(var(--primary) / 0.6) !important; }
+:is(*):has(> svg[data-notch-frame]):is([role="dialog"], [role="alertdialog"], [data-floating-panel], [data-radix-popper-content-wrapper] > *) {
+  filter: drop-shadow(0 22px 34px rgb(16 20 60 / 0.26)) drop-shadow(0 4px 8px rgb(16 20 60 / 0.14)) !important;
+}
+html.dark :has(> svg[data-notch-frame]):is([role="dialog"], [role="alertdialog"], [data-floating-panel], [data-radix-popper-content-wrapper] > *) {
+  filter: drop-shadow(0 22px 36px rgb(0 0 0 / 0.7)) drop-shadow(0 4px 10px rgb(0 0 0 / 0.45)) drop-shadow(0 0 6px hsl(var(--primary) / 0.3)) !important;
 }

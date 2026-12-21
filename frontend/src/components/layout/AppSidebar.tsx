@@ -5,7 +5,7 @@ import {
   AnxGlance, AnxSignals, AnxProfitLoss, AnxUploadCogs, AnxDashboard, AnxTrends, AnxGeo, AnxAdvertising, AnxCampaignManager,
   AnxCampaignCreator, AnxImpact, AnxTargeting, AnxRules, AnxRuleAgents, AnxHistory, AnxCatalog, AnxInsights, AnxAmc, AnxLogs, AnxSchedule,
   AnxTeam, AnxBi, AnxSearch, AnxDayParting,
-  AnxSidebarToggle as PanelLeft, AnxChevronDown as ChevronDown, AnxChevronRight as ChevronRight, AnxSettings as Settings,
+  AnxPin, AnxChevronDown as ChevronDown, AnxChevronRight as ChevronRight, AnxSettings as Settings,
   AnxLink as Link, AnxIntegrations as Plug, AnxTeam as Users, AnxBilling as CreditCard, AnxLogs as ScrollText,
   AnxUser as User, AnxLogout as LogOut, AnxConfiguration as SlidersHorizontal,
 } from "@/components/icons";
@@ -217,11 +217,16 @@ export function AppSidebar() {
               <AnarixLogo variant="full" className="h-9 w-auto" />
               <button
                 onClick={toggleSidebar}
-                aria-label={peek ? "Keep sidebar open" : "Collapse sidebar"}
-                title={peek ? "Keep sidebar open" : undefined}
-                className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors"
+                aria-label={peek ? "Pin sidebar open" : "Unpin sidebar"}
+                aria-pressed={!peek}
+                title={peek ? "Pin sidebar open" : "Unpin sidebar"}
+                className={cn(
+                  "flex items-center justify-center h-8 w-8 rounded-md hover:bg-sidebar-accent transition-colors",
+                  // Pinned open: the pin shows in primary; while the rail is only hover-peeking it's a quiet pin to keep it open.
+                  peek ? "text-muted-foreground hover:text-foreground" : "text-primary-text",
+                )}
               >
-                <PanelLeft className="h-4 w-4" />
+                <AnxPin className="h-4 w-4" />
               </button>
             </>
           )}

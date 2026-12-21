@@ -106,7 +106,7 @@ function Footer({ footer, footerTitle = "What's left", bordered = true }: { foot
   if (!footer?.length) return null;
   return (
         <div className={cn("shrink-0 bg-muted px-3 py-2", bordered && "border-t border-border")}>
-          <p className="mb-1 text-xs font-bold uppercase tracking-wide text-foreground">{footerTitle}</p>
+          <p className="mb-1 text-xs font-normal uppercase tracking-wide text-foreground">{footerTitle}</p>
           {footer.map((c, i) => (
             <div key={c.key} className="flex items-center gap-2 border-t border-foreground/20 py-1 text-xs first:border-t-0">
               <span className="min-w-0 flex-1 truncate font-bold text-foreground">{c.label}</span>
