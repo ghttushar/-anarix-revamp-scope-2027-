@@ -15,7 +15,7 @@ export function SparkleIcon({ size = 12, color = 'hsl(var(--primary))' }: IconPr
 /** One consistent "Ann made this" pill — reused everywhere content is AI-generated instead of each surface inventing its own badge. */
 export function AiDraftBadge({ label = 'AI DRAFT', icon = true }: { label?: string; icon?: boolean }) {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 7px', borderRadius: 4, background: 'hsl(var(--tint))', font: '600 9px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--primary))', whiteSpace: 'nowrap' as const }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 7px', borderRadius: 4, background: 'hsl(var(--tint))', font: '600 9px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--primary-ink, var(--primary)))', whiteSpace: 'nowrap' as const }}>
       {icon && <SparkleIcon size={9} />} {label}
     </span>
   );
@@ -59,7 +59,7 @@ export function DismissIcon({ size = 13, color = 'hsl(var(--text-body))' }: Icon
   );
 }
 
-export function CheckIcon({ size = 14, color = '#ffffff' }: IconProps) {
+export function CheckIcon({ size = 14, color = 'hsl(var(--primary-foreground))' }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none">
       <path d="M3 8.2l3.3 3.3L13 4.5" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -164,7 +164,7 @@ export function MoreVertIcon({ size = 14, color = 'hsl(var(--muted-foreground))'
   );
 }
 
-export function PlusIcon({ size = 12, color = '#ffffff' }: IconProps) {
+export function PlusIcon({ size = 12, color = 'hsl(var(--primary-foreground))' }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none">
       <path d="M8 2.5v11M2.5 8h11" stroke={color} strokeWidth="1.6" strokeLinecap="round" />

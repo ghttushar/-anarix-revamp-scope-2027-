@@ -133,7 +133,7 @@ export const chipPropStyles = {
     color: 'hsl(var(--primary) / 0.14)',
   },
   '&:hover .MuiChip-deleteIcon': {
-    color: 'hsl(var(--primary))',
+    color: 'hsl(var(--primary-ink, var(--primary)))',
   },
   '& .MuiAutocomplete-tag': {
     margin: 'calc(0.2 * var(--np-rem))',
@@ -211,20 +211,20 @@ export const autoCompleteMenuStyles = {
       },
 
       '&:hover': {
-        color: 'hsl(var(--primary))',
+        color: 'hsl(var(--primary-ink, var(--primary)))',
       },
 
       '&.Mui-selected': {
         backgroundColor: hexToRGBA('hsl(var(--primary))', 0.2),
-        color: 'hsl(var(--primary))',
+        color: 'hsl(var(--primary-ink, var(--primary)))',
 
         '&.Mui-focused': {
           backgroundColor: hexToRGBA('hsl(var(--primary))', 0.4),
-          color: 'hsl(var(--primary))',
+          color: 'hsl(var(--primary-ink, var(--primary)))',
         },
         '&.Mui-focusVisible': {
           backgroundColor: hexToRGBA('hsl(var(--primary))', 0.4),
-          color: 'hsl(var(--primary))',
+          color: 'hsl(var(--primary-ink, var(--primary)))',
         },
       },
     },

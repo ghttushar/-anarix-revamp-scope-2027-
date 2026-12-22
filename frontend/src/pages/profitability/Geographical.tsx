@@ -1,3 +1,4 @@
+import { useTableColumns } from "@/hooks/useTableColumns";
 import { useMemo, useState } from "react";
 import { mockRequest } from "@/lib/mockApi";
 import { exportVisibleTable } from "@/lib/exportCsv";
@@ -59,7 +60,7 @@ export default function Geographical() {
   const [drillRegionId, setDrillRegionId] = useState<string | null>(null);
   const [viewLevel, setViewLevel] = useState<"state" | "product">("state");
   const [searchValue, setSearchValue] = useState("");
-  const [columns, setColumns] = useState(COLUMN_DEFS);
+  const tableColumns = useTableColumns("/profitability/geo", COLUMN_DEFS);
   const [activeFilters, setActiveFilters] = useState<any[]>([]);
   const [showDeltas, setShowDeltas] = useState(false);
   const [catalogue, setCatalogue] = useState("all");
@@ -73,10 +74,6 @@ export default function Geographical() {
     return parent?.children || [];
   }, [drillRegionId]);
 
-
-  const handleColumnToggle = (id: string) => {
-    setColumns((prev) => prev.map((c) => c.id === id ? { ...c, visible: !c.visible } : c));
-  };
 
   const handleDownload = () => exportVisibleTable(null, "geographical.csv", "rows");
 
@@ -108,10 +105,7 @@ export default function Geographical() {
             searchValue={searchValue}
             onSearchChange={setSearchValue}
             searchPlaceholder={viewLevel === "state" ? "Search region..." : "Search by Product Name / Item ID..."}
-            columns={columns}
-            onColumnToggle={handleColumnToggle}
-            onSelectAllColumns={() => setColumns((prev) => prev.map((c) => ({ ...c, visible: true })))}
-            onClearAllColumns={() => setColumns((prev) => prev.map((c) => ({ ...c, visible: false })))}
+            {...(viewLevel === "state" ? tableColumns.toolbar : {})}
             activeFilters={activeFilters}
             onFiltersChange={setActiveFilters}
             filterFields={FILTER_FIELDS}
@@ -129,7 +123,7 @@ export default function Geographical() {
 
           {/* Each table brings its own frame; with nothing in between, the toolbar joins it as one card. */}
           {viewLevel === "state" ? (
-            <RegionalTable data={geographicalData} searchValue={searchValue} showDeltas={showDeltas} />
+            <RegionalTable visibleColumns={tableColumns.visible} data={geographicalData} searchValue={searchValue} showDeltas={showDeltas} />
           ) : (
             <RegionalProductTable searchValue={searchValue} showDeltas={showDeltas} />
           )}

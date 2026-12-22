@@ -21,7 +21,7 @@ export function RateResults({ label = 'Rate these results', prompt = 'What was o
           <div style={{ font: '600 13px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Help us make it better for you</div>
           <textarea placeholder={prompt} className={motion.focusRing} style={{ width: '100%', marginTop: 11, padding: '9px 11px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '400 12px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', resize: 'vertical' as const, minHeight: 64, outline: 'none' }} />
           <div style={{ display: 'flex', gap: 8, marginTop: 11 }}>
-            <span onClick={() => setOpen(false)} className={motion.btnPrimary} style={{ padding: '9px 15px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer' }}>Send</span>
+            <span onClick={() => setOpen(false)} className={motion.btnPrimary} style={{ padding: '9px 15px', borderRadius: 7, background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer' }}>Send</span>
             <Button variant="text" size="sm" onClick={() => setOpen(false)}>Cancel</Button>
           </div>
         </div>

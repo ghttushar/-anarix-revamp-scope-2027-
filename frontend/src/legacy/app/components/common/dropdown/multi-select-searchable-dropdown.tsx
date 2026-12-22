@@ -226,7 +226,7 @@ export default function MultiSelectSearchableDropdown<T>({
                 indeterminateIcon={
                   <IndeterminateCheckBoxIcon
                     style={{
-                      color: 'hsl(var(--primary))',
+                      color: 'hsl(var(--primary-ink, var(--primary)))',
                     }}
                   />
                 }

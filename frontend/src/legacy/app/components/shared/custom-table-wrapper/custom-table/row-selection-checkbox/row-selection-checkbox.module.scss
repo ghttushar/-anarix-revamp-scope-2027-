@@ -2,6 +2,6 @@
 
 .rowSelectionCheckboxWrapper {
   .checkbox {
-    cursor: pointer;
+    cursor: var(--cur-pointer, pointer);
   }
 }

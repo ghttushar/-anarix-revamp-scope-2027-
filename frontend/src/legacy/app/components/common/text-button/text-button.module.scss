@@ -5,5 +5,5 @@
 }
 
 .enabledComponent {
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 }

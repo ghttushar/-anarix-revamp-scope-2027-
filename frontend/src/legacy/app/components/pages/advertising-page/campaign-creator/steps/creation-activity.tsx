@@ -31,7 +31,7 @@ function Created({ run }: { run: CreationRun }) {
         const tone = !short ? 'text-muted-foreground' : running ? 'text-primary' : 'text-destructive-text';
         const bar = !short ? 'bg-muted-foreground/35' : running ? 'bg-primary' : 'bg-destructive';
         return (
-          <li key={key} className="grid grid-cols-[1fr_44px] items-center gap-2.5 text-[12.1px] leading-none">
+          <li key={key} className="grid grid-cols-[1fr_44px] items-center gap-2.5 text-caption leading-none">
             <span className="truncate text-muted-foreground">
               <b className={`font-semibold tabular-nums ${tone}`}>{done}/{of}</b> {label}
             </span>
@@ -49,24 +49,24 @@ function Status({ run }: { run: CreationRun }) {
   if (run.status === 'processing') {
     return (
       <span className="inline-flex flex-col gap-1">
-        <span className="ccd-act-live text-[13.2px] font-semibold text-primary">In process</span>
-        {Boolean(run.retries) && <span className="text-[12.1px] text-muted-foreground">Retry {run.retries}</span>}
+        <span className="ccd-act-live text-xs font-semibold text-primary">In process</span>
+        {Boolean(run.retries) && <span className="text-caption text-muted-foreground">Retry {run.retries}</span>}
       </span>
     );
   }
   const skip = run.category === 'skip';
   return (
     <span className="inline-flex flex-col gap-1">
-      <span className={`inline-flex items-center gap-2 text-[13.2px] font-semibold ${skip ? 'text-foreground' : 'text-destructive-text'}`}>
+      <span className={`inline-flex items-center gap-2 text-xs font-semibold ${skip ? 'text-foreground' : 'text-destructive-text'}`}>
         <span className={`size-1.5 shrink-0 rounded-full ${skip ? 'bg-muted-foreground/60' : 'bg-destructive'}`} aria-hidden />
         {run.error}
       </span>
-      <span className="pl-3.5 text-[12.1px] text-muted-foreground">{CATEGORY_LABEL[run.category]}</span>
+      <span className="pl-3.5 text-caption text-muted-foreground">{CATEGORY_LABEL[run.category]}</span>
     </span>
   );
 }
 
-const actionBtn = 'inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 text-[12.1px] font-semibold text-foreground transition-colors hover:bg-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-surface';
+const actionBtn = 'inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 text-caption font-semibold text-foreground transition-colors hover:bg-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-surface';
 
 function Action({ run, now, onRetry }: { run: CreationRun; now: number; onRetry: (run: CreationRun) => void }) {
   if (run.status === 'processing' || run.category === 'skip') return <span className="text-faint">—</span>;
@@ -174,14 +174,14 @@ export default function CreationActivity({ runs, onRetry }: {
               return (
                 <TableRow key={run.id} className="ccd-act-row align-top">
                   <TableCell className="py-3.5 align-top">
-                    <span className="block text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    <span className="block text-2xs font-medium uppercase tracking-wide text-muted-foreground">
                       {run.entityType} · {MARKETPLACE_NAME[run.marketplace]}
                     </span>
-                    <span className="mt-1 block break-words text-[13.2px] font-semibold text-foreground">{run.entity}</span>
+                    <span className="mt-1 block break-words text-xs font-semibold text-foreground">{run.entity}</span>
                   </TableCell>
                   <TableCell className="py-3.5 align-top"><Status run={run} /></TableCell>
-                  <TableCell className="whitespace-normal py-3.5 align-top text-[13.2px] text-muted-foreground">{running ? stageOf(run.created) : run.reason}</TableCell>
-                  <TableCell className="whitespace-normal py-3.5 align-top text-[13.2px] text-muted-foreground">{running ? "Nothing to do. We'll let you know when it finishes." : run.nextStep}</TableCell>
+                  <TableCell className="whitespace-normal py-3.5 align-top text-xs text-muted-foreground">{running ? stageOf(run.created) : run.reason}</TableCell>
+                  <TableCell className="whitespace-normal py-3.5 align-top text-xs text-muted-foreground">{running ? "Nothing to do. We'll let you know when it finishes." : run.nextStep}</TableCell>
                   <TableCell className="py-3.5 align-top"><Created run={run} /></TableCell>
                   <TableCell className="py-3.5 text-right align-top"><Action run={run} now={now} onRetry={onRetry} /></TableCell>
                 </TableRow>

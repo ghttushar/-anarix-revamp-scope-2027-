@@ -11,6 +11,8 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
 import { ProfitabilityProduct } from "@/types/profitability";
+import { useSeriesCues } from "@/components/charts/cues";
+import { CardSeriesContext } from "@/components/charts/seriesContext";
 import { SERIES_COLORS } from "@/lib/constants/metrics";
 import { BarChip } from "@/components/bars";
 import { CHART_POPUP_CLASS, ChartBar, ChartLegend, type ChartKind } from "@/components/charts/ChartCard";
@@ -39,6 +41,7 @@ const METRICS_OPTIONS = [
 export function ProductTrendsModal({ product: openedWith, isOpen, onClose }: ProductTrendsModalProps) {
   const { formatCurrency } = useCurrency();
   const [frequency, setFrequency] = useState("weekly");
+  const cueAt = useSeriesCues();
   const [selectedMetrics, setSelectedMetrics] = useState<string[]>(["orderSales", "totalSales"]);
   const [chartType, setChartType] = useState<ChartType>("line");
   const plotRef = useRef<HTMLDivElement>(null);
@@ -81,6 +84,8 @@ export function ProductTrendsModal({ product: openedWith, isOpen, onClose }: Pro
     fontSize: "12px",
   };
 
+  const cueOf = (key: string) => cueAt(activeOptions.findIndex((m) => m.key === key));
+
   const axes = (
     <>
       <CartesianGrid {...GRID} />
@@ -98,20 +103,20 @@ export function ProductTrendsModal({ product: openedWith, isOpen, onClose }: Pro
         <BarChart data={chartData} margin={margin} barGap={2}>
           {axes}
           {tip(true)}
-          {drawnOptions.map((m) => <Bar key={m.key} dataKey={m.key} name={m.label} {...barSeries(m.color)} />)}
+          {drawnOptions.map((m) => <Bar key={m.key} dataKey={m.key} name={m.label} {...barSeries(m.color, cueOf(m.key))} />)}
         </BarChart>
       ) : chartType === "area" ? (
         <AreaChart data={chartData} margin={margin}>
-          {seriesGradients(drawnOptions.map((m) => ({ id: gradientId("ptm", m.key), color: m.color })))}
+          {seriesGradients(drawnOptions.map((m) => ({ id: gradientId("ptm", m.key), color: m.color, cue: cueOf(m.key) })))}
           {axes}
           {tip()}
-          {drawnOptions.map((m) => <Area key={m.key} dataKey={m.key} name={m.label} {...areaSeries(m.color, gradientId("ptm", m.key))} />)}
+          {drawnOptions.map((m) => <Area key={m.key} dataKey={m.key} name={m.label} {...areaSeries(m.color, gradientId("ptm", m.key), cueOf(m.key))} />)}
         </AreaChart>
       ) : (
         <LineChart data={chartData} margin={margin}>
           {axes}
           {tip()}
-          {drawnOptions.map((m) => <Line key={m.key} dataKey={m.key} name={m.label} {...lineSeries(m.color)} />)}
+          {drawnOptions.map((m) => <Line key={m.key} dataKey={m.key} name={m.label} {...lineSeries(m.color, cueOf(m.key))} />)}
         </LineChart>
       )}
     </ResponsiveContainer>
@@ -120,6 +125,7 @@ export function ProductTrendsModal({ product: openedWith, isOpen, onClose }: Pro
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className={CHART_POPUP_CLASS}>
+        <CardSeriesContext.Provider value={{ keys: activeOptions.map((m) => m.key), bar: chartType === "bar" }}>
         <DialogHeader>
           <DialogTitle className="text-base">Product Trends</DialogTitle>
           <DialogDescription className="sr-only">View product trends over time</DialogDescription>
@@ -209,6 +215,7 @@ export function ProductTrendsModal({ product: openedWith, isOpen, onClose }: Pro
             />
           </div>
         </div>
+        </CardSeriesContext.Provider>
       </DialogContent>
     </Dialog>
   );

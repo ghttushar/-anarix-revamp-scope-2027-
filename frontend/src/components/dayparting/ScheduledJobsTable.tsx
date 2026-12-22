@@ -48,6 +48,16 @@ export function CampaignList({ names, className }: { names: string[]; className?
   );
 }
 
+/** A value of two or more parts, one per line, so its column stays narrow. More than two parts end in "+n" (all in the tooltip). */
+function Stacked({ parts, title }: { parts: string[]; title: string }) {
+  return (
+    <span className="flex flex-col leading-[1.15rem]" title={title}>
+      <span>{parts[0]}</span>
+      {parts.length > 1 && <span>{parts[1]}{parts.length > 2 && <span className="text-muted-foreground"> +{parts.length - 2}</span>}</span>}
+    </span>
+  );
+}
+
 interface Props {
   schedules: DayPartingSchedule[];
   /** Edit mode: a tick column shows first. */
@@ -99,7 +109,7 @@ export function ScheduledJobsTable({ schedules, editing = false, ticked, onTick,
             <SortableTableHead field="name" {...sp} className="min-w-[200px]">Rule Name</SortableTableHead>
             <SortableTableHead field="campaigns" {...sp} className="min-w-[220px]">Selected Campaigns</SortableTableHead>
             <SortableTableHead field="createdAt" {...sp}>Date Created</SortableTableHead>
-            <SortableTableHead field="dateRange" {...sp} className="min-w-[200px]">Date Range</SortableTableHead>
+            <SortableTableHead field="dateRange" {...sp}>Date Range</SortableTableHead>
             <SortableTableHead field="recurrence" {...sp}>Recurrence</SortableTableHead>
             <SortableTableHead field="hoursOfDay" {...sp}>Hours of Day</SortableTableHead>
             <SortableTableHead field="bidAdjustment" {...sp} align="right" className="text-right">Bid Adjustment</SortableTableHead>
@@ -117,11 +127,11 @@ export function ScheduledJobsTable({ schedules, editing = false, ticked, onTick,
                   {s.name}
                 </button>
               </TableCell>
-              <TableCell><CampaignList names={s.campaignNames} /></TableCell>
+              <TableCell><CampaignList names={s.campaignNames} className="max-w-[210px]" /></TableCell>
               <TableCell className="whitespace-nowrap text-muted-foreground">{format(new Date(s.createdAt), "MMM dd, yyyy")}</TableCell>
-              <TableCell className="whitespace-nowrap text-muted-foreground">{dateRangeLabel(s)}</TableCell>
+              <TableCell className="whitespace-nowrap text-muted-foreground"><Stacked title={dateRangeLabel(s)} parts={dateRangeLabel(s).split(" – ").map((x, i) => (i ? `to ${x}` : x))} /></TableCell>
               <TableCell className="whitespace-nowrap text-body">{recurrenceLabel(s)}</TableCell>
-              <TableCell className="whitespace-nowrap tabular-nums text-body">{hoursLabel(s.hours)}</TableCell>
+              <TableCell className="whitespace-nowrap tabular-nums text-body"><Stacked title={hoursLabel(s.hours)} parts={hoursLabel(s.hours).split(" · ")} /></TableCell>
               <TableCell className="text-right"><BidAdjustment schedule={s} /></TableCell>
             </TableRow>
           ))}

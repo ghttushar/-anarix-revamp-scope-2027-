@@ -57,7 +57,7 @@ export function ActionPicker({ alert, initialSearch, variant = 'overlay', onClos
       className={variant === 'overlay' ? motion.overlayIn : undefined}
       style={variant === 'inline'
       ? { flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
-      : { width: 620, maxHeight: '82vh', background: 'hsl(var(--card))', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
+      : { width: 620, maxHeight: 'calc(82vh / var(--ui-scale, 1))', background: 'hsl(var(--card))', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
     >
       <div style={{ padding: '16px 20px', borderBottom: '1px solid hsl(var(--border))', flex: 'none' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -90,7 +90,7 @@ export function ActionPicker({ alert, initialSearch, variant = 'overlay', onClos
                   >
                     <span style={{ flex: 1, minWidth: 0, font: '500 12px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--text-body))' }}>{a.label}</span>
                     {a.isEmailAction && (
-                      <span style={{ flex: 'none', padding: '2px 7px', borderRadius: 4, background: 'hsl(var(--tint))', font: '600 9px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--primary))' }}>EMAIL</span>
+                      <span style={{ flex: 'none', padding: '2px 7px', borderRadius: 4, background: 'hsl(var(--tint))', font: '600 9px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--primary-ink, var(--primary)))' }}>EMAIL</span>
                     )}
                     {a.isImageAction && (
                       <span style={{ flex: 'none', padding: '2px 7px', borderRadius: 4, background: 'hsl(var(--success) / 0.12)', font: '600 9px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--success))' }}>IMAGE GEN</span>
@@ -133,7 +133,7 @@ export function ActionPicker({ alert, initialSearch, variant = 'overlay', onClos
           <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginTop: 18 }}>
             <HoldButton tone="primary" onConfirm={() => onSave(picked, note, dueDate, assignee)}>Save action</HoldButton>
             <BackButton onClick={() => setPicked(null)} />
-            <span onClick={() => onRequestEmail(picked)} className={motion.pressable} style={{ marginLeft: 'auto', font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))', cursor: 'pointer' }}>Send as email instead →</span>
+            <span onClick={() => onRequestEmail(picked)} className={motion.pressable} style={{ marginLeft: 'auto', font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary-ink, var(--primary)))', cursor: 'pointer' }}>Send as email instead →</span>
           </div>
         </div>
       )}

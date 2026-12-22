@@ -24,12 +24,14 @@ export function useIsMobile() {
     };
     const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
     mql.addEventListener("change", compute);
+    window.addEventListener("resize", compute); // the interface size changes how much fits
     // Re-evaluate when data-view changes.
     const observer = new MutationObserver(compute);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-view"] });
     compute();
     return () => {
       mql.removeEventListener("change", compute);
+      window.removeEventListener("resize", compute);
       observer.disconnect();
     };
   }, []);

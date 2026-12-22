@@ -166,19 +166,19 @@ export const menuPropsStyles = {
         cursor: 'not-allowed !important',
       },
       '&:hover .MuiTypography-body1': {
-        color: 'hsl(var(--primary))',
+        color: 'hsl(var(--primary-ink, var(--primary)))',
       },
       '&.Mui-selected': {
         backgroundColor: 'hsl(var(--line-2))',
         '.MuiTypography-body1': {
-          color: 'hsl(var(--primary))',
+          color: 'hsl(var(--primary-ink, var(--primary)))',
           fontWeight: 500,
         },
 
         '&.Mui-focusVisible': {
           backgroundColor: 'hsl(var(--line-2))',
           '.MuiTypography-body1': {
-            color: 'hsl(var(--primary))',
+            color: 'hsl(var(--primary-ink, var(--primary)))',
             fontWeight: 500,
           },
         },
@@ -255,10 +255,10 @@ export const menuItemStyles = {
 };
 
 export const checkboxStyles = {
-  color: 'hsl(var(--primary))',
+  color: 'hsl(var(--primary-ink, var(--primary)))',
   borderRadius: 'calc(0.4 * var(--np-rem))',
   '&.Mui-checked': {
-    color: 'hsl(var(--primary))',
+    color: 'hsl(var(--primary-ink, var(--primary)))',
   },
   '& .MuiSvgIcon-root': { fontSize: 'calc(1.6 * var(--np-rem))', borderRadius: 'calc(0.4 * var(--np-rem))' },
   padding: 'calc(0.2 * var(--np-rem)) calc(0.5 * var(--np-rem))',

@@ -1,4 +1,6 @@
 import { CampaignStatus } from "@/types/campaign";
+import { ToneShape, type ToneShapeKind } from "@/components/status/ToneShape";
+import { usePatterns } from "@/lib/colourMode";
 import { cn } from "@/lib/utils";
 import {
   Tooltip,
@@ -21,6 +23,8 @@ const markTone: Record<CampaignStatus, string> = {
   out_of_budget: "text-warning",
   completed: "text-muted-foreground",
 };
+
+const markShape: Record<CampaignStatus, ToneShapeKind> = { live: "positive", paused: "neutral", archived: "faint", scheduled: "primary", out_of_budget: "warning", completed: "positive" };
 
 const statusConfig: Record<CampaignStatus, { 
   label: string; 
@@ -61,11 +65,13 @@ const statusConfig: Record<CampaignStatus, {
 
 export function StatusBadge({ status, variant = "pill", className }: StatusBadgeProps) {
   const config = statusConfig[status];
+  const cues = usePatterns();
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <span
+          data-shaped={(variant === "pill" && cues) || undefined}
           className={cn(
             variant === "pill"
               ? cn("k-status inline-flex h-[18px] items-center whitespace-nowrap rounded-full px-1.5 text-2xs font-medium leading-none", config.className)
@@ -73,7 +79,7 @@ export function StatusBadge({ status, variant = "pill", className }: StatusBadge
             className
           )}
         >
-          {variant === "mark" && <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />}
+          {(variant === "mark" || cues) && <ToneShape tone={markShape[status]} />}
           {config.label}
         </span>
       </TooltipTrigger>
@@ -176,7 +182,7 @@ const labelOf = (status: string) => {
 export function ToneMark({ status, label, tone, title }: { status: string; label?: string; tone?: MarkTone; title?: string }) {
   return (
     <span title={title} className={cn("inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-2xs font-medium leading-none", TONE_CLASS[tone ?? toneOf(status)])}>
-      <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
+      <ToneShape tone={tone ?? toneOf(status)} />
       {label ?? labelOf(status)}
     </span>
   );
@@ -186,22 +192,24 @@ export function ToneMark({ status, label, tone, title }: { status: string; label
  * The app's name cell: the name on top, its status (and any extras) on a quiet line under it — the same shape as
  * Campaign Manager's rows, for every table that used to give status a column of its own.
  */
-export function NameCell({ name, status, statusLabel, tone, extra, className }: { name: React.ReactNode; status?: string; statusLabel?: string; tone?: MarkTone; extra?: React.ReactNode[]; className?: string }) {
+export function NameCell({ name, status, statusLabel, tone, extra, below, className }: { name: React.ReactNode; status?: string; statusLabel?: string; tone?: MarkTone; extra?: React.ReactNode[]; /** A third line: tags, or more facts than the second line has room for. */ below?: React.ReactNode; className?: string }) {
   const bits = extra?.filter(Boolean) ?? [];
   return (
     <div className={cn("flex min-w-0 flex-col gap-1", className)}>
       <div className="min-w-0 truncate">{name}</div>
       {(status || bits.length > 0) && (
-        <div className="flex items-center gap-1.5 font-normal">
+        <div className="flex min-w-0 items-center gap-1.5 font-normal">
           {status && <ToneMark status={status} label={statusLabel} tone={tone} />}
           {bits.map((x, i) => (
             <span key={i} className="contents">
-              {(status || i > 0) && <span aria-hidden className="text-2xs leading-none text-faint">·</span>}
-              <span className="whitespace-nowrap text-2xs leading-none text-muted-foreground">{x}</span>
+              {(status || i > 0) && <span aria-hidden className="shrink-0 text-2xs leading-none text-faint">·</span>}
+              {/* the last fact gives way (an ellipsis) when the column is narrow, so the line never runs into the next one */}
+              <span className={cn("whitespace-nowrap text-2xs text-muted-foreground", i === bits.length - 1 && typeof x === "string" ? "-my-0.5 min-w-0 truncate leading-4" : "shrink-0 leading-none")} title={typeof x === "string" ? x : undefined}>{x}</span>
             </span>
           ))}
         </div>
       )}
+      {below}
     </div>
   );
 }

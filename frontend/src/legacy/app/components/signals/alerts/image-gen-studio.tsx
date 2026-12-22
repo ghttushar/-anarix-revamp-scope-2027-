@@ -123,7 +123,7 @@ export function ImageGenStudio({ alert, onBack, onPublish }: Props) {
               {t.role === 'assistant' && !t.generating && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 6 }}>
                   <SparkleIcon size={10} />
-                  <span style={{ font: '700 10px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))' }}>Ann</span>
+                  <span style={{ font: '700 10px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary-ink, var(--primary)))' }}>Ann</span>
                 </div>
               )}
               {t.text && (
@@ -161,7 +161,7 @@ export function ImageGenStudio({ alert, onBack, onPublish }: Props) {
           <span
             onClick={() => runGeneration(suggestedPrompt)}
             className={`${motion.pressable} ${motion.btnSecondary}`}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 10, padding: '8px 12px', borderRadius: 8, border: '1px dashed hsl(var(--primary) / 0.32)', background: 'hsl(var(--tint))', font: '500 11.5px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--primary))', cursor: 'pointer' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 10, padding: '8px 12px', borderRadius: 8, border: '1px dashed hsl(var(--primary) / 0.32)', background: 'hsl(var(--tint))', font: '500 11.5px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--primary-ink, var(--primary)))', cursor: 'pointer' }}
           >
             <SparkleIcon size={11} /> Use suggested prompt: “{suggestedPrompt}”
           </span>
@@ -181,9 +181,9 @@ export function ImageGenStudio({ alert, onBack, onPublish }: Props) {
           <span
             onClick={() => input.trim() && runGeneration(input.trim())}
             className={input.trim() ? `${motion.pressable} ${motion.btnPrimary}` : motion.pressable}
-            style={{ width: 34, height: 34, borderRadius: '50%', background: input.trim() ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.14)', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', cursor: input.trim() ? 'pointer' : 'default' }}
+            style={{ width: 34, height: 34, borderRadius: '50%', background: input.trim() ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.14)', color: 'hsl(var(--primary-foreground))', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', cursor: input.trim() ? 'pointer' : 'default' }}
           >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M8 2.5L13.5 8 8 13.5" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M8 2.5L13.5 8 8 13.5" stroke="hsl(var(--primary-foreground))" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </span>
         </div>
       </div>
@@ -193,7 +193,7 @@ export function ImageGenStudio({ alert, onBack, onPublish }: Props) {
         <span
           onClick={() => selectedImage && onPublish()}
           className={selectedImage ? `${motion.pressable} ${motion.btnPrimary}` : motion.pressable}
-          style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '10px 16px', borderRadius: 7, background: selectedImage ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.14)', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: selectedImage ? 'pointer' : 'default' }}
+          style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '10px 16px', borderRadius: 7, background: selectedImage ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.14)', color: 'hsl(var(--primary-foreground))', font: '600 12px/1 Noto Sans,sans-serif', cursor: selectedImage ? 'pointer' : 'default' }}
         >
           {selectedImage && <CheckIcon size={12} />}
           {selectedImage ? `Use ${selectedImage.label} & publish` : 'Select an image to continue'}

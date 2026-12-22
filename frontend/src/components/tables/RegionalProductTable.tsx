@@ -1,3 +1,4 @@
+import { NameCell } from "@/components/status/StatusBadge";
 import { ProductThumb } from "@/components/kit/ProductThumb";
 import { DeltaBadge } from "@/components/ui/delta-badge";
 import { getDelta } from "@/lib/utils/deltaGenerator";
@@ -99,18 +100,14 @@ export function RegionalProductTable({ searchValue = "", showDeltas = false, sor
               return (
                 <TableRow key={product.id} className="hover:bg-hover group">
                   <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors border-r border-border">
-                    <div className="flex items-center gap-3">
+                    <div className="flex w-[300px] min-w-full items-center gap-3">
                       <ProductThumb src={product.image} info={{ name: product.name, sku: product.sku, itemId: product.itemId }} />
-                      <div className="flex flex-col min-w-0">
-                        <span className="font-medium text-foreground line-clamp-1">{product.name}</span>
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <span>{product.regionFlag} {product.regionName}</span>
-                          <span>•</span>
-                          <span>{product.itemId}</span>
-                          <span>•</span>
-                          <span>{product.sku}</span>
-                        </div>
-                      </div>
+                      <NameCell
+                        className="flex-1"
+                        name={<span className="font-medium text-foreground" title={product.name}>{product.name}</span>}
+                        extra={[product.itemId, product.sku]}
+                        below={<span className="text-2xs leading-none text-muted-foreground">{product.regionFlag} {product.regionName}</span>}
+                      />
                     </div>
                   </TableCell>
                   <TableCell style={ps("units")} className={cn("text-right text-foreground", pc("units"))}>{withDelta(formatNumber(product.units), product.id, "units")}</TableCell>

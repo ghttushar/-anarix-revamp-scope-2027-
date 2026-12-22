@@ -20,7 +20,7 @@ function PanelFrame({ children, width = 380 }: { children: React.ReactNode; widt
     <div className="min-h-screen w-full bg-background flex items-start justify-center p-6">
       <div
         className="bg-surface border border-border rounded-lg shadow-sm overflow-hidden"
-        style={{ width, height: "min(900px, 90vh)" }}
+        style={{ width, height: "min(900px, 90vh / var(--ui-scale, 1))" }}
       >
         {children}
       </div>

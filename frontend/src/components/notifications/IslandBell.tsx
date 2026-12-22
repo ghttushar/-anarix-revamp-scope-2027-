@@ -71,7 +71,7 @@ export function IslandBell({ unread, open, onToggle, onOpen, showLabel }: Props)
         aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
         aria-expanded={open}
         className={cn(
-          "relative inline-flex h-7 items-center justify-center gap-1.5 rounded-full text-foreground transition-colors hover:bg-hover",
+          "relative inline-flex h-8 items-center justify-center gap-1.5 rounded-full text-foreground transition-colors hover:bg-hover",
           showLabel ? "px-2.5" : "px-1.5"
         )}
         data-island-bell
@@ -106,7 +106,7 @@ export function IslandBell({ unread, open, onToggle, onOpen, showLabel }: Props)
           transition={{ duration: 1, ease: "easeOut" }}
           style={{ transformOrigin: "50% 10%" }}
         >
-          <AnxBell className="h-[18px] w-[18px]" />
+          <AnxBell className="h-[22px] w-[22px]" />
         </motion.span>
         {showLabel && <span className="text-xs whitespace-nowrap">Notifications</span>}
         <AnimatePresence>

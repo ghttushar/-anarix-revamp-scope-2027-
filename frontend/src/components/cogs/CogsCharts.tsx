@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Area, Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useSeriesCues } from "@/components/charts/cues";
 import { ChartCard, type ChartKind } from "@/components/charts/ChartCard";
 import {
   AXIS, CURSOR_BAND, CURSOR_LINE, ChartTooltip, GRID, VALUE_AXIS, areaSeries, barSeries, compactCurrency, gradientId, lineSeries, seriesGradients,
@@ -57,6 +58,8 @@ export function CogsTrendChart({ rows, context, className }: { rows: DailyRow[];
   const data = bucket(rows, freq).map((r) => ({ ...r, returnsNeg: -r.returns }));
   const shown = TREND_SERIES.filter((s) => metrics.includes(s.key));
   const scope = "cogs-trend";
+  const cueAt = useSeriesCues();
+  const cueOf = (k: TrendKey) => cueAt(shown.findIndex((s) => s.key === k));
 
   return (
     <ChartCard
@@ -73,7 +76,7 @@ export function CogsTrendChart({ rows, context, className }: { rows: DailyRow[];
       {({ height }) => (
         <ResponsiveContainer width="100%" height={height}>
           <ComposedChart data={data} stackOffset="sign" margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-            {kind === "area" && seriesGradients(shown.map((s) => ({ id: gradientId(scope, s.key), color: s.color })))}
+            {kind === "area" && seriesGradients(shown.map((s) => ({ id: gradientId(scope, s.key), color: s.color, cue: cueOf(s.key) })))}
             <CartesianGrid {...GRID} />
             <XAxis {...AXIS} dataKey="label" minTickGap={24} />
             <YAxis {...VALUE_AXIS} tickFormatter={compactCurrency} />
@@ -88,15 +91,15 @@ export function CogsTrendChart({ rows, context, className }: { rows: DailyRow[];
             />
             {kind === "bar" ? (
               <>
-                {metrics.includes("cogs") && <Bar dataKey="cogs" stackId="c" {...barSeries(seriesOf("cogs").color)} />}
-                {metrics.includes("shrinkage") && <Bar dataKey="shrinkage" stackId="c" {...barSeries(seriesOf("shrinkage").color)} />}
-                {metrics.includes("returns") && <Bar dataKey="returnsNeg" stackId="c" {...barSeries(seriesOf("returns").color)} />}
-                {metrics.includes("net") && <Line dataKey="net" {...lineSeries(seriesOf("net").color)} />}
+                {metrics.includes("cogs") && <Bar dataKey="cogs" stackId="c" {...barSeries(seriesOf("cogs").color, cueOf("cogs"))} />}
+                {metrics.includes("shrinkage") && <Bar dataKey="shrinkage" stackId="c" {...barSeries(seriesOf("shrinkage").color, cueOf("shrinkage"))} />}
+                {metrics.includes("returns") && <Bar dataKey="returnsNeg" stackId="c" {...barSeries(seriesOf("returns").color, cueOf("returns"))} />}
+                {metrics.includes("net") && <Line dataKey="net" {...lineSeries(seriesOf("net").color, cueOf("net"))} />}
               </>
             ) : kind === "area" ? (
-              shown.map((s) => <Area key={s.key} dataKey={s.key} {...areaSeries(s.color, gradientId(scope, s.key))} />)
+              shown.map((s) => <Area key={s.key} dataKey={s.key} {...areaSeries(s.color, gradientId(scope, s.key), cueOf(s.key))} />)
             ) : (
-              shown.map((s) => <Line key={s.key} dataKey={s.key} {...lineSeries(s.color)} />)
+              shown.map((s) => <Line key={s.key} dataKey={s.key} {...lineSeries(s.color, cueOf(s.key))} />)
             )}
           </ComposedChart>
         </ResponsiveContainer>

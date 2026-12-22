@@ -45,8 +45,8 @@ export function MeetingDetailPanel({ meetingId, onCreatePresentation, onFilterCa
           title="Your meetings."
           subtitle="Here's a quick overview of your meetings. Click a category to filter the list."
           categories={[
-            { key: 'today', label: 'Today', count: upcomingToday.length + completedToday.length, unit: 'meetings', color: 'hsl(var(--primary))', onClick: () => onFilterCategory?.({ kind: 'day', value: 'today' }) },
-            { key: 'tomorrow', label: 'Tomorrow', count: upcomingTomorrow.length, unit: 'meetings', color: 'hsl(var(--primary))', onClick: () => onFilterCategory?.({ kind: 'day', value: 'tomorrow' }) },
+            { key: 'today', label: 'Today', count: upcomingToday.length + completedToday.length, unit: 'meetings', color: 'hsl(var(--primary-ink, var(--primary)))', onClick: () => onFilterCategory?.({ kind: 'day', value: 'today' }) },
+            { key: 'tomorrow', label: 'Tomorrow', count: upcomingTomorrow.length, unit: 'meetings', color: 'hsl(var(--primary-ink, var(--primary)))', onClick: () => onFilterCategory?.({ kind: 'day', value: 'tomorrow' }) },
             { key: 'upcoming', label: 'Upcoming', count: MEETING_LIST.length, unit: 'meetings', color: 'hsl(var(--destructive))', onClick: () => onFilterCategory?.({ kind: 'status', value: 'Upcoming' }) },
             { key: 'completed', label: 'Completed', count: COMPLETED_MEETINGS.length, unit: 'meetings', color: 'hsl(var(--success))', onClick: () => onFilterCategory?.({ kind: 'status', value: 'Completed' }) },
             { key: 'all', label: 'All meetings', count: MEETING_LIST.length + COMPLETED_MEETINGS.length, unit: 'meetings', color: 'hsl(var(--warning))', onClick: () => onFilterCategory?.({ kind: 'clear' }) },
@@ -89,7 +89,7 @@ export function MeetingDetailPanel({ meetingId, onCreatePresentation, onFilterCa
                 onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}
               >
                 <span style={{ color: 'hsl(var(--foreground))' }}>Previous meeting:</span>
-                <span style={{ color: 'hsl(var(--primary))' }}>{previousMeeting.title}</span>
+                <span style={{ color: 'hsl(var(--primary-ink, var(--primary)))' }}>{previousMeeting.title}</span>
                 <svg width="10" height="10" viewBox="0 0 16 16" fill="none"><path d="M6 3.5l5 4.5-5 4.5" stroke="hsl(var(--primary))" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </span>
             )}
@@ -186,7 +186,7 @@ export function MeetingDetailPanel({ meetingId, onCreatePresentation, onFilterCa
     </div>
 
     <DetailFooterBar>
-      <span onClick={onCreatePresentation} className={`${motion.pressable} ${motion.btnPrimary}`} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer' }}>Create presentation</span>
+      <span onClick={onCreatePresentation} className={`${motion.pressable} ${motion.btnPrimary}`} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer' }}>Create presentation</span>
     </DetailFooterBar>
     </div>
   );

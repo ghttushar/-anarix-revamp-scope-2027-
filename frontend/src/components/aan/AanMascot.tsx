@@ -23,9 +23,10 @@ interface AanMascotProps {
 }
 
 const CORAL = {
-  base: "#f46d76",
-  light: "#f88a93",
-  deep: "#f05e6a",
+  base: "var(--ann, #f46d76)",
+  light: "var(--ann-light, #f88a93)",
+  deep: "var(--ann-deep, #f05e6a)",
+  mid: "color-mix(in srgb, var(--ann-light, #f88a93) 35%, var(--ann, #f46d76))",
 };
 
 // Brand manual: state IS shape.
@@ -309,7 +310,7 @@ export function AanMascot({
                 left: "50%",
                 translateX: "-50%",
                 translateY: "-50%",
-                background: "rgba(244, 109, 118, 0.32)",
+                background: `color-mix(in srgb, ${CORAL.base} 32%, transparent)`,
                 filter: "blur(20px)",
                 opacity: auraOpacity,
                 pointerEvents: "none",
@@ -336,11 +337,11 @@ export function AanMascot({
               translateY: "-50%",
               background:
                 shape === "bar"
-                  ? `linear-gradient(180deg, rgba(244,109,118,0.18) 0%, rgba(244,109,118,0.28) 100%)`
-                  : `radial-gradient(circle at 50% 38%, ${CORAL.light} 0%, #f57780 42%, ${CORAL.base} 78%, ${CORAL.deep} 100%)`,
+                  ? `linear-gradient(180deg, ${`color-mix(in srgb, ${CORAL.base} 18%, transparent)`} 0%, ${`color-mix(in srgb, ${CORAL.base} 28%, transparent)`} 100%)`
+                  : `radial-gradient(circle at 50% 38%, ${CORAL.light} 0%, ${CORAL.mid} 42%, ${CORAL.base} 78%, ${CORAL.deep} 100%)`,
               boxShadow:
                 tier === "full"
-                  ? "0 26px 64px -28px rgba(244,109,118,0.5), inset 0 1px 0 rgba(255,255,255,0.2)"
+                  ? `0 26px 64px -28px color-mix(in srgb, ${CORAL.base} 50%, transparent), inset 0 1px 0 rgba(255,255,255,0.2)`
                   : "inset 0 1px 0 rgba(255,255,255,0.22)",
               overflow: "hidden",
             }}
@@ -382,7 +383,7 @@ export function AanMascot({
                   borderRadius: 999,
                   background: `linear-gradient(90deg, ${CORAL.deep} 0%, ${CORAL.base} 60%, ${CORAL.light} 100%)`,
                   boxShadow:
-                    "inset 0 1px 0 rgba(255,255,255,0.45), 0 0 12px -2px rgba(244,109,118,0.55)",
+                    `inset 0 1px 0 rgba(255,255,255,0.45), 0 0 12px -2px color-mix(in srgb, ${CORAL.base} 55%, transparent)`,
                   pointerEvents: "none",
                 }}
               />

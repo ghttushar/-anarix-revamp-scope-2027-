@@ -26,10 +26,10 @@ export const FLAG_ORDER: CogsFlag[] = ["NO_COST", "OVERSOLD", "UNMATCHED_RETURN"
 function SkuCell({ sku }: { sku: string }) {
   const s = skuOf(sku);
   return (
-    <div className="flex min-w-[220px] items-center gap-2.5">
+    <div className="flex w-[280px] min-w-full items-center gap-2.5">
       {s && <img src={s.image} alt="" className="h-8 w-8 shrink-0 rounded-md bg-white object-contain ring-1 ring-border" />}
       <div className="min-w-0">
-        <div className="line-clamp-1 text-xs font-medium text-foreground">{s?.name ?? sku}</div>
+        <div className="truncate text-xs font-medium text-foreground" title={s?.name ?? sku}>{s?.name ?? sku}</div>
         <div className="text-2xs tabular-nums text-muted-foreground">{sku}</div>
       </div>
     </div>
@@ -238,7 +238,7 @@ export function InventoryValueTable({ rows, filtered, onClearSearch }: { rows: V
                 </AnimatePresence>
                 {open && r.batches.map((b) => (
                   <Fragment key={b.id}>
-                  <TableRow className="bg-muted/30 hover:bg-hover">
+                  <TableRow>
                     <TableCell className="pl-14 text-xs tabular-nums text-foreground">{b.ref}</TableCell>
                     <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{fmtDate(b.received)}</TableCell>
                     <TableCell className={cn(num, "text-xs text-muted-foreground")}>{b.qty}</TableCell>

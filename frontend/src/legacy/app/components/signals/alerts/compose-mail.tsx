@@ -83,7 +83,7 @@ export function ComposeMail({ alert, actionType, variant = 'overlay', onClose, o
       className={variant === 'overlay' ? motion.overlayIn : undefined}
       style={variant === 'inline'
       ? { flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
-      : { width: 640, maxHeight: '86vh', background: 'hsl(var(--card))', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 24px 60px rgba(20, 22, 33, .28)' }}
+      : { width: 640, maxHeight: 'calc(86vh / var(--ui-scale, 1))', background: 'hsl(var(--card))', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 24px 60px rgba(20, 22, 33, .28)' }}
     >
       <div style={{ padding: '14px 20px', borderBottom: '1px solid hsl(var(--border))', display: 'flex', alignItems: 'center', gap: 10, flex: 'none' }}>
         {variant === 'inline' && <span onClick={onClose} className={motion.pressable} style={{ display: 'flex', cursor: 'pointer' }}><BackArrowIcon size={14} /></span>}
@@ -98,8 +98,8 @@ export function ComposeMail({ alert, actionType, variant = 'overlay', onClose, o
         {(showBcc || bcc.length > 0) && <TagInput label="Bcc" values={bcc} onChange={setBcc} placeholder="Add Bcc and press Enter" />}
         {(!showCc && cc.length === 0) || (!showBcc && bcc.length === 0) ? (
           <div style={{ display: 'flex', gap: 12, padding: '2px 20px 9px 70px' }}>
-            {!showCc && cc.length === 0 && <span onClick={() => setShowCc(true)} className={motion.pressable} style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))', cursor: 'pointer' }} onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')} onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}>Add Cc</span>}
-            {!showBcc && bcc.length === 0 && <span onClick={() => setShowBcc(true)} className={motion.pressable} style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))', cursor: 'pointer' }} onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')} onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}>Add Bcc</span>}
+            {!showCc && cc.length === 0 && <span onClick={() => setShowCc(true)} className={motion.pressable} style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary-ink, var(--primary)))', cursor: 'pointer' }} onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')} onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}>Add Cc</span>}
+            {!showBcc && bcc.length === 0 && <span onClick={() => setShowBcc(true)} className={motion.pressable} style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary-ink, var(--primary)))', cursor: 'pointer' }} onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')} onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}>Add Bcc</span>}
           </div>
         ) : null}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 20px', borderBottom: '1px solid hsl(var(--muted))' }}>
@@ -120,9 +120,9 @@ export function ComposeMail({ alert, actionType, variant = 'overlay', onClose, o
         <span
           onClick={to.length > 0 && !sent ? send : undefined}
           className={to.length && !sent ? `${motion.pressable} ${motion.btnPrimary}` : undefined}
-          style={{ padding: '10px 18px', borderRadius: 7, background: sent ? 'hsl(var(--success))' : to.length ? 'hsl(var(--primary))' : 'hsl(var(--input))', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: to.length && !sent ? 'pointer' : 'default', display: 'flex', alignItems: 'center', gap: 7 }}
+          style={{ padding: '10px 18px', borderRadius: 7, background: sent ? 'hsl(var(--success))' : to.length ? 'hsl(var(--primary))' : 'hsl(var(--input))', color: 'hsl(var(--primary-foreground))', font: '600 12px/1 Noto Sans,sans-serif', cursor: to.length && !sent ? 'pointer' : 'default', display: 'flex', alignItems: 'center', gap: 7 }}
         >
-          {sent ? (<><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 4.5" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>Sent</>) : 'Send'}
+          {sent ? (<><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 4.5" stroke="hsl(var(--primary-foreground))" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>Sent</>) : 'Send'}
         </span>
         <Button variant="text" size="sm" onClick={onClose}>Discard</Button>
         <span style={{ marginLeft: 'auto', font: '400 10px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-faint))' }}>Prototype — no message is actually delivered.</span>

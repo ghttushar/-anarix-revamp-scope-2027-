@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { cn } from '@legacy/lib/utils';
 
 const CORAL = {
-  base: '#fb6972',
-  light: '#fc8890',
-  deep: '#f95863',
+  base: 'var(--ann, #fb6972)',
+  light: 'var(--ann-light, #fc8890)',
+  deep: 'var(--ann-deep, #f95863)',
 };
 
 export type JivaMascotState = 'idle' | 'listening' | 'thinking' | 'working' | 'speaking' | 'anchor';
@@ -163,10 +163,10 @@ export function DiamondMascot({
             transformOrigin: 'center',
             background:
               shape === 'bar'
-                ? 'linear-gradient(180deg, rgba(251, 105, 114, 0.18) 0%, rgba(251, 105, 114, 0.28) 100%)'
-                : `radial-gradient(circle at 50% 38%, ${CORAL.light} 0%, #fb747c 42%, ${CORAL.base} 78%, ${CORAL.deep} 100%)`,
+                ? `linear-gradient(180deg, color-mix(in srgb, ${CORAL.base} 18%, transparent) 0%, color-mix(in srgb, ${CORAL.base} 28%, transparent) 100%)`
+                : `radial-gradient(circle at 50% 38%, ${CORAL.light} 0%, color-mix(in srgb, ${CORAL.light} 35%, ${CORAL.base}) 42%, ${CORAL.base} 78%, ${CORAL.deep} 100%)`,
             boxShadow: big
-              ? '0 26px 64px -28px rgba(251, 105, 114, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2)'
+              ? `0 26px 64px -28px color-mix(in srgb, ${CORAL.base} 50%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.2)`
               : 'inset 0 1px 0 rgba(255, 255, 255, 0.22)',
             overflow: 'hidden',
             transition: 'width 240ms cubic-bezier(0.34,1.3,0.64,1), height 240ms cubic-bezier(0.34,1.3,0.64,1), border-radius 240ms cubic-bezier(0.34,1.3,0.64,1), transform 240ms cubic-bezier(0.34,1.3,0.64,1)',
@@ -201,7 +201,7 @@ export function DiamondMascot({
                 width: `${barProgress}%`,
                 borderRadius: 999,
                 background: `linear-gradient(90deg, ${CORAL.deep} 0%, ${CORAL.base} 60%, ${CORAL.light} 100%)`,
-                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 12px -2px rgba(251, 105, 114, 0.55)',
+                boxShadow: `inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 12px -2px color-mix(in srgb, ${CORAL.base} 55%, transparent)`,
                 transition: 'width 300ms ease-out',
               }}
             />

@@ -31,7 +31,7 @@
       .btn {
         background-color: transparent;
         border: unset;
-        cursor: pointer;
+        cursor: var(--cur-pointer, pointer);
         padding: calc(1 * var(--np-rem));
       }
     }

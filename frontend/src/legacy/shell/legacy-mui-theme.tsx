@@ -1,6 +1,7 @@
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { useMemo, type ReactNode } from 'react';
 import { useTheme as useAppTheme } from '@/contexts/ThemeContext';
+import { useColourMode, useHighContrast } from '@/lib/colourMode';
 import { getLegacyPortalRoot } from './legacy-portal';
 import { useNpRem } from './np-rem';
 
@@ -27,14 +28,19 @@ export function LegacyMuiTheme({ children, themed = false }: { children: ReactNo
   const rem = useNpRem();
   const { resolvedTheme } = useAppTheme();
   const dark = themed && resolvedTheme === 'dark';
+  // Standard light keeps MUI's own colours; dark, high contrast and the colour vision modes take the app's.
+  const mode = useColourMode();
+  const highContrast = useHighContrast();
+  const own = themed && (dark || mode !== 'standard' || highContrast);
   const theme = useMemo(
     () =>
       createTheme({
         typography: { htmlFontSize: (16 * APP_ROOT_PX) / rem },
-        ...(dark
+        ...(own
           ? {
               palette: {
-                mode: 'dark' as const,
+                mode: dark ? ('dark' as const) : ('light' as const),
+                primary: { main: token('primary', '#4a62d9') },
                 text: {
                   primary: token('foreground', '#f0f0ff'),
                   secondary: token('muted-foreground', '#a0a3b8'),
@@ -51,7 +57,8 @@ export function LegacyMuiTheme({ children, themed = false }: { children: ReactNo
           MuiModal: { defaultProps: { container: getLegacyPortalRoot } },
         },
       }),
-    [rem, dark],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mode and highContrast change what token() reads
+    [rem, dark, own, mode, highContrast],
   );
   return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
 }

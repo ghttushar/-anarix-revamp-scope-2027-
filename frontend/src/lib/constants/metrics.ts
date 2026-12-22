@@ -1,21 +1,22 @@
 /**
  * Graph colours. Never the app's own colours (primary, secondary, accent) and never red, yellow or green: those mean
- * status. Solid hues only, checked for colour-blind separation (dataviz validate_palette, light and dark surfaces).
+ * status. The values are in index.css (--viz-*): Settings › Accessibility measures them for contrast and colour blindness,
+ * and can swap one for a safer version in this browser.
  */
 export const VIZ = {
-  violet: "#6D4BC3",
-  teal: "#0D9494",
-  orange: "#DD6B2C",
-  magenta: "#B83B7E",
-  azure: "#2B8CC4",
-  sienna: "#A0522D",
-  amethyst: "#8E5CD9",
-  ocean: "#0B7FA8",
-  deepTeal: "#0E6B6B",
-  sky: "#4FA3D1",
-  orchid: "#A34FA8",
-  copper: "#C4783F",
-  slate: "#5E6B7A",
+  violet: "var(--viz-violet)",
+  teal: "var(--viz-teal)",
+  orange: "var(--viz-orange)",
+  magenta: "var(--viz-magenta)",
+  azure: "var(--viz-azure)",
+  sienna: "var(--viz-sienna)",
+  amethyst: "var(--viz-amethyst)",
+  ocean: "var(--viz-ocean)",
+  deepTeal: "var(--viz-deep-teal)",
+  sky: "var(--viz-sky)",
+  orchid: "var(--viz-orchid)",
+  copper: "var(--viz-copper)",
+  slate: "var(--viz-slate)",
 } as const;
 
 /** One hue, light to dark, for magnitude (ages, buckets). */

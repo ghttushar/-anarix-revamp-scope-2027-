@@ -188,7 +188,7 @@ export function ImpactTable({
 
   // Every metric cell (and its date-range sub-head) uses the same fixed sub-columns, so the numbers line up
   // down each column: previous | → | impact | Δ%.
-  const grid = cn("grid items-center gap-x-1.5 tabular-nums", showDeltas ? "grid-cols-[minmax(0,1fr)_10px_minmax(0,1fr)_52px]" : "grid-cols-[minmax(0,1fr)_10px_minmax(0,1fr)]");
+  const grid = cn("grid items-center gap-x-1.5 tabular-nums", "grid-cols-[minmax(0,1fr)_10px_minmax(0,1fr)]");
 
   const DeltaCell = ({ baseline, impact: impactValue, format = "number" }: { baseline: number; impact: number; format?: MetricFormat }) => {
     const delta = calculateDelta(baseline, impactValue);
@@ -200,8 +200,9 @@ export function ImpactTable({
         <span className="text-center text-2xs text-muted-foreground/40">→</span>
         <span className="truncate text-right font-medium text-foreground">{fmtVal(impactValue, format)}</span>
         {showDeltas && (
-          <span className={cn(
-            "inline-flex items-center justify-end whitespace-nowrap text-[12px] font-semibold leading-4 tabular-nums",
+          <span data-delta className={cn(
+            // the change sits under the new value, so the column needs no third slot
+            "col-start-3 whitespace-nowrap text-right text-[12px] font-semibold leading-3 tabular-nums",
             isNeutral ? "text-muted-foreground" : isPositive ? "text-success" : "text-destructive"
           )}>
             {isNeutral ? "±" : isPositive ? "+" : "−"}
@@ -278,7 +279,7 @@ export function ImpactTable({
                 </TableHead>
               ))}
               {metrics.map((m) => (
-                <SortableTableHead key={m.key} field={m.key} {...sp} className={cn("min-w-[230px] text-right", pc(m.key, true))} style={ps(m.key)} align="right">{m.label}</SortableTableHead>
+                <SortableTableHead key={m.key} field={m.key} {...sp} className={cn("min-w-[196px] text-right", pc(m.key, true))} style={ps(m.key)} align="right">{m.label}</SortableTableHead>
               ))}
             </TableRow>
             {/* Row 2: the entity columns, and each metric's two periods. */}
@@ -294,7 +295,6 @@ export function ImpactTable({
                     <span className="truncate text-right text-muted-foreground" title={longRange(previous) ?? "Previous period"}>{prevLabel}</span>
                     <span className="text-center text-muted-foreground/40">→</span>
                     <span className="truncate text-right text-foreground" title={longRange(impact) ?? "Impact period"}>{impactLabel}</span>
-                    {showDeltas && <span className="text-right text-muted-foreground">Δ</span>}
                   </div>
                 </TableHead>
               ))}

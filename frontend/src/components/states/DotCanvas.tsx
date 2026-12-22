@@ -137,7 +137,7 @@ export function DotCanvas({
     ro.observe(canvas);
     // theme switches change the CSS variables
     const mo = new MutationObserver(() => { colors = readColors(tone); if (reduce) draw(performance.now()); });
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme", "data-colour-mode", "data-contrast"] });
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     return () => {

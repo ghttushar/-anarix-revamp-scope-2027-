@@ -28,6 +28,8 @@ import { NameCell } from "@/components/status/StatusBadge";
 
 interface CatalogProductsTableProps {
   products: CatalogProduct[];
+  /** The Columns menu's visible column ids, in order. */
+  visibleColumns?: string[];
   searchQuery?: string;
   showDeltas?: boolean;
   sortField?: string | null;
@@ -43,7 +45,7 @@ const formatNumber = (value: number) => new Intl.NumberFormat("en-US").format(va
 const PINNABLE = ["reviews", "inventoryCount", "inventoryValueCogs", "inventoryValueRetail", "price", "cogs", "totalSales", "gmv", "totalUnits", "refundSales", "cancelledSales", "advertised", "adSpend"];
 const FIXED_OFFSET = 350;
 
-export function CatalogProductsTable({ products, searchQuery = "", showDeltas = false, sortField: extSortField = null, sortDirection: extSortDir = "asc", editing = false, ticked, onTick }: CatalogProductsTableProps) {
+export function CatalogProductsTable({ products, visibleColumns, searchQuery = "", showDeltas = false, sortField: extSortField = null, sortDirection: extSortDir = "asc", editing = false, ticked, onTick }: CatalogProductsTableProps) {
   const cogs = useCogs();
   const unitMoney = useUnitMoney();
   const reduce = useReducedMotion();
@@ -122,7 +124,7 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
       <div ref={fillRef} data-table-fill className="flex min-h-0 flex-1 flex-col overflow-x-auto">
         <Table>
           <TableHeader>
-            <TableRow className="bg-card hover:bg-card">
+            <TableRow columns={visibleColumns} className="bg-card hover:bg-card">
               {editing && (
                 <th className="sticky left-0 z-20 w-10 bg-card px-3">
                   <Checkbox
@@ -132,7 +134,7 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
                   />
                 </th>
               )}
-              <SortableTableHead field="name" {...sp} isFixed className={cn("sticky z-10 bg-card min-w-[350px]", editing ? "left-10" : "left-0")}>Product Details</SortableTableHead>
+              <SortableTableHead field="name" {...sp} isFixed className={cn("sticky z-10 bg-card min-w-[352px]", editing ? "left-10" : "left-0")}>Product Details</SortableTableHead>
               <SortableTableHead field="reviews" {...sp} className={cn(pc("reviews", true))} style={ps("reviews")}>Reviews</SortableTableHead>
               <SortableTableHead field="inventoryCount" {...sp} className={cn("text-right", pc("inventoryCount", true))} style={ps("inventoryCount")} align="right">Inventory</SortableTableHead>
               <SortableTableHead field="inventoryValueCogs" {...sp} className={cn("text-right", pc("inventoryValueCogs", true))} style={ps("inventoryValueCogs")} align="right">Value (COGS)</SortableTableHead>
@@ -161,49 +163,47 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
               const isTicked = !!ticked?.has(product.id);
               return (
               <Fragment key={product.id}>
-              <TableRow data-state={open || isTicked ? "selected" : undefined} className="hover:bg-hover group data-[state=selected]:bg-selected">
+              <TableRow columns={visibleColumns} data-state={open || isTicked ? "selected" : undefined} className="hover:bg-hover group data-[state=selected]:bg-selected">
                 {editing && (
                   <TableCell className="sticky left-0 z-20 w-10 bg-card px-3 group-hover:bg-hover group-data-[state=selected]:bg-selected">
                     <Checkbox checked={isTicked} onCheckedChange={(v) => onTick?.([product.id], !!v)} aria-label={`Tick ${product.name}`} />
                   </TableCell>
                 )}
-                <TableCell className={cn("sticky z-10 bg-card group-hover:bg-hover group-data-[state=selected]:bg-selected min-w-[590px] transition-colors", editing ? "left-10" : "left-0")}>
-                  <div className="flex items-center gap-3">
+                <TableCell className={cn("sticky z-10 bg-card group-hover:bg-hover group-data-[state=selected]:bg-selected transition-colors", editing ? "left-10" : "left-0")}>
+                  <div className="flex w-[352px] min-w-full items-center gap-3">
                     <ProductThumb src={product.image} info={{ name: product.name, sku: product.sku, itemId: product.itemId, price: product.price, inventory: product.inventoryCount, status: product.status, rating: product.rating, reviewCount: product.reviewCount }} />
-                    {/* Name + ID line take the free width (truncating); the tags sit in a 224px slot at the cell's right, so they start at
-                        the same x on every row. Squeezing the column shrinks the tag slot first (it fades out at its edge),
-                        then the name and IDs end in an ellipsis. */}
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <NameCell
-                        status={product.status}
-                        tone={product.status === "published" ? "positive" : product.status === "draft" ? "primary" : "faint"}
-                        name={<span className="font-medium text-foreground">{product.name}</span>}
-                        extra={[product.itemId, product.sku]}
-                        className="flex-[1_1_auto]"
-                      />
-                      {previewPages && <Link to={`/catalog/creative-lab/${product.id}`} className="inline-flex w-fit shrink-0 items-center gap-1 whitespace-nowrap text-2xs font-medium text-primary-text opacity-0 transition-opacity hover:underline focus-visible:opacity-100 group-hover:opacity-100">
-                        <Sparkles className="h-3 w-3" aria-hidden /> Open in Creative Lab
-                      </Link>}
-                      <div data-clip-fade className="flex min-w-0 flex-[0_999_224px] items-center gap-1">
-                        {product.tags.slice(0, 3).map((tag) => (
-                          <span key={tag} className="shrink-0 whitespace-nowrap rounded border border-border bg-muted px-1.5 text-2xs leading-[18px] text-muted-foreground">{tag}</span>
-                        ))}
-                      </div>
-                    </div>
+                    {/* Three lines, so the column stays narrow: the name, its status and IDs, then the tags. */}
+                    <NameCell
+                      status={product.status}
+                      tone={product.status === "published" ? "positive" : product.status === "draft" ? "primary" : "faint"}
+                      name={<span className="font-medium text-foreground" title={product.name}>{product.name}</span>}
+                      extra={[product.itemId, product.sku]}
+                      className="flex-1"
+                      below={
+                        <div data-clip-fade className="flex h-[18px] min-w-0 items-center gap-1">
+                          {product.tags.slice(0, 3).map((tag) => (
+                            <span key={tag} className="shrink-0 whitespace-nowrap rounded border border-border bg-muted px-1.5 text-2xs leading-4 text-muted-foreground">{tag}</span>
+                          ))}
+                          {previewPages && <Link to={`/catalog/creative-lab/${product.id}`} className="inline-flex w-fit shrink-0 items-center gap-1 whitespace-nowrap text-2xs font-medium text-primary-text opacity-0 transition-opacity hover:underline focus-visible:opacity-100 group-hover:opacity-100">
+                            <Sparkles className="h-3 w-3" aria-hidden /> Open in Creative Lab
+                          </Link>}
+                        </div>
+                      }
+                    />
                   </div>
                 </TableCell>
-                <TableCell style={ps("reviews")} className={cn(pc("reviews"))}>
+                <TableCell data-col="reviews" style={ps("reviews")} className={cn(pc("reviews"))}>
                   <div className="flex items-center gap-1">
                     <span className="text-sm">{formatNumber(product.reviewCount)}</span>
                     <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
                     <span className="text-sm">{product.rating.toFixed(1)}</span>
                   </div>
                 </TableCell>
-                <TableCell style={ps("inventoryCount")} className={cn("text-right", pc("inventoryCount"))}><NumCell formatted={formatNumber(product.inventoryCount)} id={product.id} metric="inventoryCount" /></TableCell>
-                <TableCell style={ps("inventoryValueCogs")} className={cn("text-right", pc("inventoryValueCogs"))}><NumCell formatted={formatCurrency(product.inventoryValueCogs)} id={product.id} metric="inventoryValueCogs" /></TableCell>
-                <TableCell style={ps("inventoryValueRetail")} className={cn("text-right", pc("inventoryValueRetail"))}><NumCell formatted={formatCurrency(product.inventoryValueRetail)} id={product.id} metric="inventoryValueRetail" /></TableCell>
-                <TableCell style={ps("price")} className={cn("text-right", pc("price"))}><NumCell formatted={formatCurrency(product.price)} id={product.id} metric="price" /></TableCell>
-                <TableCell style={ps("cogs")} className={cn("text-right", pc("cogs"))}>
+                <TableCell data-col="inventoryCount" style={ps("inventoryCount")} className={cn("text-right", pc("inventoryCount"))}><NumCell formatted={formatNumber(product.inventoryCount)} id={product.id} metric="inventoryCount" /></TableCell>
+                <TableCell data-col="inventoryValueCogs" style={ps("inventoryValueCogs")} className={cn("text-right", pc("inventoryValueCogs"))}><NumCell formatted={formatCurrency(product.inventoryValueCogs)} id={product.id} metric="inventoryValueCogs" /></TableCell>
+                <TableCell data-col="inventoryValueRetail" style={ps("inventoryValueRetail")} className={cn("text-right", pc("inventoryValueRetail"))}><NumCell formatted={formatCurrency(product.inventoryValueRetail)} id={product.id} metric="inventoryValueRetail" /></TableCell>
+                <TableCell data-col="price" style={ps("price")} className={cn("text-right", pc("price"))}><NumCell formatted={formatCurrency(product.price)} id={product.id} metric="price" /></TableCell>
+                <TableCell data-col="cogs" style={ps("cogs")} className={cn("text-right", pc("cogs"))}>
                   {/* Method | cost, like a match type and its bid. The method only reads here (it's changed in the editor); in
                       edit mode the chip opens the cost editor under the row. */}
                   <div className="flex justify-end">
@@ -219,17 +219,17 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
                   {recalc && <div className="mt-0.5 flex items-center justify-end gap-1.5 text-2xs text-muted-foreground"><RecalcMark state={recalc} /></div>}
                   {showDeltas && <div className="flex justify-end"><DeltaBadge value={getDelta(product.id, "cogs")} /></div>}
                 </TableCell>
-                <TableCell style={ps("totalSales")} className={cn("text-right", pc("totalSales"))}><NumCell formatted={formatCurrency(product.totalSales)} id={product.id} metric="totalSales" /></TableCell>
-                <TableCell style={ps("gmv")} className={cn("text-right", pc("gmv"))}><NumCell formatted={formatCurrency(product.gmv)} id={product.id} metric="gmv" /></TableCell>
-                <TableCell style={ps("totalUnits")} className={cn("text-right", pc("totalUnits"))}><NumCell formatted={formatNumber(product.totalUnits)} id={product.id} metric="totalUnits" /></TableCell>
-                <TableCell style={ps("refundSales")} className={cn("text-right", pc("refundSales"))}><NumCell formatted={formatCurrency(product.refundSales)} id={product.id} metric="refundSales" /></TableCell>
-                <TableCell style={ps("cancelledSales")} className={cn("text-right", pc("cancelledSales"))}><NumCell formatted={formatCurrency(product.cancelledSales)} id={product.id} metric="cancelledSales" /></TableCell>
-                <TableCell style={ps("advertised")} className={cn("text-center", pc("advertised"))}>
+                <TableCell data-col="totalSales" style={ps("totalSales")} className={cn("text-right", pc("totalSales"))}><NumCell formatted={formatCurrency(product.totalSales)} id={product.id} metric="totalSales" /></TableCell>
+                <TableCell data-col="gmv" style={ps("gmv")} className={cn("text-right", pc("gmv"))}><NumCell formatted={formatCurrency(product.gmv)} id={product.id} metric="gmv" /></TableCell>
+                <TableCell data-col="totalUnits" style={ps("totalUnits")} className={cn("text-right", pc("totalUnits"))}><NumCell formatted={formatNumber(product.totalUnits)} id={product.id} metric="totalUnits" /></TableCell>
+                <TableCell data-col="refundSales" style={ps("refundSales")} className={cn("text-right", pc("refundSales"))}><NumCell formatted={formatCurrency(product.refundSales)} id={product.id} metric="refundSales" /></TableCell>
+                <TableCell data-col="cancelledSales" style={ps("cancelledSales")} className={cn("text-right", pc("cancelledSales"))}><NumCell formatted={formatCurrency(product.cancelledSales)} id={product.id} metric="cancelledSales" /></TableCell>
+                <TableCell data-col="advertised" style={ps("advertised")} className={cn("text-center", pc("advertised"))}>
                   <Badge variant={product.advertised ? "default" : "secondary"} className="text-xs">
                     {product.advertised ? "Yes" : "No"}
                   </Badge>
                 </TableCell>
-                <TableCell style={ps("adSpend")} className={cn("text-right", pc("adSpend"))}><NumCell formatted={formatCurrency(product.adSpend)} id={product.id} metric="adSpend" /></TableCell>
+                <TableCell data-col="adSpend" style={ps("adSpend")} className={cn("text-right", pc("adSpend"))}><NumCell formatted={formatCurrency(product.adSpend)} id={product.id} metric="adSpend" /></TableCell>
               </TableRow>
               <AnimatePresence initial={false}>
                 {open && cs && (
@@ -256,22 +256,22 @@ export function CatalogProductsTable({ products, searchQuery = "", showDeltas = 
             })}
           </TableBody>
           <TableFooter data-totals-foot>
-              <TableTotalsRow>
+              <TableTotalsRow columns={visibleColumns}>
                 {editing && <TableCell className="sticky left-0 z-20 w-10 bg-card" />}
                 <TableCell className={cn("sticky z-10 bg-card", editing ? "left-10" : "left-0")}>Total ({filtered.length} products)</TableCell>
-                <TableCell>-</TableCell>
-                <TableCell className="text-right text-foreground">{formatNumber(totals.inventoryCount)}</TableCell>
-                <TableCell className="text-right text-foreground">{formatCurrency(totals.inventoryValueCogs)}</TableCell>
-                <TableCell className="text-right text-foreground">{formatCurrency(totals.inventoryValueRetail)}</TableCell>
-                <TableCell className="text-right">-</TableCell>
-                <TableCell className="text-right">-</TableCell>
-                <TableCell className="text-right text-foreground">{formatCurrency(totals.totalSales)}</TableCell>
-                <TableCell className="text-right text-foreground">{formatCurrency(totals.gmv)}</TableCell>
-                <TableCell className="text-right text-foreground">{formatNumber(totals.totalUnits)}</TableCell>
-                <TableCell className="text-right text-foreground">{formatCurrency(totals.refundSales)}</TableCell>
-                <TableCell className="text-right text-foreground">{formatCurrency(totals.cancelledSales)}</TableCell>
-                <TableCell className="text-center">-</TableCell>
-                <TableCell className="text-right text-foreground">{formatCurrency(totals.adSpend)}</TableCell>
+                <TableCell data-col="reviews">-</TableCell>
+                <TableCell data-col="inventoryCount" className="text-right text-foreground">{formatNumber(totals.inventoryCount)}</TableCell>
+                <TableCell data-col="inventoryValueCogs" className="text-right text-foreground">{formatCurrency(totals.inventoryValueCogs)}</TableCell>
+                <TableCell data-col="inventoryValueRetail" className="text-right text-foreground">{formatCurrency(totals.inventoryValueRetail)}</TableCell>
+                <TableCell data-col="price" className="text-right">-</TableCell>
+                <TableCell data-col="cogs" className="text-right">-</TableCell>
+                <TableCell data-col="totalSales" className="text-right text-foreground">{formatCurrency(totals.totalSales)}</TableCell>
+                <TableCell data-col="gmv" className="text-right text-foreground">{formatCurrency(totals.gmv)}</TableCell>
+                <TableCell data-col="totalUnits" className="text-right text-foreground">{formatNumber(totals.totalUnits)}</TableCell>
+                <TableCell data-col="refundSales" className="text-right text-foreground">{formatCurrency(totals.refundSales)}</TableCell>
+                <TableCell data-col="cancelledSales" className="text-right text-foreground">{formatCurrency(totals.cancelledSales)}</TableCell>
+                <TableCell data-col="advertised" className="text-center">-</TableCell>
+                <TableCell data-col="adSpend" className="text-right text-foreground">{formatCurrency(totals.adSpend)}</TableCell>
               </TableTotalsRow>
           </TableFooter>
         </Table>

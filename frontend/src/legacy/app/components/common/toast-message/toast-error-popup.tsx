@@ -32,8 +32,8 @@ export default function ToastErrorPopup({
       sx={{
         '.MuiDialog-paper': {
           minWidth: 'calc(40 * var(--np-rem))',
-          minHeight: '10vh',
-          maxHeight: '80vh',
+          minHeight: 'calc(10vh / var(--ui-scale, 1))',
+          maxHeight: 'calc(80vh / var(--ui-scale, 1))',
         },
       }}
       maxWidth="sm"

@@ -82,8 +82,8 @@ function ProductCell({ title, color, sku, asin, reason, eligible = true, indent,
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, overflow: 'hidden' }}>
       <span style={{ width: indent ? 30 : 36, height: indent ? 30 : 36, borderRadius: 6, background: color, flex: 'none', opacity: indent ? 0.75 : 1 }} />
       <div style={{ minWidth: 0, flex: 1 }}>
-        <div title={title} style={{ font: `500 13px/1.35 ${FONT}`, color: TEXT_PRIMARY, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</div>
-        <div className="ccd-num" style={{ font: `400 12px/1.4 ${FONT}`, color: TEXT_MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <div title={title} style={{ font: `500 calc(13px + var(--table-bump, 0px))/1.3 ${FONT}`, color: TEXT_PRIMARY, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</div>
+        <div className="ccd-num" style={{ font: `400 calc(12px + var(--table-bump, 0px))/1.35 ${FONT}`, color: TEXT_MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           SKU - {sku} <span style={{ color: 'hsl(var(--input))' }}>|</span> ASIN - {asin} {!(hideStatus && eligible) && <><span style={{ color: 'hsl(var(--input))' }}>|</span>{' '}</>}
           {hideStatus && eligible ? null : eligible ? <span style={{ color: GOOD }}>Eligible</span> : <span style={{ color: BAD }}>{reason ?? 'Ineligible'}</span>}
         </div>
@@ -93,7 +93,7 @@ function ProductCell({ title, color, sku, asin, reason, eligible = true, indent,
 }
 
 /** Ten columns: the two on the left stay in view while the rest scroll sideways. */
-const COLUMNS = [46, 300, 96, 96, 96, 96, 84, 104, 84, 76, 84];
+const COLUMNS = [46, 336, 96, 96, 96, 96, 84, 104, 84, 76, 84];
 const TABLE_MIN = COLUMNS.reduce((a, b) => a + b, 0);
 /** The Added Products table has a Group column after Product. */
 const ADDED_COLUMNS = [COLUMNS[0], COLUMNS[1], 190, ...COLUMNS.slice(2)];

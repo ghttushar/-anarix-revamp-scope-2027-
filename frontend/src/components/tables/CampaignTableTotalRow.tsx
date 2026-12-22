@@ -14,6 +14,7 @@ interface CampaignTableTotalRowProps {
   viewMode?: "view" | "edit";
   /** Columns hidden by the table's column picker (their total cells are dropped too). */
   hiddenColumns?: Set<string>;
+  columnOrder?: string[];
   /** The table's pin helpers, so totals under a pinned column stick with it. */
   pinStyle?: (field: string) => CSSProperties | undefined;
   pinClass?: (field: string) => string;
@@ -27,9 +28,9 @@ function formatPercent(value: number): string {
   return `${value.toFixed(2)}%`;
 }
 
-export function CampaignTableTotalRow({ campaigns, showTotalBudget = true, viewMode = "view", selectable = false, hiddenColumns, pinStyle, pinClass }: CampaignTableTotalRowProps) {
+export function CampaignTableTotalRow({ campaigns, showTotalBudget = true, viewMode = "view", selectable = false, hiddenColumns, columnOrder, pinStyle, pinClass }: CampaignTableTotalRowProps) {
   const show = (col: string) => !hiddenColumns?.has(col);
-  const cell = (field: string, className?: string) => ({ style: pinStyle?.(field), className: cn(className, pinClass?.(field)) });
+  const cell = (field: string, className?: string) => ({ "data-col": field, style: pinStyle?.(field), className: cn(className, pinClass?.(field)) });
   const { formatCurrency } = useCurrency();
   const isEdit = viewMode === "edit";
 
@@ -60,14 +61,14 @@ export function CampaignTableTotalRow({ campaigns, showTotalBudget = true, viewM
   const leadColumns = isEdit ? (selectable ? 1 : 0) + (show("active") ? 1 : 0) : 0;
 
   return (
-    <TableTotalsRow>
+    <TableTotalsRow columns={columnOrder}>
       {leadColumns > 0 && <TableCell colSpan={leadColumns} className="sticky z-10 bg-card" />}
       {show("name") && <TableCell className="sticky z-10 bg-card">Total ({campaigns.length} campaigns)</TableCell>}
       {/* Start Date, End Date, Bidding Strategy — empty for totals */}
       {show("startDate") && <TableCell {...cell("startDate")} />}
       {show("endDate") && <TableCell {...cell("endDate")} />}
       {show("biddingStrategy") && <TableCell {...cell("biddingStrategy")} />}
-      {show("bidAuto") && <TableCell />}
+      {show("bidAuto") && <TableCell data-col="bidAuto" />}
       {show("dailyBudget") && <TableCell {...cell("dailyBudget", "text-right")}><TotalCell value={formatCurrency(totals.dailyBudget)} metric="dailyBudget" /></TableCell>}
       {showTotalBudget && show("totalBudget") && (
         <TableCell {...cell("totalBudget", "text-right")}><TotalCell value={formatCurrency(totals.totalBudget)} metric="totalBudget" /></TableCell>

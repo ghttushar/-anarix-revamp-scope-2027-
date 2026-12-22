@@ -115,7 +115,7 @@ export function MeetingMOM({ meetingId, onGoWorkstation, onBack, initialShareOpe
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
             <span style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--muted-foreground))' }}>Discussion summary</span>
             {!isSent && (
-              <span onClick={() => setEditMode((v) => !v)} className={motion.pressable} style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))', cursor: 'pointer' }}>{editMode ? 'Done editing' : 'Edit'}</span>
+              <span onClick={() => setEditMode((v) => !v)} className={motion.pressable} style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary-ink, var(--primary)))', cursor: 'pointer' }}>{editMode ? 'Done editing' : 'Edit'}</span>
             )}
           </div>
           {editMode ? (
@@ -184,7 +184,7 @@ export function MeetingMOM({ meetingId, onGoWorkstation, onBack, initialShareOpe
                     onBlur={() => setTaskEditCell(null)}
                     onKeyDown={(e) => { if (e.key === 'Enter') setTaskEditCell(null); }}
                     className={motion.focusRing}
-                    style={{ width: '100%', minWidth: 0, font: '400 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', border: '1px solid hsl(var(--primary))', borderRadius: 6, padding: '4px 7px', outline: 'none' }}
+                    style={{ width: '100%', minWidth: 0, font: '400 calc(12px + var(--table-bump, 0px))/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', border: '1px solid hsl(var(--primary))', borderRadius: 6, padding: '4px 7px', outline: 'none' }}
                   />
                 ) : (
                   <span onClick={() => setTaskEditCell({ idx: i, field: 'task' })} className={motion.rowHover} style={{ color: t.task ? 'hsl(var(--text-body))' : 'hsl(var(--text-faint))', cursor: 'text', padding: '3px 6px', margin: '-3px -6px', borderRadius: 5 }}>{t.task || 'Untitled task'}</span>
@@ -218,7 +218,7 @@ export function MeetingMOM({ meetingId, onGoWorkstation, onBack, initialShareOpe
                     onBlur={() => setTaskEditCell(null)}
                     onKeyDown={(e) => { if (e.key === 'Enter') setTaskEditCell(null); }}
                     className={motion.focusRing}
-                    style={{ width: '100%', minWidth: 0, font: '400 12px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', border: '1px solid hsl(var(--primary))', borderRadius: 6, padding: '4px 7px', outline: 'none' }}
+                    style={{ width: '100%', minWidth: 0, font: '400 calc(12px + var(--table-bump, 0px))/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', border: '1px solid hsl(var(--primary))', borderRadius: 6, padding: '4px 7px', outline: 'none' }}
                   />
                 ) : (
                   <span onClick={() => setTaskEditCell({ idx: i, field: 'due' })} className={motion.rowHover} style={{ color: 'hsl(var(--muted-foreground))', cursor: 'pointer', textDecoration: 'underline', textDecorationStyle: 'dotted' as const, textUnderlineOffset: 2, padding: '3px 6px', margin: '-3px -6px', borderRadius: 5 }}>{t.due}</span>
@@ -232,7 +232,7 @@ export function MeetingMOM({ meetingId, onGoWorkstation, onBack, initialShareOpe
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 7px 4px 8px', borderRadius: 999, background: withAlpha(STATUS_COLOR[t.status], '14'), cursor: 'pointer' }}
                   >
                     <StatusCircleIcon status={t.status} size={12} />
-                    <span style={{ font: '600 11px/1 Noto Sans,sans-serif', color: STATUS_COLOR[t.status], whiteSpace: 'nowrap' as const }}>{STATUS_LABEL[t.status]}</span>
+                    <span style={{ font: '600 calc(11px + var(--table-bump, 0px))/1 Noto Sans,sans-serif', color: STATUS_COLOR[t.status], whiteSpace: 'nowrap' as const }}>{STATUS_LABEL[t.status]}</span>
                     <ChevronDownIcon size={8} color={STATUS_COLOR[t.status]} />
                   </span>
                   {statusOpenIdx === i && (
@@ -245,7 +245,7 @@ export function MeetingMOM({ meetingId, onGoWorkstation, onBack, initialShareOpe
                           style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 8px', borderRadius: 6, cursor: 'pointer' }}
                         >
                           <StatusCircleIcon status={s} size={12} />
-                          <span style={{ font: '500 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', flex: 1 }}>{STATUS_LABEL[s]}</span>
+                          <span style={{ font: '500 calc(12px + var(--table-bump, 0px))/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', flex: 1 }}>{STATUS_LABEL[s]}</span>
                           {t.status === s && <CheckIcon size={10} color="hsl(var(--primary))" />}
                         </div>
                       ))}
@@ -305,7 +305,7 @@ export function MeetingMOM({ meetingId, onGoWorkstation, onBack, initialShareOpe
             <div style={{ font: '600 13px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--foreground))' }}>Help us make it better for you</div>
             <textarea placeholder="What was off about these minutes?" className={motion.focusRing} style={{ width: '100%', marginTop: 11, padding: '9px 11px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '400 12px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', resize: 'vertical' as const, minHeight: 64, outline: 'none' }} />
             <div style={{ display: 'flex', gap: 8, marginTop: 11 }}>
-              <span onClick={() => setFeedbackOpen(false)} className={motion.btnPrimary} style={{ padding: '9px 15px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer' }}>Send</span>
+              <span onClick={() => setFeedbackOpen(false)} className={motion.btnPrimary} style={{ padding: '9px 15px', borderRadius: 7, background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer' }}>Send</span>
               <Button variant="text" size="sm" onClick={() => setFeedbackOpen(false)}>Cancel</Button>
             </div>
           </div>

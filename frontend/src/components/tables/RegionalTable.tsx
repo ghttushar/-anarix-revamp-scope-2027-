@@ -17,6 +17,8 @@ interface RegionalTableProps {
   data: GeographicalData[];
   searchValue?: string;
   showDeltas?: boolean;
+  /** The Columns menu's visible column ids, in order. */
+  visibleColumns?: string[];
 }
 
 const formatNumber = (value: number) => new Intl.NumberFormat("en-US").format(value);
@@ -24,7 +26,7 @@ const formatNumber = (value: number) => new Intl.NumberFormat("en-US").format(va
 const PINNABLE = ["stocks", "orders", "unitsSold", "refunds", "sales", "amazonFees", "sellableReturns"];
 const FIXED_OFFSET = 200;
 
-export function RegionalTable({ data, searchValue = "", showDeltas = false }: RegionalTableProps) {
+export function RegionalTable({ data, searchValue = "", showDeltas = false, visibleColumns }: RegionalTableProps) {
   const { formatCurrency } = useCurrency();
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
   const [more, setMore] = useState<GeographicalData | null>(null);
@@ -70,8 +72,8 @@ export function RegionalTable({ data, searchValue = "", showDeltas = false }: Re
     const isExpanded = expandedRows.has(region.id);
     return (
       <Fragment key={region.id}>
-        <TableRow key={region.id} className={cn("hover:bg-hover group cursor-pointer transition-colors", isChild && "bg-muted/10")}>
-          <TableCell className={cn("sticky left-0 z-10 border-r border-border transition-colors", isChild ? "bg-muted group-hover:bg-hover" : "bg-card group-hover:bg-hover")}>
+        <TableRow key={region.id} columns={visibleColumns} className="group cursor-pointer">
+          <TableCell className="sticky left-0 z-10 border-r border-border bg-card group-hover:bg-hover">
             <div className={cn("flex items-center gap-2", isChild && "pl-8")}>
               {hasChildren ? (
                 <button onClick={() => toggleRow(region.id)} className="p-0.5 hover:bg-hover rounded">
@@ -82,13 +84,13 @@ export function RegionalTable({ data, searchValue = "", showDeltas = false }: Re
               <span className="font-medium text-foreground">{region.region}</span>
             </div>
           </TableCell>
-          <TableCell style={ps("stocks")} className={cn("text-right", pc("stocks"))}><NumCell value={region.stocks} formatted={formatNumber(region.stocks)} id={region.id} metric="stocks" /></TableCell>
-          <TableCell style={ps("orders")} className={cn("text-right", pc("orders"))}><NumCell value={region.orders} formatted={formatNumber(region.orders)} id={region.id} metric="orders" /></TableCell>
-          <TableCell style={ps("unitsSold")} className={cn("text-right", pc("unitsSold"))}><NumCell value={region.unitsSold} formatted={formatNumber(region.unitsSold)} id={region.id} metric="unitsSold" /></TableCell>
-          <TableCell style={ps("refunds")} className={cn("text-right", pc("refunds"))}><NumCell value={region.refunds} formatted={formatNumber(region.refunds)} id={region.id} metric="refunds" /></TableCell>
-          <TableCell style={ps("sales")} className={cn("text-right font-semibold pf-tone-teal [&_span]:text-[color:var(--pf-accent)]", pc("sales"))}><NumCell value={region.sales} formatted={formatCurrency(region.sales)} id={region.id} metric="sales" /></TableCell>
-          <TableCell style={ps("amazonFees")} className={cn("text-right", pc("amazonFees"))}><NumCell value={region.amazonFees} formatted={formatCurrency(region.amazonFees)} id={region.id} metric="amazonFees" /></TableCell>
-          <TableCell style={ps("sellableReturns")} className={cn("text-right", pc("sellableReturns"))}><NumCell value={region.sellableReturns} formatted={formatNumber(region.sellableReturns)} id={region.id} metric="sellableReturns" /></TableCell>
+          <TableCell data-col="stocks" style={ps("stocks")} className={cn("text-right", pc("stocks"))}><NumCell value={region.stocks} formatted={formatNumber(region.stocks)} id={region.id} metric="stocks" /></TableCell>
+          <TableCell data-col="orders" style={ps("orders")} className={cn("text-right", pc("orders"))}><NumCell value={region.orders} formatted={formatNumber(region.orders)} id={region.id} metric="orders" /></TableCell>
+          <TableCell data-col="unitsSold" style={ps("unitsSold")} className={cn("text-right", pc("unitsSold"))}><NumCell value={region.unitsSold} formatted={formatNumber(region.unitsSold)} id={region.id} metric="unitsSold" /></TableCell>
+          <TableCell data-col="refunds" style={ps("refunds")} className={cn("text-right", pc("refunds"))}><NumCell value={region.refunds} formatted={formatNumber(region.refunds)} id={region.id} metric="refunds" /></TableCell>
+          <TableCell data-col="sales" style={ps("sales")} className={cn("text-right font-semibold pf-tone-teal [&_span]:text-[color:var(--pf-accent)]", pc("sales"))}><NumCell value={region.sales} formatted={formatCurrency(region.sales)} id={region.id} metric="sales" /></TableCell>
+          <TableCell data-col="amazonFees" style={ps("amazonFees")} className={cn("text-right", pc("amazonFees"))}><NumCell value={region.amazonFees} formatted={formatCurrency(region.amazonFees)} id={region.id} metric="amazonFees" /></TableCell>
+          <TableCell data-col="sellableReturns" style={ps("sellableReturns")} className={cn("text-right", pc("sellableReturns"))}><NumCell value={region.sellableReturns} formatted={formatNumber(region.sellableReturns)} id={region.id} metric="sellableReturns" /></TableCell>
           <TableCell className="text-center"><button type="button" onClick={(e) => { e.stopPropagation(); setMore(region); }} className="text-xs text-primary-text hover:underline">More</button></TableCell>
         </TableRow>
         {hasChildren && isExpanded && region.children!.map((child) => renderRow(child, true))}
@@ -101,7 +103,7 @@ export function RegionalTable({ data, searchValue = "", showDeltas = false }: Re
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>
-            <TableRow className="bg-card">
+            <TableRow columns={visibleColumns} className="bg-card">
               <SortableTableHead field="region" {...sp} isFixed className="sticky left-0 z-20 bg-card min-w-[200px] border-r border-border">Region</SortableTableHead>
               <SortableTableHead field="stocks" {...sp} className={cn("text-right pf-tone-sky pf-head", pc("stocks", true))} style={ps("stocks")} align="right">Stocks</SortableTableHead>
               <SortableTableHead field="orders" {...sp} className={cn("text-right pf-tone-sky pf-head", pc("orders", true))} style={ps("orders")} align="right">Orders</SortableTableHead>

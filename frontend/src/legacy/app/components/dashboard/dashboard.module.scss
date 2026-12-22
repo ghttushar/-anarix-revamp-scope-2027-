@@ -73,7 +73,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   align-self: stretch;
   padding: 4px 0 3px;
   background: hsl(var(--primary));
-  color: #ffffff;
+  color: hsl(var(--primary-foreground));
   font: 600 10.5px/1.2 Noto Sans, sans-serif;
   letter-spacing: 0.08em;
   text-align: center;
@@ -116,7 +116,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
 // The name is the only coloured word in the line.
 .greetName {
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-ink, var(--primary)));
 }
 
 .helloMeta {
@@ -189,7 +189,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 15px;
   font: 600 13px/1 Noto Sans, sans-serif;
   white-space: nowrap;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
   transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out, transform 120ms ease-out;
 
   &:active:not(:disabled) {
@@ -210,7 +210,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   @extend %btn;
   border: 1px solid hsl(var(--primary));
   background: hsl(var(--primary));
-  color: #ffffff;
+  color: hsl(var(--primary-foreground));
 
   &:hover:not(:disabled) {
     border-color: hsl(var(--primary));
@@ -253,7 +253,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   @extend %btnSmall;
   border: 1px solid $tint-line;
   background: $tint;
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-ink, var(--primary)));
 
   &:disabled {
     border-color: hsl(var(--primary) / 0.14);
@@ -264,7 +264,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   &:hover:not(:disabled) {
     border-color: hsl(var(--primary));
     background: hsl(var(--primary));
-    color: #ffffff;
+    color: hsl(var(--primary-foreground));
   }
 }
 
@@ -296,7 +296,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border: 0;
   background: none;
   font: 600 12.5px/1.4 Noto Sans, sans-serif;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 
   &:hover:not(:disabled) {
     text-decoration: underline;
@@ -305,7 +305,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
   &:disabled {
     color: hsl(var(--input));
-    cursor: default;
+    cursor: var(--cur-default, default);
   }
 
   &:focus-visible {
@@ -316,7 +316,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
 .textBtn {
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-ink, var(--primary)));
 }
 
 .textBtnMuted {
@@ -334,7 +334,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 13px;
   background: none;
   color: $faint;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
   transition: background-color 150ms ease-out, color 150ms ease-out;
 
   &:hover,
@@ -497,7 +497,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 20px;
   border-radius: 7px;
   color: hsl(var(--text-faint));
-  cursor: grab;
+  cursor: var(--cur-grab, grab);
   opacity: 0;
   transition: opacity 140ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
 
@@ -507,7 +507,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   &:active {
-    cursor: grabbing;
+    cursor: var(--cur-grabbing, grabbing);
   }
 }
 
@@ -566,7 +566,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   gap: 6px;
   max-width: 100%;
   font: 500 12.5px/1 Noto Sans, sans-serif;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
   transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
 
   span {
@@ -692,7 +692,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   color: $ink;
   font: 500 13px/1.3 Noto Sans, sans-serif;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 
   span {
     flex: 1;
@@ -714,11 +714,11 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   &[aria-selected='true'] {
-    color: hsl(var(--primary));
+    color: hsl(var(--primary-ink, var(--primary)));
     font-weight: 600;
 
     svg {
-      color: hsl(var(--primary));
+      color: hsl(var(--primary-ink, var(--primary)));
     }
   }
 }
@@ -738,7 +738,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   display: inline-flex;
   padding: 2px;
   border-radius: 15px;
-  background: hsl(var(--line-2));
+  background: hsl(var(--fill-quiet, var(--line-2)));
 }
 
 .segment {
@@ -748,7 +748,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   background: none;
   color: $muted;
   font: 500 12.5px/1 Noto Sans, sans-serif;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 
   &[aria-checked='true'] {
     background: hsl(var(--card));
@@ -772,7 +772,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border: 0;
   border-radius: 999px;
   background: hsl(var(--input));
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
   transition: background-color 160ms ease-out;
 
   i {
@@ -814,7 +814,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   background: hsl(var(--card));
   color: $body;
   font: 500 12.5px/1.2 Noto Sans, sans-serif;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
   transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
 
   &:hover {
@@ -824,7 +824,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   &[aria-pressed='true'] {
     border-color: $tint-line;
     background: $tint;
-    color: hsl(var(--primary));
+    color: hsl(var(--primary-ink, var(--primary)));
     font-weight: 600;
   }
 
@@ -989,7 +989,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 6px;
   overflow: hidden;
   border-radius: 3px;
-  background: hsl(var(--line-2));
+  background: hsl(var(--fill-quiet, var(--line-2)));
 
   i {
     display: block;
@@ -1058,7 +1058,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   background: none;
   font-family: Noto Sans, sans-serif;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 
   &:hover {
     background: $hover;
@@ -1083,7 +1083,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: hsl(var(--line-2));
+  background: hsl(var(--fill-quiet, var(--line-2)));
   color: $body;
   font: 600 11px/1 $display;
   letter-spacing: 0.02em;
@@ -1220,9 +1220,9 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border: 0;
   border-radius: 15px;
   background: none;
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-ink, var(--primary)));
   font: 600 12.5px/1 Noto Sans, sans-serif;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 
   &:hover {
     background: $hover;
@@ -1287,7 +1287,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   background: none;
   font-family: Noto Sans, sans-serif;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 
   &:hover {
     background: $hover;
@@ -1519,7 +1519,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   color: $body;
   font: 500 13.5px/1 Noto Sans, sans-serif;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
   transition: background-color 140ms ease-out, color 140ms ease-out;
 
   svg {
@@ -1536,7 +1536,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     padding: 3px 7px;
     border: 1px solid transparent;
     border-radius: 999px;
-    background: hsl(var(--line-2));
+    background: hsl(var(--fill-quiet, var(--line-2)));
     color: $muted;
     font: 600 11.5px/1 Noto Sans, sans-serif;
     font-style: normal;
@@ -1545,7 +1545,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   &:hover {
-    background: hsl(var(--line-2));
+    background: hsl(var(--fill-quiet, var(--line-2)));
 
     em {
       background: hsl(var(--border));
@@ -1906,7 +1906,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   flex: none;
   align-items: center;
   gap: 4px;
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-ink, var(--primary)));
   font-size: 12px;
   font-weight: 500;
 }
@@ -2234,7 +2234,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   padding: 8px 8px 8px 16px;
   border-radius: 18px;
   background: $ink;
-  color: #ffffff;
+  color: hsl(var(--card));
   font: 500 13px/1.3 Noto Sans, sans-serif;
   box-shadow: 0 16px 36px -18px rgba(24, 24, 31, 0.5);
 
@@ -2243,9 +2243,9 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
     border: 0;
     border-radius: 13px;
     background: none;
-    color: hsl(var(--primary) / 0.14);
+    color: hsl(var(--card));
     font: 600 13px/1 Noto Sans, sans-serif;
-    cursor: pointer;
+    cursor: var(--cur-pointer, pointer);
 
     &:hover {
       background: rgba(255, 255, 255, 0.1);
@@ -2313,7 +2313,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 15px;
   background: none;
   color: $ink;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
   transition: background-color 140ms ease-out, color 140ms ease-out;
 
   &:hover:not(:disabled),
@@ -2322,7 +2322,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   &:disabled {
-    cursor: default;
+    cursor: var(--cur-default, default);
   }
 
   &:focus-visible {
@@ -2420,7 +2420,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   color: $ink;
   font: 500 13px/1.2 Noto Sans, sans-serif;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 
   > span:not(.rcCheck) {
     flex: 1;
@@ -2433,7 +2433,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   &[aria-disabled='true'] {
-    cursor: default;
+    cursor: var(--cur-default, default);
   }
 }
 
@@ -2457,7 +2457,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border: 1.5px solid hsl(var(--input));
   border-radius: 7px;
   background: hsl(var(--card));
-  color: #ffffff;
+  color: hsl(var(--primary-foreground));
   transition: background-color 120ms ease-out, border-color 120ms ease-out;
 
   &[data-on='true'] {
@@ -2542,7 +2542,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   border-radius: 13px;
   background: none;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 
   &:hover,
   &:focus-visible {
@@ -2551,7 +2551,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
 
   &[aria-selected='true'] strong {
-    color: hsl(var(--primary));
+    color: hsl(var(--primary-ink, var(--primary)));
   }
 }
 
@@ -2591,7 +2591,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
 // The chosen option in a compare-controls menu is primary (no tick).
 .rcOption[aria-selected='true'] {
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-ink, var(--primary)));
   font-weight: 600;
 }
 
@@ -3097,7 +3097,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   display: block;
   overflow: hidden;
   color: $ink;
-  font: 600 13px/1.3 Noto Sans, sans-serif;
+  font: 600 calc(13px + var(--table-bump, 0px))/1.3 Noto Sans, sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3107,14 +3107,14 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   margin-top: 3px;
   overflow: hidden;
   color: $faint;
-  font: 400 11.5px/1.3 Noto Sans, sans-serif;
+  font: 400 calc(11.5px + var(--table-bump, 0px))/1.3 Noto Sans, sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .tpId {
   font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
-  font-size: 11px;
+  font-size: calc(11px + var(--table-bump, 0px));
 }
 
 .tpNum {
@@ -3194,7 +3194,7 @@ $ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   height: 6px;
   overflow: hidden;
   border-radius: 3px;
-  background: hsl(var(--line-2));
+  background: hsl(var(--fill-quiet, var(--line-2)));
 
   i {
     display: block;
@@ -3274,7 +3274,7 @@ $attention-bar: hsl(var(--warning));
   height: 8px;
   overflow: hidden;
   border-radius: 7px;
-  background: hsl(var(--line-2));
+  background: hsl(var(--fill-quiet, var(--line-2)));
 
   i {
     display: block;
@@ -3356,7 +3356,7 @@ $attention-bar: hsl(var(--warning));
   background: none;
   color: $muted;
   font: 500 12px/1 Noto Sans, sans-serif;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 
   &:hover:not(:disabled) { color: $ink; text-decoration: underline; }
 }
@@ -3386,7 +3386,7 @@ $attention-bar: hsl(var(--warning));
   border-radius: 18px;
   background: none;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
   transition: background-color 140ms ease-out;
 
   &:hover { background: $rail; }
@@ -3495,7 +3495,7 @@ $attention-bar: hsl(var(--warning));
   font: 500 12.5px/1.35 Noto Sans, sans-serif;
   text-decoration: none;
 
-  &:hover { color: hsl(var(--primary)); text-decoration: underline; }
+  &:hover { color: hsl(var(--primary-ink, var(--primary))); text-decoration: underline; }
 }
 
 .ihAlertMeta,
@@ -3703,7 +3703,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
   background: none;
   color: $muted;
   font: 500 13px/1.3 Noto Sans, sans-serif;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 
   &:hover {
     color: $ink;
@@ -3850,7 +3850,7 @@ $scroll-thumb-hover: rgba(31, 31, 39, 0.34);
   align-items: center;
   align-self: flex-start;
   gap: 6px;
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-ink, var(--primary)));
   font: 600 13px/1 Noto Sans, sans-serif;
   text-decoration: none;
 
@@ -4236,7 +4236,7 @@ $warn-bar: hsl(var(--warning));
   border: 1px solid $tint-line;
   border-radius: 11px;
   background: $tint;
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-ink, var(--primary)));
   font: 600 10.5px/1 Noto Sans, sans-serif;
   letter-spacing: 0.02em;
 }
@@ -4267,7 +4267,7 @@ $warn-bar: hsl(var(--warning));
   border-radius: 13px;
   background: none;
   color: $faint;
-  cursor: help;
+  cursor: var(--cur-help, help);
   transition: background-color 140ms ease-out, color 140ms ease-out;
 
   &:hover {

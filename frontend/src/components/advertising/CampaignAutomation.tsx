@@ -56,7 +56,7 @@ export function CampaignAutomation() {
                   <Switch checked={on[r.id]} onCheckedChange={(v) => toggle(r.id, r.name, v)} aria-label={`Run ${r.name} on this campaign`} />
                 </TableCell>
                 <TableCell>
-                  <button className="text-sm font-medium text-primary-text hover:underline" onClick={() => navigate(`/advertising/rules/applied/${r.id}`)}>{r.name}</button>
+                  <button className="text-sm font-medium text-primary-text hover:underline" onClick={() => navigate(`/advertising/rules/edit/${r.id}`)}>{r.name}</button>
                 </TableCell>
                 <TableCell className="text-muted-foreground">{r.ruleType}</TableCell>
                 <TableCell className="text-muted-foreground">{r.frequency}</TableCell>

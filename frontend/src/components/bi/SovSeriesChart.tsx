@@ -1,4 +1,5 @@
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { dashOf, useSeriesCues } from "@/components/charts/cues";
 import { AXIS, CURSOR_BAND, CURSOR_LINE, ChartTooltip, GRID, VALUE_AXIS, barSeries, lineSeries } from "@/components/charts/theme";
 import type { SeriesPoint } from "@/data/mockBI";
 
@@ -26,6 +27,7 @@ export function SovSeriesChart({
   reversed?: boolean;
   stacked?: boolean;
 }) {
+  const cueAt = useSeriesCues(series.some((s) => s.dashed));
   const nameOf = (k: string) => series.find((s) => s.key === k)?.label ?? k;
   const axes = (
     <>
@@ -47,7 +49,7 @@ export function SovSeriesChart({
               key={s.key}
               dataKey={s.key}
               name={s.label}
-              {...barSeries(s.color)}
+              {...barSeries(s.color, cueAt(i))}
               stackId={stacked ? "sov" : undefined}
               radius={!stacked || i === series.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0]}
             />
@@ -57,8 +59,8 @@ export function SovSeriesChart({
         <LineChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
           {axes}
           {tip}
-          {series.map((s) => (
-            <Line key={s.key} dataKey={s.key} name={s.label} {...lineSeries(s.color)} strokeDasharray={s.dashed ? "5 4" : undefined} connectNulls />
+          {series.map((s, i) => (
+            <Line key={s.key} dataKey={s.key} name={s.label} {...lineSeries(s.color, cueAt(i))} strokeDasharray={s.dashed ? "5 4" : dashOf(cueAt(i))} connectNulls />
           ))}
         </LineChart>
       )}

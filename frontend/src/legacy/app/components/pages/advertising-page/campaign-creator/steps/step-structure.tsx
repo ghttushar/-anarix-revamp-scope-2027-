@@ -48,7 +48,7 @@ function DiagramLegend() {
       {items.map((it) => (
         <div key={it.label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           {it.glyph}
-          <span style={{ font: `400 12px/1 ${FONT}`, color: TEXT_MUTED }}>{it.label}</span>
+          <span style={{ font: `400 calc(12px + var(--table-bump, 0px))/1 ${FONT}`, color: TEXT_MUTED }}>{it.label}</span>
         </div>
       ))}
     </div>
@@ -117,7 +117,7 @@ function LimitMeter({ used, limit, available, estimated }: { used: number; limit
   const over = estimated > available;
   return (
     <div style={{ marginTop: 14 }}>
-      <div className="ccd-num" style={{ display: 'flex', alignItems: 'baseline', gap: 16, whiteSpace: 'nowrap', font: `400 12px/1.4 ${FONT}`, color: TEXT_MUTED }}>
+      <div className="ccd-num" style={{ display: 'flex', alignItems: 'baseline', gap: 16, whiteSpace: 'nowrap', font: `400 calc(12px + var(--table-bump, 0px))/1.4 ${FONT}`, color: TEXT_MUTED }}>
         <span>Account campaign limit: <b style={{ fontWeight: 600, color: TEXT_PRIMARY }}>{used.toLocaleString()}</b> of {limit.toLocaleString()} campaigns used · <b style={{ fontWeight: 600, color: TEXT_PRIMARY }}>{available.toLocaleString()}</b> available</span>
         {estimated > 0 && <span style={{ color: TEXT_PRIMARY, fontWeight: 600, whiteSpace: 'nowrap' as const }}>+{estimated.toLocaleString()} with this structure</span>}
       </div>
@@ -130,12 +130,12 @@ function UnavailablePanel({ total, available, alternatives, onPick, onJiva }: {
   total: number; available: number; alternatives: { id: StructureId; label: string }[]; onPick: (id: StructureId) => void; onJiva: () => void;
 }) {
   return (
-    <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 8, background: 'hsl(var(--muted))', font: `400 12.5px/1.55 ${FONT}`, color: 'hsl(var(--text-body))', maxWidth: 520 }}>
+    <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 8, background: 'hsl(var(--muted))', font: `400 calc(12.5px + var(--table-bump, 0px))/1.55 ${FONT}`, color: 'hsl(var(--text-body))', maxWidth: 520 }}>
       <div style={{ display: 'flex', gap: 9, alignItems: 'flex-start' }}>
         <span style={{ flex: 'none', marginTop: 2 }}><WarningIcon size={12} color={WARN} /></span>
         <span>This structure would create <b>{total.toLocaleString()}</b> campaigns, which exceeds the account's available campaign limit (<b>{available.toLocaleString()}</b>).</span>
       </div>
-      <div style={{ margin: '10px 0 4px 21px', font: `600 12.5px/1.4 ${FONT}`, color: TEXT_PRIMARY }}>Try one of the following:</div>
+      <div style={{ margin: '10px 0 4px 21px', font: `600 calc(12.5px + var(--table-bump, 0px))/1.4 ${FONT}`, color: TEXT_PRIMARY }}>Try one of the following:</div>
       <ul style={{ margin: '0 0 0 21px', padding: '0 0 0 16px', display: 'flex', flexDirection: 'column', gap: 4 }}>
         {alternatives.map((a) => <li key={a.id}><TextButton onClick={() => onPick(a.id)}>{a.label}</TextButton></li>)}
         <li><span style={{ color: TEXT_MUTED }}>Reduce the number of selected products</span></li>
@@ -210,14 +210,14 @@ function WrittenStructure({ campaigns, products }: { campaigns: CcCampaign[]; pr
     <div className="ccd-scroll" style={{ maxHeight: 400, overflowY: 'auto', background: 'hsl(var(--card))', border: `1px solid ${BORDER}`, borderRadius: 10 }}>
       {groups.map((g, gi) => (
         <div key={g.key} style={{ borderTop: gi === 0 ? 'none' : `1px solid ${BORDER}` }}>
-          <div style={{ padding: '11px 14px 6px', font: `600 13px/1.4 ${FONT}`, color: TEXT_PRIMARY }}>{g.title}</div>
+          <div style={{ padding: '11px 14px 6px', font: `600 calc(13px + var(--table-bump, 0px))/1.4 ${FONT}`, color: TEXT_PRIMARY }}>{g.title}</div>
           {g.campaigns.map((c) => (
             <div key={c.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '6px 14px 6px 28px' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, font: `400 13px/1.4 ${FONT}`, color: TEXT_PRIMARY }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, font: `400 calc(13px + var(--table-bump, 0px))/1.4 ${FONT}`, color: TEXT_PRIMARY }}>
                 {c.kind === 'auto' ? <CircleGlyph color={GLYPH.auto} size={12} /> : <DiamondGlyph color={GLYPH.manual} size={12} />}
                 {campaignLabel(c)}
               </span>
-              <span className="ccd-num" style={{ font: `400 12px/1 ${FONT}`, color: TEXT_FAINT, whiteSpace: 'nowrap' }}>{c.adGroups.length} ad group{c.adGroups.length === 1 ? '' : 's'}</span>
+              <span className="ccd-num" style={{ font: `400 calc(12px + var(--table-bump, 0px))/1 ${FONT}`, color: TEXT_FAINT, whiteSpace: 'nowrap' }}>{c.adGroups.length} ad group{c.adGroups.length === 1 ? '' : 's'}</span>
             </div>
           ))}
           <div style={{ height: 6 }} />
@@ -251,7 +251,7 @@ function StructureCard({ view, onView, title, empty, legend, graphic, written, c
       </div>
       <div className={`ccd-structure-card__body ccd-structure-card__body--${view}`}>
         {view === 'compare' ? compare : empty ? (
-          <div style={{ padding: '70px 20px', textAlign: 'center', font: `400 13px/1.6 ${FONT}`, color: TEXT_MUTED }}>{empty}</div>
+          <div style={{ padding: '70px 20px', textAlign: 'center', font: `400 calc(13px + var(--table-bump, 0px))/1.6 ${FONT}`, color: TEXT_MUTED }}>{empty}</div>
         ) : graphic}
       </div>
     </div>
@@ -461,7 +461,7 @@ export default function StepStructure({ draft, selectedProducts, campaignLimit, 
           )}
           {!amazon && activeCounts && !activeCheck.ok && (
             <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, font: `600 12.5px/1.4 ${FONT}`, color: BAD }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, font: `600 calc(12.5px + var(--table-bump, 0px))/1.4 ${FONT}`, color: BAD }}>
                 <WarningIcon size={12} color={BAD} /> Unavailable: over the account campaign limit
               </span>
               <TextButton onClick={() => setWhyFor(whyFor === activeId ? null : activeId)}>Why is this unavailable?</TextButton>
@@ -494,7 +494,7 @@ export default function StepStructure({ draft, selectedProducts, campaignLimit, 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                   <AskAanButton onClick={onAskAan} />
                   {draft.customCampaigns && (draft.structureId === 'custom' ? (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, font: `600 12px/1 ${FONT}`, color: 'hsl(var(--success))' }}><CheckIcon size={12} color="hsl(var(--success))" /> Applied</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, font: `600 calc(12px + var(--table-bump, 0px))/1 ${FONT}`, color: 'hsl(var(--success))' }}><CheckIcon size={12} color="hsl(var(--success))" /> Applied</span>
                   ) : (
                     <Button size="sm" onClick={() => onChange({ structureId: 'custom' })}>Accept structure</Button>
                   ))}

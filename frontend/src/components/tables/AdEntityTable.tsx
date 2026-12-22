@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { isPicked } from "@/lib/adPickerItems";
 import { SortableTableHead, usePinning } from "@/components/tables/SortableTableHead";
+import { applyOrder } from "@/components/tables/columnOrder";
 import { sortRows } from "@/components/tables/sortRows";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableTotalsRow } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -28,6 +29,8 @@ export interface AdTableProps<T extends { id: string }> {
   showDeltas?: boolean;
   viewMode?: "view" | "edit";
   hiddenColumns?: Set<string>;
+  /** Every column id in the order the Columns menu set. */
+  columnOrder?: string[];
   /** Edit-mode selection. */
   selectedIds?: Set<string>;
   onSelectionChange?: (ids: Set<string>) => void;
@@ -110,11 +113,11 @@ export function EditSwitch({ checked, isEdit, onChange, label }: { checked: bool
 export function AdEntityTable<T extends { id: string; status?: string }>({
   tab, rows, cells, searchText, noun, defaultPageSize = 25,
   searchQuery = "", pickedIds, rowFilter, showDeltas = false,
-  viewMode = "view", hiddenColumns, selectedIds, onSelectionChange, editedIds, onRowUpdate, onRowClick,
+  viewMode = "view", hiddenColumns, columnOrder, selectedIds, onSelectionChange, editedIds, onRowUpdate, onRowClick,
   sortField: sortFieldProp, sortDirection: sortDirectionProp, onSortChange,
 }: AdEntityTableProps<T>) {
   const isEdit = viewMode === "edit";
-  const columns = AD_COLUMNS[tab].filter((c) => !hiddenColumns?.has(c.id) && (!c.editOnly || isEdit) && (c.id === "active" ? isEdit : !!cells[c.id]));
+  const columns = applyOrder(AD_COLUMNS[tab], columnOrder).filter((c) => !hiddenColumns?.has(c.id) && (!c.editOnly || isEdit) && (c.id === "active" ? isEdit : !!cells[c.id]));
   const pinnable = AD_COLUMNS[tab].filter((c) => !c.fixed && !c.editOnly).map((c) => c.id);
   const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(pinnable);
 

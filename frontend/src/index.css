@@ -135,6 +135,21 @@
     --chart-3: 355.5 63.6% 59%; /* #D9545E */
     --chart-4: 252.9 58.6% 61.2%; /* #7B62D6 */
     --chart-5: 39.6 100% 36.3%; /* #B97A00 */
+    /* Graph colours (lib/constants/metrics.ts VIZ), one set for both themes. Whole colours, not HSL triplets: use var(--viz-…).
+       Variables so styles/colour-modes.css can swap the set for high contrast and colour vision modes. */
+    --viz-violet: #6D4BC3;
+    --viz-teal: #0D9494;
+    --viz-orange: #DD6B2C;
+    --viz-magenta: #B83B7E;
+    --viz-azure: #2B8CC4;
+    --viz-sienna: #A0522D;
+    --viz-amethyst: #8E5CD9;
+    --viz-ocean: #0B7FA8;
+    --viz-deep-teal: #0E6B6B;
+    --viz-sky: #4FA3D1;
+    --viz-orchid: #A34FA8;
+    --viz-copper: #C4783F;
+    --viz-slate: #5E6B7A;
     --primary-foreground: 0 0% 100%; /* #FFFFFF · option 4 */
 
     --secondary: 234 30% 24%; /* #2A2D4F - Ink Blue */
@@ -513,10 +528,10 @@
 /* ==== Type roles: one class = size + line height + weight (+ tracking). Six roles replace the 29 sizes in use.
    18px root, so rem = px / 18. Satoshi for titles, Noto Sans for label and body. Weights 400 / 500 / 600 only. ==== */
 @layer components {
-  .type-label { font-size: 0.6111rem; line-height: 0.8889rem; font-weight: 500; }              /* 11 / 16: meta, timestamps */
-  .type-caps { font-size: 0.6111rem; line-height: 0.8889rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; } /* 11 / 16 all-caps labels, table heads */
-  .type-body { font-size: 0.7222rem; line-height: 1.1111rem; font-weight: 400; }              /* 13 / 20: tables, fields, descriptions */
-  .type-title-sm { font-family: var(--font-heading); font-size: 0.8333rem; line-height: 1.2222rem; font-weight: 600; } /* 15 / 22: card, dialog, panel titles */
+  .type-label { font-size: calc(0.6111rem + var(--table-bump, 0px)); line-height: calc(0.8889rem + var(--table-bump, 0px) / 2); font-weight: 500; }              /* 11 / 16: meta, timestamps */
+  .type-caps { font-size: calc(0.6111rem + var(--table-bump, 0px)); line-height: calc(0.8889rem + var(--table-bump, 0px) / 2); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; } /* 11 / 16 all-caps labels, table heads */
+  .type-body { font-size: calc(0.7222rem + var(--table-bump, 0px)); line-height: calc(1.1111rem + var(--table-bump, 0px) / 2); font-weight: 400; }              /* 13 / 20: tables, fields, descriptions */
+  .type-title-sm { font-family: var(--font-heading); font-size: calc(0.8333rem + var(--table-bump, 0px)); line-height: calc(1.2222rem + var(--table-bump, 0px) / 2); font-weight: 600; } /* 15 / 22: card, dialog, panel titles */
   .type-title { font-family: var(--font-heading); font-size: 1rem; line-height: 1.3333rem; font-weight: 600; }        /* 18 / 24: section headings */
   .type-page { font-family: var(--font-heading); font-size: 1.2222rem; line-height: 1.5556rem; font-weight: 600; }    /* 22 / 28: page title */
   .type-display { font-family: var(--font-heading); font-size: 1.5556rem; line-height: 1.8889rem; font-weight: 600; font-variant-numeric: tabular-nums; } /* 28 / 34: KPI numbers */
@@ -926,7 +941,7 @@ html[data-view="mobile"] table {
 html[data-view="mobile"] table th,
 html[data-view="mobile"] table td {
    white-space: nowrap;
-   font-size: 12px !important;
+   font-size: calc(12px + var(--table-bump, 0px)) !important;
    padding: 6px 8px !important;
    line-height: 1.3;
 }
@@ -1243,6 +1258,8 @@ html[data-view="mobile"] [data-island] {
 /* Statuses: a tinted pill with a dot in the tone's colour (as Signals and the website). */
 [data-kit="pro"] .k-status { gap: 5px; padding-left: 6px; padding-right: 7px; }
 [data-kit="pro"] .k-status::before { content: ""; width: 5px; height: 5px; border-radius: 9999px; background: currentColor; flex-shrink: 0; }
+/* "Patterns and markers" on: the pill draws a shape (components/status/ToneShape) where the dot was */
+[data-kit="pro"] .k-status[data-shaped]::before { content: none; }
 /* The active nav item carries an indicator, not just a tint. */
 [data-kit="pro"] .k-nav-active { box-shadow: inset 3px 0 0 hsl(var(--primary)); }
 
@@ -1253,56 +1270,16 @@ html[data-view="mobile"] [data-island] {
 .pulse-table > :is(thead, tbody, tfoot) > tr,
 .pulse-table > tfoot { border-color: hsl(var(--table-line)); }
 
-/* Hover is the row only, one very light wash (no column crosshair, no deeper cell). The sorted column is tinted.
-   Drawn as a background-image so cells with an opaque background (sticky columns) stay opaque. */
-.pulse-table:has(thead tr:first-child > th:nth-child(1)[aria-sort]) :is(tbody td:nth-child(1), thead tr:first-child > th:nth-child(1)),
-.pulse-table:has(thead tr:first-child > th:nth-child(2)[aria-sort]) :is(tbody td:nth-child(2), thead tr:first-child > th:nth-child(2)),
-.pulse-table:has(thead tr:first-child > th:nth-child(3)[aria-sort]) :is(tbody td:nth-child(3), thead tr:first-child > th:nth-child(3)),
-.pulse-table:has(thead tr:first-child > th:nth-child(4)[aria-sort]) :is(tbody td:nth-child(4), thead tr:first-child > th:nth-child(4)),
-.pulse-table:has(thead tr:first-child > th:nth-child(5)[aria-sort]) :is(tbody td:nth-child(5), thead tr:first-child > th:nth-child(5)),
-.pulse-table:has(thead tr:first-child > th:nth-child(6)[aria-sort]) :is(tbody td:nth-child(6), thead tr:first-child > th:nth-child(6)),
-.pulse-table:has(thead tr:first-child > th:nth-child(7)[aria-sort]) :is(tbody td:nth-child(7), thead tr:first-child > th:nth-child(7)),
-.pulse-table:has(thead tr:first-child > th:nth-child(8)[aria-sort]) :is(tbody td:nth-child(8), thead tr:first-child > th:nth-child(8)),
-.pulse-table:has(thead tr:first-child > th:nth-child(9)[aria-sort]) :is(tbody td:nth-child(9), thead tr:first-child > th:nth-child(9)),
-.pulse-table:has(thead tr:first-child > th:nth-child(10)[aria-sort]) :is(tbody td:nth-child(10), thead tr:first-child > th:nth-child(10)),
-.pulse-table:has(thead tr:first-child > th:nth-child(11)[aria-sort]) :is(tbody td:nth-child(11), thead tr:first-child > th:nth-child(11)),
-.pulse-table:has(thead tr:first-child > th:nth-child(12)[aria-sort]) :is(tbody td:nth-child(12), thead tr:first-child > th:nth-child(12)),
-.pulse-table:has(thead tr:first-child > th:nth-child(13)[aria-sort]) :is(tbody td:nth-child(13), thead tr:first-child > th:nth-child(13)),
-.pulse-table:has(thead tr:first-child > th:nth-child(14)[aria-sort]) :is(tbody td:nth-child(14), thead tr:first-child > th:nth-child(14)),
-.pulse-table:has(thead tr:first-child > th:nth-child(15)[aria-sort]) :is(tbody td:nth-child(15), thead tr:first-child > th:nth-child(15)),
-.pulse-table:has(thead tr:first-child > th:nth-child(16)[aria-sort]) :is(tbody td:nth-child(16), thead tr:first-child > th:nth-child(16)),
-.pulse-table:has(thead tr:first-child > th:nth-child(17)[aria-sort]) :is(tbody td:nth-child(17), thead tr:first-child > th:nth-child(17)),
-.pulse-table:has(thead tr:first-child > th:nth-child(18)[aria-sort]) :is(tbody td:nth-child(18), thead tr:first-child > th:nth-child(18)),
-.pulse-table:has(thead tr:first-child > th:nth-child(19)[aria-sort]) :is(tbody td:nth-child(19), thead tr:first-child > th:nth-child(19)),
-.pulse-table:has(thead tr:first-child > th:nth-child(20)[aria-sort]) :is(tbody td:nth-child(20), thead tr:first-child > th:nth-child(20)),
-.pulse-table:has(thead tr:first-child > th:nth-child(21)[aria-sort]) :is(tbody td:nth-child(21), thead tr:first-child > th:nth-child(21)),
-.pulse-table:has(thead tr:first-child > th:nth-child(22)[aria-sort]) :is(tbody td:nth-child(22), thead tr:first-child > th:nth-child(22)),
-.pulse-table:has(thead tr:first-child > th:nth-child(23)[aria-sort]) :is(tbody td:nth-child(23), thead tr:first-child > th:nth-child(23)),
-.pulse-table:has(thead tr:first-child > th:nth-child(24)[aria-sort]) :is(tbody td:nth-child(24), thead tr:first-child > th:nth-child(24)),
-.pulse-table:has(thead tr:first-child > th:nth-child(25)[aria-sort]) :is(tbody td:nth-child(25), thead tr:first-child > th:nth-child(25)),
-.pulse-table:has(thead tr:first-child > th:nth-child(26)[aria-sort]) :is(tbody td:nth-child(26), thead tr:first-child > th:nth-child(26)),
-.pulse-table:has(thead tr:first-child > th:nth-child(27)[aria-sort]) :is(tbody td:nth-child(27), thead tr:first-child > th:nth-child(27)),
-.pulse-table:has(thead tr:first-child > th:nth-child(28)[aria-sort]) :is(tbody td:nth-child(28), thead tr:first-child > th:nth-child(28)),
-.pulse-table:has(thead tr:first-child > th:nth-child(29)[aria-sort]) :is(tbody td:nth-child(29), thead tr:first-child > th:nth-child(29)),
-.pulse-table:has(thead tr:first-child > th:nth-child(30)[aria-sort]) :is(tbody td:nth-child(30), thead tr:first-child > th:nth-child(30)),
-.pulse-table:has(thead tr:first-child > th:nth-child(31)[aria-sort]) :is(tbody td:nth-child(31), thead tr:first-child > th:nth-child(31)),
-.pulse-table:has(thead tr:first-child > th:nth-child(32)[aria-sort]) :is(tbody td:nth-child(32), thead tr:first-child > th:nth-child(32)),
-.pulse-table:has(thead tr:first-child > th:nth-child(33)[aria-sort]) :is(tbody td:nth-child(33), thead tr:first-child > th:nth-child(33)),
-.pulse-table:has(thead tr:first-child > th:nth-child(34)[aria-sort]) :is(tbody td:nth-child(34), thead tr:first-child > th:nth-child(34)),
-.pulse-table:has(thead tr:first-child > th:nth-child(35)[aria-sort]) :is(tbody td:nth-child(35), thead tr:first-child > th:nth-child(35)),
-.pulse-table:has(thead tr:first-child > th:nth-child(36)[aria-sort]) :is(tbody td:nth-child(36), thead tr:first-child > th:nth-child(36)),
-.pulse-table:has(thead tr:first-child > th:nth-child(37)[aria-sort]) :is(tbody td:nth-child(37), thead tr:first-child > th:nth-child(37)),
-.pulse-table:has(thead tr:first-child > th:nth-child(38)[aria-sort]) :is(tbody td:nth-child(38), thead tr:first-child > th:nth-child(38)),
-.pulse-table:has(thead tr:first-child > th:nth-child(39)[aria-sort]) :is(tbody td:nth-child(39), thead tr:first-child > th:nth-child(39)),
-.pulse-table:has(thead tr:first-child > th:nth-child(40)[aria-sort]) :is(tbody td:nth-child(40), thead tr:first-child > th:nth-child(40)) { background-image: linear-gradient(hsl(var(--primary) / 0.05), hsl(var(--primary) / 0.05)); }
-/* Row hover uses the same light primary wash as the column, so the crosshair reads as one colour. The row's own
-   fill (hover:bg-hover on the row, group-hover:bg-hover on sticky cells) is swapped for the card colour + that wash;
-   sticky cells stay opaque. Selected rows keep their selected fill. */
-[data-kit="pro"] .pulse-table tbody tr:not([data-state="selected"]):not([data-totals]):hover { background-color: transparent; }
+/* One look for every row, app wide: the card colour in every column (the first, a pinned or a sorted one included; the
+   head's arrow says what is sorted), and one light primary wash across the whole row on hover. The wash is a
+   background-image over the card colour, so sticky cells stay opaque and match the cells beside them. The row's and the
+   sticky cells' own hover fills (hover:bg-hover, group-hover:bg-hover) are switched off here. Selected rows keep theirs. */
+[data-kit="pro"] .pulse-table tbody tr:not([data-state="selected"]):not([data-totals]):not([data-group-row]):hover { background-color: transparent; }
 /* (class selectors, not td[class*="bg-hover"]: a substring match made every row select/hover restyle the whole row slowly) */
-[data-kit="pro"] .pulse-table tbody tr:not([data-state="selected"]):not([data-totals]):hover > td:is(.bg-hover, .hover\:bg-hover):not([data-total-col]) { background-color: hsl(var(--card)); }
+[data-kit="pro"] .pulse-table tbody tr:not([data-state="selected"]):not([data-totals]):hover > td:is(.bg-hover, .hover\:bg-hover, .group-hover\:bg-hover):not([data-total-col]) { background-color: hsl(var(--card)); }
+[data-kit="pro"] .pulse-table tbody tr[data-state="selected"] > td:is(.bg-card, .group-hover\:bg-hover):not([data-total-col]) { background-color: hsl(var(--selected)); }
 /* A vertical Total column wears the head and totals fill (bg-hover), and keeps it while its row is hovered. */
-[data-kit="pro"] .pulse-table tbody tr:not([data-totals]):hover > td { background-image: linear-gradient(hsl(var(--primary) / 0.025), hsl(var(--primary) / 0.025)); }
+[data-kit="pro"] .pulse-table tbody tr:not([data-totals]):not([data-empty-row]):not([data-group-row]):hover > td { background-image: linear-gradient(hsl(var(--primary) / 0.05), hsl(var(--primary) / 0.05)); }
 .pulse-table tbody tr[data-totals] td, .pulse-table thead tr[data-totals] td { background-image: none; }
 
 /* ---- Theme switch: the "ink" reveal (lib/theme-transition) ----
@@ -1537,8 +1514,9 @@ html.theme-switching *::after { transition: none !important; }
   font-weight: 500; gap: 5px;
 }
 /* badges whose only colour came from their fill (white-on-colour variants) take the fill's colour as text */
-.pulse-table :is(td, th) [data-badge][class*="text-primary-foreground"] { color: hsl(var(--primary)) !important; }
+.pulse-table :is(td, th) [data-badge][class*="text-primary-foreground"] { color: hsl(var(--primary-ink, var(--primary))) !important; }
 .pulse-table :is(td, th) [data-badge][class*="text-destructive-foreground"] { color: hsl(var(--destructive)) !important; }
+.pulse-table :is(td, th) [data-badge][class*="text-secondary-foreground"] { color: hsl(var(--muted-foreground)) !important; } /* its white text had no pill left to sit on */
 .pulse-table :is(td, th) .k-status::before {
   content: ""; width: 6px; height: 6px; flex-shrink: 0; border-radius: 9999px; background: currentColor;
 }
@@ -1763,10 +1741,17 @@ html[data-idle] { --sb-a: 0; transition-duration: 700ms; }
 html[data-idle] [data-scrollbar] { opacity: 0; transition-duration: 700ms; }
 @media (prefers-reduced-motion: reduce) { html, [data-scrollbar] { transition-duration: 0ms !important; } }
 
-/* Table headers, app wide: one size (the xs step, 13.2px), whatever size a table set on its own heads. */
+/* Table text, app wide, is 2px larger than the same text elsewhere: every text size in the type scale (tailwind.config.ts,
+   .type-*) adds --table-bump. Changes and compared values ("+6.4%", "vs $1,204") opt out with data-delta and keep
+   their size. Calendars are tables too (role="grid") and stay as they are. */
+table:not([role="grid"]) { --table-bump: 2px; }
+/* A panel opened inside a row (the cost editors) is not table text either; a table inside it is again. */
+table :is([data-delta], [data-table-panel]) { --table-bump: 0px; }
+
+/* Table headers, app wide: one size (the xs step, 13.2px + the table's 2px), whatever size a table set on its own heads. */
 table thead tr > th {
-  font-size: 0.7333rem !important;
-  line-height: 1.0556rem;
+  font-size: calc(0.7333rem + var(--table-bump, 0px)) !important;
+  line-height: calc(1.0556rem + var(--table-bump, 0px) / 2);
 }
 
 /* Small icon-only buttons (arrows, chevrons, +, ×, toolbar icons) wear the primary colour, app wide: inside pages,
@@ -1783,7 +1768,7 @@ table thead tr > th {
     [role="checkbox"], [role="switch"], [role="radio"], [role="tab"], [role="menuitemcheckbox"],
     [class*="bg-primary"], [class*="k-primary"], [class*="bg-destructive"], [data-keep-ink], [data-magnify-dock] *, thead *, [data-chart-card] *, [data-chart-bar] *
   ) > svg:only-child {
-  color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-ink, var(--primary))) !important;
 }
 
 /* Dark mode: no coral edges. Edit-mode frames, the picked-up island and the Rules hero outline take the action
@@ -1908,10 +1893,10 @@ html[data-scrolling] main::-webkit-scrollbar-thumb { background: hsl(var(--muted
    On the light fill the coloured figures step one shade darker to keep AA (>= 4.5:1). */
 .pulse-table:is([data-variant="primary"],[data-variant="compact"]) > tfoot > tr[data-totals] > td,
 [data-totals-dock] td { background-color: hsl(var(--hover)) !important; }
-:root:not(.dark) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) .text-success { color: #0F7A43; }
-:root:not(.dark) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) :is(.text-destructive, .text-danger) { color: #BF2A30; }
-:root:not(.dark) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) .text-muted-foreground { color: #4A5064; }
-:root:not(.dark) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) .text-primary-text { color: #2F42A8; }
+:root:not(.dark, [data-colour-mode], [data-contrast]) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) .text-success { color: #0F7A43; }
+:root:not(.dark, [data-colour-mode], [data-contrast]) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) :is(.text-destructive, .text-danger) { color: #BF2A30; }
+:root:not(.dark, [data-colour-mode], [data-contrast]) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) .text-muted-foreground { color: #4A5064; }
+:root:not(.dark, [data-colour-mode], [data-contrast]) :is(.pulse-table:is([data-variant="primary"],[data-variant="compact"]) > :is(thead, tfoot), [data-totals-dock]) .text-primary-text { color: #2F42A8; }
 
 /* Column heads, every table variant: labels in full-strength text (black in light, near-white in dark), not muted.
    Primary-coloured bits (active sort, links) keep their colour. */
@@ -2080,10 +2065,6 @@ html:not([data-surface-shadows="off"]) main [data-table-toolbar] + [data-table-f
 
 /* Product details' second line (ID · SKU · price · COGS · stock): in a narrow cell the SKU drops out whole, then the ID,
    so price, COGS and stock always read in full and no half-cut "A…" stub is left behind. */
-[data-pd-meta] { container-type: inline-size; }
-[data-pd-meta] > * { flex-shrink: 0; }
-@container (max-width: 420px) { [data-pd-meta] > [data-pd-sku] { display: none; } }
-@container (max-width: 330px) { [data-pd-meta] > [data-pd-id] { display: none; } }
 
 /* Cursors: the system's own. The role mapping above stays (clickables get the hand, fields the I-beam, resizers the
    resize arrows), but every role now resolves to the OS cursor instead of the custom images in public/cursors. */
@@ -2092,6 +2073,21 @@ html:not([data-surface-shadows="off"]) main [data-table-toolbar] + [data-table-f
   --cur-move: move; --cur-col-resize: col-resize; --cur-row-resize: row-resize; --cur-nwse-resize: nwse-resize;
   --cur-nesw-resize: nesw-resize; --cur-help: help; --cur-not-allowed: not-allowed; --cur-progress: progress;
   --cur-zoom-in: zoom-in;
+}
+/* Light theme: the same system shapes in black with a white edge (Windows draws them white, which gets lost on a light
+   page). The dark theme keeps the system's; so do the text beam and "not allowed", which already read on white. */
+:root:not(.dark) {
+  --cur-default: url("/cursors/black/default.svg") 2 2, default;
+  --cur-pointer: url("/cursors/black/pointer.svg") 9 2, pointer;
+  --cur-grab: url("/cursors/black/grab.svg") 12 12, grab;
+  --cur-grabbing: url("/cursors/black/grabbing.svg") 12 12, grabbing;
+  --cur-move: url("/cursors/black/move.svg") 12 12, move;
+  --cur-col-resize: url("/cursors/black/col-resize.svg") 12 12, col-resize;
+  --cur-row-resize: url("/cursors/black/row-resize.svg") 12 12, row-resize;
+  --cur-nwse-resize: url("/cursors/black/nwse-resize.svg") 12 12, nwse-resize;
+  --cur-nesw-resize: url("/cursors/black/nesw-resize.svg") 12 12, nesw-resize;
+  --cur-progress: url("/cursors/black/progress.svg") 2 2, progress;
+  --cur-help: url("/cursors/black/help.svg") 2 2, help;
 }
 
 /* ==== Dark mode: the earlier palette (restored). Neutral violet-black page (#121217) and cards (#1B1B22), the same
@@ -2315,3 +2311,6 @@ html[data-row-sweep] .pulse-table, html[data-row-sweep] tbody { cursor: ns-resiz
     0 40px 0 10px hsl(var(--background)),
     0 -18px 28px -18px rgb(0 0 0 / 0.85);
 }
+
+/* A column is being dragged in the Columns menu (bars/ColumnList): one grabbing hand everywhere, nothing selects. */
+html[data-column-drag], html[data-column-drag] * { cursor: grabbing !important; user-select: none; }

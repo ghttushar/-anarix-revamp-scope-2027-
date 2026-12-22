@@ -167,7 +167,7 @@ const OutLineDropdown = <T,>(props: IDropdownProps<T>) => {
                 '.MuiListItemIcon-root': {
                   pointerEvents: 'all',
                 },
-                '&:hover .MuiTypography-body1': { color: 'hsl(var(--primary))' },
+                '&:hover .MuiTypography-body1': { color: 'hsl(var(--primary-ink, var(--primary)))' },
                 '&.Mui-selected': {
                   backgroundColor: hexToRGBA('hsl(var(--primary))', 0.2),
                   '&.Mui-focusVisible': {

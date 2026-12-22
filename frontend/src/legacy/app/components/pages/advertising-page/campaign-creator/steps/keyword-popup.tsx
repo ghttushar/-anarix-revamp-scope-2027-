@@ -339,7 +339,7 @@ export default function KeywordPopup({ campaigns, marketplace, onAdd, onClose }:
 
               <Table variant="secondary" className="table-fixed" style={{ minWidth: 420 }}>
                 <colgroup>
-                  <col style={{ width: 76 }} /><col />{tab !== 'neg-product' && <col style={{ width: tab === 'negative' ? 160 : 128 }} />}{tabDef.hasBid && <col style={{ width: 112 }} />}<col style={{ width: 64 }} />
+                  <col style={{ width: 84 }} /><col />{tab !== 'neg-product' && <col style={{ width: tab === 'negative' ? 176 : 142 }} />}{tabDef.hasBid && <col style={{ width: 112 }} />}<col style={{ width: 64 }} />
                 </colgroup>
                 <TableHeader>
                   <TableRow>

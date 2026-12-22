@@ -23,10 +23,10 @@ export function ProductAdsTable({ rows = mockProductAds, showAddButton: _showAdd
   const cells: Record<string, AdCell<ProductAd>> = {
     productName: {
       cell: (ad) => (
-        <div className="flex items-center gap-3">
+        <div className="flex w-[330px] min-w-full items-center gap-3">
           <ProductThumb src={ad.productImage} info={{ name: ad.productName, sku: ad.sku, itemId: ad.itemId }} />
-          <div className="flex flex-col gap-1">
-            <span className="font-medium text-foreground">{ad.productName}</span>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="truncate font-medium text-foreground" title={ad.productName}>{ad.productName}</span>
             <StatusLine status={ad.status} extra={[ad.itemId, ad.sku]} />
           </div>
         </div>

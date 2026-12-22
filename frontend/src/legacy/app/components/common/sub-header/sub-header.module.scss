@@ -24,7 +24,7 @@
     height: calc(3 * var(--np-rem));
     width: auto;
     background-color: hsl(var(--card));
-    cursor: pointer;
+    cursor: var(--cur-pointer, pointer);
     gap: calc(0.5 * var(--np-rem));
     padding: calc(0.9 * var(--np-rem)) calc(1.5 * var(--np-rem));
     outline: none;

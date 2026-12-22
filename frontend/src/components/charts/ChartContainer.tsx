@@ -27,6 +27,8 @@ interface ChartContainerProps {
   extraControls?: ReactNode;
   /** List every series in the legend (inactive ones dimmed), not only the active ones. */
   legendAll?: boolean;
+  /** Dashes already mean something in this chart (impact): series get markers only. */
+  markerOnly?: boolean;
   /** Plot height in px (the children draw at this height). */
   height?: number;
   className?: string;
@@ -49,6 +51,7 @@ export function ChartContainer({
   expandedChildren,
   extraControls,
   legendAll,
+  markerOnly,
   height = 300,
   className,
 }: ChartContainerProps) {
@@ -88,6 +91,7 @@ export function ChartContainer({
       chartTypes={availableChartTypes.filter((t) => t !== "pie") as ChartKind[]}
       legend={legend}
       onLegendToggle={legendAll ? onMetricToggle : undefined}
+      markerOnly={markerOnly}
       height={height}
       className={className}
     >

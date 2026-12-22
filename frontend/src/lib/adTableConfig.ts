@@ -95,9 +95,9 @@ export const AD_COLUMNS: Record<AdTab, AdColumnMeta[]> = {
 };
 
 /** The toolbar's Columns menu for a level. */
-export const COLUMN_DEFS: Record<AdTab, { id: string; label: string }[]> = Object.fromEntries(
-  Object.entries(AD_COLUMNS).map(([tab, cols]) => [tab, cols.map(({ id, label }) => ({ id, label }))]),
-) as Record<AdTab, { id: string; label: string }[]>;
+export const COLUMN_DEFS: Record<AdTab, { id: string; label: string; locked?: boolean }[]> = Object.fromEntries(
+  Object.entries(AD_COLUMNS).map(([tab, cols]) => [tab, cols.map(({ id, label, fixed, editOnly }) => ({ id, label, locked: fixed || editOnly }))]),
+) as Record<AdTab, { id: string; label: string; locked?: boolean }[]>;
 
 /** The toolbar's Sort menu for a level: every sortable column, in table order. */
 export const SORTABLE_FIELDS: Record<AdTab, { id: string; label: string }[]> = Object.fromEntries(

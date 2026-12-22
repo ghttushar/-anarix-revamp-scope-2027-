@@ -7,6 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Field } from "@/components/kit/Field";
 import { AXIS, CURSOR_BAND, ChartTooltip, GRID, VALUE_AXIS, barSeries } from "@/components/charts/theme";
+import { CueSwatch, useSeriesCues } from "@/components/charts/cues";
+import { CardSeriesContext } from "@/components/charts/seriesContext";
 import { CreditsMeter } from "@/components/billing/CreditsMeter";
 import { fmtDate, useBilling, type AutoTopUp } from "@/contexts/BillingContext";
 import { CREDIT_FEATURES, TOP_UPS, money } from "@/data/billingPlans";
@@ -28,6 +30,7 @@ const KIND_LABEL = { grant: "Monthly credits", topup: "Top-up", usage: "Used", e
 /** Usage & credits: the balance, a 30-day chart of what credits went on, auto top-up, and the credit history. */
 export function BillingUsage({ a }: { a: BillingActions }) {
   const b = useBilling();
+  const cueAt = useSeriesCues();
   const [auto, setAuto] = useState<AutoTopUp>(b.autoTopUp);
   const [capError, setCapError] = useState<string | null>(null);
   const dirty = JSON.stringify(auto) !== JSON.stringify(b.autoTopUp);
@@ -105,15 +108,16 @@ export function BillingUsage({ a }: { a: BillingActions }) {
           <p className="text-sm tabular-nums text-muted-foreground"><span className="font-semibold text-foreground">{used.toLocaleString()}</span> credits</p>
         </div>
         <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-          {CREDIT_FEATURES.map((f) => (
+          {CREDIT_FEATURES.map((f, i) => (
             <li key={f} className="flex items-center gap-1.5">
-              <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: FEATURE_COLORS[f] }} />
+              {cueAt(i) ? <CueSwatch color={FEATURE_COLORS[f]} cue={cueAt(i)!} bar /> : <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: FEATURE_COLORS[f] }} />}
               <span className="text-foreground">{f}</span>
               <span className="tabular-nums text-muted-foreground">{totals[f].toLocaleString()}</span>
             </li>
           ))}
         </ul>
         <div className="h-56">
+          <CardSeriesContext.Provider value={{ keys: [...CREDIT_FEATURES], bar: true }}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
               <CartesianGrid {...GRID} />
@@ -124,7 +128,7 @@ export function BillingUsage({ a }: { a: BillingActions }) {
                 content={<ChartTooltip valueOf={(_k: string, v: number) => `${v} credits`} />}
               />
               {CREDIT_FEATURES.map((f, i) => {
-                const s = barSeries(FEATURE_COLORS[f]);
+                const s = barSeries(FEATURE_COLORS[f], cueAt(i));
                 return (
                   <Bar
                     key={f}
@@ -139,6 +143,7 @@ export function BillingUsage({ a }: { a: BillingActions }) {
               })}
             </BarChart>
           </ResponsiveContainer>
+          </CardSeriesContext.Provider>
         </div>
       </section>
 

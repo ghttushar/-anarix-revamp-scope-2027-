@@ -11,6 +11,7 @@ import {
 import { ChartContainer, ChartType, ChartMetric } from "@/components/charts/ChartContainer";
 import { TrendDataPoint } from "@/types/profitability";
 import { cn } from "@/lib/utils";
+import { VIZ } from "@/lib/constants/metrics";
 
 interface ProfitabilityTrendChartProps {
   data: TrendDataPoint[];
@@ -18,8 +19,8 @@ interface ProfitabilityTrendChartProps {
 }
 
 const METRICS: { key: string; label: string; color: string }[] = [
-  { key: "orders", label: "Orders", color: "#0E6B6B" },
-  { key: "units", label: "Units", color: "#4FA3D1" },
+  { key: "orders", label: "Orders", color: VIZ.deepTeal },
+  { key: "units", label: "Units", color: VIZ.sky },
 ];
 
 export function ProfitabilityTrendChart({ data, periodLabel }: ProfitabilityTrendChartProps) {
@@ -78,8 +79,8 @@ export function ProfitabilityTrendChart({ data, periodLabel }: ProfitabilityTren
           <XAxis dataKey="week" tick={{ fontSize: 12 }} className="text-muted-foreground" tickLine={false} />
           <YAxis tick={{ fontSize: 12 }} className="text-muted-foreground" tickLine={false} axisLine={false} />
           <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "8px" }} />
-          {activeMetric === "orders" && <Bar dataKey="orders" fill="#0E6B6B" radius={[3, 3, 0, 0]} />}
-          {activeMetric === "units" && <Bar dataKey="units" fill="#4FA3D1" radius={[3, 3, 0, 0]} />}
+          {activeMetric === "orders" && <Bar dataKey="orders" fill={VIZ.deepTeal} radius={[3, 3, 0, 0]} />}
+          {activeMetric === "units" && <Bar dataKey="units" fill={VIZ.sky} radius={[3, 3, 0, 0]} />}
         </BarChart>
       ) : chartType === "area" ? (
         <AreaChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
@@ -87,8 +88,8 @@ export function ProfitabilityTrendChart({ data, periodLabel }: ProfitabilityTren
           <XAxis dataKey="week" tick={{ fontSize: 12 }} className="text-muted-foreground" tickLine={false} />
           <YAxis tick={{ fontSize: 12 }} className="text-muted-foreground" tickLine={false} axisLine={false} />
           <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "8px" }} />
-          {activeMetric === "orders" && <Area type="monotone" dataKey="orders" stroke="#0E6B6B" fill="#0E6B6B" fillOpacity={0.15} strokeWidth={2} />}
-          {activeMetric === "units" && <Area type="monotone" dataKey="units" stroke="#4FA3D1" fill="#4FA3D1" fillOpacity={0.15} strokeWidth={2} />}
+          {activeMetric === "orders" && <Area type="monotone" dataKey="orders" stroke={VIZ.deepTeal} fill={VIZ.deepTeal} fillOpacity={0.15} strokeWidth={2} />}
+          {activeMetric === "units" && <Area type="monotone" dataKey="units" stroke={VIZ.sky} fill={VIZ.sky} fillOpacity={0.15} strokeWidth={2} />}
         </AreaChart>
       ) : (
         <LineChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
@@ -96,8 +97,8 @@ export function ProfitabilityTrendChart({ data, periodLabel }: ProfitabilityTren
           <XAxis dataKey="week" tick={{ fontSize: 12 }} className="text-muted-foreground" tickLine={false} />
           <YAxis tick={{ fontSize: 12 }} className="text-muted-foreground" tickLine={false} axisLine={false} />
           <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "8px" }} />
-          {activeMetric === "orders" && <Line type="monotone" dataKey="orders" stroke="#0E6B6B" strokeWidth={2} dot={{ fill: "#0E6B6B", strokeWidth: 0, r: 4 }} activeDot={{ r: 6 }} />}
-          {activeMetric === "units" && <Line type="monotone" dataKey="units" stroke="#4FA3D1" strokeWidth={2} dot={{ fill: "#4FA3D1", strokeWidth: 0, r: 4 }} activeDot={{ r: 6 }} />}
+          {activeMetric === "orders" && <Line type="monotone" dataKey="orders" stroke={VIZ.deepTeal} strokeWidth={2} dot={{ fill: VIZ.deepTeal, strokeWidth: 0, r: 4 }} activeDot={{ r: 6 }} />}
+          {activeMetric === "units" && <Line type="monotone" dataKey="units" stroke={VIZ.sky} strokeWidth={2} dot={{ fill: VIZ.sky, strokeWidth: 0, r: 4 }} activeDot={{ r: 6 }} />}
         </LineChart>
       )}
     </ResponsiveContainer>

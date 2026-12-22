@@ -1,9 +1,4 @@
-import { useTheme } from "@/contexts/ThemeContext";
 import { cn } from "@/lib/utils";
-
-import newFullLight from "@/assets/branding/anarix-full-light.svg";
-import newFullDark from "@/assets/branding/anarix-full-dark.svg";
-import newSymbol from "@/assets/branding/anarix-symbol.svg";
 
 interface AnarixLogoProps {
   variant?: "full" | "symbol";
@@ -11,11 +6,40 @@ interface AnarixLogoProps {
   alt?: string;
 }
 
+/** Drawn inline (from assets/branding/*.svg), so a colour mode can recolour it: --logo-* in styles/colour-modes.css. */
+const MARK = "fill-[var(--logo-mark,#4A62D9)]";
+const GEM = "fill-[var(--logo-gem,#F26E77)]";
+const WORD = "fill-[var(--logo-word,#1D252D)] dark:fill-[var(--logo-word,#FFFFFF)]";
+
+const FULL = {
+  viewBox: "0 0 1827.09 427.16",
+  gem: "381.65,173.15 447.75,97.73 380.99,23.32 314.89,98.75",
+  mark: "M481.16,134.97l-99.08,113.05L281.92,136.37L81.29,365.31h155.4c27.16,0,53-11.71,70.89-32.14l74.71-85.25 l77.23,86.07c17.88,19.93,43.39,31.31,70.16,31.31h158.14L481.16,134.97z",
+  word: [
+    "M1678.27,361.63h-20.5c-16.48,0-31.92-8.09-41.29-21.65l-16.55-23.94l-14.02,19.9 c-11.36,16.11-29.84,25.7-49.55,25.7h-15.69l56.61-77.43l-47.13-65.49h20.98c16.56,0,32.05,8.17,41.41,21.82l7.69,11.23v0 c13.77-20.65,36.94-33.05,61.76-33.05h7.41l-47.13,65.49L1678.27,361.63z",
+    "M1454.26,169.44c0-13.47,11.63-23.87,25.4-23.87c14.08,0,25.4,10.4,25.4,23.87s-11.32,24.18-25.4,24.18 C1465.89,193.62,1454.26,182.91,1454.26,169.44z M1459.77,321.54V218.71l0,0c22.14,0,40.09,17.95,40.09,40.09v102.83l0,0 C1477.72,361.63,1459.77,343.68,1459.77,321.54z",
+    "M1438.35,219.63l-9.18,38.25c-8.57-4.59-15.61-5.2-20.5-5.2c-20.51,0-34.58,19.28-34.58,59.98v48.97l0,0 c-22.14,0-40.09-17.95-40.09-40.09V218.71h39.78v30.61c7.96-23.87,24.18-34.28,41.93-34.28 C1423.36,215.04,1431.93,216.27,1438.35,219.63z",
+    "M1253.52,218.71h5.06c19.35,0,35.04,15.69,35.04,35.04v107.88h-40.09v-20.5 c-9.49,14.69-27.85,24.18-47.13,24.18c-39.48,0-68.86-30.6-68.86-74.98c0-44.37,28.77-75.28,69.78-75.28 c18.36,0,36.72,7.96,46.21,22.65V218.71z M1252.3,290.33c0-21.73-17.45-37.95-37.34-37.95c-20.81,0-36.42,17.14-36.42,37.95 c0,19.89,15.61,37.64,36.72,37.64C1235.46,327.97,1252.3,310.83,1252.3,290.33z",
+    "M1107.55,283.29v78.34h-40.09v-76.2c0-22.34-13.47-32.44-27.24-32.44c-14.38,0-32.13,7.65-32.13,33.66v74.98 H968V254.38c0-19.7,15.97-35.66,35.66-35.66h4.43v24.18c6.12-19.28,28.77-27.85,42.84-27.85 C1088.27,215.04,1107.86,240.44,1107.55,283.29z",
+    "M894.3,331.11l-6.78-19.97h-78.96l-6.58,19.74c-6.12,18.37-23.31,30.76-42.68,30.76h-12.87l78.65-210.86H871 l78.34,210.86H936.9C917.63,361.63,900.5,349.36,894.3,331.11z M821.11,274.11h53.86l-26.93-79.87L821.11,274.11z",
+  ],
+};
+const SYMBOL = {
+  viewBox: "0 0 693.98 427.16",
+  gem: "348.89,192.42 414.99,116.99 348.23,42.59 282.13,118.01",
+  mark: "M448.41,154.23l-99.08,113.05L249.16,155.64L48.54,384.57h155.4c27.16,0,53-11.71,70.9-32.14l74.71-85.25 l77.23,86.07c17.88,19.93,43.39,31.31,70.16,31.31h158.14L448.41,154.23z",
+  word: [] as string[],
+};
+
 export function AnarixLogo({ variant = "full", className, alt = "Anarix" }: AnarixLogoProps) {
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
-
-  const src = variant === "symbol" ? newSymbol : (isDark ? newFullDark : newFullLight);
-
-  return <img src={src} alt={alt} className={cn("object-contain", className)} />;
+  const art = variant === "symbol" ? SYMBOL : FULL;
+  return (
+    <svg viewBox={art.viewBox} role="img" aria-label={alt} className={cn("shrink-0", className)}>
+      <polygon className={GEM} points={art.gem} />
+      {art.word.map((d) => (
+        <path key={d} className={WORD} d={d} />
+      ))}
+      <path className={MARK} d={art.mark} />
+    </svg>
+  );
 }

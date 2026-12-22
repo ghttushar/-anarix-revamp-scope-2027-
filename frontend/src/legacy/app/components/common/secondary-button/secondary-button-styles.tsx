@@ -1,28 +1,28 @@
 export const secondaryButtonStyles = (hoverColor?: string) => {
   return {
-    background: '#ffffff',
-    color: '#464646',
+    background: 'hsl(var(--card))',
+    color: 'hsl(var(--text-body))',
     textTransform: 'none',
     boxShadow: 'none',
     padding: 'calc(0.5 * var(--np-rem)) calc(0.8 * var(--np-rem))',
-    border: '1px solid #dadceb',
+    border: '1px solid hsl(var(--border))',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-evenly',
     minWidth: 0,
 
     '&:focus': {
-      borderColor: '#8b8b8b',
+      borderColor: 'hsl(var(--line-strong))',
     },
 
     '&:hover': {
-      borderColor: hoverColor ?? '#8b8b8b',
-      background: '#ffffff',
-      color: hoverColor ?? 'initial',
+      borderColor: hoverColor ?? 'hsl(var(--line-strong))',
+      background: 'hsl(var(--card))',
+      color: hoverColor ?? 'hsl(var(--foreground))',
       boxShadow: 'none',
 
       svg: {
-        fill: hoverColor ?? 'initial',
+        fill: hoverColor ?? 'hsl(var(--foreground))',
       },
     },
 

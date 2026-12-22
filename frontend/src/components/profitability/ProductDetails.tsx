@@ -3,6 +3,8 @@ import { HoverCardPortal } from "@radix-ui/react-hover-card";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { useMarketplace, type Marketplace } from "@/contexts/MarketplaceContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
+import type { LucideIcon } from "lucide-react";
+import { GlideTooltipGroup } from "@/components/motion/GlideTooltip";
 import { cn } from "@/lib/utils";
 
 /** What a Profitability table knows about a product row. */
@@ -58,10 +60,10 @@ export function stockFor(p: ProductDetailsInfo) {
 
 /**
  * A product row's identity in every Profitability table:
- *   ASIN B0… · SKU 601BKB · $29.95
- *   Product name (opens the marketplace listing)
- *   COGS $7.00 · FBA: 31 · FBM: 0      ← hover FBA for the stock panel
- * `actions` (Edit COGS, Trends…) sit on a last quiet line.
+ *   Product name (opens the marketplace listing)   [actions]
+ *   ASIN B0… · SKU 601BKB
+ *   $29.95 · COGS $7.00 · FBA: 31 · FBM: 0      ← hover FBA for the stock panel
+ * `actions` are ProductAction icons (Edit COGS, Trends), each named by its tooltip, so the name keeps the room.
  */
 export function ProductDetails({ product, actions, className }: { product: ProductDetailsInfo; actions?: ReactNode; className?: string }) {
   const { marketplace } = useMarketplace();
@@ -71,9 +73,8 @@ export function ProductDetails({ product, actions, className }: { product: Produ
   const dot = <span aria-hidden className="shrink-0 text-faint">·</span>;
   const label = (t: string) => <span className="text-faint">{t}</span>;
 
-  // Two lines, so the row stays at the table's one row height (48px): the title (and any action beside it), then
-  // one quiet line of IDs, price, COGS and stock. Both lines are no-wrap on their own (not relying on the cell), and
-  // when room runs out the ID and SKU give way first so price, COGS and stock stay readable.
+  // Three lines, so the column stays narrow and nothing drops out: the title (and any action beside it), its IDs, then
+  // price, COGS and stock. Every line is no-wrap on its own (not relying on the cell).
   return (
     <div data-pd className={cn("flex min-w-0 flex-1 flex-col gap-0.5 whitespace-nowrap", className)}>
       <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
@@ -87,12 +88,14 @@ export function ProductDetails({ product, actions, className }: { product: Produ
         >
           {product.name}
         </a>
-        {actions && <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">{actions}</div>}
+        {actions && <GlideTooltipGroup side="top" className="flex shrink-0 items-center gap-0.5">{actions}</GlideTooltipGroup>}
       </div>
-      <div className="flex min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap text-2xs tabular-nums text-muted-foreground" data-pd-meta>
-        {/* When the line is short of room, the SKU (then the ID) drops out whole, dot and all (index.css, data-pd-meta). */}
-        <span className="min-w-0 truncate" data-pd-id>{label(w.id)} {product.itemId} {dot}</span>
-        <span className="min-w-0 truncate" data-pd-sku>{label("SKU")} {product.sku} {dot}</span>
+      <div className="flex min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap text-2xs tabular-nums text-muted-foreground">
+        <span className="shrink-0">{label(w.id)} {product.itemId}</span>
+        {dot}
+        <span className="min-w-0 truncate">{label("SKU")} {product.sku}</span>
+      </div>
+      <div className="flex min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap text-2xs tabular-nums text-muted-foreground">
         <span className="shrink-0 font-medium text-foreground">{formatCurrency(product.price)}</span>
         {product.cogs != null && (
           <>
@@ -121,6 +124,21 @@ export function ProductDetails({ product, actions, className }: { product: Produ
         <span className="shrink-0">{w.fbm}: {s.fbm.toLocaleString()}</span>
       </div>
     </div>
+  );
+}
+
+/** A small icon action beside a product's name. */
+export function ProductAction({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      data-glide-tip={label}
+      onClick={(e) => { e.stopPropagation(); onClick(); }}
+      className="flex h-5 w-5 items-center justify-center rounded text-primary-text transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <Icon className="h-3.5 w-3.5" />
+    </button>
   );
 }
 

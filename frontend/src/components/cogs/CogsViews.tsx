@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CueSwatch, textureStyle, useSeriesCues } from "@/components/charts/cues";
 import { ChartLegend } from "@/components/charts/ChartCard";
 import { AXIS, CURSOR_BAND, ChartTooltip, GRID, VALUE_AXIS, barSeries, compactCurrency } from "@/components/charts/theme";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -89,6 +90,8 @@ const PARTS: { key: PartKey; label: string; color: string }[] = [
 
 export function CostMix({ pricing, data, from, to }: { pricing: Record<string, SkuPricing>; data: CogsData; from: string; to: string }) {
   const { formatCurrency } = useCurrency();
+  const cueAt = useSeriesCues();
+  const cueOf = (key: PartKey) => cueAt(PARTS.findIndex((p) => p.key === key));
   const parts = useMemo(() => {
     const sum: Record<PartKey, number> = { product: 0, freight: 0, duties: 0, prep: 0, other: 0, catalog: 0, oversold: 0 };
     for (const [sku, p] of Object.entries(pricing)) {
@@ -122,13 +125,13 @@ export function CostMix({ pricing, data, from, to }: { pricing: Record<string, S
           {/* One 100% bar, a 2px surface gap between parts. */}
           <div className="flex h-3 w-full gap-[2px] overflow-hidden rounded-full" role="img" aria-label="Cost mix">
             {parts.rows.map((r) => (
-              <span key={r.key} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${r.share * 100}%`, background: r.color }} title={`${r.label}: ${(r.share * 100).toFixed(1)}%`} />
+              <span key={r.key} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${r.share * 100}%`, backgroundColor: r.color, ...textureStyle(cueOf(r.key)) }} title={`${r.label}: ${(r.share * 100).toFixed(1)}%`} />
             ))}
           </div>
           <ul className="space-y-1.5">
             {parts.rows.map((r) => (
               <li key={r.key} className="flex items-center gap-2 text-2xs">
-                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: r.color }} aria-hidden />
+                {cueOf(r.key) ? <CueSwatch color={r.color} cue={cueOf(r.key)!} bar /> : <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: r.color }} aria-hidden />}
                 <span className="min-w-0 flex-1 truncate text-primary-text">{r.label}</span>
                 <span className="tabular-nums text-muted-foreground">{(r.share * 100).toFixed(1)}%</span>
                 <span className="w-20 text-right tabular-nums font-medium text-foreground">{formatCurrency(r.value)}</span>

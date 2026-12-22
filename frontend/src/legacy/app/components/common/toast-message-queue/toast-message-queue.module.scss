@@ -13,7 +13,7 @@
       transition: opacity 0.3s ease-in-out;
       box-shadow: 0 calc(0.2 * var(--np-rem)) calc(0.6 * var(--np-rem)) 0 rgba(0, 0, 0, 0.1);
       border-radius: 50%;
-      cursor: pointer;
+      cursor: var(--cur-pointer, pointer);
       position: fixed;
       top: calc(2 * var(--np-rem));
       left: calc(-0.5 * var(--np-rem));
@@ -73,7 +73,7 @@
       align-items: center;
       padding: calc(0.1 * var(--np-rem));
       justify-content: center;
-      cursor: pointer;
+      cursor: var(--cur-pointer, pointer);
       height: calc(1.7 * var(--np-rem));
       font-size: calc(0.8 * var(--np-rem));
       min-width: calc(1.7 * var(--np-rem));
@@ -95,7 +95,7 @@
       font-size: calc(0.8 * var(--np-rem));
       padding: calc(0.7 * var(--np-rem)) calc(0.6 * var(--np-rem)) calc(0.6 * var(--np-rem)) calc(0.6 * var(--np-rem));
       border-radius: calc(0.8 * var(--np-rem));
-      cursor: pointer;
+      cursor: var(--cur-pointer, pointer);
       box-shadow: 0 calc(0.2 * var(--np-rem)) calc(0.6 * var(--np-rem)) 0 rgba(0, 0, 0, 0.2);
 
       &:active {

@@ -215,8 +215,7 @@ export default function AppliedRules() {
         />
 
         <div data-table-frame className="rounded-lg border border-border bg-card">
-          {/* One-line rows here (status beside the name): this table stays compact. */}
-          <Table className="[&>tbody>tr>td]:!h-auto">
+          <Table>
             <TableHeader>
               <TableRow className="bg-card hover:bg-card">
                 {editing && (
@@ -257,13 +256,12 @@ export default function AppliedRules() {
                       </TableCell>
                     )}
                     <TableCell {...pin("name")}>
-                      {/* One line here (name, then its status): this table stays compact. */}
+                      {/* One line here: the name, then its status. */}
                       <div className="flex min-w-0 items-center gap-2">
                           <button
-                            className="min-w-0 truncate text-sm font-medium text-primary-text hover:underline"
-                            title={rule.status === "draft" ? "Open the draft" : "See every run of this rule"}
-                            // One layer deeper: this rule's run history. Drafts never ran, so they open in the editor.
-                            onClick={() => navigate(rule.status === "draft" ? `/advertising/rules/edit/${rule.id}` : `/advertising/rules/applied/${rule.id}`)}
+                            className="min-w-0 truncate font-medium text-primary-text hover:underline"
+                            title={rule.status === "draft" ? "Open the draft" : "Open this rule"}
+                            onClick={() => navigate(`/advertising/rules/edit/${rule.id}`)}
                           >
                             {rule.name}
                           </button>
@@ -272,16 +270,22 @@ export default function AppliedRules() {
                     </TableCell>
                     <TableCell {...pin("ruleType", "text-muted-foreground")}>{rule.ruleType}</TableCell>
                     <TableCell {...pin("entitiesCount")}>
-                      <button className="text-sm text-primary-text hover:underline">
+                      <button className="text-primary-text hover:underline">
                         {rule.entitiesCount} {rule.entityLabel}
                       </button>
                     </TableCell>
                     <TableCell {...pin("frequency", "text-muted-foreground")}>{rule.frequency}</TableCell>
-                    <TableCell {...pin("lastRun", "text-muted-foreground text-xs")}>
+                    <TableCell {...pin("lastRun", "text-muted-foreground")}>
                       {(() => {
                         const last = runsForRule(rule)[0];
                         return last ? (
-                          <span className="flex items-center gap-2 whitespace-nowrap"><span className="text-xs text-muted-foreground">{format(last.executedAt, "dd MMM yyyy, HH:mm")}</span><ToneMark status={last.status} /></span>
+                          <span className="flex items-center gap-2 whitespace-nowrap">
+                            {/* Its runs live on Rules History; this opens them with the rule picked. */}
+                            <button className="hover:text-primary-text hover:underline" title={`See every run of ${rule.name}`} onClick={() => navigate(`/advertising/rules/history?rule=${rule.id}`)}>
+                              {format(last.executedAt, "dd MMM yyyy, HH:mm")}
+                            </button>
+                            <ToneMark status={last.status} />
+                          </span>
                         ) : (
                           <span className="text-faint">Never run</span>
                         );

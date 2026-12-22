@@ -1,3 +1,4 @@
+import { useTableColumns } from "@/hooks/useTableColumns";
 import { PNL_DATE_PRESETS, presetFrequency } from "@/lib/profitability/datePresets";
 import { AppliedChip, AppliedRow } from "@/components/kit/AppliedRow";
 import { removeWithUndo } from "@/lib/undo";
@@ -99,7 +100,7 @@ function projectRow(row: PnLRow, frequency: Frequency, periods: string[]): PnLRo
 export default function ProfitLoss() {
   const [tableTab, setTableTab] = useState<"products" | "orders">("products");
   const [searchValue, setSearchValue] = useState("");
-  const [columns, setColumns] = useState(COLUMN_DEFS);
+  const tableColumns = useTableColumns("/profitability/pnl", COLUMN_DEFS);
   const [activeFilters, setActiveFilters] = useState<any[]>([]);
   const [detailProduct, setDetailProduct] = useState<ProfitabilityProduct | null>(null);
   const [showDeltas, setShowDeltas] = useState(false);
@@ -246,13 +247,7 @@ export default function ProfitLoss() {
               searchValue={searchValue}
               onSearchChange={setSearchValue}
               hideSearch // one search on this page: the page bar's product search
-              columns={columns}
-              onReorderColumns={(ids) => setColumns((prev) => ids.map((id) => prev.find((c) => c.id === id)!).filter(Boolean))}
-              onColumnToggle={(id) =>
-                setColumns((prev) => prev.map((c) => (c.id === id ? { ...c, visible: !c.visible } : c)))
-              }
-              onSelectAllColumns={() => setColumns((prev) => prev.map((c) => ({ ...c, visible: true })))}
-              onClearAllColumns={() => setColumns((prev) => prev.map((c) => ({ ...c, visible: false })))}
+              {...tableColumns.toolbar}
               activeFilters={activeFilters}
               onFiltersChange={setActiveFilters}
               filterFields={FILTER_FIELDS}
@@ -271,7 +266,7 @@ export default function ProfitLoss() {
               products={filteredProducts}
               orders={filteredOrders}
               mode={tableTab}
-              visibleColumns={columns.filter((c) => c.visible).map((c) => c.id)}
+              visibleColumns={tableColumns.visible}
               showDeltas={showDeltas || compare !== "off"}
               compare={compare}
               onMoreClick={handleOpenDetail}

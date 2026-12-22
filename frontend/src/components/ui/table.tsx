@@ -5,13 +5,14 @@ import { SearchX } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { metricHeadClass } from "@/lib/metricTone";
 import { createHeadDock, createTotalsDock, layoutPinnedOrder, layoutStickyColumns, setupResizableColumns } from "./table-columns";
+import { orderCells } from "@/components/tables/columnOrder";
 
 /**
  * The app's one table style: "Pulse".
  *  - hairline rows, no column lines, small caps header labels, tabular numbers
  *  - a fixed-height scroll box: heads stick to its top; totals (<TableFooter data-totals-foot><TableTotalsRow/>)
  *    stick to its bottom with the horizontal scrollbar right under them, so they're always in view
- *  - row hover: one very light wash on the row only (no column crosshair); the sorted column is tinted
+ *  - row hover: one very light wash on the row only (no column crosshair), the same in every column
  *    (CSS in index.css under `.pulse-table`; layered as a background-image so opaque sticky cells stay opaque)
  */
 
@@ -27,17 +28,22 @@ import { createHeadDock, createTotalsDock, layoutPinnedOrder, layoutStickyColumn
  *  - plain     a bare list of items (Signals' affected ASINs): no fills, no colours, no tools, just hairlines.
  */
 /**
- * Page tables are counted in rows, not pixels: every row in the app is one height (ROW_H, Campaign Manager's), and a
- * page table's scroll box is exactly
- *  - 19 rows tall when the table has the page to itself (18 with a totals footer, 17 with a footer and pagination),
- *  - 10 rows tall when it shares the page with a chart (or KPI chart),
- * plus its column heads and totals. Fewer rows are made up with blank rows; more scroll inside the box. A frame can
- * say `data-table-rows="n"` to set its own count. So at 10 rows every table on every page is the same height.
+ * How tall a page table's scroll box is (every row in the app is one height, ROW_H):
+ *  - the page is just the table: it fits the screen. The box runs from where it starts down to what sits under it (its
+ *    pagination, a flow's footer), so the whole table and its footer show without scrolling the page. Never under
+ *    MIN_ROWS rows, so on a very short screen the page scrolls instead.
+ *  - it shares the page with a chart (or KPI chart), or with more content under it: counted in rows, 10 beside a chart,
+ *    else 19 (18 with a totals footer, 17 with a footer and pagination), plus its column heads and totals.
+ * Fewer rows are made up with blank rows; more scroll inside the box. A frame can say `data-table-rows="n"` to set its
+ * own count.
  */
 /** Every table row in the app (index.css sets the same on every variant). */
 const ROW_H = 48;
 const FULL_ROWS = 19;
 const CHART_ROWS = 10;
+const MIN_ROWS = 6;
+/** More than this under a table (px) is content of its own, not a footer: the page isn't just the table. */
+const FOOTER_MAX = 160;
 const CHARTS = "[data-chart-card], [data-kpi-chart], .recharts-wrapper";
 /** Whether a table's scroll box is sized in rows: primary tables, and compact ones in a `data-table-fit` frame. */
 function fitsPage(box: Element): boolean {
@@ -45,15 +51,48 @@ function fitsPage(box: Element): boolean {
   if (box.closest("[data-floating-panel], [role=dialog], [data-table-natural]")) return false;
   return v === "primary" || (v === "compact" && !!box.closest("[data-table-fit]"));
 }
-/** How many rows a page table shows: its frame's own count, else 10 beside a chart, else a full-page count that gives
- *  up a row for each bar under the rows — 19 bare, 18 with a totals footer, 17 with a footer and pagination. */
-function rowCount(box: HTMLElement): number {
-  const frame = (box.closest("[data-table-frame]") as HTMLElement | null) ?? box.parentElement!;
-  const own = Number(frame.getAttribute("data-table-rows"));
-  if (own > 0) return own;
+const frameOf = (box: HTMLElement) => (box.closest("[data-table-frame]") as HTMLElement | null) ?? box.parentElement!;
+const ownCount = (box: HTMLElement) => Number(frameOf(box).getAttribute("data-table-rows"));
+function besideChart(box: HTMLElement): boolean {
+  const frame = frameOf(box);
   const page = box.closest("main") ?? document.body;
-  const chart = [...page.querySelectorAll(CHARTS)].some((c) => !frame.contains(c) && (c as HTMLElement).offsetHeight > 0);
-  if (chart) return CHART_ROWS;
+  return [...page.querySelectorAll(CHARTS)].some((c) => !frame.contains(c) && (c as HTMLElement).offsetHeight > 0);
+}
+/** What sits under the box inside the page, in px: the later siblings of the box and of everything around it. */
+function heightBelow(box: HTMLElement, main: HTMLElement): number {
+  const bottom = box.getBoundingClientRect().bottom;
+  let sum = 0;
+  for (let el: HTMLElement = box; el !== main; el = el.parentElement!) {
+    const around = getComputedStyle(el.parentElement!);
+    // the padding and border around the box count too (the page's own bottom padding included)
+    sum += (parseFloat(around.paddingBottom) || 0) + (parseFloat(around.borderBottomWidth) || 0);
+    for (let sib = el.nextElementSibling as HTMLElement | null; sib; sib = sib.nextElementSibling as HTMLElement | null) {
+      const cs = getComputedStyle(sib);
+      if (!sib.offsetHeight || cs.position === "fixed" || cs.position === "absolute") continue;
+      if (sib.getBoundingClientRect().top < bottom - 1) continue; // beside the table, not under it
+      // a pinned flow footer is pushed down by an auto margin: that space is the table's to take
+      sum += sib.offsetHeight + (cs.position === "sticky" ? 0 : parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+      if (/flex|grid/.test(around.display)) sum += parseFloat(around.rowGap) || 0;
+    }
+  }
+  return sum;
+}
+/** The height that makes the page end exactly at the bottom of the screen, or null when the page isn't just the table. */
+function fitHeight(box: HTMLElement): number | null {
+  const main = box.closest("main");
+  if (!main || ownCount(box) > 0 || besideChart(box)) return null;
+  const below = heightBelow(box, main);
+  if (below - (parseFloat(getComputedStyle(main).paddingBottom) || 0) > FOOTER_MAX) return null;
+  const start = box.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
+  return Math.max(Math.floor(main.clientHeight - start - below), rowsHeight(box, MIN_ROWS));
+}
+/** How many rows a table shows when it doesn't fit the screen: its frame's own count, else 10 beside a chart, else a
+ *  count that gives up a row for each bar under the rows — 19 bare, 18 with a totals footer, 17 with pagination too. */
+function rowCount(box: HTMLElement): number {
+  const frame = frameOf(box);
+  const own = ownCount(box);
+  if (own > 0) return own;
+  if (besideChart(box)) return CHART_ROWS;
   const hasFooter = !!box.querySelector("table")?.tFoot;
   const hasPages = !!(frame.querySelector("[data-table-footer]") || frame.nextElementSibling?.matches("[data-table-footer]") || frame.nextElementSibling?.querySelector(":scope > [data-table-footer]"));
   return FULL_ROWS - (hasFooter ? 1 : 0) - (hasPages ? 1 : 0);
@@ -70,7 +109,7 @@ function sizeBox(box: HTMLElement) {
     if (box.style.height) box.style.height = "";
     return;
   }
-  const frame = (box.closest("[data-table-frame]") as HTMLElement | null) ?? box.parentElement!;
+  const frame = frameOf(box);
   if (frame.style.marginBottom) frame.style.marginBottom = ""; // the old "end on the page's line" margin
   const n = rowCount(box);
   // Tables side by side (a [data-table-align] group) end on one line: each box gets the extra height of starting
@@ -79,7 +118,10 @@ function sizeBox(box: HTMLElement) {
   const members = group ? [...group.querySelectorAll<HTMLElement>("[data-table-scroll]")] : [box];
   const top = (m: HTMLElement) => m.getBoundingClientRect().top;
   const lowest = Math.max(...members.map(top));
-  const h = Math.max(...members.map((m) => rowsHeight(m, n) - (lowest - top(m))));
+  const fits = members.map(fitHeight);
+  const h = fits.every((f): f is number => f !== null)
+    ? Math.min(...members.map((m, i) => (fits[i] as number) - (lowest - top(m))))
+    : Math.max(...members.map((m) => rowsHeight(m, n) - (lowest - top(m))));
   for (const m of members) {
     const mh = `${Math.round(h + (lowest - top(m)))}px`;
     if (m.style.height !== mh) m.style.height = mh;
@@ -158,6 +200,9 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
       // In a side-by-side group, a neighbour growing (a filter row appearing) moves the shared bottom line.
       const group = table.closest("[data-table-align]");
       if (group) ro?.observe(group);
+      // Something above the table changing height (a chip row, a wrapped bar) moves where a screen-fitted table starts.
+      const page = table.closest("main")?.firstElementChild;
+      if (page) ro?.observe(page);
       return () => {
         scroller.removeEventListener("scroll", onScroll);
         window.removeEventListener("resize", relayout);
@@ -306,13 +351,18 @@ const TableFooter = React.forwardRef<HTMLTableSectionElement, React.HTMLAttribut
 );
 TableFooter.displayName = "TableFooter";
 
-const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
-  ({ className, ...props }, ref) => (
+/** `columns`: the Columns menu's visible column ids, in order; the row's cells follow it (tables/columnOrder). */
+type RowProps = React.HTMLAttributes<HTMLTableRowElement> & { columns?: string[] };
+
+const TableRow = React.forwardRef<HTMLTableRowElement, RowProps>(
+  ({ className, columns, children, ...props }, ref) => (
     <tr
       ref={ref}
       className={cn("relative border-b border-border/60 transition-colors data-[state=selected]:bg-selected hover:bg-hover", className)}
       {...props}
-    />
+    >
+      {columns ? orderCells(children, columns) : children}
+    </tr>
   ),
 );
 TableRow.displayName = "TableRow";
@@ -321,8 +371,8 @@ TableRow.displayName = "TableRow";
  * The totals row: each column's total (and its change), pinned along the bottom of the table so it's always visible.
  * Goes in <TableFooter data-totals-foot>. The first cell holds the label, e.g. "Total (12 campaigns)".
  */
-const TableTotalsRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
-  ({ className, ...props }, ref) => (
+const TableTotalsRow = React.forwardRef<HTMLTableRowElement, RowProps>(
+  ({ className, columns, children, ...props }, ref) => (
     <tr
       ref={ref}
       data-totals
@@ -334,7 +384,9 @@ const TableTotalsRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttribute
         className,
       )}
       {...props}
-    />
+    >
+      {columns ? orderCells(children, columns) : children}
+    </tr>
   ),
 );
 TableTotalsRow.displayName = "TableTotalsRow";

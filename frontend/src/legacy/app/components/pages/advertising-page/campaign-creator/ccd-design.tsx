@@ -97,7 +97,7 @@ export function LiveSummary({ step, draft, selectedProducts, onJump }: {
   const done = rows.filter((r) => r.set).length;
   return (
     <aside className="ccd-summary" style={{ background: 'hsl(var(--card))', border: `1px solid ${BORDER}`, borderRadius: 18, overflow: 'hidden', boxShadow: 'var(--ccd-shadow-card)' }}>
-      <div style={{ padding: '18px 20px 16px', background: 'var(--ccd-summary-head)', color: '#ffffff' }}>
+      <div style={{ padding: '18px 20px 16px', background: 'var(--ccd-summary-head)', color: 'hsl(var(--primary-foreground))' }}>
         <div style={{ font: `600 10.5px/1 ${FONT}`, letterSpacing: '.12em', textTransform: 'uppercase', opacity: 0.75 }}>Your campaign</div>
         <div style={{ marginTop: 8, display: 'flex', alignItems: 'baseline', gap: 6 }}>
           <span className="ccd-num" style={{ font: `700 28px/1 ${DISPLAY}`, letterSpacing: '-0.02em' }}>{done}</span>

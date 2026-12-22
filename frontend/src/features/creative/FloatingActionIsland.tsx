@@ -23,6 +23,7 @@ import { IslandBell } from "@/components/notifications/IslandBell";
 import { GlideTooltipGroup } from "@/components/motion/GlideTooltip";
 
 import { AanWord } from "@/components/aan/AanWord";
+import { SimulationChip } from "@/components/settings/SimulationChip";
 interface ActionItem {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
@@ -55,6 +56,7 @@ export function FloatingActionIsland() {
   const unreadNotifications = useLegacyUnreadNotifications();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
+  const { setDataPanel } = useActivePanel();
   const isDark = resolvedTheme === "dark";
   
 
@@ -103,7 +105,8 @@ export function FloatingActionIsland() {
 
   // Preferences keeps the island: its Developer tab fires toasts and notifications, which come out of the island.
   const shouldHide = location.pathname !== "/settings/appearance" && hiddenRoutes.some((route) => location.pathname.startsWith(route));
-  if (shouldHide) return null;
+  // a colour vision simulation follows the person everywhere, so its switch does too
+  if (shouldHide) return <SimulationChip standalone aboveFooter={location.pathname.startsWith("/advertising/")} />;
 
 
   const toggleTabletExpand = () => {
@@ -113,8 +116,6 @@ export function FloatingActionIsland() {
       return next;
     });
   };
-
-  const { setDataPanel } = useActivePanel();
 
   const themeAction: ActionItem = {
     icon: isDark ? Sun : Moon,
@@ -194,7 +195,7 @@ export function FloatingActionIsland() {
               <button
                 type="button"
                 onClick={openCopilot}
-                className="k-inset group flex items-center gap-2.5 h-7 pl-0.5 pr-2.5 rounded-full bg-card border border-border shadow-sm hover:shadow-md hover:border-primary/40 transition-all"
+                className="k-inset group flex items-center gap-2.5 h-8 pl-0.5 pr-2.5 rounded-full bg-card border border-border shadow-sm hover:shadow-md hover:border-primary/40 transition-all"
                 title="Ask Ann"
               >
                 <span className="-my-1 flex shrink-0">{/* bigger mascot overflows the pill a touch instead of making it taller */}<AanMascot size={38} state="idle" interactive floating layoutId="aan-island-mascot" /></span>
@@ -218,12 +219,12 @@ export function FloatingActionIsland() {
                   onClick={(e) => { action.onClick(e); scheduleTabletCollapse(); }}
                   data-glide-tip={action.label}
                   className={cn(
-                    "rounded-full transition-all duration-200 relative h-7",
+                    "rounded-full transition-all duration-200 relative h-8",
                     (isExpanded || action.alwaysShowLabel) ? "px-2.5 gap-1.5" : "px-1.5",
                     action.highlight && "text-destructive"
                   )}
                 >
-                  <action.icon className="h-[18px] w-[18px] shrink-0" />
+                  <action.icon className="!h-[22px] !w-[22px] shrink-0" />
                   {(isExpanded || action.alwaysShowLabel) && (
                     <span className="text-xs whitespace-nowrap animate-in fade-in duration-200">{action.label}</span>
                   )}
@@ -237,18 +238,22 @@ export function FloatingActionIsland() {
               })}
             </GlideTooltipGroup>
 
+            <SimulationChip />
+
             {/* shortcuts stay on the island at all times */}
             {(
-              <div className="pl-1.5 border-l border-border" data-tour-id="island-shortcuts">
+              <GlideTooltipGroup side="top" className="flex h-8 items-center border-l border-border pl-1.5">
                 <button
                   type="button"
+                  data-tour-id="island-shortcuts"
                   onClick={() => setShortcutsOpen(true)}
-                  title="Keyboard shortcuts — click to rebind"
-                  className="text-xs text-muted-foreground hover:text-primary-text transition-colors cursor-pointer"
+                  data-glide-tip="Keyboard shortcuts"
+                  aria-label="Keyboard shortcuts"
+                  className="flex h-7 cursor-pointer items-center justify-center rounded-full bg-muted px-2.5 text-muted-foreground transition-colors hover:bg-hover hover:text-primary-text"
                 >
-                  <kbd className="px-1.5 py-0.5 rounded bg-muted hover:bg-primary/10 font-mono text-2xs transition-colors">⌘K</kbd>
+                  <kbd className="font-sans text-2xs font-medium leading-none">⌘K</kbd>
                 </button>
-              </div>
+              </GlideTooltipGroup>
             )}
           </div>
         </div>

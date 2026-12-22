@@ -19,7 +19,7 @@
       text-align: center;
       padding: calc(1 * var(--np-rem));
       height: auto;
-      cursor: pointer;
+      cursor: var(--cur-pointer, pointer);
       font-size: calc(1.1 * var(--np-rem));
       font-weight: 400;
 

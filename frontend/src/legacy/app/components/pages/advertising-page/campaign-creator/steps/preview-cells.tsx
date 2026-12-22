@@ -92,13 +92,13 @@ export function CounterInput({ value, max, onChange, label, prefix, width }: {
 }) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, width, minWidth: 0 }}>
-      {prefix && <span style={{ font: `400 12.5px/1 ${FONT}`, color: TEXT_FAINT, whiteSpace: 'nowrap' }}>{prefix}</span>}
+      {prefix && <span style={{ font: `400 calc(12.5px + var(--table-bump, 0px))/1 ${FONT}`, color: TEXT_FAINT, whiteSpace: 'nowrap' }}>{prefix}</span>}
       <span style={{ position: 'relative', flex: 1, minWidth: 0, display: 'block' }}>
         <input
           className="ccd-input" value={value} maxLength={max} onChange={(e) => onChange(e.target.value)} aria-label={label}
-          style={{ width: '100%', padding: '8px 52px 8px 10px', border: `1px solid ${BORDER}`, borderRadius: 7, font: `400 13px/1.2 ${FONT}`, color: TEXT_PRIMARY, outline: 'none', background: 'hsl(var(--card))' }}
+          style={{ width: '100%', padding: '8px 62px 8px 10px', border: `1px solid ${BORDER}`, borderRadius: 7, font: `400 calc(13px + var(--table-bump, 0px))/1.2 ${FONT}`, color: TEXT_PRIMARY, outline: 'none', background: 'hsl(var(--card))' }}
         />
-        <span className="ccd-num" style={{ position: 'absolute', right: 9, top: '50%', transform: 'translateY(-50%)', font: `400 11px/1 ${FONT}`, color: TEXT_FAINT, pointerEvents: 'none' }}>{value.length}/{max}</span>
+        <span className="ccd-num" style={{ position: 'absolute', right: 9, top: '50%', transform: 'translateY(-50%)', font: `400 calc(11px + var(--table-bump, 0px))/1 ${FONT}`, color: TEXT_FAINT, pointerEvents: 'none' }}>{value.length}/{max}</span>
       </span>
     </span>
   );
@@ -121,7 +121,7 @@ export function PlacementCell({ value, onChange, campaignName }: { value: Placem
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-      <div style={{ width: 140, flex: 'none', font: `400 12px/1.65 ${FONT}`, color: TEXT_MUTED, whiteSpace: 'nowrap' }}>
+      <div style={{ width: 156, flex: 'none', font: `400 calc(12px + var(--table-bump, 0px))/1.65 ${FONT}`, color: TEXT_MUTED, whiteSpace: 'nowrap' }}>
         {rows.map(([k]) => <div key={k}>{CELL_LABEL[k]}: <span className="ccd-num" style={{ color: value[k] === null ? TEXT_FAINT : TEXT_PRIMARY, fontWeight: value[k] === null ? 400 : 600 }}>{fmtPct(value[k])}</span></div>)}
       </div>
       <button
@@ -135,23 +135,23 @@ export function PlacementCell({ value, onChange, campaignName }: { value: Placem
         <>
           <div style={{ position: 'fixed', inset: 0, zIndex: 239 }} onMouseDown={close} />
           <div role="dialog" aria-label="Adjust bids by placement" className="ccd-enter" onMouseDown={(e) => e.stopPropagation()} style={{ position: 'fixed', top, left, width: 300, padding: 16, background: 'hsl(var(--card))', border: `1px solid ${BORDER}`, borderRadius: 12, boxShadow: '0 16px 36px rgba(20, 22, 33, .2)', zIndex: 240, fontFamily: FONT }}>
-            <div style={{ font: `600 13px/1.3 ${FONT}`, color: TEXT_PRIMARY }}>Adjust bids by placement</div>
-            <div style={{ font: `400 12px/1.5 ${FONT}`, color: TEXT_MUTED, margin: '3px 0 12px' }}>Raise or lower the bid for a placement, from -90% to +900%. Leave blank for no change.</div>
+            <div style={{ font: `600 calc(13px + var(--table-bump, 0px))/1.3 ${FONT}`, color: TEXT_PRIMARY }}>Adjust bids by placement</div>
+            <div style={{ font: `400 calc(12px + var(--table-bump, 0px))/1.5 ${FONT}`, color: TEXT_MUTED, margin: '3px 0 12px' }}>Raise or lower the bid for a placement, from -90% to +900%. Leave blank for no change.</div>
             {rows.map(([k, label]) => (
-              <label key={k} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '6px 0', font: `400 12.5px/1.3 ${FONT}`, color: TEXT_PRIMARY }}>
+              <label key={k} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '6px 0', font: `400 calc(12.5px + var(--table-bump, 0px))/1.3 ${FONT}`, color: TEXT_PRIMARY }}>
                 {label}
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                   <input
                     className="ccd-input ccd-num" type="number" min={-90} max={900} value={draft[k] ?? ''} placeholder="0"
                     onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.value === '' ? null : Math.max(-90, Math.min(900, Number(e.target.value))) }))}
-                    style={{ width: 70, padding: '6px 8px', border: `1px solid ${BORDER}`, borderRadius: 6, font: `500 13px/1 ${FONT}`, outline: 'none', textAlign: 'right' }}
+                    style={{ width: 70, padding: '6px 8px', border: `1px solid ${BORDER}`, borderRadius: 6, font: `500 calc(13px + var(--table-bump, 0px))/1 ${FONT}`, outline: 'none', textAlign: 'right' }}
                   />
                   <span style={{ color: TEXT_FAINT }}>%</span>
                 </span>
               </label>
             ))}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 14, marginTop: 12 }}>
-              <button type="button" onClick={() => { onChange({ top: null, product: null, rest: null }); close(); }} style={{ padding: 0, border: 'none', background: 'none', color: TEXT_MUTED, font: `600 12.5px/1 ${FONT}`, cursor: 'pointer' }}>Clear</button>
+              <button type="button" onClick={() => { onChange({ top: null, product: null, rest: null }); close(); }} style={{ padding: 0, border: 'none', background: 'none', color: TEXT_MUTED, font: `600 calc(12.5px + var(--table-bump, 0px))/1 ${FONT}`, cursor: 'pointer' }}>Clear</button>
               <Button variant="text" size="xs" onClick={close}>Cancel</Button>
               <HoldButton tone="primary" size="xs" onConfirm={() => { onChange(draft); close(); }}>Save</HoldButton>
             </div>

@@ -59,7 +59,7 @@ export function OrderCostRow({ orderId, returned, colSpan, onClose }: { orderId:
           transition={reduce ? { duration: 0 } : { height: ui(0.32), opacity: ui(0.24, 0.06) }}
         >
           <div className="bg-muted/40 px-3 py-3">
-            <div className="rounded-lg border border-primary/30 bg-card ring-2 ring-primary/10" data-order-cost={orderId}>
+            <div data-table-panel className="rounded-lg border border-primary/30 bg-card ring-2 ring-primary/10" data-order-cost={orderId}>
               <div className="flex items-center gap-3 border-b border-border px-4 py-2">
                 <div className="min-w-0">
                   <h3 className="text-sm font-semibold text-foreground">Cost breakdown</h3>

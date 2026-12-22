@@ -42,6 +42,8 @@ interface CampaignTableProps {
   viewMode?: "view" | "edit";
   onRowClick?: (id: string) => void;
   hiddenColumns?: Set<string>;
+  /** Every column id in the order the Columns menu set. */
+  columnOrder?: string[];
   showDeltas?: boolean;
   /** Edit-mode selection. */
   selectedIds?: Set<string>;
@@ -75,6 +77,7 @@ export function CampaignTable({
   viewMode = "view",
   onRowClick,
   hiddenColumns,
+  columnOrder,
   showDeltas = false,
   selectedIds,
   editedIds,
@@ -112,14 +115,14 @@ export function CampaignTable({
 
   const sp = { sortField, sortDirection, onSort: handleSort, pinnedColumns, onPinToggle: handlePinToggle };
   /** Pinned body cell: sticky style + opaque background. */
-  const pin = (field: string, className?: string) => ({ style: ps(field), className: cn(className, pc(field)) });
+  const pin = (field: string, className?: string) => ({ "data-col": field, style: ps(field), className: cn(className, pc(field)) });
 
   return (
     <div data-table-frame data-edit-mode={isEdit || undefined} className="rounded-lg border border-border bg-card">
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>
-              <TableRow className="bg-card">
+              <TableRow columns={columnOrder} className="bg-card">
               {isEdit && onSelectionChange && (
                 <TableHead className="sticky z-10 w-10 bg-card">
                   <Checkbox
@@ -137,7 +140,7 @@ export function CampaignTable({
               {show("startDate") && <SortableTableHead field="startDate" {...sp} className={pc("startDate", true)} style={ps("startDate")}>Start Date</SortableTableHead>}
               {show("endDate") && <SortableTableHead field="endDate" {...sp} className={pc("endDate", true)} style={ps("endDate")}>End Date</SortableTableHead>}
               {show("biddingStrategy") && <SortableTableHead field="biddingStrategy" {...sp} className={pc("biddingStrategy", true)} style={ps("biddingStrategy")}>Bidding Strategy</SortableTableHead>}
-              {show("bidAuto") && <TableHead className="text-center">Automation</TableHead>}
+              {show("bidAuto") && <TableHead data-col="bidAuto" className="text-center">Automation</TableHead>}
               {show("dailyBudget") && <SortableTableHead field="dailyBudget" {...sp} align="right" className={cn("text-right", pc("dailyBudget", true))} style={ps("dailyBudget")}>Budget</SortableTableHead>}
               {showTotalBudget && show("totalBudget") && <SortableTableHead field="totalBudget" {...sp} align="right" className={cn("text-right", pc("totalBudget", true))} style={ps("totalBudget")}>Total Budget</SortableTableHead>}
               {show("spend") && <SortableTableHead field="spend" {...sp} align="right" className={cn("text-right", pc("spend", true))} style={ps("spend")}>Spend</SortableTableHead>}
@@ -154,6 +157,7 @@ export function CampaignTable({
               <Tooltip key={campaign.id}>
                 <TooltipTrigger asChild>
                   <TableRow
+                    columns={columnOrder}
                     data-edited={isEdit && editedIds?.has(campaign.id) ? "" : undefined}
                     className={cn(
                       "group transition-colors",
@@ -212,7 +216,7 @@ export function CampaignTable({
                           <DateField
                             value={campaign.startDate ?? ""}
                             onChange={(date) => onCampaignUpdate?.(campaign.id, { startDate: date })}
-                            className="h-8 w-[140px]"
+                            className="h-8 w-[160px]"
                             aria-label="Start date"
                           />
                         </span>
@@ -226,7 +230,7 @@ export function CampaignTable({
                             onChange={(date) => onCampaignUpdate?.(campaign.id, { endDate: date || undefined })}
                             placeholder="No end date"
                             clearable
-                            className="h-8 w-[140px]"
+                            className="h-8 w-[172px]"
                             aria-label="End date"
                           />
                         </span>
@@ -236,13 +240,13 @@ export function CampaignTable({
                       {isEdit ? (
                         <span onClick={(e) => e.stopPropagation()}>
                           <Select value={campaign.biddingStrategy} onValueChange={(v) => onCampaignUpdate?.(campaign.id, { biddingStrategy: v as BiddingStrategy })}>
-                            <SelectTrigger className="h-8 w-[140px] text-xs cursor-pointer"><SelectValue /></SelectTrigger>
+                            <SelectTrigger className="h-8 w-[184px] text-xs cursor-pointer"><SelectValue /></SelectTrigger>
                             <SelectContent>{BIDDING_OPTIONS.map((b) => <SelectItem key={b} value={b} className="text-xs cursor-pointer">{b}</SelectItem>)}</SelectContent>
                           </Select>
                         </span>
                       ) : <span className="text-foreground whitespace-nowrap">{campaign.biddingStrategy}</span>}
                     </TableCell>}
-                    {show("bidAuto") && <TableCell className="text-center"><EditSwitch checked={automationOf(campaign)} isEdit={isEdit} label="Bid automation" onChange={(v) => onCampaignUpdate?.(campaign.id, { bidAutomation: v })} /></TableCell>}
+                    {show("bidAuto") && <TableCell data-col="bidAuto" className="text-center"><EditSwitch checked={automationOf(campaign)} isEdit={isEdit} label="Bid automation" onChange={(v) => onCampaignUpdate?.(campaign.id, { bidAutomation: v })} /></TableCell>}
                     {show("dailyBudget") && <TableCell {...pin("dailyBudget", "text-right")}>
                       {isEdit ? (
                         <BudgetInput key={campaign.dailyBudget} value={campaign.dailyBudget} onCommit={(v) => onCampaignUpdate?.(campaign.id, { dailyBudget: v })} />
@@ -310,7 +314,7 @@ export function CampaignTable({
             ))}
           </TableBody>
           <TableFooter data-totals-foot>
-              <CampaignTableTotalRow campaigns={campaigns} showTotalBudget={showTotalBudget} viewMode={viewMode} selectable={isEdit && !!onSelectionChange} hiddenColumns={hiddenColumns} pinStyle={ps} pinClass={pc} />
+              <CampaignTableTotalRow columnOrder={columnOrder} campaigns={campaigns} showTotalBudget={showTotalBudget} viewMode={viewMode} selectable={isEdit && !!onSelectionChange} hiddenColumns={hiddenColumns} pinStyle={ps} pinClass={pc} />
           </TableFooter>
         </Table>
       </div>

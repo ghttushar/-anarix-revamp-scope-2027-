@@ -30,8 +30,8 @@ function Line({ ok, children, sub }: { ok: boolean; children: React.ReactNode; s
     <li style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '9px 0' }}>
       <span style={{ marginTop: 2, flex: 'none', display: 'flex' }}>{ok ? <CheckIcon size={13} color={GOOD} /> : <WarningIcon size={13} color={WARN} />}</span>
       <span>
-        <span style={{ font: `500 14px/1.4 ${FONT}`, color: TEXT_PRIMARY }}>{children}</span>
-        {sub && <span style={{ display: 'block', marginTop: 2, font: `400 12.5px/1.5 ${FONT}`, color: ok ? TEXT_FAINT : WARN }}>{sub}</span>}
+        <span style={{ font: `500 calc(14px + var(--table-bump, 0px))/1.4 ${FONT}`, color: TEXT_PRIMARY }}>{children}</span>
+        {sub && <span style={{ display: 'block', marginTop: 2, font: `400 calc(12.5px + var(--table-bump, 0px))/1.5 ${FONT}`, color: ok ? TEXT_FAINT : WARN }}>{sub}</span>}
       </span>
     </li>
   );
@@ -87,13 +87,13 @@ export default function StepResult({ draft, selectedProducts }: { draft: CcDraft
   return (
     <div className={`ccd-result ccd-result--${state}`}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, marginBottom: 14 }}>
-        <span style={{ font: `400 12px/1 ${FONT}`, color: TEXT_FAINT }}>Prototype outcome</span>
+        <span style={{ font: `400 calc(12px + var(--table-bump, 0px))/1 ${FONT}`, color: TEXT_FAINT }}>Prototype outcome</span>
         <div role="radiogroup" aria-label="Simulated outcome" style={{ display: 'inline-flex', padding: 2, borderRadius: 8, background: 'hsl(var(--muted))' }}>
           {OUTCOMES.map((o) => (
             <button
               key={o.id} type="button" role="radio" aria-checked={outcome === o.id} className="ccd-btn"
               onClick={() => { setOutcome(o.id); setRetried(new Set()); setRuleRetried(false); }}
-              style={{ padding: '6px 11px', border: 'none', borderRadius: 6, background: outcome === o.id ? 'hsl(var(--card))' : 'transparent', font: `600 12px/1 ${FONT}`, color: outcome === o.id ? TEXT_PRIMARY : TEXT_MUTED, cursor: 'pointer' }}
+              style={{ padding: '6px 11px', border: 'none', borderRadius: 6, background: outcome === o.id ? 'hsl(var(--card))' : 'transparent', font: `600 calc(12px + var(--table-bump, 0px))/1 ${FONT}`, color: outcome === o.id ? TEXT_PRIMARY : TEXT_MUTED, cursor: 'pointer' }}
             >{o.label}</button>
           ))}
         </div>
@@ -102,8 +102,8 @@ export default function StepResult({ draft, selectedProducts }: { draft: CcDraft
       <div className="ccd-result-graphic" aria-hidden><span style={{ background: tone.bg }}>
         {state === 'success' ? <CheckIcon size={22} color={tone.fg} /> : <WarningIcon size={20} color={tone.fg} />}
       </span><i /><i /><i /></div>
-      <h1 style={{ margin: 0, font: `600 24px/1.25 ${FONT}`, letterSpacing: '-0.015em', color: TEXT_PRIMARY }}>{heading}</h1>
-      <p style={{ margin: '8px 0 0', maxWidth: 560, font: `400 14px/1.6 ${FONT}`, color: TEXT_MUTED }}>{body}</p>
+      <h1 style={{ margin: 0, font: `600 calc(24px + var(--table-bump, 0px))/1.25 ${FONT}`, letterSpacing: '-0.015em', color: TEXT_PRIMARY }}>{heading}</h1>
+      <p style={{ margin: '8px 0 0', maxWidth: 560, font: `400 calc(14px + var(--table-bump, 0px))/1.6 ${FONT}`, color: TEXT_MUTED }}>{body}</p>
 
       <div style={{ display: 'flex', gap: 18, marginTop: 14 }}>
         {state !== 'failed' && <TextButton onClick={() => {}}>View campaigns</TextButton>}
@@ -111,7 +111,7 @@ export default function StepResult({ draft, selectedProducts }: { draft: CcDraft
       </div>
 
       <section style={{ marginTop: 30 }}>
-        <h2 style={{ margin: '0 0 4px', font: `600 14px/1.3 ${FONT}`, color: TEXT_PRIMARY }}>What was created</h2>
+        <h2 style={{ margin: '0 0 4px', font: `600 calc(14px + var(--table-bump, 0px))/1.3 ${FONT}`, color: TEXT_PRIMARY }}>What was created</h2>
         <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           <Line ok={createdCampaigns.length === campaigns.length}>{createdCampaigns.length}/{campaigns.length} campaigns created</Line>
           <Line ok={adGroups === plannedAdGroups}>{adGroups}/{plannedAdGroups} ad groups created</Line>
@@ -122,8 +122,8 @@ export default function StepResult({ draft, selectedProducts }: { draft: CcDraft
 
       {rules.length > 0 && (
         <section style={{ marginTop: 24 }}>
-          <h2 style={{ margin: '0 0 4px', font: `600 14px/1.3 ${FONT}`, color: TEXT_PRIMARY }}>Rule assignment</h2>
-          <p style={{ margin: '0 0 4px', font: `400 12.5px/1.5 ${FONT}`, color: TEXT_FAINT }}>Tracked separately from campaign creation.</p>
+          <h2 style={{ margin: '0 0 4px', font: `600 calc(14px + var(--table-bump, 0px))/1.3 ${FONT}`, color: TEXT_PRIMARY }}>Rule assignment</h2>
+          <p style={{ margin: '0 0 4px', font: `400 calc(12.5px + var(--table-bump, 0px))/1.5 ${FONT}`, color: TEXT_FAINT }}>Tracked separately from campaign creation.</p>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {rules.map((rule, i) => {
               const attached = draft.ruleAssignments[rule.id] ?? [];
@@ -149,7 +149,7 @@ export default function StepResult({ draft, selectedProducts }: { draft: CcDraft
 
       {open.length > 0 && (
         <section style={{ marginTop: 28 }}>
-          <h2 style={{ margin: '0 0 10px', font: `600 14px/1.3 ${FONT}`, color: TEXT_PRIMARY }}>What needs attention</h2>
+          <h2 style={{ margin: '0 0 10px', font: `600 calc(14px + var(--table-bump, 0px))/1.3 ${FONT}`, color: TEXT_PRIMARY }}>What needs attention</h2>
           <div data-table-frame>
             <Table variant="compact">
               <TableHeader>

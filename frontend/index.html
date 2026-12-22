@@ -4,7 +4,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Apply the saved theme before the first paint, so dark mode never flashes light (ThemeContext takes over after). -->
+    <!-- Apply the saved theme, colour mode and interface size before the first paint, so nothing flashes or jumps
+         (ThemeContext, lib/colourMode and lib/uiScale take over after). -->
     <script>
       (function () {
         try {
@@ -12,6 +13,14 @@
           if (t === "system") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
           document.documentElement.classList.add(t);
           document.documentElement.style.colorScheme = t;
+          var m = localStorage.getItem("anx:colour-mode");
+          if (m) document.documentElement.setAttribute("data-colour-mode", m);
+          if (localStorage.getItem("anx:contrast") === "high") document.documentElement.setAttribute("data-contrast", "high");
+          var s = Number(localStorage.getItem("anx:ui-scale"));
+          if (s >= 80 && s <= 130) {
+            document.documentElement.style.setProperty("zoom", String(s / 100));
+            document.documentElement.style.setProperty("--ui-scale", String(s / 100));
+          }
         } catch (e) {}
       })();
     </script>

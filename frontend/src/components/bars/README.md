@@ -57,6 +57,11 @@ page's long description goes in `searchPlaceholder` and shows as the tooltip; th
 | View tools | Delta, Group by, Filter, Columns | `onShowDeltasChange`, `sortableFields`, `filterFields`, `columns` |
 | Data I/O | Upload, Export | `showUpload` / `onUploadClick`, `onDownload` |
 
+**Columns** opens `ColumnList`: click a row to show or hide a column, drag it to move the column (the row floats, a
+primary line marks the gap). A page uses `useTableColumns(key, defs)`: spread its `toolbar` on the toolbar and give its
+`visible` ids to the table, whose head, body and totals rows take them as `<TableRow columns={…}>` with `data-col` on
+each cell. Campaign Manager gets the same from `useAdTableToolbar`.
+
 A table only switches an action on or off. It never reorders them or adds its own.
 
 **Applied filters** have one designated place: a second line inside the toolbar, under the tools, shown only while
@@ -82,7 +87,7 @@ their own filter row.
 `ChartCard` in `components/charts/ChartCard.tsx`. Use `ChartBar` alone only outside a card, as in a modal.
 
 ```
-Title · context ⓘ                                   [settings…] [chart type ▾]  ⤢
+Title · context ⓘ                         [settings…] [chart type ▾] [action]  ⤢
                           (plot)
                      ● series  ● series  ● series        (legend, centred)
 ```
@@ -91,6 +96,8 @@ Title · context ⓘ                                   [settings…] [chart type
 - **Right side:** everything after the title is right-aligned, at the same control size as the other bars.
   - `controls`: this chart's settings as `BarChip`s (metrics, multi, max 4; frequency; compare).
   - `chartTypes`: the chart type as a dropdown chip (line, bar, area, scatter).
+  - `action`: the card's one page action, if it has one (the heatmap's Create schedule). What it opens goes in `panel`,
+    which unfolds inside the card under the plot.
   - Expand: always last.
 - **No ⋯ menu** and no downloads.
 - **Under the plot:** `legend` (centred), or `footer` for a scale such as a gradient.

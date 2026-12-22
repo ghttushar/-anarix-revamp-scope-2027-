@@ -23,16 +23,17 @@ export default {
          · lg/xl 17.6 (1.6rem, section headings) · 2xl 22 (2rem, page titles) · 3xl 26.4 (2.4rem, big KPI values).
          11px is the floor; no text-[Npx]. */
       fontSize: {
-        "2xs": ["0.6111rem", { lineHeight: "0.8889rem" }],
-        caption: ["0.6722rem", { lineHeight: "0.9444rem" }],
-        xs: ["0.7333rem", { lineHeight: "1.0556rem" }],
-        sm: ["0.7944rem", { lineHeight: "1.1111rem" }],
-        base: ["0.8556rem", { lineHeight: "1.2222rem" }],
-        lg: ["0.9778rem", { lineHeight: "1.3333rem" }],
-        xl: ["0.9778rem", { lineHeight: "1.3333rem" }],
-        "2xl": ["1.2222rem", { lineHeight: "1.5556rem" }],
-        "3xl": ["1.4667rem", { lineHeight: "1.7778rem" }],
-        "4xl": ["1.8333rem", { lineHeight: "2.2222rem" }],
+        // --table-bump (index.css) is 2px inside tables and 0 everywhere else, so table text sits 2px above the scale.
+        "2xs": ["calc(0.6111rem + var(--table-bump, 0px))", { lineHeight: "calc(0.8889rem + var(--table-bump, 0px) / 2)" }],
+        caption: ["calc(0.6722rem + var(--table-bump, 0px))", { lineHeight: "calc(0.9444rem + var(--table-bump, 0px) / 2)" }],
+        xs: ["calc(0.7333rem + var(--table-bump, 0px))", { lineHeight: "calc(1.0556rem + var(--table-bump, 0px) / 2)" }],
+        sm: ["calc(0.7944rem + var(--table-bump, 0px))", { lineHeight: "calc(1.1111rem + var(--table-bump, 0px) / 2)" }],
+        base: ["calc(0.8556rem + var(--table-bump, 0px))", { lineHeight: "calc(1.2222rem + var(--table-bump, 0px) / 2)" }],
+        lg: ["calc(0.9778rem + var(--table-bump, 0px))", { lineHeight: "calc(1.3333rem + var(--table-bump, 0px) / 2)" }],
+        xl: ["calc(0.9778rem + var(--table-bump, 0px))", { lineHeight: "calc(1.3333rem + var(--table-bump, 0px) / 2)" }],
+        "2xl": ["calc(1.2222rem + var(--table-bump, 0px))", { lineHeight: "calc(1.5556rem + var(--table-bump, 0px) / 2)" }],
+        "3xl": ["calc(1.4667rem + var(--table-bump, 0px))", { lineHeight: "calc(1.7778rem + var(--table-bump, 0px) / 2)" }],
+        "4xl": ["calc(1.8333rem + var(--table-bump, 0px))", { lineHeight: "calc(2.2222rem + var(--table-bump, 0px) / 2)" }],
       },
       colors: {
         border: "hsl(var(--border))",

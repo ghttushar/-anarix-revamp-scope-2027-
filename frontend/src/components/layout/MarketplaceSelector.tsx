@@ -226,6 +226,7 @@ export function MarketplaceSelector({ compact }: { compact?: boolean } = {}) {
                     ? "font-medium hover:bg-sidebar-accent"
                     : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
                 )}
+                data-brand-ink
                 style={isSelected ? { color: opt.id === "tiktok" ? (resolvedTheme === "dark" ? "#FFFFFF" : "#000000") : opt.brandColor } : undefined}
               >
                 {renderLogo(opt, isSelected, "h-4 w-4")}

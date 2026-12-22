@@ -7,6 +7,7 @@ import { exportVisibleTable } from "@/lib/exportCsv";
 import { toast } from "@/lib/toast";
 import { removeWithUndo } from "@/lib/undo";
 import { isPicked } from "@/lib/adPickerItems";
+import { applyOrder } from "@/components/tables/columnOrder";
 import { matchesFilters, type FilterRule } from "@/lib/tableFilters";
 import { AD_TAB_NOUN, COLUMN_DEFS, FILTER_FIELDS, FILTER_GETTERS, SORTABLE_FIELDS, nounFor, type AdTab } from "@/lib/adTableConfig";
 import type { DataTableToolbar, TablePrimaryAction } from "@/components/advertising/DataTableToolbar";
@@ -82,6 +83,7 @@ export function useAdTableToolbar({ storageKey, tab, pickedIds, searchQuery, onS
   // The rows as they were when edit mode began: Discard puts them back.
   const [snapshots, setSnapshots] = useState<ByTab<Row[]>>({});
   const [hiddenByTab, setHiddenByTab] = usePersistentState<ByTab<Set<string>>>(`${storageKey}:hiddenByTab`, {});
+  const [orderByTab, setOrderByTab] = usePersistentState<ByTab<string[]>>(`${storageKey}:columnOrderByTab`, {});
   const [filtersByTab, setFiltersByTab] = usePersistentState<ByTab<FilterRule[]>>(`${storageKey}:filtersByTab`, {});
   const [sortByTab, setSortByTab] = usePersistentState<ByTab<{ field: string | null; dir: "asc" | "desc" }>>(`${storageKey}:sortByTab`, {});
   const [showDeltas, setShowDeltas] = usePersistentState(`${storageKey}:deltas`, false);
@@ -162,7 +164,7 @@ export function useAdTableToolbar({ storageKey, tab, pickedIds, searchQuery, onS
     [rows, pickedIds, activeFilters, tab],
   );
 
-  const columnDefs = COLUMN_DEFS[tab];
+  const columnDefs = applyOrder(COLUMN_DEFS[tab], orderByTab[tab]);
   const columns = columnDefs.map((c) => ({ ...c, visible: !hiddenColumns.has(c.id) }));
   const onSortChange = (field: string | null, dir: "asc" | "desc") => setSortByTab((s) => ({ ...s, [tab]: { field, dir } }));
   const plural = AD_TAB_NOUN[tab][1];
@@ -185,6 +187,7 @@ export function useAdTableToolbar({ storageKey, tab, pickedIds, searchQuery, onS
       if (next.has(id)) next.delete(id); else next.add(id);
       setHidden(next);
     },
+    onReorderColumns: (ids) => setOrderByTab((o) => ({ ...o, [tab]: ids })),
     onSelectAllColumns: () => setHidden(new Set()),
     onClearAllColumns: () => setHidden(new Set(columnDefs.map((c) => c.id))),
     activeFilters,
@@ -223,6 +226,7 @@ export function useAdTableToolbar({ storageKey, tab, pickedIds, searchQuery, onS
     showDeltas,
     viewMode,
     hiddenColumns,
+    columnOrder: columnDefs.map((c) => c.id),
     selectedIds,
     onSelectionChange: setSelectedIds,
     editedIds: edited,

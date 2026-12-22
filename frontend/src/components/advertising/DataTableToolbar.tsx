@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { UploadDialog } from "@/components/advertising/UploadDialog";
 import { cn } from "@/lib/utils";
-import { GripVertical } from "lucide-react";
+import { ColumnList, type MenuColumn } from "@/components/bars/ColumnList";
 import { GlideTooltipGroup } from "@/components/motion/GlideTooltip";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { EASE } from "@/lib/motion";
@@ -34,12 +34,6 @@ interface FilterRule {
   field: string;
   operator: string;
   value: string;
-}
-
-interface Column {
-  id: string;
-  label: string;
-  visible: boolean;
 }
 
 interface SortableField {
@@ -64,7 +58,7 @@ interface DataTableToolbarProps {
   searchPlaceholder?: string;
   activeFilters?: FilterRule[];
   onFiltersChange?: (filters: FilterRule[]) => void;
-  columns?: Column[];
+  columns?: MenuColumn[];
   onColumnToggle?: (columnId: string) => void;
   onSelectAllColumns?: () => void;
   onClearAllColumns?: () => void;
@@ -116,10 +110,8 @@ interface DataTableToolbarProps {
   uploadAccept?: string;
   /** The Upload tooltip (default "Upload COGS"). */
   uploadTitle?: string;
-  pinnedColumns?: string[];
-  onPinColumn?: (columnId: string) => void;
-  /** Given: each column in the Columns menu gets a drag handle (right edge); dragging reorders, and this receives
-   *  every column id in the new order. */
+  /** Given: columns can be dragged into another order in the Columns menu (ColumnList); this receives every column id in
+   *  the new order. */
   onReorderColumns?: (orderedIds: string[]) => void;
   // Sort props
   sortableFields?: SortableField[];
@@ -177,8 +169,6 @@ export function DataTableToolbar({
   showUpload = false,
   uploadAccept,
   uploadTitle = "Upload COGS",
-  pinnedColumns = [],
-  onPinColumn,
   onReorderColumns,
   sortableFields = [],
   sortField,
@@ -186,44 +176,6 @@ export function DataTableToolbar({
   onSortChange,
 }: DataTableToolbarProps) {
   const [pickSlot, setPickSlot] = useState<HTMLDivElement | null>(null);
-  const [columnSearch, setColumnSearch] = useState("");
-  // Columns menu reorder: a row becomes draggable only while its handle is held, so clicks still toggle / pin.
-  const [dragArmed, setDragArmed] = useState<string | null>(null);
-  const [dragId, setDragId] = useState<string | null>(null);
-  const dragRow = (id: string) =>
-    onReorderColumns
-      ? {
-          draggable: dragArmed === id,
-          onDragStart: (e: React.DragEvent) => { setDragId(id); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", id); },
-          onDragOver: (e: React.DragEvent) => {
-            if (!dragId) return;
-            e.preventDefault();
-            if (dragId === id) return;
-            const ids = columns.map((c) => c.id);
-            const from = ids.indexOf(dragId);
-            const to = ids.indexOf(id);
-            if (from < 0 || to < 0) return;
-            ids.splice(to, 0, ids.splice(from, 1)[0]);
-            onReorderColumns(ids);
-          },
-          onDrop: (e: React.DragEvent) => e.preventDefault(),
-          onDragEnd: () => { setDragId(null); setDragArmed(null); },
-        }
-      : {};
-  const dragHandle = (id: string, label: string) =>
-    onReorderColumns ? (
-      <span
-        role="button"
-        aria-label={`Drag to reorder ${label}`}
-        title="Drag to reorder"
-        data-keep-ink
-        onPointerDown={() => setDragArmed(id)}
-        onPointerUp={() => !dragId && setDragArmed(null)}
-        className="flex h-5 w-4 shrink-0 cursor-grab items-center justify-center rounded text-muted-foreground/60 hover:bg-hover hover:text-muted-foreground active:cursor-grabbing"
-      >
-        <GripVertical className="h-3.5 w-3.5" />
-      </span>
-    ) : null;
   const [filterOpen, setFilterOpen] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [editConfirmOpen, setEditConfirmOpen] = useState(false);
@@ -353,9 +305,6 @@ export function DataTableToolbar({
     }
   };
 
-  const filteredColumns = columns.filter((c) =>
-    c.label.toLowerCase().includes(columnSearch.toLowerCase())
-  );
 
 
   // Export is the shared ExportButton (With filters / Without filters, working → done ✓).
@@ -613,49 +562,15 @@ export function DataTableToolbar({
                       <BarIconButton
                         icon={Columns}
                         label="Columns"
-                        hint={pinnedColumns.length > 0 ? `${pinnedColumns.length} pinned` : "Show, hide and pin columns"}
+                        hint={onReorderColumns ? "Show, hide and drag to arrange" : "Show and hide columns"}
                       />
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56 p-0">
+                    <DropdownMenuContent align="end" className="w-60 p-0">
                 <div className="flex items-center justify-between px-3 py-1 border-b border-border">
                   <button onClick={onSelectAllColumns} className="text-xs text-primary-text hover:underline cursor-pointer">Select All</button>
                   <button onClick={onClearAllColumns} className="text-xs text-muted-foreground hover:text-foreground cursor-pointer">Clear All</button>
                 </div>
-                <div className="max-h-[240px] overflow-auto p-1">
-                  {pinnedColumns.length > 0 && onPinColumn && (
-                    <>
-                      <div className="px-2 py-1 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Pinned</div>
-                      {filteredColumns.filter(c => pinnedColumns.includes(c.id)).map((column) => (
-                        <div key={`pinned-${column.id}`} {...dragRow(column.id)} className={cn("flex w-full items-center gap-2 rounded-sm px-2 py-1 text-xs hover:bg-hover transition-colors", dragId === column.id && "bg-primary/[0.08] opacity-70")}>
-                          <button onClick={() => onColumnToggle(column.id)} className="flex items-center gap-2 flex-1 cursor-pointer">
-                            <Checkbox checked={column.visible} className="pointer-events-none h-3.5 w-3.5" />
-                            <span className="text-foreground">{column.label}</span>
-                          </button>
-                          <button onClick={() => onPinColumn(column.id)} className="p-0.5 rounded hover:bg-primary/10 cursor-pointer" title="Unpin column">
-                            <PinOff className="h-3 w-3 text-primary-text" />
-                          </button>
-                          {dragHandle(column.id, column.label)}
-                        </div>
-                      ))}
-                      <div className="h-px bg-border mx-1 my-1" />
-                      <div className="px-2 py-1 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">All Columns</div>
-                    </>
-                  )}
-                  {filteredColumns.filter(c => !pinnedColumns.includes(c.id)).map((column) => (
-                    <div key={column.id} {...dragRow(column.id)} className={cn("flex w-full items-center gap-2 rounded-sm px-2 py-1 text-xs hover:bg-hover transition-colors group", dragId === column.id && "bg-primary/[0.08] opacity-70")}>
-                      <button onClick={() => onColumnToggle(column.id)} className="flex items-center gap-2 flex-1 cursor-pointer">
-                        <Checkbox checked={column.visible} className="pointer-events-none h-3.5 w-3.5" />
-                        <span className="text-foreground">{column.label}</span>
-                      </button>
-                      {onPinColumn && (
-                        <button onClick={() => onPinColumn(column.id)} className="p-0.5 rounded opacity-0 group-hover:opacity-100 hover:bg-primary/10 cursor-pointer transition-opacity" title="Pin column">
-                          <Pin className="h-3 w-3 text-muted-foreground" />
-                        </button>
-                      )}
-                      {dragHandle(column.id, column.label)}
-                    </div>
-                  ))}
-                </div>
+                <ColumnList columns={columns} onToggle={onColumnToggle} onReorder={onReorderColumns} />
               </DropdownMenuContent>
                   </DropdownMenu>
                 ),

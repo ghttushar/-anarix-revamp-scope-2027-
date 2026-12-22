@@ -6,8 +6,8 @@
 .ccd-jb-li.is-active { flex: 0 1 auto; min-width: 0; }
 .ccd-jb-rail { flex: 1 1 0; min-width: 6px; height: 1px; margin: 0 6px; list-style: none; background: hsl(var(--border)); }
 .ccd-jb-rail.is-done { background: hsl(var(--success)); }
-.ccd-jb-tile { flex: 0 1 auto; position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; height: 52px; padding: 0 18px 0 4px; border: 0; border-radius: 15px; background: transparent; text-align: left; cursor: pointer; transition: background-color 140ms ease-out; }
-.ccd-jb-tile:disabled { cursor: default; }
+.ccd-jb-tile { flex: 0 1 auto; position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; height: 52px; padding: 0 18px 0 4px; border: 0; border-radius: 15px; background: transparent; text-align: left; cursor: var(--cur-pointer, pointer); transition: background-color 140ms ease-out; }
+.ccd-jb-tile:disabled { cursor: var(--cur-default, default); }
 .ccd-jb-tile:hover:not(:disabled) { background: hsl(var(--muted)); }
 .ccd-jb-tile:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
 .ccd-jb-tile .ccd-dyn, .ccd-jb-tile .ccd-setup-products { zoom: .62; flex: none; }

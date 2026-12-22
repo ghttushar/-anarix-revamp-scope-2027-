@@ -37,6 +37,8 @@ const pages = [
   { name: "Keyword Tracker", url: "/bi/keyword-tracker", icon: Search, keywords: ["seo", "keywords"] },
   { name: "Day Parting", url: "/dayparting/hourly", icon: Clock, keywords: ["schedule", "time"] },
   { name: "Settings", url: "/settings/appearance", icon: Settings, keywords: ["preferences", "theme"] },
+  { name: "Interface size", url: "/settings/appearance?tab=general", icon: Settings, keywords: ["text size", "font size", "zoom", "bigger", "larger", "smaller"] },
+  { name: "Colour mode", url: "/settings/appearance?tab=general", icon: Settings, keywords: ["accessibility", "high contrast", "colour blind", "color blind", "patterns", "protanopia", "deuteranopia", "tritanopia"] },
   { name: "Accounts", url: "/settings/accounts", icon: Settings, keywords: ["connect", "marketplace"] },
   { name: "Logs", url: "/settings/logs", icon: Settings, keywords: ["change log", "history", "audit", "edits"] },
 ];

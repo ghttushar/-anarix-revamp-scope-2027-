@@ -82,6 +82,7 @@ const navigationGroups: NavGroup[] = [{
   items: [
     { title: "Rule Agents", url: "/advertising/rules/agents", icon: AnxRuleAgents },
     { title: "Applied Rules", url: "/advertising/rules/applied", icon: AnxRules },
+    { title: "Rules History", url: "/advertising/rules/history", icon: AnxHistory },
   ]
 }, {
   label: "Day Parting",

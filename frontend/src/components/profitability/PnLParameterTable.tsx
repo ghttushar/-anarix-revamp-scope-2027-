@@ -58,7 +58,7 @@ export function PnLParameterTable({ data, weeks, showDeltas = false, compare }: 
     return (
       <>
         {comparing && (
-          <span className="whitespace-nowrap text-2xs tabular-nums">
+          <span data-delta className="whitespace-nowrap text-2xs tabular-nums">
             <span className="text-muted-foreground">vs </span>
             <span className="font-medium text-foreground/75">{formatValue(value / (1 + d / 100), kind)}</span>
           </span>
@@ -177,7 +177,7 @@ export function PnLParameterTable({ data, weeks, showDeltas = false, compare }: 
                 {row.parameter}
               </span>
               {share !== null && (
-                <span className="rounded bg-hover px-1.5 py-px text-2xs font-medium tabular-nums text-primary-text" title={bottomLine ? "Margin on sales" : "Share of sales"}>
+                <span className="rounded bg-hover px-1 py-px text-2xs font-medium tabular-nums text-primary-text" title={bottomLine ? "Margin on sales" : "Share of sales"}>
                   {share}% {bottomLine ? "margin" : "of sales"}
                 </span>
               )}
@@ -185,14 +185,14 @@ export function PnLParameterTable({ data, weeks, showDeltas = false, compare }: 
           </TableCell>
           {weeks.map((week) => (
             <TableCell key={week} {...pin(week, cn("text-right", top ? "py-3 text-sm" : "py-2 text-xs"))}>
-              <div className="flex items-center justify-end gap-1.5">
+              <div className="flex items-center justify-end gap-1">
                 <span className={fig(row.weeklyValues[week])}>{formatValue(row.weeklyValues[week], kind)}</span>
                 {deltasOn && row.weeklyValues[week] !== null && <Vs value={row.weeklyValues[week]!} kind={kind} seed={`${row.id}|${week}`} />}
               </div>
             </TableCell>
           ))}
           <TableCell data-total-col {...pin("total", cn("border-l border-border text-right font-bold", top ? "py-3 text-sm" : "py-2 text-xs"))}>
-            <div className="flex items-center justify-end gap-1.5">
+            <div className="flex items-center justify-end gap-1">
               <span className={cn(fig(row.total), "font-bold")}>{formatValue(row.total, kind)}</span>
               {deltasOn && row.total !== null && <Vs value={row.total} kind={kind} seed={`${row.id}|total`} />}
             </div>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Megaphone, Plus, X } from "lucide-react";
 import { HoldButton } from "@/components/motion/HoldButton";
@@ -11,10 +11,10 @@ import { AppliedChip, AppliedRow } from "@/components/kit/AppliedRow";
 import { ReasonMark, WithReason } from "@/components/kit/DisabledHint";
 import { MultiSearchPicker } from "@/components/bars/MultiSearchPicker";
 import { BarSegmented } from "@/components/bars/BarSegmented";
-import { Group, Label } from "@/components/advertising/CampaignInfoCard";
+import { Label } from "@/components/advertising/CampaignInfoCard";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { dayPartingCampaigns } from "@/data/mockDayParting";
-import { hourRuns } from "@/data/mockDaypartingJobs";
+import { hourRuns, hoursLabel } from "@/data/mockDaypartingJobs";
 import { mockRequest } from "@/lib/mockApi";
 import { ui } from "@/lib/motion";
 import { toast } from "@/lib/toast";
@@ -24,6 +24,7 @@ import type { DayPartingSchedule } from "@/types/dayparting";
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
 
+/** Six, so they always fit on the form's six tracks: one line, whatever the number. */
 const MAX_WINDOWS = 6;
 /** Hours a window covers (end exclusive; a window may run past midnight, e.g. 22 → 02). */
 function windowHours(r: { start: string; end: string }): number[] {
@@ -91,16 +92,57 @@ const fromSchedule = (s: DayPartingSchedule): Draft => {
   };
 };
 
+/** The hours (0–23) and days (0 = Sun) a draft covers. */
+export interface ScheduleCoverage {
+  hours: number[];
+  days: number[];
+}
+const ALL_DAYS = DAYS.map((_, i) => i);
+const coverageOf = (d: Draft): ScheduleCoverage => ({
+  hours: d.hourMode === "all" ? HOURS.map(Number) : [...new Set(d.ranges.flatMap(windowHours))],
+  days: d.recurrence === "daily" ? ALL_DAYS : d.days,
+});
+
+function daysLabel(days: number[]): string {
+  const key = [...days].sort().join("");
+  if (key === "0123456") return "Every day";
+  if (key === "12345") return "Weekdays";
+  if (key === "06") return "Weekends";
+  return days.map((i) => DAYS[i]).join(", ") || "No days yet";
+}
+
+/** The draft in one line: "Decrease bids by 30% · Every day · 00:00–06:00 · 2 campaigns". */
+function describe(d: Draft): string {
+  const { hours, days } = coverageOf(d);
+  const n = d.campaigns.length;
+  return [
+    d.bidAction === "pause" ? "Pause ads" : `${d.bidAction === "increase" ? "Increase" : "Decrease"} bids by ${d.bidPercent || 0}%`,
+    daysLabel(days),
+    hours.length ? hoursLabel(hours) : "No hours yet",
+    n ? `${n} campaign${n === 1 ? "" : "s"}` : "No campaigns yet",
+  ].join(" · ");
+}
+
+/** Six equal tracks (four, then two, in a narrower card). Every field starts and ends on a track, so all edges line up. */
+const TRACKS = "grid grid-cols-2 gap-x-4 gap-y-4 [@container(min-width:640px)_and_(max-width:1079.9px)]:grid-cols-4 [@container(min-width:1080px)]:grid-cols-6";
+
 /**
- * Create / edit a day parting schedule in place, under the heatmap (like Campaign Detail's campaign settings), instead
- * of a popup. Campaigns are picked with the multi-select search; the picks show as a filter-style chip row under it.
+ * Create / edit a day parting schedule in place: it unfolds inside the heatmap card, under the hours. Who and when it
+ * starts on the first row, what it does and on which days on the second, the hour windows on the third, and the actions
+ * at the end beside a one-line summary. The hours it covers go to `onCoverageChange`, which outlines them above.
  */
-export function ScheduleSection({ open, schedule, onClose }: { open: boolean; schedule?: DayPartingSchedule; onClose: () => void }) {
+export function ScheduleSection({ open, schedule, onClose, onCoverageChange }: {
+  open: boolean;
+  schedule?: DayPartingSchedule;
+  onClose: () => void;
+  onCoverageChange?: (c: ScheduleCoverage | null) => void;
+}) {
   const reduce = useReducedMotion();
   const base = useMemo(() => (schedule ? fromSchedule(schedule) : blank()), [schedule]);
   const [draft, setDraft] = useState<Draft>(base);
   const [tried, setTried] = useState(false);
-  // It opens under the heatmap: bring it into view once it has unfolded.
+  useEffect(() => onCoverageChange?.(open ? coverageOf(draft) : null), [open, draft, onCoverageChange]);
+  // It opens under the hours: bring it into view once it has unfolded.
   useEffect(() => {
     if (!open) return;
     const t = window.setTimeout(() => document.getElementById("schedule-section")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" }), 340);
@@ -116,7 +158,6 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
   const dirty = open && JSON.stringify(draft) !== JSON.stringify(base);
   useLeaveGuard(dirty, "This schedule hasn't been saved.");
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => ({ ...d, [k]: v }));
-  const windowsRef = useRef<HTMLDivElement>(null);
   const needsCampaign = !schedule && draft.campaigns.length === 0;
 
   const pct = Number(draft.bidPercent);
@@ -152,7 +193,8 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
   };
 
   const campaignName = (id: string) => dayPartingCampaigns.find((c) => c.id === id)?.name ?? id;
-  const fade = reduce ? { duration: 0 } : ui(0.18);
+  const nextWindow = nextFreeWindow(draft.ranges);
+  const windowsFull = draft.ranges.length >= MAX_WINDOWS || !nextWindow;
 
   return (
     <AnimatePresence initial={false}>
@@ -160,7 +202,8 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
         <motion.form
           key="schedule-section"
           id="schedule-section"
-          className="overflow-hidden rounded-lg border border-primary/30 bg-card ring-2 ring-primary/10 [&_.bg-field]:bg-card"
+          // Runs to the card's edges. Every control inside is one height (2rem), the bar controls included.
+          className="-mx-4 -mb-4 overflow-hidden [--k-control-h:2rem] [container-type:inline-size] [&_.bg-field]:bg-card"
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: "auto", opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
@@ -169,146 +212,126 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
             e.preventDefault();
             void save();
           }}
-          onKeyDown={(e) => e.key === "Escape" && onClose()}
+          // Esc in an open menu or date picker only closes that menu.
+          onKeyDown={(e) => e.key === "Escape" && !e.defaultPrevented && onClose()}
           aria-label={schedule ? `Edit ${schedule.name}` : "New schedule"}
         >
-          {/* Head: the actions stay on the left, where the Create schedule button was before it opened; then what's being edited. */}
-          <motion.div className="flex min-h-[3.25rem] items-center gap-3 px-4 py-2.5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
-            {/* A new schedule can't be created until at least one campaign is selected below. */}
-            <WithReason
-              reason={needsCampaign ? "Select at least one campaign to create the schedule" : null}
-              side="bottom"
-              onPoint={() => document.querySelector<HTMLInputElement>('#schedule-section input[type="search"]')?.focus()}
-            >
-              <HoldButton tone="primary" size="sm" className="min-w-16" disabled={schedule ? !dirty : needsCampaign} onConfirm={save}>
-                <ReasonMark show={needsCampaign} />
-                {schedule ? "Save" : "Create schedule"}
-              </HoldButton>
-            </WithReason>
-            <Button type="button" variant="text" size="sm" onClick={onClose}>
-              Cancel
-            </Button>
-            <span aria-hidden className="h-5 w-px shrink-0 bg-border" />
-            <h2 className="text-sm font-semibold text-foreground">{schedule ? "Schedule settings" : "New schedule"}</h2>
-            {schedule && <span className="truncate text-2xs text-muted-foreground">{schedule.id} · {schedule.name}</span>}
-            {dirty && <span className="shrink-0 text-2xs text-primary-text">Unsaved changes</span>}
-          </motion.div>
+          <div className="mt-4 space-y-4 border-t border-border px-4 pb-5 pt-4">
+            <div className="flex min-w-0 items-baseline gap-2">
+              <h3 className="shrink-0 font-heading text-sm font-semibold text-foreground">{schedule ? "Edit schedule" : "New schedule"}</h3>
+              {schedule && <span className="truncate text-xs text-muted-foreground">· {schedule.name}</span>}
+            </div>
 
-          {/* Campaigns: search to pick, picks in a filter-style row. */}
-          <Group title="Campaigns" className="border-t border-border">
-            <Label tip="The campaigns whose bids this schedule moves.">Campaigns</Label>
-            <MultiSearchPicker
-              items={dayPartingCampaigns.map((c) => ({ id: c.id, name: c.name, meta: [{ value: c.status === "enabled" ? "Live" : "Paused" }, { label: "Budget", value: `$${c.budget}` }] }))}
-              selected={draft.campaigns}
-              onChange={(ids) => set("campaigns", ids)}
-              noun="campaigns"
-              placeholder="Select campaign"
-              restingPlaceholder="Select campaign"
-              ariaLabel="Select campaign"
-              className="max-w-md"
-            />
-            <AppliedRow label={`${draft.campaigns.length} selected`} icon={Megaphone} onClearAll={draft.campaigns.length ? () => set("campaigns", []) : undefined} className="mt-1.5">
-              {draft.campaigns.length ? (
-                draft.campaigns.map((id) => <AppliedChip key={id} value={campaignName(id)} onRemove={() => set("campaigns", draft.campaigns.filter((c) => c !== id))} />)
-              ) : (
-                <span className="flex h-6 items-center text-2xs text-muted-foreground">No campaigns yet: select at least one above to create the schedule.</span>
-              )}
-            </AppliedRow>
-            {err(show(errors.campaigns))}
-          </Group>
-
-          <div className="grid border-t border-border lg:grid-cols-2">
-            <Group title="Schedule">
-              <div className="grid grid-cols-[minmax(0,1fr)_150px_150px] gap-3">
-                <div className="min-w-0">
-                  <Label htmlFor="ds-name" tip="The name you see in Scheduled Jobs.">Schedule name</Label>
-                  <Input id="ds-name" value={draft.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Pause overnight" className="h-8 text-sm" aria-invalid={!!show(errors.name)} />
-                  {err(show(errors.name))}
-                </div>
-                <div>
-                  <Label tip="The first day the schedule runs.">Start date</Label>
-                  <DateField value={draft.startDate} onChange={(v) => set("startDate", v)} className="h-8 w-full" />
-                </div>
-                <div>
-                  <Label
-                    tip="Tick No end date to keep it running until you pause it."
-                    aside={
-                      <label className="flex cursor-pointer items-center gap-1 text-2xs text-muted-foreground hover:text-foreground">
-                        <Checkbox checked={!draft.endDate} onCheckedChange={(on) => set("endDate", on ? "" : draft.startDate)} className="h-3.5 w-3.5" />
-                        None
-                      </label>
-                    }
-                  >
-                    End date
-                  </Label>
-                  <DateField value={draft.endDate} onChange={(v) => set("endDate", v)} className="h-8 w-full" placeholder="No end date" disabled={!draft.endDate} />
-                  {err(show(errors.endDate))}
-                </div>
-              </div>
-            </Group>
-
-            <Group title="Recurrence">
-              <Label tip="Daily runs every day; Weekly runs on the days you pick.">Recurrence</Label>
-              <div className="flex flex-wrap items-center gap-3">
-                <BarSegmented<"daily" | "weekly">
-                  value={draft.recurrence}
-                  onChange={(v) => set("recurrence", v)}
-                  aria-label="Recurrence"
-                  items={[
-                    { value: "daily", label: "Daily" },
-                    { value: "weekly", label: "Weekly" },
-                  ]}
+            {/* Who, and from when to when */}
+            <div className={TRACKS}>
+              <div className="col-span-2 min-w-0">
+                <Label tip="The campaigns whose bids this schedule moves.">Campaigns</Label>
+                <MultiSearchPicker
+                  items={dayPartingCampaigns.map((c) => ({ id: c.id, name: c.name, meta: [{ value: c.status === "enabled" ? "Live" : "Paused" }, { label: "Budget", value: `$${c.budget}` }] }))}
+                  selected={draft.campaigns}
+                  onChange={(ids) => set("campaigns", ids)}
+                  noun="campaigns"
+                  placeholder="Select campaigns"
+                  restingPlaceholder="Select campaigns"
+                  ariaLabel="Select campaigns"
+                  className="w-full min-w-[var(--radix-popover-trigger-width)]" // the menu takes the field's width
                 />
-                {draft.recurrence === "weekly" && (
-                  <div className="flex gap-1" role="group" aria-label="Days">
-                    {DAYS.map((d, i) => {
-                      const on = draft.days.includes(i);
-                      return (
-                        <button
-                          key={d}
-                          type="button"
-                          aria-pressed={on}
-                          onClick={() => set("days", on ? draft.days.filter((x) => x !== i) : [...draft.days, i].sort())}
-                          className={cn("h-8 w-10 rounded-md border text-xs font-medium transition-colors", on ? "border-primary/40 bg-selected text-primary-text" : "border-border text-muted-foreground hover:bg-hover")}
-                        >
-                          {d}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                {err(show(errors.campaigns))}
               </div>
-              {err(show(errors.days))}
-            </Group>
-
-            <Group title="Bid adjustment" className="border-t border-border">
-              <Label tip="What happens to the campaigns' bids while a window is open. They go back to their original value when it closes.">Bid adjustment</Label>
-              <div className="flex items-center gap-2">
-                <Select value={draft.bidAction} onValueChange={(v) => set("bidAction", v as BidAction)}>
-                  <SelectTrigger className="h-8 w-[184px] text-sm" aria-label="Bid action">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="increase">Increase bids by</SelectItem>
-                    <SelectItem value="decrease">Decrease bids by</SelectItem>
-                    <SelectItem value="pause">Pause ads</SelectItem>
-                  </SelectContent>
-                </Select>
-                {draft.bidAction !== "pause" && (
-                  <div className="relative w-24">
-                    <Input type="number" min="1" max="900" inputMode="numeric" value={draft.bidPercent} onChange={(e) => set("bidPercent", e.target.value)} className="h-8 pr-7 text-sm tabular-nums" aria-label="Bid change, percent" aria-invalid={!!show(errors.bid)} />
-                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
-                  </div>
-                )}
+              <div className="col-span-2 min-w-0">
+                <Label htmlFor="ds-name" tip="The name you see in Scheduled Jobs.">Schedule name</Label>
+                <Input id="ds-name" value={draft.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Pause overnight" className="h-8 text-sm" aria-invalid={!!show(errors.name)} />
+                {err(show(errors.name))}
               </div>
-              {err(show(errors.bid))}
-            </Group>
+              <div className="min-w-0">
+                <Label tip="The first day the schedule runs.">Start date</Label>
+                <DateField value={draft.startDate} onChange={(v) => set("startDate", v)} className="h-8 w-full" />
+              </div>
+              <div className="min-w-0">
+                <Label
+                  tip="Tick None to keep it running until you pause it."
+                  aside={
+                    <label className="flex cursor-pointer items-center gap-1 text-2xs text-muted-foreground hover:text-foreground">
+                      <Checkbox checked={!draft.endDate} onCheckedChange={(on) => set("endDate", on ? "" : draft.startDate)} className="h-3.5 w-3.5" />
+                      None
+                    </label>
+                  }
+                >
+                  End date
+                </Label>
+                <DateField value={draft.endDate} onChange={(v) => set("endDate", v)} className="h-8 w-full" placeholder="No end date" disabled={!draft.endDate} />
+                {err(show(errors.endDate))}
+              </div>
+              {draft.campaigns.length > 0 && (
+                <AppliedRow label={`${draft.campaigns.length} selected`} icon={Megaphone} onClearAll={() => set("campaigns", [])} className="col-span-full -my-2">
+                  {draft.campaigns.map((id) => <AppliedChip key={id} value={campaignName(id)} onRemove={() => set("campaigns", draft.campaigns.filter((c) => c !== id))} />)}
+                </AppliedRow>
+              )}
+            </div>
 
-            <Group title="Hours of day" className="border-t border-border">
+            {/* What it does, on which days */}
+            <div className={TRACKS}>
+              <div className="col-span-2 min-w-0">
+                <Label tip="What happens to the campaigns' bids while a window is open. They go back to their original value when it closes.">Bid adjustment</Label>
+                <div className="grid grid-cols-2 gap-x-4">
+                  <Select value={draft.bidAction} onValueChange={(v) => set("bidAction", v as BidAction)}>
+                    <SelectTrigger className={cn("h-8 text-sm", draft.bidAction === "pause" && "col-span-2")} aria-label="Bid action">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="increase">Increase bids by</SelectItem>
+                      <SelectItem value="decrease">Decrease bids by</SelectItem>
+                      <SelectItem value="pause">Pause ads</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {draft.bidAction !== "pause" && (
+                    <div className="relative">
+                      <Input type="number" min="1" max="900" inputMode="numeric" value={draft.bidPercent} onChange={(e) => set("bidPercent", e.target.value)} className="h-8 pr-7 text-sm tabular-nums" aria-label="Bid change, percent" aria-invalid={!!show(errors.bid)} />
+                      <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
+                    </div>
+                  )}
+                </div>
+                {err(show(errors.bid))}
+              </div>
+              <div className="col-span-2 min-w-0 [@container(min-width:1080px)]:col-span-4">
+                <Label tip="Daily runs every day; Weekly runs on the days you pick.">Repeats</Label>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <BarSegmented<"daily" | "weekly">
+                    value={draft.recurrence}
+                    onChange={(v) => set("recurrence", v)}
+                    aria-label="Repeats"
+                    items={[
+                      { value: "daily", label: "Daily" },
+                      { value: "weekly", label: "Weekly" },
+                    ]}
+                  />
+                  {draft.recurrence === "weekly" && (
+                    <div className="flex gap-1" role="group" aria-label="Days">
+                      {DAYS.map((d, i) => {
+                        const on = draft.days.includes(i);
+                        return (
+                          <button
+                            key={d}
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => set("days", on ? draft.days.filter((x) => x !== i) : [...draft.days, i].sort())}
+                            className={cn("h-8 w-10 rounded-md border text-xs font-medium transition-colors", on ? "border-primary/40 bg-selected text-primary-text" : "border-border text-muted-foreground hover:bg-hover")}
+                          >
+                            {d}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+                {err(show(errors.days))}
+              </div>
+            </div>
+
+            {/* The hours: the switch, then one line of windows, a track each. Switching to All day keeps the line's height. */}
+            <div>
               <Label tip="The hour windows the adjustment applies to, in the marketplace's time zone.">Hours of day</Label>
-              {/* Fixed height (toggle + three window rows + Add window), whatever the mode or the number of windows: the
-                  card never grows; more windows scroll inside the list. */}
-              <div className="h-[178px] space-y-2">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <BarSegmented<"all" | "range">
                   value={draft.hourMode}
                   onChange={(v) => set("hourMode", v)}
@@ -319,70 +342,79 @@ export function ScheduleSection({ open, schedule, onClose }: { open: boolean; sc
                   ]}
                 />
                 {draft.hourMode === "range" && (
-                  <div className="space-y-2">
-                    {/* One window per row, every row the same size: label, from, to, remove. Past three rows the list
-                        scrolls on its own, so adding windows never makes the card taller. */}
-                    <div ref={windowsRef} className="max-h-[106px] w-fit space-y-2 overflow-y-auto overscroll-contain pr-1">
-                    {draft.ranges.map((r, idx) => (
-                      <div key={idx} className="flex h-[var(--k-control-h)] w-fit items-center gap-1 rounded-md border border-border bg-surface pl-2.5 pr-1">
-                        <span className="w-[62px] shrink-0 text-2xs font-medium text-muted-foreground">Window {idx + 1}</span>
-                        {(["start", "end"] as const).map((k, j) => (
-                          <span key={k} className="contents">
-                            {j === 1 && <span className="px-1 text-2xs text-muted-foreground">to</span>}
-                            <Select value={r[k]} onValueChange={(v) => set("ranges", draft.ranges.map((x, i) => (i === idx ? { ...x, [k]: v } : x)))}>
-                              <SelectTrigger className="h-[calc(var(--k-control-h)-8px)] w-[84px] px-2 text-xs tabular-nums" aria-label={`Window ${idx + 1} ${k === "start" ? "from" : "to"}`}>
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {HOURS.map((h) => (
-                                  <SelectItem key={h} value={h} className="text-xs tabular-nums">
-                                    {h}:00
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </span>
-                        ))}
+                  <Button
+                    type="button"
+                    variant="text"
+                    size="xs"
+                    className="gap-1"
+                    disabled={windowsFull}
+                    title={windowsFull ? (nextWindow ? `Up to ${MAX_WINDOWS} windows` : "Every hour is already covered") : `Adds ${nextWindow!.start}:00 to ${nextWindow!.end}:00`}
+                    onClick={() => nextWindow && set("ranges", [...draft.ranges, nextWindow])}
+                  >
+                    <Plus className="h-3 w-3" /> Add window
+                  </Button>
+                )}
+              </div>
+              <div className={cn(TRACKS, "mt-2 gap-y-2")}>
+                {draft.hourMode === "all" ? (
+                  <p className="col-span-full flex h-8 items-center text-xs text-muted-foreground">Runs around the clock, 00:00 to 24:00.</p>
+                ) : (
+                  draft.ranges.map((r, idx) => (
+                    <div key={idx} role="group" aria-label={`Window ${idx + 1}`} className="flex h-8 min-w-0 items-center rounded-md border border-input bg-field pr-0.5 focus-within:border-primary/50">
+                      {(["start", "end"] as const).map((k, j) => (
+                        <span key={k} className="contents">
+                          {j === 1 && <span className="shrink-0 text-2xs text-muted-foreground">to</span>}
+                          <Select value={r[k]} onValueChange={(v) => set("ranges", draft.ranges.map((x, i) => (i === idx ? { ...x, [k]: v } : x)))}>
+                            <SelectTrigger className="h-full min-w-0 flex-1 gap-0.5 border-0 bg-transparent pl-2 pr-1 text-xs [&>svg]:h-3 [&>svg]:w-3 tabular-nums shadow-none" aria-label={`Window ${idx + 1} ${k === "start" ? "from" : "to"}`}>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {HOURS.map((h) => (
+                                <SelectItem key={h} value={h} className="text-xs tabular-nums">
+                                  {h}:00
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </span>
+                      ))}
+                      {draft.ranges.length > 1 && (
                         <button
                           type="button"
-                          disabled={draft.ranges.length < 2}
                           onClick={() => set("ranges", draft.ranges.filter((_, i) => i !== idx))}
-                          className="ml-1 flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
+                          className="flex h-6 w-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-foreground"
                           aria-label={`Remove window ${idx + 1}`}
-                          title={draft.ranges.length < 2 ? "At least one window" : "Remove window"}
+                          title="Remove window"
                         >
-                          <X className="h-3.5 w-3.5" />
+                          <X className="h-3 w-3" />
                         </button>
-                      </div>
-                    ))}
+                      )}
                     </div>
-                    {(() => {
-                      const next = nextFreeWindow(draft.ranges);
-                      const full = draft.ranges.length >= MAX_WINDOWS || !next;
-                      return (
-                        <Button
-                          type="button"
-                          variant="text"
-                          size="xs"
-                          className="gap-1"
-                          disabled={full}
-                          title={full ? (next ? `Up to ${MAX_WINDOWS} windows` : "Every hour is already covered") : `Adds ${next!.start}:00 to ${next!.end}:00`}
-                          onClick={() => {
-                            if (!next) return;
-                            set("ranges", [...draft.ranges, next]);
-                            // bring the new window into view inside the list
-                            window.setTimeout(() => windowsRef.current?.scrollTo({ top: windowsRef.current.scrollHeight, behavior: reduce ? "auto" : "smooth" }), 0);
-                          }}
-                        >
-                          <Plus className="h-3 w-3" /> Add window
-                        </Button>
-                      );
-                    })()}
-                  </div>
+                  ))
                 )}
               </div>
               {err(show(errors.hours))}
-            </Group>
+            </div>
+          </div>
+
+          {/* What it will do, in words, then the actions. */}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border px-4 py-3">
+            <p className="min-w-0 flex-1 basis-60 text-xs text-muted-foreground" aria-live="polite">{describe(draft)}</p>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button type="button" variant="text" size="sm" onClick={onClose}>
+                Cancel
+              </Button>
+              {/* A new schedule can't be created until at least one campaign is selected. */}
+              <WithReason
+                reason={needsCampaign ? "Select at least one campaign to create the schedule" : null}
+                onPoint={() => document.querySelector<HTMLInputElement>('#schedule-section input[type="search"]')?.focus()}
+              >
+                <HoldButton tone="primary" size="sm" className="min-w-16" disabled={schedule ? !dirty : needsCampaign} onConfirm={save}>
+                  <ReasonMark show={needsCampaign} />
+                  {schedule ? "Save" : "Create schedule"}
+                </HoldButton>
+              </WithReason>
+            </div>
           </div>
         </motion.form>
       )}

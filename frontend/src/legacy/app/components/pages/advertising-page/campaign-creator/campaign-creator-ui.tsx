@@ -109,7 +109,7 @@ export function CcGlobalStyles() {
 
 // ── Icons ─────────────────────────────────────────────────────────────────────────────────────
 
-export function CheckIcon({ size = 12, color = '#ffffff' }: { size?: number; color?: string }) {
+export function CheckIcon({ size = 12, color = 'hsl(var(--primary-foreground))' }: { size?: number; color?: string }) {
   return <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden><path d="M3 8.2l3.3 3.3L13 4.5" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 export function ChevronRightIcon({ size = 12, color = 'currentColor' }: { size?: number; color?: string }) {
@@ -172,7 +172,7 @@ export function PrimaryButton({ children, onClick, disabled, 'aria-describedby':
       type="button" className="ccd-btn ccd-primary" onClick={onClick} disabled={disabled} aria-describedby={describedBy}
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 8, padding: '11px 20px', borderRadius: 10, border: 'none',
-        background: disabled ? 'hsl(var(--tint))' : BRAND, color: disabled ? 'hsl(var(--primary) / 0.32)' : 'hsl(var(--card))', font: `600 13.5px/1 ${FONT}`,
+        background: disabled ? 'hsl(var(--tint))' : BRAND, color: disabled ? 'hsl(var(--primary) / 0.32)' : 'hsl(var(--card))', font: `600 calc(13.5px + var(--table-bump, 0px))/1 ${FONT}`,
         letterSpacing: '-0.005em', cursor: disabled ? 'not-allowed' : 'pointer',
         // wakes the moment its requirement is met (§8)
         transition: 'background-color 160ms var(--motion-ease), color 160ms var(--motion-ease), transform 160ms var(--motion-ease)',
@@ -187,7 +187,7 @@ export function GhostButton({ children, onClick }: { children: React.ReactNode; 
   return (
     <button
       type="button" className="ccd-btn ccd-ghost" onClick={onClick}
-      style={{ padding: '11px 16px', borderRadius: 10, border: `1px solid ${BORDER}`, background: 'hsl(var(--card))', color: 'hsl(var(--text-body))', font: `600 13.5px/1 ${FONT}`, cursor: 'pointer', boxShadow: '0 1px 2px rgba(16, 20, 40, .04)' }}
+      style={{ padding: '11px 16px', borderRadius: 10, border: `1px solid ${BORDER}`, background: 'hsl(var(--card))', color: 'hsl(var(--text-body))', font: `600 calc(13.5px + var(--table-bump, 0px))/1 ${FONT}`, cursor: 'pointer', boxShadow: '0 1px 2px rgba(16, 20, 40, .04)' }}
     >
       {children}
     </button>
@@ -196,7 +196,7 @@ export function GhostButton({ children, onClick }: { children: React.ReactNode; 
 
 export function TextButton({ children, onClick, tone = BRAND }: { children: React.ReactNode; onClick: () => void; tone?: string }) {
   return (
-    <button type="button" className="ccd-link" onClick={onClick} style={{ padding: 0, border: 'none', background: 'none', color: tone, font: `600 12.5px/1.4 ${FONT}`, cursor: 'pointer' }}>
+    <button type="button" className="ccd-link" onClick={onClick} style={{ padding: 0, border: 'none', background: 'none', color: tone, font: `600 calc(12.5px + var(--table-bump, 0px))/1.4 ${FONT}`, cursor: 'pointer' }}>
       {children}
     </button>
   );
@@ -215,12 +215,12 @@ export function StepHeading({ eyebrow, title, aside, group }: {
   return (
     <header className="ccd-step-heading">
       {eyebrow && (
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 999, background: BRAND_TINT, border: `1px solid ${BRAND_LINE}`, font: `600 11.5px/1 ${FONT}`, color: BRAND, marginBottom: 14, letterSpacing: '.02em' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 999, background: BRAND_TINT, border: `1px solid ${BRAND_LINE}`, font: `600 calc(11.5px + var(--table-bump, 0px))/1 ${FONT}`, color: BRAND, marginBottom: 14, letterSpacing: '.02em' }}>
           <SparkleGlyph size={10} />{eyebrow}
         </div>
       )}
       <div className="ccd-step-heading__row">
-        <h1 style={{ margin: 0, font: `600 20px/1.3 Satoshi, Noto Sans, sans-serif`, color: TEXT_PRIMARY }}>{title}{group ?? <GroupSwitch />}</h1>
+        <h1 style={{ margin: 0, font: `600 calc(20px + var(--table-bump, 0px))/1.3 Satoshi, Noto Sans, sans-serif`, color: TEXT_PRIMARY }}>{title}{group ?? <GroupSwitch />}</h1>
         {aside && <div className="ccd-step-heading__tools">{aside}</div>}
       </div>
     </header>
@@ -230,7 +230,7 @@ export function StepHeading({ eyebrow, title, aside, group }: {
 export function SectionTitle({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 12 }}>
-      <h2 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8, font: `600 14.5px/1.3 ${FONT}`, color: TEXT_PRIMARY, letterSpacing: '-0.01em' }}>
+      <h2 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8, font: `600 calc(14.5px + var(--table-bump, 0px))/1.3 ${FONT}`, color: TEXT_PRIMARY, letterSpacing: '-0.01em' }}>
         <span aria-hidden style={{ width: 3, height: 14, borderRadius: 3, background: 'var(--ccd-gradient-primary)' }} />
         {children}
       </h2>
@@ -242,7 +242,7 @@ export function SectionTitle({ children, aside }: { children: React.ReactNode; a
 export function Note({ tone = 'info', children }: { tone?: 'info' | 'warn'; children: React.ReactNode }) {
   const warn = tone === 'warn';
   return (
-    <div className="ccd-enter" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '11px 14px', borderRadius: 10, background: warn ? 'linear-gradient(135deg,hsl(var(--muted)),hsl(var(--warning) / 0.12))' : 'linear-gradient(135deg,hsl(var(--tint)),hsl(var(--tint)))', border: `1px solid ${warn ? 'hsl(var(--warning) / 0.12)' : BRAND_LINE}`, font: `400 12.5px/1.55 ${FONT}`, color: 'hsl(var(--text-body))' }}>
+    <div className="ccd-enter" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '11px 14px', borderRadius: 10, background: warn ? 'linear-gradient(135deg,hsl(var(--muted)),hsl(var(--warning) / 0.12))' : 'linear-gradient(135deg,hsl(var(--tint)),hsl(var(--tint)))', border: `1px solid ${warn ? 'hsl(var(--warning) / 0.12)' : BRAND_LINE}`, font: `400 calc(12.5px + var(--table-bump, 0px))/1.55 ${FONT}`, color: 'hsl(var(--text-body))' }}>
       <span style={{ flex: 'none', marginTop: 2 }}>{warn ? <WarningIcon size={12} color={WARN} /> : <SparkleGlyph size={12} />}</span>
       <span>{children}</span>
     </div>

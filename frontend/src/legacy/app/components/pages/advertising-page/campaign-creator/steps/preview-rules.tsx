@@ -103,11 +103,11 @@ function AttachPopover({ rule, campaigns, selected, anchor, onChange, onClose }:
               </label>
             );
           })}
-          {shown.length === 0 && <div style={{ padding: '22px 14px', textAlign: 'center', font: `400 13px/1.5 ${FONT}`, color: TEXT_MUTED }}>No campaigns match.</div>}
+          {shown.length === 0 && <div style={{ padding: '22px 14px', textAlign: 'center', font: `400 calc(13px + var(--table-bump, 0px))/1.5 ${FONT}`, color: TEXT_MUTED }}>No campaigns match.</div>}
         </div>
 
         <div className="ccd-rl-pop__foot">
-          <button type="button" onClick={onClose} className="ccd-btn ccd-primary" style={{ padding: '8px 18px', border: 'none', borderRadius: 8, color: '#ffffff', font: `600 12.5px/1 ${FONT}`, cursor: 'pointer' }}>Done</button>
+          <button type="button" onClick={onClose} className="ccd-btn ccd-primary" style={{ padding: '8px 18px', border: 'none', borderRadius: 8, color: 'hsl(var(--primary-foreground))', font: `600 calc(12.5px + var(--table-bump, 0px))/1 ${FONT}`, cursor: 'pointer' }}>Done</button>
         </div>
       </div>
     </>,
@@ -240,7 +240,7 @@ export default function RulesSection({ draft, campaigns, onChange, focusSignal =
       }
     >
       {expanded && (<>
-      <p style={{ margin: '0 0 16px', font: `400 13px/1.55 ${FONT}`, color: TEXT_MUTED }}>
+      <p style={{ margin: '0 0 16px', font: `400 calc(13px + var(--table-bump, 0px))/1.55 ${FONT}`, color: TEXT_MUTED }}>
         Attach your new campaigns to the Rules already in your account. Rules can't be created or changed from here.
       </p>
 
@@ -250,9 +250,9 @@ export default function RulesSection({ draft, campaigns, onChange, focusSignal =
       />
 
       <div data-table-frame>
-        <Table variant="compact" className="table-fixed" style={{ minWidth: 1252 }}>
+        <Table variant="compact" className="table-fixed" style={{ minWidth: 1414 }}>
           <colgroup>
-            <col style={{ width: 40 }} /><col style={{ width: 220 }} /><col style={{ width: 96 }} /><col style={{ width: 96 }} /><col style={{ width: 168 }} /><col style={{ width: 176 }} /><col style={{ width: 96 }} /><col style={{ width: 96 }} /><col style={{ width: 132 }} /><col style={{ width: 172 }} />
+            <col style={{ width: 40 }} /><col style={{ width: 248 }} /><col style={{ width: 108 }} /><col style={{ width: 108 }} /><col style={{ width: 190 }} /><col style={{ width: 198 }} /><col style={{ width: 108 }} /><col style={{ width: 108 }} /><col style={{ width: 150 }} /><col style={{ width: 194 }} />
           </colgroup>
           <TableHeader>
             <TableRow className="bg-card hover:bg-card">
@@ -281,10 +281,10 @@ export default function RulesSection({ draft, campaigns, onChange, focusSignal =
 
       <div className="ccd-rl-summary">
         {attachedRules.length === 0 ? (
-          <p style={{ margin: 0, font: `400 12.5px/1.5 ${FONT}`, color: TEXT_FAINT }}>No campaigns attached to a Rule yet. Rules are optional, and your campaigns will be created without any automation.</p>
+          <p style={{ margin: 0, font: `400 calc(12.5px + var(--table-bump, 0px))/1.5 ${FONT}`, color: TEXT_FAINT }}>No campaigns attached to a Rule yet. Rules are optional, and your campaigns will be created without any automation.</p>
         ) : (
           <>
-            <div style={{ font: `600 13px/1.3 ${FONT}`, color: TEXT_PRIMARY, marginBottom: 6 }}>{attachedRules.length} Rule{attachedRules.length === 1 ? '' : 's'} attached</div>
+            <div style={{ font: `600 calc(13px + var(--table-bump, 0px))/1.3 ${FONT}`, color: TEXT_PRIMARY, marginBottom: 6 }}>{attachedRules.length} Rule{attachedRules.length === 1 ? '' : 's'} attached</div>
             {attachedRules.map((r) => {
               const n = campaignsForRule(draft, r.id).length;
               return (

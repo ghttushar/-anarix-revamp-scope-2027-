@@ -145,9 +145,9 @@ export default function CampaignsTable({ draft, campaigns, selectedProducts, sho
         />
       )}
       <div data-table-frame>
-        <Table variant="compact" className="table-fixed" style={{ minWidth: 1350 }}>
+        <Table variant="compact" className="table-fixed" style={{ minWidth: 1610 }}>
           <colgroup>
-            {selection && <col style={{ width: 48 }} />}<col style={{ width: 270 }} /><col style={{ width: 84 }} /><col style={{ width: 170 }} /><col style={{ width: 196 }} />{amazon && <col style={{ width: 210 }} />}<col style={{ width: 210 }} /><col style={{ width: 210 }} />
+            {selection && <col style={{ width: 48 }} />}<col style={{ width: 290 }} /><col style={{ width: 94 }} /><col style={{ width: 166 }} /><col style={{ width: 262 }} />{amazon && <col style={{ width: 238 }} />}<col style={{ width: 322 }} /><col style={{ width: 238 }} />
           </colgroup>
           <TableHeader>
             <TableRow className="bg-card hover:bg-card">
@@ -185,7 +185,7 @@ export default function CampaignsTable({ draft, campaigns, selectedProducts, sho
                       <CounterInput value={c.name} max={255} label="Campaign name" onChange={(v) => patchCampaign(c.id, { name: v })} />
                       {rules.length > 0 && <span className="ccd-ctab-ruleline">{plural(rules.length, 'rule')}: {rules.join(', ')}</span>}
                       {issueRows?.[c.id] && (
-                        <span role="alert" className="text-[12.1px] text-destructive-text">
+                        <span role="alert" className="text-caption text-destructive-text">
                           {issueRows[c.id].message}
                           {issueRows[c.id].fix && (
                             <button type="button" className="ccd-link ml-1.5 font-semibold text-primary hover:underline" onClick={issueRows[c.id].fix!.onClick}>

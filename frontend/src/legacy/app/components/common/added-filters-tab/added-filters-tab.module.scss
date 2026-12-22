@@ -96,7 +96,7 @@
     border-radius: calc(0.6 * var(--np-rem));
     background: $foreground-color;
     color: $sub-text-1;
-    cursor: pointer;
+    cursor: var(--cur-pointer, pointer);
 
     .inFilterBadge {
       background-color: $background-color-2;
@@ -112,7 +112,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
+    cursor: var(--cur-pointer, pointer);
     color: $primary-color;
     font-size: $font-size-10;
     font-weight: $font-weight-700;

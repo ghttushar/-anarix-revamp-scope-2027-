@@ -1,3 +1,4 @@
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { HourlyDataPoint, MetricType } from "@/types/dayparting";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -9,7 +10,11 @@ interface HourlyHeatmapProps {
   data: HourlyDataPoint[];
   metric: MetricType;
   onCellClick?: (hour: number, dayOfWeek: number) => void;
+  /** "day-hour" cells to outline: the hours the open schedule form covers. */
   selectedCells?: Set<string>;
+  /** The card's action (Create schedule) and what it unfolds inside the card. */
+  action?: ReactNode;
+  panel?: ReactNode;
 }
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -61,7 +66,23 @@ const getMetricValue = (point: HourlyDataPoint, metric: MetricType): number => {
   return point[metric] as number;
 };
 
-export function HourlyHeatmap({ data, metric, onCellClick, selectedCells }: HourlyHeatmapProps) {
+/**
+ * One outline around each block of covered hours: every covered cell draws only the sides that face an uncovered one,
+ * half a gap outside itself, so neighbours' lines meet.
+ */
+function coverEdge(cells: Set<string>, day: number, hour: number): CSSProperties {
+  const has = (d: number, h: number) => cells.has(`${d}-${h}`);
+  const [t, r, b, l] = [!has(day - 1, hour), !has(day, hour + 1), !has(day + 1, hour), !has(day, hour - 1)];
+  const side = (on: boolean) => (on ? "2px" : "0");
+  const corner = (on: boolean) => (on ? "6px" : "0");
+  return {
+    inset: "-0.125rem",
+    borderWidth: [t, r, b, l].map(side).join(" "),
+    borderRadius: [t && l, t && r, b && r, b && l].map(corner).join(" "),
+  };
+}
+
+export function HourlyHeatmap({ data, metric, onCellClick, selectedCells, action, panel }: HourlyHeatmapProps) {
   const grid: Record<string, HourlyDataPoint> = {};
   data.forEach((point) => {
     const key = `${point.dayOfWeek}-${point.hour}`;
@@ -97,8 +118,8 @@ export function HourlyHeatmap({ data, metric, onCellClick, selectedCells }: Hour
     if (effectiveIntensity < 0.2) return "bg-primary/[0.08]";
     if (effectiveIntensity < 0.4) return "bg-primary/15";
     if (effectiveIntensity < 0.6) return "bg-primary/30";
-    if (effectiveIntensity < 0.8) return "bg-primary/50";
-    return "bg-primary/70";
+    if (effectiveIntensity < 0.8) return "heat-mid bg-primary/50";
+    return "heat-top bg-primary/70";
   };
 
   const getTextColor = (intensity: number, isGoodHigher: boolean): string => {
@@ -135,6 +156,8 @@ export function HourlyHeatmap({ data, metric, onCellClick, selectedCells }: Hour
       title="Hourly heatmap"
       context={METRIC_LABEL[metric] ?? metric}
       height="auto"
+      action={action}
+      panel={panel}
       footer={
             <div className="flex items-center justify-center gap-2 pt-3">
               <span className="text-xs text-muted-foreground">
@@ -150,6 +173,12 @@ export function HourlyHeatmap({ data, metric, onCellClick, selectedCells }: Hour
               <span className="text-xs text-muted-foreground">
                 {isHigherBetter ? "High" : "Low"}
               </span>
+              {!!selectedCells?.size && (
+                <span className="ml-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span aria-hidden className="h-4 w-4 rounded border-2 border-primary" />
+                  In this schedule
+                </span>
+              )}
             </div>
       }
     >
@@ -185,13 +214,13 @@ export function HourlyHeatmap({ data, metric, onCellClick, selectedCells }: Hour
                   <TooltipTrigger asChild>
                     <button
                       className={cn(
-                        "h-8 rounded transition-all duration-150 flex items-center justify-center",
+                        "relative h-8 rounded transition-all duration-150 flex items-center justify-center",
                         point ? getColor(intensity, isHigherBetter) : "bg-muted/30",
-                        isSelected && "ring-2 ring-primary ring-offset-1",
                         onCellClick ? "cursor-pointer hover:opacity-80" : "cursor-default"
                       )}
                       onClick={() => onCellClick?.(hour, dayIndex)}
                     >
+                      {isSelected && <span aria-hidden className="pointer-events-none absolute border-primary" style={coverEdge(selectedCells!, dayIndex, hour)} />}
                       {point && (
                         <span className={cn(
                           "text-2xs font-medium leading-none select-none",

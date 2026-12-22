@@ -247,7 +247,7 @@ export function WorkStation({
                     className={`${motion.pressable} ${motion.btnPrimary}`}
                     title={compactHeader ? 'New task' : undefined}
                     aria-label="New task"
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 34, boxSizing: 'border-box' as const, padding: compactHeader ? '0 11px' : '0 14px', border: '1px solid transparent', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer', whiteSpace: 'nowrap' as const }}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 34, boxSizing: 'border-box' as const, padding: compactHeader ? '0 11px' : '0 14px', border: '1px solid transparent', borderRadius: 7, background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer', whiteSpace: 'nowrap' as const }}
                   >
                     <PlusIcon size={11} />{!compactHeader && ' New task'}
                   </span>
@@ -255,9 +255,9 @@ export function WorkStation({
               </div>
               {categoryQuickFilter && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 6px 4px 10px', borderRadius: 999, background: 'hsl(var(--tint))', border: '1px solid hsl(var(--primary) / 0.14)', font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 6px 4px 10px', borderRadius: 999, background: 'hsl(var(--tint))', border: '1px solid hsl(var(--primary) / 0.14)', font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary-ink, var(--primary)))' }}>
                     {QUICK_FILTER_LABEL[categoryQuickFilter]}
-                    <span onClick={() => setCategoryQuickFilter(null)} className={motion.pressable} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 16, height: 16, borderRadius: '50%', cursor: 'pointer', color: 'hsl(var(--primary))' }}>
+                    <span onClick={() => setCategoryQuickFilter(null)} className={motion.pressable} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 16, height: 16, borderRadius: '50%', cursor: 'pointer', color: 'hsl(var(--primary-ink, var(--primary)))' }}>
                       <svg width="9" height="9" viewBox="0 0 16 16" fill="none"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
                     </span>
                   </span>
@@ -316,8 +316,8 @@ export function WorkStation({
               <ConnectedEmptyHero
                 subtitle="Every alert, meeting and message that touches your accounts, pulled into one work-station."
                 categories={[
-                  { key: 'to-me', label: 'Assigned to me', count: totalToMe, unit: 'tasks', color: 'hsl(var(--primary))', onClick: () => setCategoryQuickFilter('to-me') },
-                  { key: 'by-me', label: 'Assigned by me', count: totalByMe, unit: 'tasks', color: 'hsl(var(--primary))', onClick: () => setCategoryQuickFilter('by-me') },
+                  { key: 'to-me', label: 'Assigned to me', count: totalToMe, unit: 'tasks', color: 'hsl(var(--primary-ink, var(--primary)))', onClick: () => setCategoryQuickFilter('to-me') },
+                  { key: 'by-me', label: 'Assigned by me', count: totalByMe, unit: 'tasks', color: 'hsl(var(--primary-ink, var(--primary)))', onClick: () => setCategoryQuickFilter('by-me') },
                   { key: 'unassigned', label: 'Unassigned', count: totalUnassigned, unit: 'tasks', color: 'hsl(var(--warning))', onClick: () => setCategoryQuickFilter('unassigned') },
                   { key: 'overdue', label: 'Overdue', count: overdueTasks.length, unit: 'tasks', color: 'hsl(var(--destructive))', onClick: () => setCategoryQuickFilter('overdue') },
                   { key: 'in-progress', label: 'In progress', count: inProgressTasks.length, unit: 'tasks', color: STATUS_COLOR.in_progress, onClick: () => setCategoryQuickFilter('in_progress') },
@@ -331,7 +331,7 @@ export function WorkStation({
 
 
       {remindedName && (
-        <div className={motion.toastIn} style={{ position: 'absolute', right: 20, bottom: 20, padding: '12px 16px', borderRadius: 9, background: '#23232d', color: '#ffffff', font: '500 12px/1.4 Noto Sans,sans-serif', boxShadow: '0 12px 28px rgba(20, 22, 33, .28)', zIndex: 250, display: 'flex', alignItems: 'center', gap: 9 }}>
+        <div className={motion.toastIn} style={{ position: 'absolute', right: 20, bottom: 20, padding: '12px 16px', borderRadius: 9, background: 'var(--toast-fill, #23232d)', color: '#ffffff', font: '500 12px/1.4 Noto Sans,sans-serif', boxShadow: '0 12px 28px rgba(20, 22, 33, .28)', zIndex: 250, display: 'flex', alignItems: 'center', gap: 9 }}>
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 4.5" stroke="hsl(var(--success) / 0.4)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
           Reminder sent to {remindedName}
         </div>

@@ -28,7 +28,7 @@ export function StatusCircleIcon({ status, size = 14 }: { status: TaskStatus; si
     return (
       <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden style={{ flex: 'none' }}>
         <circle cx="8" cy="8" r="7" fill={color} />
-        <path d="M4.9 8.2l2 2 4.2-4.2" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M4.9 8.2l2 2 4.2-4.2" stroke="hsl(var(--card))" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     );
   }

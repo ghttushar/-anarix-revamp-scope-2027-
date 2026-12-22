@@ -1,0 +1,1608 @@
+/*
+ * Preferences › General (lib/colourMode.ts), on <html>:
+ *   data-contrast="high"                      High contrast, with any colour mode: text 7:1 (AAA), outlines and marks 3:1 or more
+ *   data-colour-mode="protan|deutan|tritan"   a whole theme for that colour vision: page, cards, nav, text, lines, buttons,
+ *                                             logo, Ann, statuses and charts. Protan is blue and amber, deutan sand and
+ *                                             violet, tritan teal and rose. Standard has no attribute.
+ *   both                                      that vision's colours again, at high contrast
+ * Red- and green-blind modes: gains are blue and losses orange. Blue-blind mode: green and red stay, moved further apart.
+ * The values are calculated, and test/colourMode.test.ts checks every one, so change them together with that test.
+ * !important, because the kit, Soft page and the final dark block each set these tokens on <html> too.
+ */
+html[data-contrast="high"]:not(.dark), html[data-contrast="high"]:not(.dark) [data-kit="pro"] {
+  --background: 0 0% 100% !important; /* #FFFFFF */
+  --surface: 0 0% 100% !important; /* #FFFFFF */
+  --card: 0 0% 100% !important; /* #FFFFFF */
+  --card-foreground: 240 10% 3.9% !important; /* #09090B */
+  --popover: 0 0% 100% !important; /* #FFFFFF */
+  --popover-foreground: 240 10% 3.9% !important; /* #09090B */
+  --foreground: 240 10% 3.9% !important; /* #09090B */
+  --text-body: 240 5.9% 10% !important; /* #18181B */
+  --muted-foreground: 240 7.3% 21.6% !important; /* #33333B */
+  --text-faint: 240 6.7% 26.5% !important; /* #3F3F48 */
+  --muted: 227.4 65.5% 94.3% !important; /* #E7EBFA */
+  --table-head: 227 72.5% 90% !important; /* #D3DBF8 */
+  --hover: 227.4 65.5% 94.3% !important; /* #E7EBFA */
+  --selected: 227 72.5% 90% !important; /* #D3DBF8 */
+  --field: 0 0% 100% !important; /* #FFFFFF */
+  --track: 227 72.5% 90% !important; /* #D3DBF8 */
+  --control: 0 0% 100% !important; /* #FFFFFF */
+  --tint: 227.4 65.5% 94.3% !important; /* #E7EBFA */
+  --tint-line: 232.3 66.8% 36.7% !important; /* #1F2F9C */
+  --border: 240 6.4% 56.9% !important; /* #8A8A98 */
+  --line-2: 240 6.4% 56.9% !important; /* #8A8A98 */
+  --fill-quiet: 227.4 65.5% 94.3% !important; /* #E7EBFA */
+  --table-line: 240 6.4% 56.9% !important; /* #8A8A98 */
+  --line-strong: 240 5.7% 30.8% !important; /* #4A4A53 */
+  --input: 240 5.7% 30.8% !important; /* #4A4A53 */
+  --control-border: 240 5.7% 30.8% !important; /* #4A4A53 */
+  --secondary-line: 240 5.7% 30.8% !important; /* #4A4A53 */
+  --primary: 231.4 58.4% 39.6% !important; /* #2A3BA0 */
+  --primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --primary-hover: 230.7 62.4% 32.4% !important; /* #1F2F86 */
+  --primary-text: 232.3 66.8% 36.7% !important; /* #1F2F9C */
+  --primary-tint: 227.4 65.5% 94.3% !important; /* #E7EBFA */
+  --ring: 232.3 66.8% 36.7% !important; /* #1F2F9C */
+  --secondary: 236 34.9% 16.9% !important; /* #1C1E3A */
+  --secondary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --accent: 351.7 85.3% 26.7% !important; /* #7E0A1A */
+  --accent-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --highlight: 351.7 85.3% 26.7% !important; /* #7E0A1A */
+  --highlight-text: 351.7 85.3% 26.7% !important; /* #7E0A1A */
+  --highlight-soft: 0 100% 95.1% !important; /* #FFE6E6 */
+  --chart-1: 231.4 58.4% 39.6% !important; /* #2A3BA0 */
+  --sidebar-background: 0 0% 100% !important; /* #FFFFFF */
+  --sidebar-foreground: 240 5.9% 10% !important; /* #18181B */
+  --sidebar-primary: 231.4 58.4% 39.6% !important; /* #2A3BA0 */
+  --sidebar-primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --sidebar-accent: 227.4 65.5% 94.3% !important; /* #E7EBFA */
+  --sidebar-accent-foreground: 240 10% 3.9% !important; /* #09090B */
+  --sidebar-border: 240 6.4% 56.9% !important; /* #8A8A98 */
+  --sidebar-ring: 232.3 66.8% 36.7% !important; /* #1F2F9C */
+  --success: 149.1 85% 15.7% !important; /* #064A27 */
+  --success-tint: 135 42.9% 89% !important; /* #D7EFDD */
+  --success-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --positive-500: 149.1 85% 15.7% !important; /* #064A27 */
+  --positive-600: 149.1 85% 15.7% !important; /* #064A27 */
+  --chart-good: 149.1 85% 15.7% !important; /* #064A27 */
+  --destructive: 351.6 86.5% 29% !important; /* #8A0A1C */
+  --destructive-text: 351.6 86.5% 29% !important; /* #8A0A1C */
+  --destructive-tint: 3.5 100% 93.3% !important; /* #FFDFDD */
+  --destructive-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --danger-500: 351.6 86.5% 29% !important; /* #8A0A1C */
+  --danger-600: 351.6 86.5% 29% !important; /* #8A0A1C */
+  --chart-bad: 351.6 86.5% 29% !important; /* #8A0A1C */
+  --warning: 32 100% 17.6% !important; /* #5A3000 */
+  --warning-tint: 37.1 75% 89% !important; /* #F8E8CE */
+  --warning-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --warning-graphic: 35.7 100% 27.1% !important; /* #8A5200 */
+  --viz-violet: #5F4CAF !important;
+  --viz-teal: #118574 !important;
+  --viz-orange: #C6531D !important;
+  --viz-magenta: #C9428B !important;
+  --viz-azure: #107CC0 !important;
+  --viz-sienna: #9F4612 !important;
+  --viz-amethyst: #8968AD !important;
+  --viz-ocean: #006494 !important;
+  --viz-deep-teal: #0B5D55 !important;
+  --viz-sky: #597A91 !important;
+  --viz-orchid: #8E2997 !important;
+  --viz-copper: #9C6B45 !important;
+  --viz-slate: #526070 !important;
+}
+html[data-contrast="high"].dark, html[data-contrast="high"].dark [data-kit="pro"] {
+  --background: 0 0% 0% !important; /* #000000 */
+  --surface: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --card: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --card-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --popover: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --popover-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --foreground: 0 0% 100% !important; /* #FFFFFF */
+  --text-body: 231.4 33.3% 95.9% !important; /* #F1F2F8 */
+  --muted-foreground: 230.5 27.5% 86.5% !important; /* #D3D6E6 */
+  --text-faint: 229.6 19.7% 77.1% !important; /* #B9BDD0 */
+  --muted: 240 14.8% 10.6% !important; /* #17171F */
+  --table-head: 231.4 31.3% 13.1% !important; /* #171A2C */
+  --hover: 231.4 31.3% 13.1% !important; /* #171A2C */
+  --selected: 231.4 39.6% 20.8% !important; /* #20264A */
+  --field: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --track: 231.4 39.6% 20.8% !important; /* #20264A */
+  --control: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --tint: 231.4 31.3% 13.1% !important; /* #171A2C */
+  --tint-line: 229.5 100% 85.5% !important; /* #B5C2FF */
+  --border: 233.1 10.6% 48.2% !important; /* #6E7188 */
+  --line-2: 233.1 10.6% 48.2% !important; /* #6E7188 */
+  --fill-quiet: 231.4 31.3% 13.1% !important; /* #171A2C */
+  --table-line: 233.1 10.6% 48.2% !important; /* #6E7188 */
+  --line-strong: 231.1 18.6% 71.6% !important; /* #A9ADC4 */
+  --input: 231.1 18.6% 71.6% !important; /* #A9ADC4 */
+  --control-border: 231.1 18.6% 71.6% !important; /* #A9ADC4 */
+  --secondary-line: 231.1 18.6% 71.6% !important; /* #A9ADC4 */
+  --primary: 230.1 100% 83.3% !important; /* #AAB8FF */
+  --primary-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --primary-hover: 230.2 100% 88% !important; /* #C2CCFF */
+  --primary-text: 229.5 100% 85.5% !important; /* #B5C2FF */
+  --primary-tint: 231.4 31.3% 13.1% !important; /* #171A2C */
+  --ring: 229.5 100% 85.5% !important; /* #B5C2FF */
+  --secondary: 235.4 27.7% 27.6% !important; /* #33365A */
+  --secondary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --accent: 350.9 100% 82% !important; /* #FFA3B1 */
+  --accent-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --highlight: 350.9 100% 82% !important; /* #FFA3B1 */
+  --highlight-text: 350.9 100% 82% !important; /* #FFA3B1 */
+  --highlight-soft: 355.6 38% 13.9% !important; /* #311618 */
+  --chart-1: 230.1 100% 83.3% !important; /* #AAB8FF */
+  --sidebar-background: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --sidebar-foreground: 231.4 33.3% 95.9% !important; /* #F1F2F8 */
+  --sidebar-primary: 230.1 100% 83.3% !important; /* #AAB8FF */
+  --sidebar-primary-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --sidebar-accent: 231.4 31.3% 13.1% !important; /* #171A2C */
+  --sidebar-accent-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --sidebar-border: 233.1 10.6% 48.2% !important; /* #6E7188 */
+  --sidebar-ring: 229.5 100% 85.5% !important; /* #B5C2FF */
+  --success: 152.2 73.4% 63.1% !important; /* #5CE6A6 */
+  --success-tint: 152.9 68.9% 8.8% !important; /* #072618 */
+  --success-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --positive-500: 152.2 73.4% 63.1% !important; /* #5CE6A6 */
+  --positive-600: 152.2 73.4% 63.1% !important; /* #5CE6A6 */
+  --chart-good: 152.2 73.4% 63.1% !important; /* #5CE6A6 */
+  --destructive: 350.9 100% 82% !important; /* #FFA3B1 */
+  --destructive-text: 350.9 100% 82% !important; /* #FFA3B1 */
+  --destructive-tint: 355.6 38% 13.9% !important; /* #311618 */
+  --destructive-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --danger-500: 350.9 100% 82% !important; /* #FFA3B1 */
+  --danger-600: 350.9 100% 82% !important; /* #FFA3B1 */
+  --chart-bad: 350.9 100% 82% !important; /* #FFA3B1 */
+  --warning: 38.9 100% 71% !important; /* #FFCB6B */
+  --warning-tint: 41.1 86.4% 8.6% !important; /* #291D03 */
+  --warning-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --warning-graphic: 38.9 100% 71% !important; /* #FFCB6B */
+  --viz-violet: #8469C7 !important;
+  --viz-teal: #50A4A1 !important;
+  --viz-orange: #D66C0E !important;
+  --viz-magenta: #D44375 !important;
+  --viz-azure: #0481B8 !important;
+  --viz-sienna: #AA6943 !important;
+  --viz-amethyst: #8C60F9 !important;
+  --viz-ocean: #299CD0 !important;
+  --viz-deep-teal: #058884 !important;
+  --viz-sky: #66B3D7 !important;
+  --viz-orchid: #966B96 !important;
+  --viz-copper: #CA8C6E !important;
+  --viz-slate: #677C92 !important;
+}
+html[data-colour-mode="protan"]:not(.dark), html[data-colour-mode="protan"]:not(.dark) [data-kit="pro"] {
+  --background: 210.9 67.3% 90.4% !important; /* #D6E6F7 */
+  --surface: 213.3 100% 98.2% !important; /* #F6FAFF */
+  --card: 213.3 100% 98.2% !important; /* #F6FAFF */
+  --card-foreground: 212.6 61.4% 11.2% !important; /* #0B1B2E */
+  --popover: 213.3 100% 98.2% !important; /* #F6FAFF */
+  --popover-foreground: 212.6 61.4% 11.2% !important; /* #0B1B2E */
+  --foreground: 212.6 61.4% 11.2% !important; /* #0B1B2E */
+  --text-body: 212.1 37.4% 22.5% !important; /* #24384F */
+  --muted-foreground: 210 24.2% 37.3% !important; /* #485F76 */
+  --text-faint: 211.3 23.3% 40.4% !important; /* #4F667F */
+  --muted: 212.7 76.7% 91.6% !important; /* #D9E8FA */
+  --table-head: 213 71.4% 89% !important; /* #CFE1F7 */
+  --hover: 212.7 78.6% 94.5% !important; /* #E6F0FC */
+  --selected: 215.4 79.6% 90.4% !important; /* #D3E3FA */
+  --field: 212.7 76.7% 91.6% !important; /* #D9E8FA */
+  --track: 215.4 79.6% 90.4% !important; /* #D3E3FA */
+  --control: 213.3 100% 98.2% !important; /* #F6FAFF */
+  --tint: 212.7 76.7% 91.6% !important; /* #D9E8FA */
+  --tint-line: 224.7 74% 43.7% !important; /* #1D47C2 */
+  --border: 210.8 48.1% 84.1% !important; /* #C3D6EA */
+  --line-2: 212.7 76.7% 91.6% !important; /* #D9E8FA */
+  --fill-quiet: 212.7 76.7% 91.6% !important; /* #D9E8FA */
+  --table-line: 210.6 43.9% 79% !important; /* #B2C9E1 */
+  --line-strong: 211.1 23.3% 52.9% !important; /* #6B86A3 */
+  --input: 212.2 51.9% 74.7% !important; /* #9DBCE0 */
+  --control-border: 212.2 51.9% 74.7% !important; /* #9DBCE0 */
+  --secondary-line: 212.2 51.9% 74.7% !important; /* #9DBCE0 */
+  --primary: 224.4 74.9% 48.4% !important; /* #1F4FD8 */
+  --primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --primary-hover: 224.4 75.2% 41.2% !important; /* #1A43B8 */
+  --primary-text: 224.7 74% 43.7% !important; /* #1D47C2 */
+  --primary-tint: 212.7 76.7% 91.6% !important; /* #D9E8FA */
+  --ring: 224.4 74.9% 48.4% !important; /* #1F4FD8 */
+  --secondary: 215.7 67.3% 21.6% !important; /* #12305C */
+  --secondary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --accent: 35.1 100% 30.2% !important; /* #9A5A00 */
+  --accent-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --highlight: 35.1 100% 30.2% !important; /* #9A5A00 */
+  --highlight-text: 35.7 100% 27.1% !important; /* #8A5200 */
+  --highlight-soft: 39.5 100% 92% !important; /* #FFF1D6 */
+  --chart-1: 224.4 74.9% 48.4% !important; /* #1F4FD8 */
+  --sidebar-background: 213 76.9% 94.9% !important; /* #E8F1FC */
+  --sidebar-foreground: 212.1 37.4% 22.5% !important; /* #24384F */
+  --sidebar-primary: 224.4 74.9% 48.4% !important; /* #1F4FD8 */
+  --sidebar-primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --sidebar-accent: 212.7 78.6% 94.5% !important; /* #E6F0FC */
+  --sidebar-accent-foreground: 212.6 61.4% 11.2% !important; /* #0B1B2E */
+  --sidebar-border: 210.8 48.1% 84.1% !important; /* #C3D6EA */
+  --sidebar-ring: 224.4 74.9% 48.4% !important; /* #1F4FD8 */
+  --primary-ink: 224.7 74% 43.7% !important; /* #1D47C2 */
+  --chart-6: 210 24.2% 37.3% !important; /* #485F76 */
+  --grey-0: 213.3 100% 98.2% !important; /* #F6FAFF */
+  --haze-200: 210.8 48.1% 84.1% !important; /* #C3D6EA */
+  --peri-50: 212.7 78.6% 94.5% !important; /* #E6F0FC */
+  --peri-150: 215.4 79.6% 90.4% !important; /* #D3E3FA */
+  --peri-500: 224.4 74.9% 48.4% !important; /* #1F4FD8 */
+  --info-400: 224.7 74% 43.7% !important; /* #1D47C2 */
+  --info-500: 224.7 74% 43.7% !important; /* #1D47C2 */
+  --info-700: 224.7 74% 43.7% !important; /* #1D47C2 */
+  --coral-300: 38.8 91.4% 81.8% !important; /* #FBDDA6 */
+  --coral-400: 38.8 100% 65.1% !important; /* #FFC04D */
+  --coral-500: 38.5 87.3% 50.6% !important; /* #EFA013 */
+  --coral-600: 35.9 100% 42.5% !important; /* #D98200 */
+  --aan-gradient-start: 224.4 74.9% 48.4% !important; /* #1F4FD8 */
+  --aan-gradient-mid: 224.7 74% 43.7% !important; /* #1D47C2 */
+  --aan-gradient-end: 224.4 74.9% 48.4% !important; /* #1F4FD8 */
+  --success: 203.6 100% 23.9% !important; /* #004A7A */
+  --success-tint: 202.8 74.4% 92.4% !important; /* #DDEFFA */
+  --success-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --positive-500: 203.6 100% 23.9% !important; /* #004A7A */
+  --positive-600: 203.6 100% 23.9% !important; /* #004A7A */
+  --chart-good: 203.6 100% 23.9% !important; /* #004A7A */
+  --destructive: 24.4 100% 33.3% !important; /* #AA4500 */
+  --destructive-text: 24.4 100% 33.3% !important; /* #AA4500 */
+  --destructive-tint: 21.8 89.2% 92.7% !important; /* #FDE8DC */
+  --destructive-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --danger-500: 24.4 100% 33.3% !important; /* #AA4500 */
+  --danger-600: 24.4 100% 33.3% !important; /* #AA4500 */
+  --chart-bad: 24.4 100% 33.3% !important; /* #AA4500 */
+  --warning: 46.8 100% 16.1% !important; /* #524000 */
+  --warning-tint: 45 80% 90.2% !important; /* #FAF0D2 */
+  --warning-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --warning-graphic: 46.5 100% 27.1% !important; /* #8A6B00 */
+  --positive-50: 202.8 74.4% 92.4% !important; /* #DDEFFA */
+  --positive-100: 202.8 74.4% 92.4% !important; /* #DDEFFA */
+  --positive-150: 202.8 74.4% 92.4% !important; /* #DDEFFA */
+  --danger-50: 21.8 89.2% 92.7% !important; /* #FDE8DC */
+  --danger-300: 24.4 100% 33.3% !important; /* #AA4500 */
+  --danger-400: 24.4 100% 33.3% !important; /* #AA4500 */
+  --caution-50: 45 80% 90.2% !important; /* #FAF0D2 */
+  --caution-300: 46.5 100% 27.1% !important; /* #8A6B00 */
+  --caution-400: 46.5 100% 27.1% !important; /* #8A6B00 */
+  --caution-500: 46.5 100% 27.1% !important; /* #8A6B00 */
+  --caution-600: 46.5 100% 27.1% !important; /* #8A6B00 */
+  --ann: #EFA013 !important;
+  --ann-light: #FFC04D !important;
+  --ann-deep: #D98200 !important;
+  --logo-mark: #1F4FD8 !important;
+  --logo-gem: #EFA013 !important;
+  --logo-word: #0B1B2E !important;
+  --toast-fill: #12305C !important;
+  --viz-violet: #6141CF !important;
+  --viz-teal: #289F8E !important;
+  --viz-orange: #E16F10 !important;
+  --viz-magenta: #AC1251 !important;
+  --viz-azure: #1392E9 !important;
+  --viz-sienna: #993F13 !important;
+  --viz-amethyst: #A25EE3 !important;
+  --viz-ocean: #00739B !important;
+  --viz-deep-teal: #007566 !important;
+  --viz-sky: #3F8CB1 !important;
+  --viz-orchid: #8B359D !important;
+  --viz-copper: #B25C02 !important;
+  --viz-slate: #425879 !important;
+}
+html[data-colour-mode="protan"].dark, html[data-colour-mode="protan"].dark [data-kit="pro"] {
+  --background: 214.8 68.9% 8.8% !important; /* #071426 */
+  --surface: 213.7 57.7% 13.9% !important; /* #0F2138 */
+  --card: 213.7 57.7% 13.9% !important; /* #0F2138 */
+  --card-foreground: 215.3 100% 96.7% !important; /* #EEF5FF */
+  --popover: 213.7 57.7% 13.9% !important; /* #0F2138 */
+  --popover-foreground: 215.3 100% 96.7% !important; /* #EEF5FF */
+  --foreground: 215.3 100% 96.7% !important; /* #EEF5FF */
+  --text-body: 212.9 47.7% 87.3% !important; /* #CFDDEE */
+  --muted-foreground: 212 33.3% 73.5% !important; /* #A5BAD2 */
+  --text-faint: 212.4 26.9% 63.5% !important; /* #89A0BB */
+  --muted: 213.5 57.8% 17.6% !important; /* #132A47 */
+  --table-head: 213.3 57.4% 18.4% !important; /* #142C4A */
+  --hover: 213.2 54.9% 20% !important; /* #17304F */
+  --selected: 213.8 55.9% 24.9% !important; /* #1C3B63 */
+  --field: 213.5 57.8% 17.6% !important; /* #132A47 */
+  --track: 213.8 55.9% 24.9% !important; /* #1C3B63 */
+  --control: 213.7 57.7% 13.9% !important; /* #0F2138 */
+  --tint: 213.5 57.8% 17.6% !important; /* #132A47 */
+  --tint-line: 221 96.7% 76.3% !important; /* #88ADFD */
+  --border: 212.7 48.7% 22.2% !important; /* #1D3654 */
+  --line-2: 213.5 57.8% 17.6% !important; /* #132A47 */
+  --fill-quiet: 213.5 57.8% 17.6% !important; /* #132A47 */
+  --table-line: 212.5 43.9% 27.3% !important; /* #274364 */
+  --line-strong: 212.2 23.3% 54.5% !important; /* #7089A6 */
+  --input: 213.8 40.2% 38% !important; /* #3A5C88 */
+  --control-border: 213.8 40.2% 38% !important; /* #3A5C88 */
+  --secondary-line: 213.8 40.2% 38% !important; /* #3A5C88 */
+  --primary: 222.4 74.1% 53.1% !important; /* #2F63E0 */
+  --primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --primary-hover: 222.6 68.2% 45.7% !important; /* #2553C4 */
+  --primary-text: 221 96.7% 76.3% !important; /* #88ADFD */
+  --primary-tint: 213.5 57.8% 17.6% !important; /* #132A47 */
+  --ring: 222.4 74.1% 53.1% !important; /* #2F63E0 */
+  --secondary: 214.1 50.7% 28.6% !important; /* #24446E */
+  --secondary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --accent: 38.8 100% 59% !important; /* #FFB52E */
+  --accent-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --highlight: 38.8 100% 59% !important; /* #FFB52E */
+  --highlight-text: 38.8 100% 65.1% !important; /* #FFC04D */
+  --highlight-soft: 38 67.2% 12% !important; /* #33240A */
+  --chart-1: 222.4 74.1% 53.1% !important; /* #2F63E0 */
+  --sidebar-background: 215 60% 11.8% !important; /* #0C1B30 */
+  --sidebar-foreground: 212.9 47.7% 87.3% !important; /* #CFDDEE */
+  --sidebar-primary: 222.4 74.1% 53.1% !important; /* #2F63E0 */
+  --sidebar-primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --sidebar-accent: 213.2 54.9% 20% !important; /* #17304F */
+  --sidebar-accent-foreground: 215.3 100% 96.7% !important; /* #EEF5FF */
+  --sidebar-border: 212.7 48.7% 22.2% !important; /* #1D3654 */
+  --sidebar-ring: 222.4 74.1% 53.1% !important; /* #2F63E0 */
+  --primary-ink: 221 96.7% 76.3% !important; /* #88ADFD */
+  --chart-6: 212 33.3% 73.5% !important; /* #A5BAD2 */
+  --grey-0: 213.7 57.7% 13.9% !important; /* #0F2138 */
+  --haze-200: 212.7 48.7% 22.2% !important; /* #1D3654 */
+  --peri-50: 213.2 54.9% 20% !important; /* #17304F */
+  --peri-150: 213.8 55.9% 24.9% !important; /* #1C3B63 */
+  --peri-500: 222.4 74.1% 53.1% !important; /* #2F63E0 */
+  --info-400: 221 96.7% 76.3% !important; /* #88ADFD */
+  --info-500: 221 96.7% 76.3% !important; /* #88ADFD */
+  --info-700: 221 96.7% 76.3% !important; /* #88ADFD */
+  --coral-300: 41.3 29.2% 41% !important; /* #87744A */
+  --coral-400: 39 100% 68% !important; /* #FFC65C */
+  --coral-500: 38.7 91.6% 53.5% !important; /* #F5A81C */
+  --coral-600: 37.6 100% 43.5% !important; /* #DE8B00 */
+  --aan-gradient-start: 222.4 74.1% 53.1% !important; /* #2F63E0 */
+  --aan-gradient-mid: 221 96.7% 76.3% !important; /* #88ADFD */
+  --aan-gradient-end: 222.4 74.1% 53.1% !important; /* #2F63E0 */
+  --success: 208.8 94.4% 64.9% !important; /* #51A9FA */
+  --success-tint: 208 54.2% 16.3% !important; /* #132B40 */
+  --success-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --positive-500: 208.8 94.4% 64.9% !important; /* #51A9FA */
+  --positive-600: 208.8 94.4% 64.9% !important; /* #51A9FA */
+  --chart-good: 208.8 94.4% 64.9% !important; /* #51A9FA */
+  --destructive: 15.7 82.5% 66.5% !important; /* #F08863 */
+  --destructive-text: 15.7 82.5% 66.5% !important; /* #F08863 */
+  --destructive-tint: 17.8 45.7% 15.9% !important; /* #3B2116 */
+  --destructive-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --danger-500: 15.7 82.5% 66.5% !important; /* #F08863 */
+  --danger-600: 15.7 82.5% 66.5% !important; /* #F08863 */
+  --chart-bad: 15.7 82.5% 66.5% !important; /* #F08863 */
+  --warning: 42.1 84.4% 67.3% !important; /* #F2C865 */
+  --warning-tint: 45.4 60.7% 12% !important; /* #31280C */
+  --warning-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --warning-graphic: 42.1 84.4% 67.3% !important; /* #F2C865 */
+  --positive-50: 208 54.2% 16.3% !important; /* #132B40 */
+  --positive-100: 208 54.2% 16.3% !important; /* #132B40 */
+  --positive-150: 208 54.2% 16.3% !important; /* #132B40 */
+  --danger-50: 17.8 45.7% 15.9% !important; /* #3B2116 */
+  --danger-300: 15.7 82.5% 66.5% !important; /* #F08863 */
+  --danger-400: 15.7 82.5% 66.5% !important; /* #F08863 */
+  --caution-50: 45.4 60.7% 12% !important; /* #31280C */
+  --caution-300: 42.1 84.4% 67.3% !important; /* #F2C865 */
+  --caution-400: 42.1 84.4% 67.3% !important; /* #F2C865 */
+  --caution-500: 42.1 84.4% 67.3% !important; /* #F2C865 */
+  --caution-600: 42.1 84.4% 67.3% !important; /* #F2C865 */
+  --ann: #F5A81C !important;
+  --ann-light: #FFC65C !important;
+  --ann-deep: #DE8B00 !important;
+  --logo-mark: #2F63E0 !important;
+  --logo-gem: #F5A81C !important;
+  --logo-word: #FFFFFF !important;
+  --toast-fill: #24446E !important;
+  --viz-violet: #7B6DA8 !important;
+  --viz-teal: #10AA9D !important;
+  --viz-orange: #E75F00 !important;
+  --viz-magenta: #C82D5F !important;
+  --viz-azure: #32A2F1 !important;
+  --viz-sienna: #9E5B3A !important;
+  --viz-amethyst: #9160F9 !important;
+  --viz-ocean: #0088D4 !important;
+  --viz-deep-teal: #017A71 !important;
+  --viz-sky: #6FB7D7 !important;
+  --viz-orchid: #A93FAF !important;
+  --viz-copper: #C0855E !important;
+  --viz-slate: #76899E !important;
+}
+html[data-contrast="high"][data-colour-mode="protan"]:not(.dark), html[data-contrast="high"][data-colour-mode="protan"]:not(.dark) [data-kit="pro"] {
+  --background: 211.4 68.8% 87.5% !important; /* #C9DEF5 */
+  --surface: 210 100% 99.2% !important; /* #FBFDFF */
+  --card: 210 100% 99.2% !important; /* #FBFDFF */
+  --card-foreground: 214.7 65.5% 5.7% !important; /* #050D18 */
+  --popover: 210 100% 99.2% !important; /* #FBFDFF */
+  --popover-foreground: 214.7 65.5% 5.7% !important; /* #050D18 */
+  --foreground: 214.7 65.5% 5.7% !important; /* #050D18 */
+  --text-body: 212.7 50.8% 12.7% !important; /* #101F31 */
+  --muted-foreground: 211.5 39.2% 20% !important; /* #1F3247 */
+  --text-faint: 211.4 33.9% 24.3% !important; /* #293D53 */
+  --muted: 214 75% 92.2% !important; /* #DCE9FA */
+  --table-head: 213 71.4% 89% !important; /* #CFE1F7 */
+  --hover: 214 75% 92.2% !important; /* #DCE9FA */
+  --selected: 215.1 74.5% 89.2% !important; /* #CFE0F8 */
+  --field: 210 100% 99.2% !important; /* #FBFDFF */
+  --track: 215.1 74.5% 89.2% !important; /* #CFE0F8 */
+  --control: 210 100% 99.2% !important; /* #FBFDFF */
+  --tint: 214 75% 92.2% !important; /* #DCE9FA */
+  --tint-line: 223.3 79.6% 32.7% !important; /* #113696 */
+  --border: 210.6 21.7% 53.9% !important; /* #7089A3 */
+  --line-2: 210.6 21.7% 53.9% !important; /* #7089A3 */
+  --fill-quiet: 214 75% 92.2% !important; /* #DCE9FA */
+  --table-line: 210.6 21.7% 53.9% !important; /* #7089A3 */
+  --line-strong: 211.4 30.1% 28.6% !important; /* #33485F */
+  --input: 211.4 30.1% 28.6% !important; /* #33485F */
+  --control-border: 211.4 30.1% 28.6% !important; /* #33485F */
+  --secondary-line: 211.4 30.1% 28.6% !important; /* #33485F */
+  --primary: 222.9 79.5% 34.5% !important; /* #123A9E */
+  --primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --primary-hover: 223.3 81.6% 27.6% !important; /* #0D2D80 */
+  --primary-text: 223.3 79.6% 32.7% !important; /* #113696 */
+  --primary-tint: 214 75% 92.2% !important; /* #DCE9FA */
+  --ring: 222.9 79.5% 34.5% !important; /* #123A9E */
+  --secondary: 216.6 74.7% 15.5% !important; /* #0A2145 */
+  --secondary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --accent: 33 100% 23.9% !important; /* #7A4300 */
+  --accent-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --highlight: 33 100% 23.9% !important; /* #7A4300 */
+  --highlight-text: 32.5 100% 21% !important; /* #6B3A00 */
+  --highlight-soft: 39.5 100% 92% !important; /* #FFF1D6 */
+  --chart-1: 222.9 79.5% 34.5% !important; /* #123A9E */
+  --sidebar-background: 211.6 82.6% 95.5% !important; /* #EAF3FD */
+  --sidebar-foreground: 212.7 50.8% 12.7% !important; /* #101F31 */
+  --sidebar-primary: 222.9 79.5% 34.5% !important; /* #123A9E */
+  --sidebar-primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --sidebar-accent: 214 75% 92.2% !important; /* #DCE9FA */
+  --sidebar-accent-foreground: 214.7 65.5% 5.7% !important; /* #050D18 */
+  --sidebar-border: 210.6 21.7% 53.9% !important; /* #7089A3 */
+  --sidebar-ring: 222.9 79.5% 34.5% !important; /* #123A9E */
+  --primary-ink: 223.3 79.6% 32.7% !important; /* #113696 */
+  --chart-6: 211.5 39.2% 20% !important; /* #1F3247 */
+  --grey-0: 210 100% 99.2% !important; /* #FBFDFF */
+  --haze-200: 210.6 21.7% 53.9% !important; /* #7089A3 */
+  --peri-50: 214 75% 92.2% !important; /* #DCE9FA */
+  --peri-150: 215.1 74.5% 89.2% !important; /* #CFE0F8 */
+  --peri-500: 222.9 79.5% 34.5% !important; /* #123A9E */
+  --info-400: 223.3 79.6% 32.7% !important; /* #113696 */
+  --info-500: 223.3 79.6% 32.7% !important; /* #113696 */
+  --info-700: 223.3 79.6% 32.7% !important; /* #113696 */
+  --coral-300: 39.3 95.6% 82.2% !important; /* #FDDFA6 */
+  --coral-400: 38.8 100% 65.1% !important; /* #FFC04D */
+  --coral-500: 38.5 87.3% 50.6% !important; /* #EFA013 */
+  --coral-600: 35.9 100% 42.5% !important; /* #D98200 */
+  --aan-gradient-start: 222.9 79.5% 34.5% !important; /* #123A9E */
+  --aan-gradient-mid: 223.3 79.6% 32.7% !important; /* #113696 */
+  --aan-gradient-end: 222.9 79.5% 34.5% !important; /* #123A9E */
+  --success: 195.3 100% 20.8% !important; /* #004F6A */
+  --success-tint: 202.8 74.4% 92.4% !important; /* #DDEFFA */
+  --success-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --positive-500: 195.3 100% 20.8% !important; /* #004F6A */
+  --positive-600: 195.3 100% 20.8% !important; /* #004F6A */
+  --chart-good: 195.3 100% 20.8% !important; /* #004F6A */
+  --destructive: 18 100% 17.6% !important; /* #5A1B00 */
+  --destructive-text: 18 100% 17.6% !important; /* #5A1B00 */
+  --destructive-tint: 21.8 89.2% 92.7% !important; /* #FDE8DC */
+  --destructive-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --danger-500: 18 100% 17.6% !important; /* #5A1B00 */
+  --danger-600: 18 100% 17.6% !important; /* #5A1B00 */
+  --chart-bad: 18 100% 17.6% !important; /* #5A1B00 */
+  --warning: 37.9 43.5% 25.7% !important; /* #5E4925 */
+  --warning-tint: 45 80% 90.2% !important; /* #FAF0D2 */
+  --warning-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --warning-graphic: 37.9 43.5% 25.7% !important; /* #5E4925 */
+  --positive-50: 202.8 74.4% 92.4% !important; /* #DDEFFA */
+  --positive-100: 202.8 74.4% 92.4% !important; /* #DDEFFA */
+  --positive-150: 202.8 74.4% 92.4% !important; /* #DDEFFA */
+  --danger-50: 21.8 89.2% 92.7% !important; /* #FDE8DC */
+  --danger-300: 18 100% 17.6% !important; /* #5A1B00 */
+  --danger-400: 18 100% 17.6% !important; /* #5A1B00 */
+  --caution-50: 45 80% 90.2% !important; /* #FAF0D2 */
+  --caution-300: 37.9 43.5% 25.7% !important; /* #5E4925 */
+  --caution-400: 37.9 43.5% 25.7% !important; /* #5E4925 */
+  --caution-500: 37.9 43.5% 25.7% !important; /* #5E4925 */
+  --caution-600: 37.9 43.5% 25.7% !important; /* #5E4925 */
+  --ann: #EFA013 !important;
+  --ann-light: #FFC04D !important;
+  --ann-deep: #D98200 !important;
+  --logo-mark: #123A9E !important;
+  --logo-gem: #EFA013 !important;
+  --logo-word: #050D18 !important;
+  --toast-fill: #0A2145 !important;
+  --viz-violet: #6133CE !important;
+  --viz-teal: #1D827B !important;
+  --viz-orange: #D63200 !important;
+  --viz-magenta: #9E0254 !important;
+  --viz-azure: #02517B !important;
+  --viz-sienna: #87360E !important;
+  --viz-amethyst: #805AE8 !important;
+  --viz-ocean: #41677A !important;
+  --viz-deep-teal: #2F554E !important;
+  --viz-sky: #267BAD !important;
+  --viz-orchid: #8C199F !important;
+  --viz-copper: #966D3F !important;
+  --viz-slate: #3E5EA8 !important;
+}
+html[data-contrast="high"][data-colour-mode="protan"].dark, html[data-contrast="high"][data-colour-mode="protan"].dark [data-kit="pro"] {
+  --background: 216 100% 3.9% !important; /* #000814 */
+  --surface: 213.6 67.6% 7.3% !important; /* #06111F */
+  --card: 213.6 67.6% 7.3% !important; /* #06111F */
+  --card-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --popover: 213.6 67.6% 7.3% !important; /* #06111F */
+  --popover-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --foreground: 0 0% 100% !important; /* #FFFFFF */
+  --text-body: 213.3 75% 95.3% !important; /* #EAF2FC */
+  --muted-foreground: 212.9 42.5% 85.7% !important; /* #CBD9EA */
+  --text-faint: 211.6 32.8% 77.3% !important; /* #B2C4D8 */
+  --muted: 213.2 59.4% 12.5% !important; /* #0D1E33 */
+  --table-head: 213.3 58.4% 15.1% !important; /* #10243D */
+  --hover: 213.3 58.4% 15.1% !important; /* #10243D */
+  --selected: 212.6 56.4% 19.8% !important; /* #16304F */
+  --field: 213.6 67.6% 7.3% !important; /* #06111F */
+  --track: 212.6 56.4% 19.8% !important; /* #16304F */
+  --control: 213.6 67.6% 7.3% !important; /* #06111F */
+  --tint: 213.2 59.4% 12.5% !important; /* #0D1E33 */
+  --tint-line: 220.3 100% 84.5% !important; /* #B0CAFF */
+  --border: 212 24% 51% !important; /* #6480A0 */
+  --line-2: 212 24% 51% !important; /* #6480A0 */
+  --fill-quiet: 213.2 59.4% 12.5% !important; /* #0D1E33 */
+  --table-line: 212 24% 51% !important; /* #6480A0 */
+  --line-strong: 211.8 36.3% 73.5% !important; /* #A3BAD4 */
+  --input: 211.8 36.3% 73.5% !important; /* #A3BAD4 */
+  --control-border: 211.8 36.3% 73.5% !important; /* #A3BAD4 */
+  --secondary-line: 211.8 36.3% 73.5% !important; /* #A3BAD4 */
+  --primary: 219.8 100% 82% !important; /* #A3C2FF */
+  --primary-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --primary-hover: 220 100% 87.1% !important; /* #BDD3FF */
+  --primary-text: 220.3 100% 84.5% !important; /* #B0CAFF */
+  --primary-tint: 213.2 59.4% 12.5% !important; /* #0D1E33 */
+  --ring: 219.8 100% 82% !important; /* #A3C2FF */
+  --secondary: 214.1 50.7% 28.6% !important; /* #24446E */
+  --secondary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --accent: 38.8 100% 65.1% !important; /* #FFC04D */
+  --accent-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --highlight: 38.8 100% 65.1% !important; /* #FFC04D */
+  --highlight-text: 38.8 100% 65.1% !important; /* #FFC04D */
+  --highlight-soft: 38 67.2% 12% !important; /* #33240A */
+  --chart-1: 219.8 100% 82% !important; /* #A3C2FF */
+  --sidebar-background: 214.3 72.4% 5.7% !important; /* #040D19 */
+  --sidebar-foreground: 213.3 75% 95.3% !important; /* #EAF2FC */
+  --sidebar-primary: 219.8 100% 82% !important; /* #A3C2FF */
+  --sidebar-primary-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --sidebar-accent: 213.3 58.4% 15.1% !important; /* #10243D */
+  --sidebar-accent-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --sidebar-border: 212 24% 51% !important; /* #6480A0 */
+  --sidebar-ring: 219.8 100% 82% !important; /* #A3C2FF */
+  --primary-ink: 220.3 100% 84.5% !important; /* #B0CAFF */
+  --chart-6: 212.9 42.5% 85.7% !important; /* #CBD9EA */
+  --grey-0: 213.6 67.6% 7.3% !important; /* #06111F */
+  --haze-200: 212 24% 51% !important; /* #6480A0 */
+  --peri-50: 213.3 58.4% 15.1% !important; /* #10243D */
+  --peri-150: 212.6 56.4% 19.8% !important; /* #16304F */
+  --peri-500: 219.8 100% 82% !important; /* #A3C2FF */
+  --info-400: 220.3 100% 84.5% !important; /* #B0CAFF */
+  --info-500: 220.3 100% 84.5% !important; /* #B0CAFF */
+  --info-700: 220.3 100% 84.5% !important; /* #B0CAFF */
+  --coral-300: 40 35.8% 37.8% !important; /* #836C3E */
+  --coral-400: 39 100% 68% !important; /* #FFC65C */
+  --coral-500: 38.7 91.6% 53.5% !important; /* #F5A81C */
+  --coral-600: 37.6 100% 43.5% !important; /* #DE8B00 */
+  --aan-gradient-start: 219.8 100% 82% !important; /* #A3C2FF */
+  --aan-gradient-mid: 220.3 100% 84.5% !important; /* #B0CAFF */
+  --aan-gradient-end: 219.8 100% 82% !important; /* #A3C2FF */
+  --success: 213.3 86.5% 71% !important; /* #75AEF5 */
+  --success-tint: 205.7 67.7% 12.2% !important; /* #0A2234 */
+  --success-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --positive-500: 213.3 86.5% 71% !important; /* #75AEF5 */
+  --positive-600: 213.3 86.5% 71% !important; /* #75AEF5 */
+  --chart-good: 213.3 86.5% 71% !important; /* #75AEF5 */
+  --destructive: 18.4 80.5% 69.8% !important; /* #F09A74 */
+  --destructive-text: 18.4 80.5% 69.8% !important; /* #F09A74 */
+  --destructive-tint: 18.2 55.9% 11.6% !important; /* #2E170D */
+  --destructive-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --danger-500: 18.4 80.5% 69.8% !important; /* #F09A74 */
+  --danger-600: 18.4 80.5% 69.8% !important; /* #F09A74 */
+  --chart-bad: 18.4 80.5% 69.8% !important; /* #F09A74 */
+  --warning: 44.3 100% 70% !important; /* #FFD766 */
+  --warning-tint: 44.2 86.4% 8.6% !important; /* #291F03 */
+  --warning-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --warning-graphic: 44.3 100% 70% !important; /* #FFD766 */
+  --positive-50: 205.7 67.7% 12.2% !important; /* #0A2234 */
+  --positive-100: 205.7 67.7% 12.2% !important; /* #0A2234 */
+  --positive-150: 205.7 67.7% 12.2% !important; /* #0A2234 */
+  --danger-50: 18.2 55.9% 11.6% !important; /* #2E170D */
+  --danger-300: 18.4 80.5% 69.8% !important; /* #F09A74 */
+  --danger-400: 18.4 80.5% 69.8% !important; /* #F09A74 */
+  --caution-50: 44.2 86.4% 8.6% !important; /* #291F03 */
+  --caution-300: 44.3 100% 70% !important; /* #FFD766 */
+  --caution-400: 44.3 100% 70% !important; /* #FFD766 */
+  --caution-500: 44.3 100% 70% !important; /* #FFD766 */
+  --caution-600: 44.3 100% 70% !important; /* #FFD766 */
+  --ann: #F5A81C !important;
+  --ann-light: #FFC65C !important;
+  --ann-deep: #DE8B00 !important;
+  --logo-mark: #A3C2FF !important;
+  --logo-gem: #F5A81C !important;
+  --logo-word: #FFFFFF !important;
+  --toast-fill: #24446E !important;
+  --viz-violet: #A854E0 !important;
+  --viz-teal: #1FB6AF !important;
+  --viz-orange: #EB7418 !important;
+  --viz-magenta: #C25787 !important;
+  --viz-azure: #1B9EFC !important;
+  --viz-sienna: #BC6438 !important;
+  --viz-amethyst: #B9ABEC !important;
+  --viz-ocean: #2F9EC4 !important;
+  --viz-deep-teal: #208C7F !important;
+  --viz-sky: #9DCDED !important;
+  --viz-orchid: #CC6BE5 !important;
+  --viz-copper: #C5936D !important;
+  --viz-slate: #5780B2 !important;
+}
+html[data-colour-mode="deutan"]:not(.dark), html[data-colour-mode="deutan"]:not(.dark) [data-kit="pro"] {
+  --background: 42.6 57.6% 87.1% !important; /* #F1E6CB */
+  --surface: 43.6 100% 97.8% !important; /* #FFFCF4 */
+  --card: 43.6 100% 97.8% !important; /* #FFFCF4 */
+  --card-foreground: 42.2 62.8% 8.4% !important; /* #231B08 */
+  --popover: 43.6 100% 97.8% !important; /* #FFFCF4 */
+  --popover-foreground: 42.2 62.8% 8.4% !important; /* #231B08 */
+  --foreground: 42.2 62.8% 8.4% !important; /* #231B08 */
+  --text-body: 42.9 36.1% 19% !important; /* #42381F */
+  --muted-foreground: 41.5 25.2% 30.4% !important; /* #61553A */
+  --text-faint: 42.7 25.1% 35.1% !important; /* #706343 */
+  --muted: 42.9 57.4% 88% !important; /* #F2E8CF */
+  --table-head: 43.3 57.3% 85.3% !important; /* #EFE3C4 */
+  --hover: 42.9 66.7% 91.8% !important; /* #F8F0DC */
+  --selected: 43.4 59.5% 84.5% !important; /* #EFE2C0 */
+  --field: 42.9 57.4% 88% !important; /* #F2E8CF */
+  --track: 43.4 59.5% 84.5% !important; /* #EFE2C0 */
+  --control: 43.6 100% 97.8% !important; /* #FFFCF4 */
+  --tint: 42.9 57.4% 88% !important; /* #F2E8CF */
+  --tint-line: 253 53.2% 46.1% !important; /* #5237B4 */
+  --border: 43.8 43.6% 78.4% !important; /* #E0D3B0 */
+  --line-2: 42.9 57.4% 88% !important; /* #F2E8CF */
+  --fill-quiet: 42.9 57.4% 88% !important; /* #F2E8CF */
+  --table-line: 43.6 38.5% 72% !important; /* #D3C49C */
+  --line-strong: 42.7 22.8% 44.7% !important; /* #8C7D58 */
+  --input: 43.2 41.8% 61.6% !important; /* #C6AF74 */
+  --control-border: 43.2 41.8% 61.6% !important; /* #C6AF74 */
+  --secondary-line: 43.2 41.8% 61.6% !important; /* #C6AF74 */
+  --primary: 252.6 53% 50.8% !important; /* #5B3FC4 */
+  --primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --primary-hover: 252.8 53.4% 42.9% !important; /* #4C33A8 */
+  --primary-text: 253 53.2% 46.1% !important; /* #5237B4 */
+  --primary-tint: 42.9 57.4% 88% !important; /* #F2E8CF */
+  --ring: 252.6 53% 50.8% !important; /* #5B3FC4 */
+  --secondary: 253.3 41.7% 29.6% !important; /* #3A2C6B */
+  --secondary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --accent: 42.1 100% 25.7% !important; /* #835C00 */
+  --accent-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --highlight: 42.1 100% 25.7% !important; /* #835C00 */
+  --highlight-text: 42.3 100% 23.9% !important; /* #7A5600 */
+  --highlight-soft: 45.2 100% 88% !important; /* #FFF0C2 */
+  --chart-1: 252.6 53% 50.8% !important; /* #5B3FC4 */
+  --sidebar-background: 43.2 71.4% 93.1% !important; /* #FAF3E1 */
+  --sidebar-foreground: 42.9 36.1% 19% !important; /* #42381F */
+  --sidebar-primary: 252.6 53% 50.8% !important; /* #5B3FC4 */
+  --sidebar-primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --sidebar-accent: 42.9 66.7% 91.8% !important; /* #F8F0DC */
+  --sidebar-accent-foreground: 42.2 62.8% 8.4% !important; /* #231B08 */
+  --sidebar-border: 43.8 43.6% 78.4% !important; /* #E0D3B0 */
+  --sidebar-ring: 252.6 53% 50.8% !important; /* #5B3FC4 */
+  --primary-ink: 253 53.2% 46.1% !important; /* #5237B4 */
+  --chart-6: 41.5 25.2% 30.4% !important; /* #61553A */
+  --grey-0: 43.6 100% 97.8% !important; /* #FFFCF4 */
+  --haze-200: 43.8 43.6% 78.4% !important; /* #E0D3B0 */
+  --peri-50: 42.9 66.7% 91.8% !important; /* #F8F0DC */
+  --peri-150: 43.4 59.5% 84.5% !important; /* #EFE2C0 */
+  --peri-500: 252.6 53% 50.8% !important; /* #5B3FC4 */
+  --info-400: 253 53.2% 46.1% !important; /* #5237B4 */
+  --info-500: 253 53.2% 46.1% !important; /* #5237B4 */
+  --info-700: 253 53.2% 46.1% !important; /* #5237B4 */
+  --coral-300: 43.1 100% 81.2% !important; /* #FFE49F */
+  --coral-400: 42.8 100% 64.5% !important; /* #FFCB4A */
+  --coral-500: 43.2 85.6% 49% !important; /* #E8AC12 */
+  --coral-600: 42.7 100% 39.4% !important; /* #C98F00 */
+  --aan-gradient-start: 252.6 53% 50.8% !important; /* #5B3FC4 */
+  --aan-gradient-mid: 253 53.2% 46.1% !important; /* #5237B4 */
+  --aan-gradient-end: 252.6 53% 50.8% !important; /* #5B3FC4 */
+  --success: 201.6 100% 24.5% !important; /* #00507D */
+  --success-tint: 202.8 74.4% 92.4% !important; /* #DDEFFA */
+  --success-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --positive-500: 201.6 100% 24.5% !important; /* #00507D */
+  --positive-600: 201.6 100% 24.5% !important; /* #00507D */
+  --chart-good: 201.6 100% 24.5% !important; /* #00507D */
+  --destructive: 24.7 100% 33.3% !important; /* #AA4600 */
+  --destructive-text: 24.7 100% 33.3% !important; /* #AA4600 */
+  --destructive-tint: 21.8 89.2% 92.7% !important; /* #FDE8DC */
+  --destructive-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --danger-500: 24.7 100% 33.3% !important; /* #AA4600 */
+  --danger-600: 24.7 100% 33.3% !important; /* #AA4600 */
+  --chart-bad: 24.7 100% 33.3% !important; /* #AA4600 */
+  --warning: 46.8 100% 16.1% !important; /* #524000 */
+  --warning-tint: 45 80% 90.2% !important; /* #FAF0D2 */
+  --warning-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --warning-graphic: 46.5 100% 27.1% !important; /* #8A6B00 */
+  --positive-50: 202.8 74.4% 92.4% !important; /* #DDEFFA */
+  --positive-100: 202.8 74.4% 92.4% !important; /* #DDEFFA */
+  --positive-150: 202.8 74.4% 92.4% !important; /* #DDEFFA */
+  --danger-50: 21.8 89.2% 92.7% !important; /* #FDE8DC */
+  --danger-300: 24.7 100% 33.3% !important; /* #AA4600 */
+  --danger-400: 24.7 100% 33.3% !important; /* #AA4600 */
+  --caution-50: 45 80% 90.2% !important; /* #FAF0D2 */
+  --caution-300: 46.5 100% 27.1% !important; /* #8A6B00 */
+  --caution-400: 46.5 100% 27.1% !important; /* #8A6B00 */
+  --caution-500: 46.5 100% 27.1% !important; /* #8A6B00 */
+  --caution-600: 46.5 100% 27.1% !important; /* #8A6B00 */
+  --ann: #E8AC12 !important;
+  --ann-light: #FFCB4A !important;
+  --ann-deep: #C98F00 !important;
+  --logo-mark: #5B3FC4 !important;
+  --logo-gem: #E8AC12 !important;
+  --logo-word: #231B08 !important;
+  --toast-fill: #3A2C6B !important;
+  --viz-violet: #5F2ABF !important;
+  --viz-teal: #2B9691 !important;
+  --viz-orange: #E96B2D !important;
+  --viz-magenta: #9B2E58 !important;
+  --viz-azure: #0693FC !important;
+  --viz-sienna: #9B4B20 !important;
+  --viz-amethyst: #7D54CA !important;
+  --viz-ocean: #2F7795 !important;
+  --viz-deep-teal: #175455 !important;
+  --viz-sky: #2A8CC5 !important;
+  --viz-orchid: #CD6CC8 !important;
+  --viz-copper: #B9652B !important;
+  --viz-slate: #365989 !important;
+}
+html[data-colour-mode="deutan"].dark, html[data-colour-mode="deutan"].dark [data-kit="pro"] {
+  --background: 36 33.3% 5.9% !important; /* #14100A */
+  --surface: 38.8 32.1% 10.4% !important; /* #231D12 */
+  --card: 38.8 32.1% 10.4% !important; /* #231D12 */
+  --card-foreground: 41.7 100% 95.5% !important; /* #FFF8E8 */
+  --popover: 38.8 32.1% 10.4% !important; /* #231D12 */
+  --popover-foreground: 41.7 100% 95.5% !important; /* #FFF8E8 */
+  --foreground: 41.7 100% 95.5% !important; /* #FFF8E8 */
+  --text-body: 42.2 41.6% 82.5% !important; /* #E5DAC0 */
+  --muted-foreground: 42.7 26.9% 67.3% !important; /* #C2B595 */
+  --text-faint: 42.3 19.8% 56.5% !important; /* #A6997A */
+  --muted: 40 30.4% 13.5% !important; /* #2D2618 */
+  --table-head: 38.2 29.7% 14.5% !important; /* #30281A */
+  --hover: 40 29.3% 16.1% !important; /* #352D1D */
+  --selected: 43.3 36.7% 19.2% !important; /* #43391F */
+  --field: 40 30.4% 13.5% !important; /* #2D2618 */
+  --track: 43.3 36.7% 19.2% !important; /* #43391F */
+  --control: 38.8 32.1% 10.4% !important; /* #231D12 */
+  --tint: 40 30.4% 13.5% !important; /* #2D2618 */
+  --tint-line: 252.8 100% 82.5% !important; /* #B9A6FF */
+  --border: 39.2 28.9% 17.6% !important; /* #3A3120 */
+  --line-2: 40 30.4% 13.5% !important; /* #2D2618 */
+  --fill-quiet: 40 30.4% 13.5% !important; /* #2D2618 */
+  --table-line: 40 28.7% 22.5% !important; /* #4A3F29 */
+  --line-strong: 43.8 21.5% 47.5% !important; /* #93855F */
+  --input: 42.5 34.6% 31.2% !important; /* #6B5B34 */
+  --control-border: 42.5 34.6% 31.2% !important; /* #6B5B34 */
+  --secondary-line: 42.5 34.6% 31.2% !important; /* #6B5B34 */
+  --primary: 253.6 68.8% 61% !important; /* #7657E0 */
+  --primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --primary-hover: 253.5 56.6% 53.9% !important; /* #6547CC */
+  --primary-text: 252.8 100% 82.5% !important; /* #B9A6FF */
+  --primary-tint: 40 30.4% 13.5% !important; /* #2D2618 */
+  --ring: 253.6 68.8% 61% !important; /* #7657E0 */
+  --secondary: 252.9 30.8% 35.7% !important; /* #4B3F77 */
+  --secondary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --accent: 43.3 100% 62% !important; /* #FFC93D */
+  --accent-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --highlight: 43.3 100% 62% !important; /* #FFC93D */
+  --highlight-text: 43.8 100% 68.8% !important; /* #FFD460 */
+  --highlight-soft: 44.3 76.7% 11.8% !important; /* #352907 */
+  --chart-1: 253.6 68.8% 61% !important; /* #7657E0 */
+  --sidebar-background: 38.6 33.3% 8.2% !important; /* #1C170E */
+  --sidebar-foreground: 42.2 41.6% 82.5% !important; /* #E5DAC0 */
+  --sidebar-primary: 253.6 68.8% 61% !important; /* #7657E0 */
+  --sidebar-primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --sidebar-accent: 40 29.3% 16.1% !important; /* #352D1D */
+  --sidebar-accent-foreground: 41.7 100% 95.5% !important; /* #FFF8E8 */
+  --sidebar-border: 39.2 28.9% 17.6% !important; /* #3A3120 */
+  --sidebar-ring: 253.6 68.8% 61% !important; /* #7657E0 */
+  --primary-ink: 252.8 100% 82.5% !important; /* #B9A6FF */
+  --chart-6: 42.7 26.9% 67.3% !important; /* #C2B595 */
+  --grey-0: 38.8 32.1% 10.4% !important; /* #231D12 */
+  --haze-200: 39.2 28.9% 17.6% !important; /* #3A3120 */
+  --peri-50: 40 29.3% 16.1% !important; /* #352D1D */
+  --peri-150: 43.3 36.7% 19.2% !important; /* #43391F */
+  --peri-500: 253.6 68.8% 61% !important; /* #7657E0 */
+  --info-400: 252.8 100% 82.5% !important; /* #B9A6FF */
+  --info-500: 252.8 100% 82.5% !important; /* #B9A6FF */
+  --info-700: 252.8 100% 82.5% !important; /* #B9A6FF */
+  --coral-300: 43.8 41.5% 40.2% !important; /* #917A3C */
+  --coral-400: 44.3 100% 70% !important; /* #FFD766 */
+  --coral-500: 43.2 88.8% 54.3% !important; /* #F2B823 */
+  --coral-600: 43.6 100% 41.6% !important; /* #D49A00 */
+  --aan-gradient-start: 253.6 68.8% 61% !important; /* #7657E0 */
+  --aan-gradient-mid: 252.8 100% 82.5% !important; /* #B9A6FF */
+  --aan-gradient-end: 253.6 68.8% 61% !important; /* #7657E0 */
+  --success: 208.4 94.5% 64.5% !important; /* #4FA9FA */
+  --success-tint: 208 54.2% 16.3% !important; /* #132B40 */
+  --success-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --positive-500: 208.4 94.5% 64.5% !important; /* #4FA9FA */
+  --positive-600: 208.4 94.5% 64.5% !important; /* #4FA9FA */
+  --chart-good: 208.4 94.5% 64.5% !important; /* #4FA9FA */
+  --destructive: 16.8 81.7% 65.7% !important; /* #EF8860 */
+  --destructive-text: 16.8 81.7% 65.7% !important; /* #EF8860 */
+  --destructive-tint: 17.8 45.7% 15.9% !important; /* #3B2116 */
+  --destructive-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --danger-500: 16.8 81.7% 65.7% !important; /* #EF8860 */
+  --danger-600: 16.8 81.7% 65.7% !important; /* #EF8860 */
+  --chart-bad: 16.8 81.7% 65.7% !important; /* #EF8860 */
+  --warning: 42.1 84.4% 67.3% !important; /* #F2C865 */
+  --warning-tint: 45.4 60.7% 12% !important; /* #31280C */
+  --warning-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --warning-graphic: 42.1 84.4% 67.3% !important; /* #F2C865 */
+  --positive-50: 208 54.2% 16.3% !important; /* #132B40 */
+  --positive-100: 208 54.2% 16.3% !important; /* #132B40 */
+  --positive-150: 208 54.2% 16.3% !important; /* #132B40 */
+  --danger-50: 17.8 45.7% 15.9% !important; /* #3B2116 */
+  --danger-300: 16.8 81.7% 65.7% !important; /* #EF8860 */
+  --danger-400: 16.8 81.7% 65.7% !important; /* #EF8860 */
+  --caution-50: 45.4 60.7% 12% !important; /* #31280C */
+  --caution-300: 42.1 84.4% 67.3% !important; /* #F2C865 */
+  --caution-400: 42.1 84.4% 67.3% !important; /* #F2C865 */
+  --caution-500: 42.1 84.4% 67.3% !important; /* #F2C865 */
+  --caution-600: 42.1 84.4% 67.3% !important; /* #F2C865 */
+  --ann: #F2B823 !important;
+  --ann-light: #FFD766 !important;
+  --ann-deep: #D49A00 !important;
+  --logo-mark: #7657E0 !important;
+  --logo-gem: #F2B823 !important;
+  --logo-word: #FFFFFF !important;
+  --toast-fill: #4B3F77 !important;
+  --viz-violet: #655BC8 !important;
+  --viz-teal: #69A9A2 !important;
+  --viz-orange: #F16D08 !important;
+  --viz-magenta: #B83D5F !important;
+  --viz-azure: #1FA0FD !important;
+  --viz-sienna: #BC785E !important;
+  --viz-amethyst: #8C5FF7 !important;
+  --viz-ocean: #0185B7 !important;
+  --viz-deep-teal: #07777E !important;
+  --viz-sky: #5BB8ED !important;
+  --viz-orchid: #CA60CB !important;
+  --viz-copper: #B65D06 !important;
+  --viz-slate: #738394 !important;
+}
+html[data-contrast="high"][data-colour-mode="deutan"]:not(.dark), html[data-contrast="high"][data-colour-mode="deutan"]:not(.dark) [data-kit="pro"] {
+  --background: 43.6 63.2% 82.9% !important; /* #EFE0B8 */
+  --surface: 48 100% 99% !important; /* #FFFEFA */
+  --card: 48 100% 99% !important; /* #FFFEFA */
+  --card-foreground: 42.4 73.9% 4.5% !important; /* #140F03 */
+  --popover: 48 100% 99% !important; /* #FFFEFA */
+  --popover-foreground: 42.4 73.9% 4.5% !important; /* #140F03 */
+  --foreground: 42.4 73.9% 4.5% !important; /* #140F03 */
+  --text-body: 40 42.9% 11% !important; /* #282010 */
+  --muted-foreground: 42 34.9% 16.9% !important; /* #3A311C */
+  --text-faint: 42.4 32.1% 20.8% !important; /* #463C24 */
+  --muted: 43.8 60.7% 88% !important; /* #F3E9CE */
+  --table-head: 43.3 57.3% 85.3% !important; /* #EFE3C4 */
+  --hover: 43.8 60.7% 88% !important; /* #F3E9CE */
+  --selected: 43.4 59.5% 84.5% !important; /* #EFE2C0 */
+  --field: 48 100% 99% !important; /* #FFFEFA */
+  --track: 43.4 59.5% 84.5% !important; /* #EFE2C0 */
+  --control: 48 100% 99% !important; /* #FFFEFA */
+  --tint: 43.8 60.7% 88% !important; /* #F3E9CE */
+  --tint-line: 252 58% 35.5% !important; /* #3B268F */
+  --border: 42.7 22.8% 44.7% !important; /* #8C7D58 */
+  --line-2: 42.7 22.8% 44.7% !important; /* #8C7D58 */
+  --fill-quiet: 43.8 60.7% 88% !important; /* #F3E9CE */
+  --table-line: 42.7 22.8% 44.7% !important; /* #8C7D58 */
+  --line-strong: 42.6 31.7% 23.5% !important; /* #4F4429 */
+  --input: 42.6 31.7% 23.5% !important; /* #4F4429 */
+  --control-border: 42.6 31.7% 23.5% !important; /* #4F4429 */
+  --secondary-line: 42.6 31.7% 23.5% !important; /* #4F4429 */
+  --primary: 252 57.9% 37.3% !important; /* #3E2896 */
+  --primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --primary-hover: 252 60% 29.4% !important; /* #301E78 */
+  --primary-text: 252 58% 35.5% !important; /* #3B268F */
+  --primary-tint: 43.8 60.7% 88% !important; /* #F3E9CE */
+  --ring: 252 57.9% 37.3% !important; /* #3E2896 */
+  --secondary: 253.5 46.7% 20.6% !important; /* #271C4D */
+  --secondary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --accent: 41.2 100% 20% !important; /* #664600 */
+  --accent-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --highlight: 41.2 100% 20% !important; /* #664600 */
+  --highlight-text: 41.1 100% 18% !important; /* #5C3F00 */
+  --highlight-soft: 45.2 100% 88% !important; /* #FFF0C2 */
+  --chart-1: 252 57.9% 37.3% !important; /* #3E2896 */
+  --sidebar-background: 44.4 77.1% 93.1% !important; /* #FBF4E0 */
+  --sidebar-foreground: 40 42.9% 11% !important; /* #282010 */
+  --sidebar-primary: 252 57.9% 37.3% !important; /* #3E2896 */
+  --sidebar-primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --sidebar-accent: 43.8 60.7% 88% !important; /* #F3E9CE */
+  --sidebar-accent-foreground: 42.4 73.9% 4.5% !important; /* #140F03 */
+  --sidebar-border: 42.7 22.8% 44.7% !important; /* #8C7D58 */
+  --sidebar-ring: 252 57.9% 37.3% !important; /* #3E2896 */
+  --primary-ink: 252 58% 35.5% !important; /* #3B268F */
+  --chart-6: 42 34.9% 16.9% !important; /* #3A311C */
+  --grey-0: 48 100% 99% !important; /* #FFFEFA */
+  --haze-200: 42.7 22.8% 44.7% !important; /* #8C7D58 */
+  --peri-50: 43.8 60.7% 88% !important; /* #F3E9CE */
+  --peri-150: 43.4 59.5% 84.5% !important; /* #EFE2C0 */
+  --peri-500: 252 57.9% 37.3% !important; /* #3E2896 */
+  --info-400: 252 58% 35.5% !important; /* #3B268F */
+  --info-500: 252 58% 35.5% !important; /* #3B268F */
+  --info-700: 252 58% 35.5% !important; /* #3B268F */
+  --coral-300: 43.2 100% 81.8% !important; /* #FFE5A2 */
+  --coral-400: 42.8 100% 64.5% !important; /* #FFCB4A */
+  --coral-500: 43.2 85.6% 49% !important; /* #E8AC12 */
+  --coral-600: 42.7 100% 39.4% !important; /* #C98F00 */
+  --aan-gradient-start: 252 57.9% 37.3% !important; /* #3E2896 */
+  --aan-gradient-mid: 252 58% 35.5% !important; /* #3B268F */
+  --aan-gradient-end: 252 57.9% 37.3% !important; /* #3E2896 */
+  --success: 195.3 100% 20.8% !important; /* #004F6A */
+  --success-tint: 202.8 74.4% 92.4% !important; /* #DDEFFA */
+  --success-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --positive-500: 195.3 100% 20.8% !important; /* #004F6A */
+  --positive-600: 195.3 100% 20.8% !important; /* #004F6A */
+  --chart-good: 195.3 100% 20.8% !important; /* #004F6A */
+  --destructive: 18 100% 17.6% !important; /* #5A1B00 */
+  --destructive-text: 18 100% 17.6% !important; /* #5A1B00 */
+  --destructive-tint: 21.8 89.2% 92.7% !important; /* #FDE8DC */
+  --destructive-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --danger-500: 18 100% 17.6% !important; /* #5A1B00 */
+  --danger-600: 18 100% 17.6% !important; /* #5A1B00 */
+  --chart-bad: 18 100% 17.6% !important; /* #5A1B00 */
+  --warning: 37.9 43.5% 25.7% !important; /* #5E4925 */
+  --warning-tint: 45 80% 90.2% !important; /* #FAF0D2 */
+  --warning-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --warning-graphic: 37.9 43.5% 25.7% !important; /* #5E4925 */
+  --positive-50: 202.8 74.4% 92.4% !important; /* #DDEFFA */
+  --positive-100: 202.8 74.4% 92.4% !important; /* #DDEFFA */
+  --positive-150: 202.8 74.4% 92.4% !important; /* #DDEFFA */
+  --danger-50: 21.8 89.2% 92.7% !important; /* #FDE8DC */
+  --danger-300: 18 100% 17.6% !important; /* #5A1B00 */
+  --danger-400: 18 100% 17.6% !important; /* #5A1B00 */
+  --caution-50: 45 80% 90.2% !important; /* #FAF0D2 */
+  --caution-300: 37.9 43.5% 25.7% !important; /* #5E4925 */
+  --caution-400: 37.9 43.5% 25.7% !important; /* #5E4925 */
+  --caution-500: 37.9 43.5% 25.7% !important; /* #5E4925 */
+  --caution-600: 37.9 43.5% 25.7% !important; /* #5E4925 */
+  --ann: #E8AC12 !important;
+  --ann-light: #FFCB4A !important;
+  --ann-deep: #C98F00 !important;
+  --logo-mark: #3E2896 !important;
+  --logo-gem: #E8AC12 !important;
+  --logo-word: #140F03 !important;
+  --toast-fill: #271C4D !important;
+  --viz-violet: #8A56EA !important;
+  --viz-teal: #597C7C !important;
+  --viz-orange: #D83C04 !important;
+  --viz-magenta: #891059 !important;
+  --viz-azure: #245380 !important;
+  --viz-sienna: #824429 !important;
+  --viz-amethyst: #6120AE !important;
+  --viz-ocean: #06708C !important;
+  --viz-deep-teal: #05433F !important;
+  --viz-sky: #006CBB !important;
+  --viz-orchid: #A852B7 !important;
+  --viz-copper: #96603F !important;
+  --viz-slate: #0F3B69 !important;
+}
+html[data-contrast="high"][data-colour-mode="deutan"].dark, html[data-contrast="high"][data-colour-mode="deutan"].dark [data-kit="pro"] {
+  --background: 40 100% 1.8% !important; /* #090600 */
+  --surface: 40 55.6% 5.3% !important; /* #151006 */
+  --card: 40 55.6% 5.3% !important; /* #151006 */
+  --card-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --popover: 40 55.6% 5.3% !important; /* #151006 */
+  --popover-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --foreground: 0 0% 100% !important; /* #FFFFFF */
+  --text-body: 41.7 69.7% 93.5% !important; /* #FAF3E3 */
+  --muted-foreground: 41.7 39.1% 82% !important; /* #E3D8BF */
+  --text-faint: 42.9 29.6% 72.2% !important; /* #CDC1A3 */
+  --muted: 40 42.9% 9.6% !important; /* #231C0E */
+  --table-head: 40 40% 11.8% !important; /* #2A2212 */
+  --hover: 40 40% 11.8% !important; /* #2A2212 */
+  --selected: 41.3 40% 15.7% !important; /* #382E18 */
+  --field: 40 55.6% 5.3% !important; /* #151006 */
+  --track: 41.3 40% 15.7% !important; /* #382E18 */
+  --control: 40 55.6% 5.3% !important; /* #151006 */
+  --tint: 40 42.9% 9.6% !important; /* #231C0E */
+  --tint-line: 252.8 100% 88% !important; /* #CFC2FF */
+  --border: 42.7 22.8% 44.7% !important; /* #8C7D58 */
+  --line-2: 42.7 22.8% 44.7% !important; /* #8C7D58 */
+  --fill-quiet: 40 42.9% 9.6% !important; /* #231C0E */
+  --table-line: 42.7 22.8% 44.7% !important; /* #8C7D58 */
+  --line-strong: 43.6 32.5% 66.9% !important; /* #C6B78F */
+  --input: 43.6 32.5% 66.9% !important; /* #C6B78F */
+  --control-border: 43.6 32.5% 66.9% !important; /* #C6B78F */
+  --secondary-line: 43.6 32.5% 66.9% !important; /* #C6B78F */
+  --primary: 252.7 100% 86.1% !important; /* #C7B8FF */
+  --primary-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --primary-hover: 253.2 100% 90.2% !important; /* #D8CDFF */
+  --primary-text: 252.8 100% 88% !important; /* #CFC2FF */
+  --primary-tint: 40 42.9% 9.6% !important; /* #231C0E */
+  --ring: 252.7 100% 86.1% !important; /* #C7B8FF */
+  --secondary: 252.9 30.8% 35.7% !important; /* #4B3F77 */
+  --secondary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --accent: 43.8 100% 68.8% !important; /* #FFD460 */
+  --accent-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --highlight: 43.8 100% 68.8% !important; /* #FFD460 */
+  --highlight-text: 43.8 100% 68.8% !important; /* #FFD460 */
+  --highlight-soft: 44.3 76.7% 11.8% !important; /* #352907 */
+  --chart-1: 252.7 100% 86.1% !important; /* #C7B8FF */
+  --sidebar-background: 38.2 57.9% 3.7% !important; /* #0F0B04 */
+  --sidebar-foreground: 41.7 69.7% 93.5% !important; /* #FAF3E3 */
+  --sidebar-primary: 252.7 100% 86.1% !important; /* #C7B8FF */
+  --sidebar-primary-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --sidebar-accent: 40 40% 11.8% !important; /* #2A2212 */
+  --sidebar-accent-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --sidebar-border: 42.7 22.8% 44.7% !important; /* #8C7D58 */
+  --sidebar-ring: 252.7 100% 86.1% !important; /* #C7B8FF */
+  --primary-ink: 252.8 100% 88% !important; /* #CFC2FF */
+  --chart-6: 41.7 39.1% 82% !important; /* #E3D8BF */
+  --grey-0: 40 55.6% 5.3% !important; /* #151006 */
+  --haze-200: 42.7 22.8% 44.7% !important; /* #8C7D58 */
+  --peri-50: 40 40% 11.8% !important; /* #2A2212 */
+  --peri-150: 41.3 40% 15.7% !important; /* #382E18 */
+  --peri-500: 252.7 100% 86.1% !important; /* #C7B8FF */
+  --info-400: 252.8 100% 88% !important; /* #CFC2FF */
+  --info-500: 252.8 100% 88% !important; /* #CFC2FF */
+  --info-700: 252.8 100% 88% !important; /* #CFC2FF */
+  --coral-300: 44.3 43.7% 37.6% !important; /* #8A7436 */
+  --coral-400: 44.3 100% 70% !important; /* #FFD766 */
+  --coral-500: 43.2 88.8% 54.3% !important; /* #F2B823 */
+  --coral-600: 43.6 100% 41.6% !important; /* #D49A00 */
+  --aan-gradient-start: 252.7 100% 86.1% !important; /* #C7B8FF */
+  --aan-gradient-mid: 252.8 100% 88% !important; /* #CFC2FF */
+  --aan-gradient-end: 252.7 100% 86.1% !important; /* #C7B8FF */
+  --success: 213.3 86.5% 71% !important; /* #75AEF5 */
+  --success-tint: 205.7 67.7% 12.2% !important; /* #0A2234 */
+  --success-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --positive-500: 213.3 86.5% 71% !important; /* #75AEF5 */
+  --positive-600: 213.3 86.5% 71% !important; /* #75AEF5 */
+  --chart-good: 213.3 86.5% 71% !important; /* #75AEF5 */
+  --destructive: 18.4 80.5% 69.8% !important; /* #F09A74 */
+  --destructive-text: 18.4 80.5% 69.8% !important; /* #F09A74 */
+  --destructive-tint: 18.2 55.9% 11.6% !important; /* #2E170D */
+  --destructive-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --danger-500: 18.4 80.5% 69.8% !important; /* #F09A74 */
+  --danger-600: 18.4 80.5% 69.8% !important; /* #F09A74 */
+  --chart-bad: 18.4 80.5% 69.8% !important; /* #F09A74 */
+  --warning: 44.3 100% 70% !important; /* #FFD766 */
+  --warning-tint: 44.2 86.4% 8.6% !important; /* #291F03 */
+  --warning-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --warning-graphic: 44.3 100% 70% !important; /* #FFD766 */
+  --positive-50: 205.7 67.7% 12.2% !important; /* #0A2234 */
+  --positive-100: 205.7 67.7% 12.2% !important; /* #0A2234 */
+  --positive-150: 205.7 67.7% 12.2% !important; /* #0A2234 */
+  --danger-50: 18.2 55.9% 11.6% !important; /* #2E170D */
+  --danger-300: 18.4 80.5% 69.8% !important; /* #F09A74 */
+  --danger-400: 18.4 80.5% 69.8% !important; /* #F09A74 */
+  --caution-50: 44.2 86.4% 8.6% !important; /* #291F03 */
+  --caution-300: 44.3 100% 70% !important; /* #FFD766 */
+  --caution-400: 44.3 100% 70% !important; /* #FFD766 */
+  --caution-500: 44.3 100% 70% !important; /* #FFD766 */
+  --caution-600: 44.3 100% 70% !important; /* #FFD766 */
+  --ann: #F2B823 !important;
+  --ann-light: #FFD766 !important;
+  --ann-deep: #D49A00 !important;
+  --logo-mark: #C7B8FF !important;
+  --logo-gem: #F2B823 !important;
+  --logo-word: #FFFFFF !important;
+  --toast-fill: #4B3F77 !important;
+  --viz-violet: #8B80E9 !important;
+  --viz-teal: #22A686 !important;
+  --viz-orange: #E76705 !important;
+  --viz-magenta: #FC8EAF !important;
+  --viz-azure: #8EBDEA !important;
+  --viz-sienna: #AE6C42 !important;
+  --viz-amethyst: #8F5CF5 !important;
+  --viz-ocean: #27B4F7 !important;
+  --viz-deep-teal: #388882 !important;
+  --viz-sky: #ADD7F5 !important;
+  --viz-orchid: #BD6EBF !important;
+  --viz-copper: #C39572 !important;
+  --viz-slate: #4C7FB6 !important;
+}
+html[data-colour-mode="tritan"]:not(.dark), html[data-colour-mode="tritan"]:not(.dark) [data-kit="pro"] {
+  --background: 170.4 36.2% 86.5% !important; /* #D0E9E5 */
+  --surface: 162.9 53.8% 97.5% !important; /* #F5FCFA */
+  --card: 162.9 53.8% 97.5% !important; /* #F5FCFA */
+  --card-foreground: 175.2 61% 8% !important; /* #08211F */
+  --popover: 162.9 53.8% 97.5% !important; /* #F5FCFA */
+  --popover-foreground: 175.2 61% 8% !important; /* #08211F */
+  --foreground: 175.2 61% 8% !important; /* #08211F */
+  --text-body: 173.8 30.5% 18.6% !important; /* #213E3B */
+  --muted-foreground: 106.7 5.3% 33.1% !important; /* #525950 */
+  --text-faint: 171.7 16.2% 35.1% !important; /* #4B6864 */
+  --muted: 169.6 37.7% 88% !important; /* #D5ECE8 */
+  --table-head: 168.9 35.1% 84.9% !important; /* #CBE6E1 */
+  --hover: 168.8 40% 92.2% !important; /* #E3F3F0 */
+  --selected: 168.5 35.1% 85.5% !important; /* #CDE7E2 */
+  --field: 169.6 37.7% 88% !important; /* #D5ECE8 */
+  --track: 168.5 35.1% 85.5% !important; /* #CDE7E2 */
+  --control: 162.9 53.8% 97.5% !important; /* #F5FCFA */
+  --tint: 169.6 37.7% 88% !important; /* #D5ECE8 */
+  --tint-line: 182.1 100% 22.2% !important; /* #006D71 */
+  --border: 170 28.3% 79.2% !important; /* #BBD9D4 */
+  --line-2: 169.6 37.7% 88% !important; /* #D5ECE8 */
+  --fill-quiet: 169.6 37.7% 88% !important; /* #D5ECE8 */
+  --table-line: 169.7 25.2% 72.7% !important; /* #A8CBC5 */
+  --line-strong: 168.4 13.2% 46.1% !important; /* #66857F */
+  --input: 170.4 29.1% 66.3% !important; /* #90C2BA */
+  --control-border: 170.4 29.1% 66.3% !important; /* #90C2BA */
+  --secondary-line: 170.4 29.1% 66.3% !important; /* #90C2BA */
+  --primary: 181.5 100% 23.9% !important; /* #00777A */
+  --primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --primary-hover: 181.8 100% 20% !important; /* #006366 */
+  --primary-text: 182.1 100% 22.2% !important; /* #006D71 */
+  --primary-tint: 169.6 37.7% 88% !important; /* #D5ECE8 */
+  --ring: 181.5 100% 23.9% !important; /* #00777A */
+  --secondary: 181 70.7% 16.1% !important; /* #0C4546 */
+  --secondary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --accent: 340.8 66.4% 44.3% !important; /* #BC2656 */
+  --accent-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --highlight: 340.8 66.4% 44.3% !important; /* #BC2656 */
+  --highlight-text: 341.3 75% 37.6% !important; /* #A81845 */
+  --highlight-soft: 345.6 100% 95.1% !important; /* #FFE6EC */
+  --chart-1: 181.5 100% 23.9% !important; /* #00777A */
+  --sidebar-background: 168 40.5% 92.7% !important; /* #E5F4F1 */
+  --sidebar-foreground: 173.8 30.5% 18.6% !important; /* #213E3B */
+  --sidebar-primary: 181.5 100% 23.9% !important; /* #00777A */
+  --sidebar-primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --sidebar-accent: 168.8 40% 92.2% !important; /* #E3F3F0 */
+  --sidebar-accent-foreground: 175.2 61% 8% !important; /* #08211F */
+  --sidebar-border: 170 28.3% 79.2% !important; /* #BBD9D4 */
+  --sidebar-ring: 181.5 100% 23.9% !important; /* #00777A */
+  --primary-ink: 182.1 100% 22.2% !important; /* #006D71 */
+  --chart-6: 106.7 5.3% 33.1% !important; /* #525950 */
+  --grey-0: 162.9 53.8% 97.5% !important; /* #F5FCFA */
+  --haze-200: 170 28.3% 79.2% !important; /* #BBD9D4 */
+  --peri-50: 168.8 40% 92.2% !important; /* #E3F3F0 */
+  --peri-150: 168.5 35.1% 85.5% !important; /* #CDE7E2 */
+  --peri-500: 181.5 100% 23.9% !important; /* #00777A */
+  --info-400: 182.1 100% 22.2% !important; /* #006D71 */
+  --info-500: 182.1 100% 22.2% !important; /* #006D71 */
+  --info-700: 182.1 100% 22.2% !important; /* #006D71 */
+  --coral-300: 345.3 85.1% 86.9% !important; /* #FAC1CF */
+  --coral-400: 344.8 100% 76.1% !important; /* #FF85A4 */
+  --coral-500: 342.9 81.9% 63.1% !important; /* #EE5480 */
+  --coral-600: 341.1 68.5% 52.7% !important; /* #D93468 */
+  --aan-gradient-start: 181.5 100% 23.9% !important; /* #00777A */
+  --aan-gradient-mid: 182.1 100% 22.2% !important; /* #006D71 */
+  --aan-gradient-end: 181.5 100% 23.9% !important; /* #00777A */
+  --success: 152.4 84.1% 17.3% !important; /* #07512F */
+  --success-tint: 144 47.6% 91.8% !important; /* #E0F4E8 */
+  --success-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --positive-500: 152.4 84.1% 17.3% !important; /* #07512F */
+  --positive-600: 152.4 84.1% 17.3% !important; /* #07512F */
+  --chart-good: 152.4 84.1% 17.3% !important; /* #07512F */
+  --destructive: 349.9 72.2% 43.7% !important; /* #C01F3A */
+  --destructive-text: 349.9 72.2% 43.7% !important; /* #C01F3A */
+  --destructive-tint: 0 100% 95.1% !important; /* #FFE6E6 */
+  --destructive-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --danger-500: 349.9 72.2% 43.7% !important; /* #C01F3A */
+  --danger-600: 349.9 72.2% 43.7% !important; /* #C01F3A */
+  --chart-bad: 349.9 72.2% 43.7% !important; /* #C01F3A */
+  --warning: 32.7 100% 21.6% !important; /* #6E3C00 */
+  --warning-tint: 37.5 84.2% 92.5% !important; /* #FCF0DC */
+  --warning-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --warning-graphic: 35 100% 32.9% !important; /* #A86200 */
+  --positive-50: 144 47.6% 91.8% !important; /* #E0F4E8 */
+  --positive-100: 144 47.6% 91.8% !important; /* #E0F4E8 */
+  --positive-150: 144 47.6% 91.8% !important; /* #E0F4E8 */
+  --danger-50: 0 100% 95.1% !important; /* #FFE6E6 */
+  --danger-300: 349.9 72.2% 43.7% !important; /* #C01F3A */
+  --danger-400: 349.9 72.2% 43.7% !important; /* #C01F3A */
+  --caution-50: 37.5 84.2% 92.5% !important; /* #FCF0DC */
+  --caution-300: 35 100% 32.9% !important; /* #A86200 */
+  --caution-400: 35 100% 32.9% !important; /* #A86200 */
+  --caution-500: 35 100% 32.9% !important; /* #A86200 */
+  --caution-600: 35 100% 32.9% !important; /* #A86200 */
+  --ann: #EE5480 !important;
+  --ann-light: #FF85A4 !important;
+  --ann-deep: #D93468 !important;
+  --logo-mark: #00777A !important;
+  --logo-gem: #EE5480 !important;
+  --logo-word: #08211F !important;
+  --toast-fill: #0C4546 !important;
+  --viz-violet: #59238A !important;
+  --viz-teal: #016E70 !important;
+  --viz-orange: #F5571E !important;
+  --viz-magenta: #B70E7A !important;
+  --viz-azure: #0E98DD !important;
+  --viz-sienna: #8C543A !important;
+  --viz-amethyst: #7533BE !important;
+  --viz-ocean: #1682AC !important;
+  --viz-deep-teal: #025552 !important;
+  --viz-sky: #7A92A9 !important;
+  --viz-orchid: #A95BBE !important;
+  --viz-copper: #C9731F !important;
+  --viz-slate: #677283 !important;
+}
+html[data-colour-mode="tritan"].dark, html[data-colour-mode="tritan"].dark [data-kit="pro"] {
+  --background: 176.5 68% 4.9% !important; /* #041514 */
+  --surface: 175 50% 9.4% !important; /* #0C2422 */
+  --card: 175 50% 9.4% !important; /* #0C2422 */
+  --card-foreground: 168 65.2% 95.5% !important; /* #ECFBF8 */
+  --popover: 175 50% 9.4% !important; /* #0C2422 */
+  --popover-foreground: 168 65.2% 95.5% !important; /* #ECFBF8 */
+  --foreground: 168 65.2% 95.5% !important; /* #ECFBF8 */
+  --text-body: 168.5 31% 83.5% !important; /* #C8E2DD */
+  --muted-foreground: 165.5 17.6% 67.6% !important; /* #9EBBB4 */
+  --text-faint: 170 16.5% 57.3% !important; /* #80A49E */
+  --muted: 174.4 50% 12.5% !important; /* #10302D */
+  --table-head: 174.7 50% 13.3% !important; /* #113330 */
+  --hover: 175 47.4% 14.9% !important; /* #143835 */
+  --selected: 174.4 45.3% 18.6% !important; /* #1A4541 */
+  --field: 174.4 50% 12.5% !important; /* #10302D */
+  --track: 174.4 45.3% 18.6% !important; /* #1A4541 */
+  --control: 175 50% 9.4% !important; /* #0C2422 */
+  --tint: 174.4 50% 12.5% !important; /* #10302D */
+  --tint-line: 180 57.8% 56.3% !important; /* #4FD0D0 */
+  --border: 173.3 40.9% 17.3% !important; /* #1A3E3A */
+  --line-2: 174.4 50% 12.5% !important; /* #10302D */
+  --fill-quiet: 174.4 50% 12.5% !important; /* #10302D */
+  --table-line: 172.7 36.3% 22.2% !important; /* #244D48 */
+  --line-strong: 170.5 15.1% 49.4% !important; /* #6B918B */
+  --input: 170.9 34.6% 30% !important; /* #32675F */
+  --control-border: 170.9 34.6% 30% !important; /* #32675F */
+  --secondary-line: 170.9 34.6% 30% !important; /* #32675F */
+  --primary: 181.8 100% 25.9% !important; /* #008084 */
+  --primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --primary-hover: 182.1 100% 22.4% !important; /* #006E72 */
+  --primary-text: 180 57.8% 56.3% !important; /* #4FD0D0 */
+  --primary-tint: 174.4 50% 12.5% !important; /* #10302D */
+  --ring: 181.8 100% 25.9% !important; /* #008084 */
+  --secondary: 177.7 46.1% 22.5% !important; /* #1F5452 */
+  --secondary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --accent: 345.7 100% 74.5% !important; /* #FF7D9C */
+  --accent-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --highlight: 345.7 100% 74.5% !important; /* #FF7D9C */
+  --highlight-text: 345.6 100% 78.8% !important; /* #FF93AD */
+  --highlight-soft: 339 52.6% 14.9% !important; /* #3A1220 */
+  --chart-1: 181.8 100% 25.9% !important; /* #008084 */
+  --sidebar-background: 174 52.6% 7.5% !important; /* #091D1B */
+  --sidebar-foreground: 168.5 31% 83.5% !important; /* #C8E2DD */
+  --sidebar-primary: 181.8 100% 25.9% !important; /* #008084 */
+  --sidebar-primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --sidebar-accent: 175 47.4% 14.9% !important; /* #143835 */
+  --sidebar-accent-foreground: 168 65.2% 95.5% !important; /* #ECFBF8 */
+  --sidebar-border: 173.3 40.9% 17.3% !important; /* #1A3E3A */
+  --sidebar-ring: 181.8 100% 25.9% !important; /* #008084 */
+  --primary-ink: 180 57.8% 56.3% !important; /* #4FD0D0 */
+  --chart-6: 165.5 17.6% 67.6% !important; /* #9EBBB4 */
+  --grey-0: 175 50% 9.4% !important; /* #0C2422 */
+  --haze-200: 173.3 40.9% 17.3% !important; /* #1A3E3A */
+  --peri-50: 175 47.4% 14.9% !important; /* #143835 */
+  --peri-150: 174.4 45.3% 18.6% !important; /* #1A4541 */
+  --peri-500: 181.8 100% 25.9% !important; /* #008084 */
+  --info-400: 180 57.8% 56.3% !important; /* #4FD0D0 */
+  --info-500: 180 57.8% 56.3% !important; /* #4FD0D0 */
+  --info-700: 180 57.8% 56.3% !important; /* #4FD0D0 */
+  --coral-300: 340.5 19.1% 44.1% !important; /* #865B69 */
+  --coral-400: 344 100% 78.6% !important; /* #FF92AF */
+  --coral-500: 343.2 88% 67.5% !important; /* #F5638C */
+  --coral-600: 341.8 70.5% 56.1% !important; /* #DE4070 */
+  --aan-gradient-start: 181.8 100% 25.9% !important; /* #008084 */
+  --aan-gradient-mid: 180 57.8% 56.3% !important; /* #4FD0D0 */
+  --aan-gradient-end: 181.8 100% 25.9% !important; /* #008084 */
+  --success: 154.5 66.8% 58.6% !important; /* #4FDCA0 */
+  --success-tint: 150 45.5% 12.9% !important; /* #123021 */
+  --success-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --positive-500: 154.5 66.8% 58.6% !important; /* #4FDCA0 */
+  --positive-600: 154.5 66.8% 58.6% !important; /* #4FDCA0 */
+  --chart-good: 154.5 66.8% 58.6% !important; /* #4FDCA0 */
+  --destructive: 348.3 93.7% 75.3% !important; /* #FB859C */
+  --destructive-text: 348.3 93.7% 75.3% !important; /* #FB859C */
+  --destructive-tint: 342.9 31.8% 17.3% !important; /* #3A1E26 */
+  --destructive-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --danger-500: 348.3 93.7% 75.3% !important; /* #FB859C */
+  --danger-600: 348.3 93.7% 75.3% !important; /* #FB859C */
+  --chart-bad: 348.3 93.7% 75.3% !important; /* #FB859C */
+  --warning: 38.8 82.5% 73.1% !important; /* #F3CB82 */
+  --warning-tint: 40.5 62.5% 12.5% !important; /* #34270C */
+  --warning-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --warning-graphic: 38.8 82.5% 73.1% !important; /* #F3CB82 */
+  --positive-50: 150 45.5% 12.9% !important; /* #123021 */
+  --positive-100: 150 45.5% 12.9% !important; /* #123021 */
+  --positive-150: 150 45.5% 12.9% !important; /* #123021 */
+  --danger-50: 342.9 31.8% 17.3% !important; /* #3A1E26 */
+  --danger-300: 348.3 93.7% 75.3% !important; /* #FB859C */
+  --danger-400: 348.3 93.7% 75.3% !important; /* #FB859C */
+  --caution-50: 40.5 62.5% 12.5% !important; /* #34270C */
+  --caution-300: 38.8 82.5% 73.1% !important; /* #F3CB82 */
+  --caution-400: 38.8 82.5% 73.1% !important; /* #F3CB82 */
+  --caution-500: 38.8 82.5% 73.1% !important; /* #F3CB82 */
+  --caution-600: 38.8 82.5% 73.1% !important; /* #F3CB82 */
+  --ann: #F5638C !important;
+  --ann-light: #FF92AF !important;
+  --ann-deep: #DE4070 !important;
+  --logo-mark: #008084 !important;
+  --logo-gem: #F5638C !important;
+  --logo-word: #FFFFFF !important;
+  --toast-fill: #1F5452 !important;
+  --viz-violet: #8E46D4 !important;
+  --viz-teal: #13CED1 !important;
+  --viz-orange: #FE6F09 !important;
+  --viz-magenta: #D3105E !important;
+  --viz-azure: #238FC8 !important;
+  --viz-sienna: #A85522 !important;
+  --viz-amethyst: #7E6DDF !important;
+  --viz-ocean: #41ABD4 !important;
+  --viz-deep-teal: #0D787E !important;
+  --viz-sky: #92B6CD !important;
+  --viz-orchid: #BE5FB2 !important;
+  --viz-copper: #C7906C !important;
+  --viz-slate: #8698A9 !important;
+}
+html[data-contrast="high"][data-colour-mode="tritan"]:not(.dark), html[data-contrast="high"][data-colour-mode="tritan"]:not(.dark) [data-kit="pro"] {
+  --background: 169.4 37% 82% !important; /* #C0E2DC */
+  --surface: 165 66.7% 98.8% !important; /* #FAFEFD */
+  --card: 165 66.7% 98.8% !important; /* #FAFEFD */
+  --card-foreground: 175.7 70% 3.9% !important; /* #031110 */
+  --popover: 165 66.7% 98.8% !important; /* #FAFEFD */
+  --popover-foreground: 175.7 70% 3.9% !important; /* #031110 */
+  --foreground: 175.7 70% 3.9% !important; /* #031110 */
+  --text-body: 174.5 44% 9.8% !important; /* #0E2422 */
+  --muted-foreground: 173.3 32.5% 16.3% !important; /* #1C3734 */
+  --text-faint: 175.7 26.9% 20.4% !important; /* #264240 */
+  --muted: 169.1 39.3% 89% !important; /* #D8EEEA */
+  --table-head: 168.9 35.1% 84.9% !important; /* #CBE6E1 */
+  --hover: 169.1 39.3% 89% !important; /* #D8EEEA */
+  --selected: 168.5 35.1% 85.5% !important; /* #CDE7E2 */
+  --field: 165 66.7% 98.8% !important; /* #FAFEFD */
+  --track: 168.5 35.1% 85.5% !important; /* #CDE7E2 */
+  --control: 165 66.7% 98.8% !important; /* #FAFEFD */
+  --tint: 169.1 39.3% 89% !important; /* #D8EEEA */
+  --tint-line: 183.2 100% 14.9% !important; /* #00484C */
+  --border: 168.4 13.2% 46.1% !important; /* #66857F */
+  --line-2: 168.4 13.2% 46.1% !important; /* #66857F */
+  --fill-quiet: 169.1 39.3% 89% !important; /* #D8EEEA */
+  --table-line: 168.4 13.2% 46.1% !important; /* #66857F */
+  --line-strong: 170 24.2% 24.3% !important; /* #2F4D48 */
+  --input: 170 24.2% 24.3% !important; /* #2F4D48 */
+  --control-border: 170 24.2% 24.3% !important; /* #2F4D48 */
+  --secondary-line: 170 24.2% 24.3% !important; /* #2F4D48 */
+  --primary: 183.1 100% 15.1% !important; /* #00494D */
+  --primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --primary-hover: 183.1 100% 11.6% !important; /* #00383B */
+  --primary-text: 183.2 100% 14.9% !important; /* #00484C */
+  --primary-tint: 169.1 39.3% 89% !important; /* #D8EEEA */
+  --ring: 183.1 100% 15.1% !important; /* #00494D */
+  --secondary: 178.6 77.8% 10.6% !important; /* #06302F */
+  --secondary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --accent: 340 80.4% 30% !important; /* #8A0F38 */
+  --accent-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --highlight: 340 80.4% 30% !important; /* #8A0F38 */
+  --highlight-text: 339.8 82.5% 26.9% !important; /* #7D0C32 */
+  --highlight-soft: 345.6 100% 95.1% !important; /* #FFE6EC */
+  --chart-1: 183.1 100% 15.1% !important; /* #00494D */
+  --sidebar-background: 168 42.9% 93.1% !important; /* #E6F5F2 */
+  --sidebar-foreground: 174.5 44% 9.8% !important; /* #0E2422 */
+  --sidebar-primary: 183.1 100% 15.1% !important; /* #00494D */
+  --sidebar-primary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --sidebar-accent: 169.1 39.3% 89% !important; /* #D8EEEA */
+  --sidebar-accent-foreground: 175.7 70% 3.9% !important; /* #031110 */
+  --sidebar-border: 168.4 13.2% 46.1% !important; /* #66857F */
+  --sidebar-ring: 183.1 100% 15.1% !important; /* #00494D */
+  --primary-ink: 183.2 100% 14.9% !important; /* #00484C */
+  --chart-6: 173.3 32.5% 16.3% !important; /* #1C3734 */
+  --grey-0: 165 66.7% 98.8% !important; /* #FAFEFD */
+  --haze-200: 168.4 13.2% 46.1% !important; /* #66857F */
+  --peri-50: 169.1 39.3% 89% !important; /* #D8EEEA */
+  --peri-150: 168.5 35.1% 85.5% !important; /* #CDE7E2 */
+  --peri-500: 183.1 100% 15.1% !important; /* #00494D */
+  --info-400: 183.2 100% 14.9% !important; /* #00484C */
+  --info-500: 183.2 100% 14.9% !important; /* #00484C */
+  --info-700: 183.2 100% 14.9% !important; /* #00484C */
+  --coral-300: 344.7 93.7% 87.6% !important; /* #FDC2D1 */
+  --coral-400: 344.8 100% 76.1% !important; /* #FF85A4 */
+  --coral-500: 342.9 81.9% 63.1% !important; /* #EE5480 */
+  --coral-600: 341.1 68.5% 52.7% !important; /* #D93468 */
+  --aan-gradient-start: 183.1 100% 15.1% !important; /* #00494D */
+  --aan-gradient-mid: 183.2 100% 14.9% !important; /* #00484C */
+  --aan-gradient-end: 183.1 100% 15.1% !important; /* #00494D */
+  --success: 148.2 92.7% 10.8% !important; /* #02351A */
+  --success-tint: 135 42.9% 89% !important; /* #D7EFDD */
+  --success-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --positive-500: 148.2 92.7% 10.8% !important; /* #02351A */
+  --positive-600: 148.2 92.7% 10.8% !important; /* #02351A */
+  --chart-good: 148.2 92.7% 10.8% !important; /* #02351A */
+  --destructive: 351.6 86.5% 29% !important; /* #8A0A1C */
+  --destructive-text: 351.6 86.5% 29% !important; /* #8A0A1C */
+  --destructive-tint: 0 100% 94.3% !important; /* #FFE2E2 */
+  --destructive-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --danger-500: 351.6 86.5% 29% !important; /* #8A0A1C */
+  --danger-600: 351.6 86.5% 29% !important; /* #8A0A1C */
+  --chart-bad: 351.6 86.5% 29% !important; /* #8A0A1C */
+  --warning: 32 100% 17.6% !important; /* #5A3000 */
+  --warning-tint: 37.1 75% 89% !important; /* #F8E8CE */
+  --warning-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --warning-graphic: 35.7 100% 27.1% !important; /* #8A5200 */
+  --positive-50: 135 42.9% 89% !important; /* #D7EFDD */
+  --positive-100: 135 42.9% 89% !important; /* #D7EFDD */
+  --positive-150: 135 42.9% 89% !important; /* #D7EFDD */
+  --danger-50: 0 100% 94.3% !important; /* #FFE2E2 */
+  --danger-300: 351.6 86.5% 29% !important; /* #8A0A1C */
+  --danger-400: 351.6 86.5% 29% !important; /* #8A0A1C */
+  --caution-50: 37.1 75% 89% !important; /* #F8E8CE */
+  --caution-300: 35.7 100% 27.1% !important; /* #8A5200 */
+  --caution-400: 35.7 100% 27.1% !important; /* #8A5200 */
+  --caution-500: 35.7 100% 27.1% !important; /* #8A5200 */
+  --caution-600: 35.7 100% 27.1% !important; /* #8A5200 */
+  --ann: #EE5480 !important;
+  --ann-light: #FF85A4 !important;
+  --ann-deep: #D93468 !important;
+  --logo-mark: #00494D !important;
+  --logo-gem: #EE5480 !important;
+  --logo-word: #031110 !important;
+  --toast-fill: #06302F !important;
+  --viz-violet: #633C94 !important;
+  --viz-teal: #003030 !important;
+  --viz-orange: #CC4A0C !important;
+  --viz-magenta: #A0034E !important;
+  --viz-azure: #647885 !important;
+  --viz-sienna: #7F4422 !important;
+  --viz-amethyst: #8D37C9 !important;
+  --viz-ocean: #02507F !important;
+  --viz-deep-teal: #2D6C69 !important;
+  --viz-sky: #057BBA !important;
+  --viz-orchid: #661D6D !important;
+  --viz-copper: #A46632 !important;
+  --viz-slate: #333E4D !important;
+}
+html[data-contrast="high"][data-colour-mode="tritan"].dark, html[data-contrast="high"][data-colour-mode="tritan"].dark [data-kit="pro"] {
+  --background: 174 100% 2% !important; /* #000A09 */
+  --surface: 172.9 68% 4.9% !important; /* #041513 */
+  --card: 172.9 68% 4.9% !important; /* #041513 */
+  --card-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --popover: 172.9 68% 4.9% !important; /* #041513 */
+  --popover-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --foreground: 0 0% 100% !important; /* #FFFFFF */
+  --text-body: 168.8 47.1% 93.3% !important; /* #E6F6F3 */
+  --muted-foreground: 168 28.1% 82.5% !important; /* #C6DFDA */
+  --text-faint: 168 22.4% 73.7% !important; /* #ADCBC5 */
+  --muted: 173.1 56.5% 9% !important; /* #0A2421 */
+  --table-head: 174 53.6% 11% !important; /* #0D2B28 */
+  --hover: 174 53.6% 11% !important; /* #0D2B28 */
+  --selected: 173.5 48.1% 15.1% !important; /* #143935 */
+  --field: 172.9 68% 4.9% !important; /* #041513 */
+  --track: 173.5 48.1% 15.1% !important; /* #143935 */
+  --control: 172.9 68% 4.9% !important; /* #041513 */
+  --tint: 173.1 56.5% 9% !important; /* #0A2421 */
+  --tint-line: 178.7 62.7% 70.6% !important; /* #85E3E1 */
+  --border: 170.8 16.5% 46.5% !important; /* #638A84 */
+  --line-2: 170.8 16.5% 46.5% !important; /* #638A84 */
+  --fill-quiet: 173.1 56.5% 9% !important; /* #0A2421 */
+  --table-line: 170.8 16.5% 46.5% !important; /* #638A84 */
+  --line-strong: 170 23.4% 69.8% !important; /* #A0C4BE */
+  --input: 170 23.4% 69.8% !important; /* #A0C4BE */
+  --control-border: 170 23.4% 69.8% !important; /* #A0C4BE */
+  --secondary-line: 170 23.4% 69.8% !important; /* #A0C4BE */
+  --primary: 178.9 62.7% 65.3% !important; /* #6FDEDC */
+  --primary-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --primary-hover: 178.6 67.4% 74.7% !important; /* #93EAE8 */
+  --primary-text: 178.7 62.7% 70.6% !important; /* #85E3E1 */
+  --primary-tint: 173.1 56.5% 9% !important; /* #0A2421 */
+  --ring: 178.9 62.7% 65.3% !important; /* #6FDEDC */
+  --secondary: 177.7 46.1% 22.5% !important; /* #1F5452 */
+  --secondary-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --accent: 345.3 100% 80.8% !important; /* #FF9DB5 */
+  --accent-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --highlight: 345.3 100% 80.8% !important; /* #FF9DB5 */
+  --highlight-text: 345.3 100% 80.8% !important; /* #FF9DB5 */
+  --highlight-soft: 339 52.6% 14.9% !important; /* #3A1220 */
+  --chart-1: 178.9 62.7% 65.3% !important; /* #6FDEDC */
+  --sidebar-background: 170.8 68.4% 3.7% !important; /* #03100E */
+  --sidebar-foreground: 168.8 47.1% 93.3% !important; /* #E6F6F3 */
+  --sidebar-primary: 178.9 62.7% 65.3% !important; /* #6FDEDC */
+  --sidebar-primary-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --sidebar-accent: 174 53.6% 11% !important; /* #0D2B28 */
+  --sidebar-accent-foreground: 0 0% 100% !important; /* #FFFFFF */
+  --sidebar-border: 170.8 16.5% 46.5% !important; /* #638A84 */
+  --sidebar-ring: 178.9 62.7% 65.3% !important; /* #6FDEDC */
+  --primary-ink: 178.7 62.7% 70.6% !important; /* #85E3E1 */
+  --chart-6: 168 28.1% 82.5% !important; /* #C6DFDA */
+  --grey-0: 172.9 68% 4.9% !important; /* #041513 */
+  --haze-200: 170.8 16.5% 46.5% !important; /* #638A84 */
+  --peri-50: 174 53.6% 11% !important; /* #0D2B28 */
+  --peri-150: 173.5 48.1% 15.1% !important; /* #143935 */
+  --peri-500: 178.9 62.7% 65.3% !important; /* #6FDEDC */
+  --info-400: 178.7 62.7% 70.6% !important; /* #85E3E1 */
+  --info-500: 178.7 62.7% 70.6% !important; /* #85E3E1 */
+  --info-700: 178.7 62.7% 70.6% !important; /* #85E3E1 */
+  --coral-300: 343 21.5% 42% !important; /* #825461 */
+  --coral-400: 344 100% 78.6% !important; /* #FF92AF */
+  --coral-500: 343.2 88% 67.5% !important; /* #F5638C */
+  --coral-600: 341.8 70.5% 56.1% !important; /* #DE4070 */
+  --aan-gradient-start: 178.9 62.7% 65.3% !important; /* #6FDEDC */
+  --aan-gradient-mid: 178.7 62.7% 70.6% !important; /* #85E3E1 */
+  --aan-gradient-end: 178.9 62.7% 65.3% !important; /* #6FDEDC */
+  --success: 150.4 83.3% 62.4% !important; /* #4FEFA0 */
+  --success-tint: 152.9 68.9% 8.8% !important; /* #072618 */
+  --success-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --positive-500: 150.4 83.3% 62.4% !important; /* #4FEFA0 */
+  --positive-600: 150.4 83.3% 62.4% !important; /* #4FEFA0 */
+  --chart-good: 150.4 83.3% 62.4% !important; /* #4FEFA0 */
+  --destructive: 348.4 100% 80.8% !important; /* #FF9DB0 */
+  --destructive-text: 348.4 100% 80.8% !important; /* #FF9DB0 */
+  --destructive-tint: 355.6 38% 13.9% !important; /* #311618 */
+  --destructive-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --danger-500: 348.4 100% 80.8% !important; /* #FF9DB0 */
+  --danger-600: 348.4 100% 80.8% !important; /* #FF9DB0 */
+  --chart-bad: 348.4 100% 80.8% !important; /* #FF9DB0 */
+  --warning: 38.9 100% 71% !important; /* #FFCB6B */
+  --warning-tint: 41.1 86.4% 8.6% !important; /* #291D03 */
+  --warning-foreground: 240 15.4% 5.1% !important; /* #0B0B0F */
+  --warning-graphic: 38.9 100% 71% !important; /* #FFCB6B */
+  --positive-50: 152.9 68.9% 8.8% !important; /* #072618 */
+  --positive-100: 152.9 68.9% 8.8% !important; /* #072618 */
+  --positive-150: 152.9 68.9% 8.8% !important; /* #072618 */
+  --danger-50: 355.6 38% 13.9% !important; /* #311618 */
+  --danger-300: 348.4 100% 80.8% !important; /* #FF9DB0 */
+  --danger-400: 348.4 100% 80.8% !important; /* #FF9DB0 */
+  --caution-50: 41.1 86.4% 8.6% !important; /* #291D03 */
+  --caution-300: 38.9 100% 71% !important; /* #FFCB6B */
+  --caution-400: 38.9 100% 71% !important; /* #FFCB6B */
+  --caution-500: 38.9 100% 71% !important; /* #FFCB6B */
+  --caution-600: 38.9 100% 71% !important; /* #FFCB6B */
+  --ann: #F5638C !important;
+  --ann-light: #FF92AF !important;
+  --ann-deep: #DE4070 !important;
+  --logo-mark: #6FDEDC !important;
+  --logo-gem: #F5638C !important;
+  --logo-word: #FFFFFF !important;
+  --toast-fill: #1F5452 !important;
+  --viz-violet: #AF95F7 !important;
+  --viz-teal: #00D0D4 !important;
+  --viz-orange: #FB833F !important;
+  --viz-magenta: #D24A88 !important;
+  --viz-azure: #1C83CB !important;
+  --viz-sienna: #A57151 !important;
+  --viz-amethyst: #A57EC5 !important;
+  --viz-ocean: #06A9EB !important;
+  --viz-deep-teal: #68827E !important;
+  --viz-sky: #9EC4D9 !important;
+  --viz-orchid: #DBA5E2 !important;
+  --viz-copper: #CA8356 !important;
+  --viz-slate: #6B98B6 !important;
+}
+
+/* High contrast: what colour tokens alone can't do. */
+/* Text at part opacity goes back to its full colour. */
+html[data-contrast="high"] [class*="text-muted-foreground/"] { color: hsl(var(--muted-foreground)); }
+html[data-contrast="high"] [class*="text-foreground/"] { color: hsl(var(--foreground)); }
+html[data-contrast="high"] :is([class*="text-primary/"], [class*="text-primary-text/"]) { color: hsl(var(--primary-text)); }
+/* Cards, the toolbar over a table and the nav get their outline back (Soft page removes it). */
+html[data-contrast="high"] main :is(.bg-card, .bg-surface, [data-table-frame], [data-chart-card], [data-kpi-chart], [data-app-taskbar], [data-settings-card], [data-table-toolbar]):not(button, input, select, textarea, [role="combobox"], [role="tab"]) { border-color: hsl(var(--border)) !important; }
+html[data-contrast="high"] [data-app-sidebar] { border-right-color: hsl(var(--border)) !important; }
+/* Rows faded because they're done, and a marketplace's name in its brand colour, read in full. */
+html[data-contrast="high"] [data-dimmed] { opacity: 1 !important; }
+html[data-contrast="high"] [data-brand-ink] { color: hsl(var(--foreground)) !important; }
+/* Hourly heat map: a half-strength cell takes dark-on-light text, the strongest cell the full colour. */
+html[data-contrast="high"] :is(.heat-mid, .heat-mid *) { color: hsl(var(--foreground)); }
+html[data-contrast="high"] .heat-top { background-color: hsl(var(--primary)); }
+/* A focus ring nobody can miss, on whatever has the keyboard. */
+html[data-contrast="high"] :is(a, button, input, select, textarea, [tabindex], [role="switch"], [role="tab"]):focus-visible { outline: 3px solid hsl(var(--ring)) !important; outline-offset: 2px; }
+/* The metric mood marks (styles/profit-kit.css) reach 3:1. */
+html[data-contrast="high"]:not(.dark) .pf-tone-peach { --pf-accent: hsl(33 100% 27%); }
+html[data-contrast="high"]:not(.dark) .pf-tone-teal { --pf-accent: hsl(186 80% 22%); }
+html[data-contrast="high"]:not(.dark) .pf-tone-plum { --pf-accent: hsl(284 45% 32%); }
+html[data-contrast="high"]:not(.dark) .pf-tone-sky { --pf-accent: hsl(214 80% 32%); }
+
+/* Colour vision modes: what's fixed elsewhere takes the theme too. */
+/* A marketplace keeps its own logo; its name follows the theme. */
+html[data-colour-mode] [data-brand-ink] { color: hsl(var(--primary-text)) !important; }
+/* Primary-coloured text in the dark takes the lighter, readable step. */
+html[data-colour-mode].dark :is(.text-primary, [class*="text-primary/"]) { color: hsl(var(--primary-text)); }
+/* Quiet text at part opacity, and half-strength heat map cells, stay readable on the tinted surfaces. */
+html[data-colour-mode] [class*="text-muted-foreground/"] { color: hsl(var(--muted-foreground)); }
+html[data-colour-mode] :is(.heat-mid, .heat-mid *) { color: hsl(var(--foreground)); }
+html[data-colour-mode] .heat-top { background-color: hsl(var(--primary)); } /* strongest cells */
+/* A table strips a badge's fill, so an accent badge's label takes the accent itself. */
+html:is([data-colour-mode], [data-contrast]) .pulse-table :is(td, th) [data-badge][class*="text-accent-foreground"] { color: hsl(var(--highlight-text)) !important; }
+/* The hairline round menus, dialogs and the island in the dark. */
+html[data-colour-mode].dark, html[data-colour-mode].dark [data-kit="pro"] {
+  --k-shadow-e1: 0 1px 0 hsl(var(--border)) !important;
+  --k-shadow-island: 0 8px 22px -12px rgb(0 0 0 / 0.32), 0 0 0 1px hsl(var(--border)) !important;
+  --k-shadow-e3: 0 20px 44px -16px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.25), 0 0 0 1px hsl(var(--border)) !important;
+}
+/* The metric mood marks (styles/profit-kit.css) use the theme's own pair, light and dark. */
+html[data-colour-mode] :is(.pf-tone-peach, .pf-tone-plum) { --pf-accent: hsl(var(--highlight-text)); }
+html[data-colour-mode] :is(.pf-tone-teal, .pf-tone-sky) { --pf-accent: hsl(var(--primary-text)); }

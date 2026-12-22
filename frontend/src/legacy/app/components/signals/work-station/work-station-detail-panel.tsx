@@ -344,7 +344,7 @@ export function WorkStationDetailPanel({
                   </div>
                 ))}
                 <div onClick={() => setItemsModalOpen(true)} className={motion.rowHover} style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
-                  <span style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))' }}>Show all {linkedAlert.itemsCount} →</span>
+                  <span style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary-ink, var(--primary)))' }}>Show all {linkedAlert.itemsCount} →</span>
                 </div>
               </div>
             )}
@@ -435,7 +435,7 @@ export function WorkStationDetailPanel({
                 >
                   <OriginGlyph origin="alert" size={18} />
                   <span style={{ flex: 1, minWidth: 0, font: '600 11.5px/1.3 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{linkedAlert?.account ?? 'Alert'} · {linkedAlert?.title ?? task.alertId}</span>
-                  <span style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))', flex: 'none' }}>Open alert →</span>
+                  <span style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary-ink, var(--primary)))', flex: 'none' }}>Open alert →</span>
                 </div>
               ) : task.origin === 'meeting' ? (
                 <div
@@ -517,7 +517,7 @@ export function WorkStationDetailPanel({
                         className={motion.focusRing}
                         style={{ flex: 1, minWidth: 0, boxSizing: 'border-box' as const, padding: '7px 10px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '500 13px/1.4 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', outline: 'none' }}
                       />
-                      <span onClick={postComment} className={`${motion.pressable} ${motion.btnPrimary}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 14px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer', flex: 'none' }}>
+                      <span onClick={postComment} className={`${motion.pressable} ${motion.btnPrimary}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 14px', borderRadius: 7, background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer', flex: 'none' }}>
                         Post
                       </span>
                     </div>
@@ -541,8 +541,8 @@ export function WorkStationDetailPanel({
 
       <div style={{ padding: '13px 20px', borderTop: '1px solid hsl(var(--muted))', display: 'flex', alignItems: 'center', gap: 8, flex: 'none' }}>
         {isDelegated(task) ? (
-          <span onClick={onRemind} className={`${motion.pressable} ${motion.btnPrimary}`} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '9px 12px', borderRadius: 7, font: '600 11px/1 Noto Sans,sans-serif', color: '#ffffff', background: 'hsl(var(--primary))', cursor: 'pointer', flex: 'none' }}>
-            <BellIcon size={13} color="#ffffff" /> Remind {task.assignee}
+          <span onClick={onRemind} className={`${motion.pressable} ${motion.btnPrimary}`} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '9px 12px', borderRadius: 7, font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary-foreground))', background: 'hsl(var(--primary))', cursor: 'pointer', flex: 'none' }}>
+            <BellIcon size={13} color="hsl(var(--primary-foreground))" /> Remind {task.assignee}
           </span>
         ) : (
           <AskAanButton onClick={onAskAan}>Complete with Ann</AskAanButton>
@@ -572,7 +572,7 @@ export function WorkStationDetailPanel({
       )}
 
       {alertToast && (
-        <div className={motion.toastIn} style={{ position: 'absolute', right: 20, bottom: 70, padding: '12px 16px', borderRadius: 9, background: '#23232d', color: '#ffffff', font: '500 12px/1.4 Noto Sans,sans-serif', boxShadow: '0 12px 28px rgba(20, 22, 33, .28)', zIndex: 250, display: 'flex', alignItems: 'center', gap: 9 }}>
+        <div className={motion.toastIn} style={{ position: 'absolute', right: 20, bottom: 70, padding: '12px 16px', borderRadius: 9, background: 'var(--toast-fill, #23232d)', color: '#ffffff', font: '500 12px/1.4 Noto Sans,sans-serif', boxShadow: '0 12px 28px rgba(20, 22, 33, .28)', zIndex: 250, display: 'flex', alignItems: 'center', gap: 9 }}>
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 4.5" stroke="hsl(var(--success) / 0.4)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
           {alertToast}
         </div>

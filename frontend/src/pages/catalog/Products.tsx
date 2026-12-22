@@ -1,3 +1,4 @@
+import { useTableColumns } from "@/hooks/useTableColumns";
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { usePersistentState } from "@/hooks/usePersistentState";
@@ -65,7 +66,7 @@ const breadcrumbItems = [
 export default function CatalogProducts() {
   const viewKey = useLocation().pathname; // this view's saved state (§15)
   const [searchQuery, setSearchQuery] = usePersistentState(`${viewKey}:searchQuery`, "");
-  const [columns, setColumns] = useState(COLUMN_DEFS);
+  const tableColumns = useTableColumns(viewKey, COLUMN_DEFS);
   const [activeFilters, setActiveFilters] = usePersistentState<FilterRule[]>(`${viewKey}:activeFilters`, []);
   const [showDeltas, setShowDeltas] = usePersistentState(`${viewKey}:showDeltas`, false);
   const [sortField, setSortField] = usePersistentState<string | null>(`${viewKey}:sortField`, null);
@@ -117,10 +118,7 @@ export default function CatalogProducts() {
           hideSearch
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
-          columns={columns}
-          onColumnToggle={(id) => setColumns((prev) => prev.map((c) => c.id === id ? { ...c, visible: !c.visible } : c))}
-          onSelectAllColumns={() => setColumns((prev) => prev.map((c) => ({ ...c, visible: true })))}
-          onClearAllColumns={() => setColumns((prev) => prev.map((c) => ({ ...c, visible: false })))}
+          {...tableColumns.toolbar}
           onDownload={() => exportVisibleTable(null, "products.csv", "products")}
           showDeltas={showDeltas}
           onShowDeltasChange={setShowDeltas}
@@ -149,7 +147,7 @@ export default function CatalogProducts() {
           onSortChange={(field, dir) => { setSortField(field); setSortDirection(dir); }}
         />
 
-        <CatalogProductsTable
+        <CatalogProductsTable visibleColumns={tableColumns.visible}
           products={listed}
           editing={viewMode === "edit"}
           ticked={ticked}

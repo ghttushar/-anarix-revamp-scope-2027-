@@ -537,7 +537,7 @@ export default function TargetingActions() {
                           // Product Action, in Campaign Manager's product-row style: picture, name, one quiet meta line under it.
                           const product = targetingActionProduct(mockTargetingActions.indexOf(action), isWalmart);
                           return (
-                            <div className="flex w-[340px] items-center gap-3">
+                            <div className="flex w-[280px] min-w-full items-center gap-3">
                               <ProductThumb src={product.image} info={{ name: product.title, itemId: product.itemId, price: product.price, rating: product.ratings, reviewCount: product.reviews }} />
                               <div className="flex min-w-0 flex-1 flex-col gap-1">
                                 <span className="truncate font-medium text-foreground" title={product.title}>{product.title}</span>
@@ -545,7 +545,8 @@ export default function TargetingActions() {
                                   <span className="whitespace-nowrap">{isWalmart ? "Item ID" : "ASIN"} {product.itemId}</span>
                                   <span aria-hidden className="text-faint">·</span>
                                   <span className="whitespace-nowrap">{formatCurrency(product.price)}</span>
-                                  <span aria-hidden className="text-faint">·</span>
+                                </div>
+                                <div className="flex items-center gap-1.5 text-2xs leading-none text-muted-foreground tabular-nums">
                                   <span className="inline-flex items-center gap-0.5 whitespace-nowrap">{product.ratings.toFixed(1)} <Star className="h-3 w-3 fill-current text-warning" /></span>
                                   <span aria-hidden className="text-faint">·</span>
                                   <span className="whitespace-nowrap">{product.reviews.toLocaleString()} reviews</span>
@@ -554,12 +555,12 @@ export default function TargetingActions() {
                             </div>
                           );
                         })() : (
-                        <span className="block w-[260px] whitespace-normal break-words font-medium leading-snug text-foreground">{action.searchTerm}</span>
+                        <span className="block w-[230px] min-w-full whitespace-normal break-words font-medium leading-snug text-foreground">{action.searchTerm}</span>
                         )}
                       </TableCell>
                       <TableCell {...pin("termType")}>
                         <Select value={rowEdits[action.id]?.termType} onValueChange={(v) => setRowEdit(action.id, { termType: v })} disabled={!editing}>
-                          <SelectTrigger className={cn("h-8 w-[124px] text-xs", LOCKED)} onClick={(e) => e.stopPropagation()}><SelectValue /></SelectTrigger>
+                          <SelectTrigger className={cn("h-8 w-[144px] text-xs", LOCKED)} onClick={(e) => e.stopPropagation()}><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="generic">Generic</SelectItem>
                             <SelectItem value="branded">Branded</SelectItem>

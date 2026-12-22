@@ -277,10 +277,10 @@ function PeriodRow({
             const cls = cn("border-b border-border", i % 2 === 0 && "border-r");
             return row.previous ? cell(t.label, t.fig, cls, "text-sm") : countLine(t.label, t.fig, cls);
           })}
-          {/* Net Profit on one line: label, value, compared value, change. */}
-          <div className="col-span-2 flex min-w-0 items-center gap-2.5 px-3">
+          {/* Net Profit on one line, in the same text as every other figure, green for a profit and red for a loss: label, value, compared value, change. */}
+          <div className="col-span-2 flex min-w-0 items-center gap-1.5 px-2">
             <span className="shrink-0 text-xs text-muted-foreground">{net.label}</span>
-            <span className={cn("shrink-0 whitespace-nowrap font-heading text-2xl font-semibold leading-7 tabular-nums", net.fig.v < 0 ? "text-destructive" : "text-success")}>
+            <span className={cn("shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums", net.fig.v < 0 ? "text-destructive" : "text-success")}>
               {fig(net.fig)}
             </span>
             {vsSide(net.fig)}
@@ -363,20 +363,20 @@ function PeriodRow({
           </button>
         </span>
       </div>
-      {/* Money figures on top, counts on one compact line under them, and Net profit as the larger tile on the
+      {/* Money figures on top, counts on one compact line under them, and Net profit as its own tile on the
           right. Compare on fills a line under each value with its change and the compared value. That line is kept
           (empty) with compare off, so the card never grows. */}
       <div className="grid grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.35fr)]">
-        {/* Net profit: the same three lines as the other figures (label · change, value, vs), just larger. */}
+        {/* Net profit: the same three lines as the other figures (label · change, value, vs), in the same text, green or red by sign. */}
         <div className="col-start-5 row-span-2 row-start-1 flex min-w-0 flex-col justify-center border-l border-border px-3 py-1">
           <span className="flex h-4 min-w-0 items-center gap-1.5">
             <span className="truncate text-xs text-muted-foreground">{net.label}</span>
             {pill(net.fig)}
           </span>
-          <span className={cn("truncate whitespace-nowrap font-heading text-2xl font-semibold leading-7 tabular-nums", net.fig.v < 0 ? "text-destructive" : "text-success")}>
+          <span className={cn("truncate whitespace-nowrap text-base font-semibold leading-5 tabular-nums", net.fig.v < 0 ? "text-destructive" : "text-success")}>
             {fig(net.fig)}
           </span>
-          {row.previous && <span className="h-7 min-w-0">{was(net.fig, "text-xl leading-7")}</span>}
+          {row.previous && <span className="h-5 min-w-0">{was(net.fig)}</span>}
         </div>
         {/* Money figures: label over value. */}
         {tiles.slice(0, 4).map((t, i) => (

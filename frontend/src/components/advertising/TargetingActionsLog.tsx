@@ -29,14 +29,16 @@ function KeywordProductCell({ text, product }: { text: string; product?: Targeti
   const { formatCurrency } = useCurrency();
   if (!product) return <span className="whitespace-normal break-words text-sm font-medium leading-snug text-foreground">{text}</span>;
   return (
-    <div className="flex min-w-0 items-start gap-2.5">
+    <div className="flex w-[300px] min-w-full items-center gap-2.5">
       <ProductThumb src={product.image} info={{ name: product.title, itemId: product.itemId, price: product.price, rating: product.ratings, reviewCount: product.reviews }} />
-      <div className="min-w-0 space-y-0.5">
-        <p className="line-clamp-2 whitespace-normal text-sm font-medium leading-snug text-foreground">{product.title}</p>
-        <p className="flex flex-wrap items-center gap-x-1.5 text-2xs text-muted-foreground">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className="truncate font-medium text-foreground" title={product.title}>{product.title}</p>
+        <p className="flex items-center gap-1.5 whitespace-nowrap text-2xs leading-none text-muted-foreground">
           <span className="tabular-nums">{product.itemId}</span>
           <span>· {product.brandName}</span>
-          <span className="tabular-nums">· {formatCurrency(product.price)}</span>
+        </p>
+        <p className="flex items-center gap-1.5 whitespace-nowrap text-2xs leading-none text-muted-foreground">
+          <span className="tabular-nums">{formatCurrency(product.price)}</span>
           <span className="inline-flex items-center gap-0.5 tabular-nums">
             · <Star className="h-3 w-3 fill-current text-warning" /> {product.ratings.toFixed(1)} ({product.reviews.toLocaleString()})
           </span>

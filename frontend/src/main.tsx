@@ -7,7 +7,14 @@ import { installDragSelectRows } from "./lib/dragSelectRows";
 import { installEditedFields } from "./lib/editedFields";
 import { installSurfaceShadows } from "./lib/surfaceShadows";
 import { installSoftPage } from "./lib/softPage";
+import "./styles/colour-modes.css";
+import { installColourVision } from "./lib/cvd/install";
+import { installColourMode } from "./lib/colourMode";
+import { installUiScale } from "./lib/uiScale";
 
+installUiScale();
+installColourMode();
+installColourVision();
 installIdleScrollbars();
 installDragSelectRows();
 installEditedFields();

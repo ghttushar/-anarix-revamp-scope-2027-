@@ -56,7 +56,7 @@ export function BrandCoverageTable({ rows, yourBrand, compared, onCompare, brand
             const mine = r.brand === yourBrand;
             const on = compared === r.brand;
             return (
-              <TableRow key={r.brand} className={cn("group", mine && "bg-selected/40")}>
+              <TableRow key={r.brand} className="group">
                 <TableCell className="tabular-nums text-muted-foreground">#{r.rank}</TableCell>
                 <TableCell {...t.pin("brand")}>
                   <span className="flex min-w-0 items-center gap-2">

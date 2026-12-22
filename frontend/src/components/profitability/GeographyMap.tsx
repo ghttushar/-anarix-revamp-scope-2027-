@@ -241,7 +241,7 @@ export function GeographyMap({ selectedRegion, onRegionSelect }: GeographyMapPro
                     cy={cy}
                     r={isSelected ? DOT_RADIUS + 0.5 : DOT_RADIUS}
                     fill={fill}
-                    stroke={isSelected ? "#fb6972" : "none"}
+                    stroke={isSelected ? "hsl(var(--highlight))" : "none"}
                     strokeWidth={isSelected ? 0.8 : 0}
                     className={isActive ? "pf-fade transition-colors duration-150" : undefined}
                     style={{ cursor: isActive ? "pointer" : "default", ["--pf-i" as string]: col }}
@@ -271,7 +271,7 @@ export function GeographyMap({ selectedRegion, onRegionSelect }: GeographyMapPro
                 <div
                   key={code}
                   className={`pf-glass pf-rise absolute rounded-lg px-2.5 py-1.5 transition-all duration-150 ${
-                    selectedRegion === code ? "ring-2 ring-[#fb6972]/40" : ""
+                    selectedRegion === code ? "ring-2 ring-highlight/40" : ""
                   } ${hoveredCountry === code ? "scale-105" : ""}`}
                   style={{ left: pos.left, top: pos.top, pointerEvents: "none", ["--pf-i" as string]: 6 }}
                 >
@@ -279,11 +279,11 @@ export function GeographyMap({ selectedRegion, onRegionSelect }: GeographyMapPro
                     <span className="relative flex h-3 w-3 items-center justify-center">
                       {selectedRegion === code && (
                         <>
-                          <span className="pf-ping absolute inset-0 rounded-full bg-[#fb6972]/40" />
-                          <span className="pf-ping pf-ping-late absolute inset-0 rounded-full bg-[#fb6972]/30" />
+                          <span className="pf-ping absolute inset-0 rounded-full bg-highlight/40" />
+                          <span className="pf-ping pf-ping-late absolute inset-0 rounded-full bg-highlight/30" />
                         </>
                       )}
-                      <MapPin className={`relative h-3 w-3 ${selectedRegion === code ? "text-[#fb6972]" : "text-primary-text"}`} />
+                      <MapPin className={`relative h-3 w-3 ${selectedRegion === code ? "text-highlight" : "text-primary-text"}`} />
                     </span>
                     <span className="text-xs font-medium text-foreground">{data.name}</span>
                   </div>

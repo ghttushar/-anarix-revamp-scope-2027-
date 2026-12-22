@@ -1,3 +1,4 @@
+import { useTableColumns } from "@/hooks/useTableColumns";
 import { useState, useEffect } from "react";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { mockRequest } from "@/lib/mockApi";
@@ -86,7 +87,7 @@ export default function ProfitabilityDashboard() {
     profNav(`/profitability/dashboard/${tab}`, { replace: true });
   };
   const [searchValue, setSearchValue] = useState("");
-  const [columns, setColumns] = useState(COLUMN_DEFS);
+  const tableColumns = useTableColumns("/profitability/dashboard", COLUMN_DEFS);
   const [activeFilters, setActiveFilters] = useState<any[]>([]);
   const [products, setProducts] = useState(profitabilityProducts);
   const [catalogue, setCatalogue] = useState("all");
@@ -117,10 +118,6 @@ export default function ProfitabilityDashboard() {
 
   const handleCogsSave = (productId: string, newCogs: number) => {
     setProducts((prev) => prev.map((p) => p.id === productId ? { ...p, cogs: newCogs } : p));
-  };
-
-  const handleColumnToggle = (columnId: string) => {
-    setColumns((prev) => prev.map((c) => c.id === columnId ? { ...c, visible: !c.visible } : c));
   };
 
   const handleDownload = () => {
@@ -194,11 +191,7 @@ export default function ProfitabilityDashboard() {
               searchValue={searchValue}
               onSearchChange={setSearchValue}
               searchPlaceholder={tableTab === "products" ? "Search by Product Name / Item ID / SKU..." : "Search by Order ID / Country / Product..."}
-              columns={columns}
-              onColumnToggle={handleColumnToggle}
-              onReorderColumns={(ids) => setColumns((prev) => ids.map((id) => prev.find((c) => c.id === id)!).filter(Boolean))}
-              onSelectAllColumns={() => setColumns((prev) => prev.map((c) => ({ ...c, visible: true })))}
-              onClearAllColumns={() => setColumns((prev) => prev.map((c) => ({ ...c, visible: false })))}
+              {...tableColumns.toolbar}
               activeFilters={activeFilters}
               onFiltersChange={setActiveFilters}
               filterFields={FILTER_FIELDS}
@@ -217,7 +210,7 @@ export default function ProfitabilityDashboard() {
               products={filteredProducts}
               orders={filteredOrders}
               mode={tableTab}
-              visibleColumns={columns.filter((c) => c.visible).map((c) => c.id)}
+              visibleColumns={tableColumns.visible}
               showDeltas={showDeltas}
               compare={compare}
               onCogsClick={(product) => setCogsProduct(product)}

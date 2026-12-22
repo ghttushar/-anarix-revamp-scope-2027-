@@ -259,10 +259,25 @@ function showCutTextOnHover(table: HTMLTableElement) {
   });
 }
 
+/** Where a header sits now (the Columns menu can move it after its grip was made). */
+function columnIndex(th: HTMLTableCellElement): number {
+  let n = 0;
+  for (let p = th.previousElementSibling as HTMLTableCellElement | null; p; p = p.previousElementSibling as HTMLTableCellElement | null) n += p.colSpan;
+  return n;
+}
+
 export function setupResizableColumns(table: HTMLTableElement, onChange: () => void) {
   const head = table.tHead?.rows[0];
   if (!head) return;
   showCutTextOnHover(table);
+  // Columns moved or were hidden: blank rows are kept by position, so they'd hold another column's width.
+  const order = Array.from(head.cells).map((h) => (h.textContent || "").trim()).join("|");
+  if (table.dataset.colOrder !== order) {
+    if (table.dataset.colOrder !== undefined) {
+      table.querySelectorAll<HTMLElement>("tr[data-filler] > td").forEach((td) => { td.style.width = td.style.minWidth = td.style.maxWidth = ""; });
+    }
+    table.dataset.colOrder = order;
+  }
   let c = 0;
   for (const th of Array.from(head.cells)) {
     const index = c;
@@ -289,7 +304,7 @@ export function setupResizableColumns(table: HTMLTableElement, onChange: () => v
     grip.addEventListener("dblclick", (e) => {
       e.stopPropagation();
       saveWidth(th, null);
-      applyWidth(table, index, null);
+      applyWidth(table, columnIndex(th), null);
       onChange();
     });
     grip.addEventListener("pointerdown", (e) => {
@@ -300,6 +315,7 @@ export function setupResizableColumns(table: HTMLTableElement, onChange: () => v
       grip.setPointerCapture(e.pointerId);
       table.setAttribute("data-resizing", "");
       let glow: HTMLElement | null = null;
+      const index = columnIndex(th);
       const { min, max } = columnBounds(table, th, index);
       const move = (ev: PointerEvent) => {
         const want = Math.round(startW + ev.clientX - startX);

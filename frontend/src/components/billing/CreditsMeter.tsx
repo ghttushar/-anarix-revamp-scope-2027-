@@ -1,5 +1,6 @@
 import { VIZ_SEQUENTIAL } from "@/lib/constants/metrics";
 import { fmtDate, type Credits } from "@/contexts/BillingContext";
+import { CueSwatch, textureStyle, useSeriesCues } from "@/components/charts/cues";
 import { cn } from "@/lib/utils";
 
 /** The three kinds of credits, in the order they're spent: monthly first, then rollover, then top-ups. Parts of one
@@ -15,6 +16,7 @@ export const CREDIT_PARTS = [
  * you had this period. A legend under it says how many of each and when they expire.
  */
 export function CreditsMeter({ credits, compact, className }: { credits: Credits; compact?: boolean; className?: string }) {
+  const cueAt = useSeriesCues();
   const left = credits.monthly.left + credits.rollover.left + credits.topup.left;
   const had = credits.monthly.total + credits.rollover.left + credits.topup.left;
   const pct = (n: number) => `${Math.max(0, (n / Math.max(1, had)) * 100)}%`;
@@ -41,16 +43,16 @@ export function CreditsMeter({ credits, compact, className }: { credits: Credits
         aria-valuemax={had}
         aria-valuenow={left}
       >
-        {CREDIT_PARTS.map((p) => {
+        {CREDIT_PARTS.map((p, i) => {
           const n = credits[p.key].left;
-          return n > 0 ? <span key={p.key} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: pct(n), background: p.color }} /> : null;
+          return n > 0 ? <span key={p.key} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: pct(n), backgroundColor: p.color, ...textureStyle(cueAt(i)) }} /> : null;
         })}
       </div>
       {!compact && (
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-          {CREDIT_PARTS.map((p) => (
+          {CREDIT_PARTS.map((p, i) => (
             <li key={p.key} className="flex items-center gap-1.5 text-muted-foreground">
-              <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: p.color }} />
+              {cueAt(i) ? <CueSwatch color={p.color} cue={cueAt(i)!} bar /> : <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: p.color }} />}
               <span className="text-foreground">{p.label}</span>
               <span className="tabular-nums text-foreground">{credits[p.key].left.toLocaleString()}</span>
               <span>· {expires[p.key]}</span>

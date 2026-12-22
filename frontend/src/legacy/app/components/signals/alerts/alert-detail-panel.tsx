@@ -286,7 +286,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
             <div style={{ font: '400 12px/1.65 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))', marginTop: 12 }}>You can leave this alert. Progress continues in the background.</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginTop: 16 }}>
               {execProgress >= 100 ? (
-                <span onClick={onViewReport} className={motion.btnPrimary} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer' }}>View impact report</span>
+                <span onClick={onViewReport} className={motion.btnPrimary} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer' }}>View impact report</span>
               ) : (
                 onUndoExecute && (
                   <span onClick={onUndoExecute} className={motion.btnSecondary} style={{ padding: '10px 16px', borderRadius: 7, border: '1px solid hsl(var(--border))', font: '600 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer' }}>Undo</span>
@@ -324,7 +324,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
                     <TableCell className="text-body">{r.metric}</TableCell>
                     <TableCell className="text-right text-body">{r.before}</TableCell>
                     <TableCell className="text-right text-body">{r.after}</TableCell>
-                    <TableCell className="text-right font-semibold text-success">{r.change}</TableCell>
+                    <TableCell data-delta className="text-right text-xs font-semibold text-success">{r.change}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -350,7 +350,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
               <div style={{ marginTop: 10, padding: 12, border: '1px solid hsl(var(--border))', borderRadius: 7, background: 'hsl(var(--muted) / 0.5)', font: '400 12px/1.75 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>Premium whey isolate<br />25g protein per serving<br />Great taste, mixes well</div>
             </div>
             <div style={{ background: 'hsl(var(--tint))', padding: 15 }}>
-              <div style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--primary))' }}>Proposed · editable</div>
+              <div style={{ font: '600 10px/1 Noto Sans,sans-serif', letterSpacing: '0.09em', textTransform: 'uppercase' as const, color: 'hsl(var(--primary-ink, var(--primary)))' }}>Proposed · editable</div>
               <textarea className={motion.focusRing} style={{ width: '100%', marginTop: 10, padding: 12, border: '1px solid hsl(var(--primary))', borderRadius: 7, background: 'hsl(var(--card))', font: '400 12px/1.75 Noto Sans,sans-serif', color: 'hsl(var(--foreground))', minHeight: 88, outline: 'none', resize: 'vertical' as const }} defaultValue={`Ultra-filtered whey protein isolate — 25g protein, 0g sugar\nThird-party lab tested for banned substances\nMixes instantly, no clumping`} />
               <div style={{ display: 'flex', gap: 6, marginTop: 9 }}>
                 <span style={{ padding: '3px 8px', borderRadius: 5, background: 'hsl(var(--success) / 0.12)', font: '600 9px/1.5 Noto Sans,sans-serif', color: 'hsl(var(--success))' }}>COMPLIANCE PASSED</span>
@@ -358,7 +358,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginTop: 16 }}>
-            <span onClick={runScoped} className={motion.btnPrimary} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer' }}>Approve and publish</span>
+            <span onClick={runScoped} className={motion.btnPrimary} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', font: '600 12px/1 Noto Sans,sans-serif', cursor: 'pointer' }}>Approve and publish</span>
             <span style={{ font: '400 12px/1 Noto Sans,sans-serif', color: 'hsl(var(--muted-foreground))' }}>Applies to {(scope ?? pendingKeys).length} of {sel.itemsCount} items</span>
             <Button variant="text" size="sm" onClick={onBackToAlerts}>Cancel</Button>
           </div>
@@ -459,15 +459,15 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
                       className={motion.btnSecondary}
                       style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 9, padding: '8px 13px', border: '1px solid hsl(var(--border))', borderRadius: 7, font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--text-body))', cursor: 'pointer', background: 'hsl(var(--card))' }}
                     >
-                      Choose action type <span style={{ color: 'hsl(var(--primary))' }}>→</span>
+                      Choose action type <span style={{ color: 'hsl(var(--primary-ink, var(--primary)))' }}>→</span>
                     </span>
                   )}
                 </div>
               </div>
             ))}
             <div key="action" className={motion.contentFadeIn} style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 9, background: 'hsl(var(--muted) / 0.5)' }}>
-              <span role="button" tabIndex={inlineRun ? -1 : 0} onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !inlineRun) { e.preventDefault(); handleExecute(); } }} onClick={() => { if (!inlineRun) handleExecute(); }} className={inlineRun ? undefined : motion.btnPrimary} aria-disabled={Boolean(inlineRun)} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: '#ffffff', font: '600 12px/1 Noto Sans,sans-serif', cursor: inlineRun ? 'wait' : 'pointer', opacity: inlineRun ? 0.6 : 1, display: 'flex', alignItems: 'center', gap: 7 }}>
-                <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 4.5" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <span role="button" tabIndex={inlineRun ? -1 : 0} onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !inlineRun) { e.preventDefault(); handleExecute(); } }} onClick={() => { if (!inlineRun) handleExecute(); }} className={inlineRun ? undefined : motion.btnPrimary} aria-disabled={Boolean(inlineRun)} style={{ padding: '10px 16px', borderRadius: 7, background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', font: '600 12px/1 Noto Sans,sans-serif', cursor: inlineRun ? 'wait' : 'pointer', opacity: inlineRun ? 0.6 : 1, display: 'flex', alignItems: 'center', gap: 7 }}>
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 4.5" stroke="hsl(var(--primary-foreground))" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 {executeLabel}
               </span>
               <span
@@ -500,7 +500,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
                     ? <span style={{ width: 13, height: 13, display: 'grid', placeItems: 'center', color: 'hsl(var(--text-faint))', font: '600 12px/1 Noto Sans,sans-serif', flex: 'none' }}>–</span>
                     : <svg width="13" height="13" viewBox="0 0 16 16" fill="none" style={{ flex: 'none' }}><path d="M3 8l3.5 3.5L13 4.5" stroke="hsl(var(--success))" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>}
                   <span style={{ flex: 1, minWidth: 0, font: '500 12px/1.4 Noto Sans,sans-serif', color: b.dismissed ? 'hsl(var(--muted-foreground))' : 'hsl(var(--success))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>{b.label} · {b.keys.length} item{b.keys.length === 1 ? '' : 's'}</span>
-                  <span onClick={() => setViewBatch(b)} className={motion.pressable} style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))', cursor: 'pointer', flex: 'none' }}>View</span>
+                  <span onClick={() => setViewBatch(b)} className={motion.pressable} style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary-ink, var(--primary)))', cursor: 'pointer', flex: 'none' }}>View</span>
                 </div>
               ))}
               {pending.slice(0, 4).map((it, i) => (
@@ -513,7 +513,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
                 </div>
               ))}
               <div onClick={onOpenItems} className={motion.rowHover} style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
-                <span style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary))' }}>Show all {sel.itemsCount} →</span>
+                <span style={{ font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary-ink, var(--primary)))' }}>Show all {sel.itemsCount} →</span>
               </div>
             </div>
           )}
@@ -567,7 +567,7 @@ export function AlertDetailPanel({ alert: sel, phase, execProgress, onExecuteIte
       )}
 
       {lastLogged && (
-        <div className={motion.toastIn} style={{ position: 'absolute', right: 20, bottom: 20, padding: '12px 16px', borderRadius: 9, background: '#23232d', color: '#ffffff', font: '500 12px/1.4 Noto Sans,sans-serif', boxShadow: '0 12px 28px rgba(20, 22, 33, .28)', zIndex: 250, display: 'flex', alignItems: 'center', gap: 9 }}>
+        <div className={motion.toastIn} style={{ position: 'absolute', right: 20, bottom: 20, padding: '12px 16px', borderRadius: 9, background: 'var(--toast-fill, #23232d)', color: '#ffffff', font: '500 12px/1.4 Noto Sans,sans-serif', boxShadow: '0 12px 28px rgba(20, 22, 33, .28)', zIndex: 250, display: 'flex', alignItems: 'center', gap: 9 }}>
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 4.5" stroke="hsl(var(--success) / 0.4)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
           {lastLogged.sent ? `Sent: ${lastLogged.label}` : `Logged: ${lastLogged.label}`}
         </div>

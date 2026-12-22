@@ -7,6 +7,7 @@ import { ProfitabilitySummary, TrendDataPoint } from "@/types/profitability";
 import { cn } from "@/lib/utils";
 import { METRIC_COLORS } from "@/lib/constants/metrics";
 import { BarChip } from "@/components/bars";
+import { useSeriesCues } from "@/components/charts/cues";
 import { ChartCard, ChartLegend } from "@/components/charts/ChartCard";
 import { AXIS, CURSOR_BAND, CURSOR_LINE, ChartTooltip, GRID, seriesGradients, VALUE_AXIS, areaSeries, barSeries, compactCurrency, compactNumber, gradientId, lineSeries } from "@/components/charts/theme";
 
@@ -71,6 +72,7 @@ export function MetricFrequencyChart({
   const [periods, setPeriods] = useState({ current: true, previous: true });
   const togglePeriod = (k: "current" | "previous") =>
     setPeriods((p) => (p[k] && !p[k === "current" ? "previous" : "current"] ? p : { ...p, [k]: !p[k] }));
+  const cueAt = useSeriesCues(!!previous); // compare on: the dashed lines are the previous period
   const showCurrent = !previous || periods.current;
   const showPrevious = !!previous && periods.previous;
 
@@ -144,15 +146,15 @@ export function MetricFrequencyChart({
         <ComposedChart data={chartData} margin={margin} barGap={2}>
           {common}
           {showCurrent && selectedMetrics.map((m, i) =>
-            chartView === "bar" ? <Bar key={m} dataKey={m} {...barSeries(colorOf(m))} {...drawIn(i)} />
-            : chartView === "line" ? <Line key={m} dataKey={m} {...lineSeries(colorOf(m))} {...drawIn(i)} />
-            : <Area key={m} dataKey={m} {...areaSeries(colorOf(m), gradientId("mfc", m))} fill={colorOf(m)} fillOpacity={0.12} {...drawIn(i)} />,
+            chartView === "bar" ? <Bar key={m} dataKey={m} {...barSeries(colorOf(m), cueAt(i))} {...drawIn(i)} />
+            : chartView === "line" ? <Line key={m} dataKey={m} {...lineSeries(colorOf(m), cueAt(i))} {...drawIn(i)} />
+            : <Area key={m} dataKey={m} {...areaSeries(colorOf(m), gradientId("mfc", m), cueAt(i))} fill={colorOf(m)} fillOpacity={0.12} {...drawIn(i)} />,
           )}
           {showPrevious && selectedMetrics.map((m, i) => (
             <Line
               key={`prev_${m}`}
               dataKey={`prev_${m}`}
-              {...lineSeries(colorOf(m))}
+              {...lineSeries(colorOf(m), cueAt(i))}
               strokeWidth={2.25}
               strokeDasharray="6 4"
               strokeLinecap="round"
@@ -172,6 +174,8 @@ export function MetricFrequencyChart({
       hideTitle
       context={contextLabel}
       height="fill"
+      series={selectedMetrics}
+      markerOnly={!!previous}
       className="pf-rise h-full"
       controls={
         <>

@@ -96,7 +96,7 @@ export function AssignPopupModal({ assignees, variant = 'overlay', onSelect, onC
       className={variant === 'overlay' ? motion.overlayIn : undefined}
       style={variant === 'inline'
         ? { flex: 1, minWidth: 0, minHeight: 0, height: '100%', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 18, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
-        : { width: 480, maxHeight: '78vh', background: 'hsl(var(--card))', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 24px 60px rgba(20, 22, 33, .28)' }}
+        : { width: 480, maxHeight: 'calc(78vh / var(--ui-scale, 1))', background: 'hsl(var(--card))', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 24px 60px rgba(20, 22, 33, .28)' }}
       onClick={(e) => e.stopPropagation()}
     >
       <div style={{ padding: '16px 20px', borderBottom: '1px solid hsl(var(--border))', flex: 'none' }}>

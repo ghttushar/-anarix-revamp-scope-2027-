@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import { MarketplaceProvider } from "@/contexts/MarketplaceContext";
 import { FilterProvider } from "@/contexts/FilterContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
@@ -47,7 +47,7 @@ import ProductAdDetail from "./pages/advertising/ProductAdDetail";
 import RuleAgents from "./pages/advertising/RuleAgents";
 import RuleCreation from "./pages/advertising/RuleCreation";
 import AppliedRules from "./pages/advertising/AppliedRules";
-import RuleHistory from "./pages/advertising/RuleHistory";
+import RulesHistory from "./pages/advertising/RulesHistory";
 import RuleCanvas from "./pages/advertising/RuleCanvas";
 
 // Profitability
@@ -120,6 +120,12 @@ import CancelPlan from "./pages/settings/CancelPlan";
 
 // Brand
 
+
+/** A rule's runs used to be a page under Applied Rules; old links open Rules History with that rule picked. */
+function RuleRunsRedirect() {
+  const { ruleId } = useParams<{ ruleId: string }>();
+  return <Navigate to={`/advertising/rules/history?rule=${encodeURIComponent(ruleId ?? "")}`} replace />;
+}
 
 const queryClient = new QueryClient();
 
@@ -224,8 +230,8 @@ function AppRoutes() {
       <Route path="/advertising/targeting/add-products" element={<AddProducts />} />
       <Route path="/advertising/rules/agents" element={<RuleAgents />} />
       <Route path="/advertising/rules/applied" element={<AppliedRules />} />
-      <Route path="/advertising/rules/applied/:ruleId" element={<RuleHistory />} />
-      <Route path="/advertising/rules/history" element={<Navigate to="/advertising/rules/applied" replace />} />
+      <Route path="/advertising/rules/applied/:ruleId" element={<RuleRunsRedirect />} />
+      <Route path="/advertising/rules/history" element={<RulesHistory />} />
       <Route path="/advertising/rules/new" element={<RuleCanvas />} />
       <Route path="/advertising/rules/create" element={<RuleCreation />} />
       <Route path="/advertising/rules/create/:templateId" element={<RuleCreation />} />

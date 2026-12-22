@@ -212,10 +212,9 @@ export default function IntegrationDetail() {
             <div className="mt-2 flex flex-wrap items-center gap-2 text-2xs text-muted-foreground">
               <button
                 type="button"
-                onClick={() => navigate("/settings/integrations")}
-                className="inline-flex items-center gap-1.5 rounded border border-border px-1.5 py-0.5 uppercase tracking-wide hover:text-foreground"
+                onClick={() => navigate(`/settings/integrations?category=${category.id}`)}
+                className="inline-flex items-center rounded border border-border px-1.5 py-0.5 uppercase tracking-wide hover:text-foreground"
               >
-                <span aria-hidden className="h-1.5 w-1.5 rounded-sm" style={{ background: category.tint }} />
                 {category.label}
               </button>
               <span>By Anarix</span>

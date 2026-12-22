@@ -2175,16 +2175,16 @@ export interface DashboardMetric {
 }
 
 export const DASHBOARD_METRICS: DashboardMetric[] = [
-  { id: 'ad-spend', label: 'Ad spend', value: '$8,456', numericValue: 8456, trend: '16.9%', trendUp: true, prevLabel: 'Prev 7 days: $7,235', color: 'hsl(var(--primary))' },
+  { id: 'ad-spend', label: 'Ad spend', value: '$8,456', numericValue: 8456, trend: '16.9%', trendUp: true, prevLabel: 'Prev 7 days: $7,235', color: 'hsl(var(--primary-ink, var(--primary)))' },
   { id: 'ad-sales', label: 'Ad sales', value: '$38,235', numericValue: 38235, trend: '17.8%', trendUp: true, prevLabel: 'Prev 7 days: $32,457', color: 'hsl(var(--success))' },
-  { id: 'ad-units', label: 'Ad units', value: '1,203', numericValue: 1203, trend: '10.7%', trendUp: true, prevLabel: 'Prev 7 days: 1,087', color: 'hsl(var(--primary))' },
+  { id: 'ad-units', label: 'Ad units', value: '1,203', numericValue: 1203, trend: '10.7%', trendUp: true, prevLabel: 'Prev 7 days: 1,087', color: 'hsl(var(--primary-ink, var(--primary)))' },
   { id: 'roas', label: 'ROAS', value: '4.52', numericValue: 4.52, trend: '0.7%', trendUp: true, prevLabel: 'Prev 7 days: 4.49', color: 'hsl(var(--warning))' },
   { id: 'impressions', label: 'Impressions', value: '1.2M', numericValue: 1200000, trend: '13.4%', trendUp: true, prevLabel: 'Prev 7 days: 1,098,234', color: 'hsl(var(--destructive))' },
   { id: 'clicks', label: 'Clicks', value: '42,180', numericValue: 42180, trend: '9.2%', trendUp: true, prevLabel: 'Prev 7 days: 38,630', color: 'hsl(var(--primary) / 0.7)' },
   { id: 'ctr', label: 'CTR', value: '3.51%', numericValue: 3.51, trend: '2.1%', trendUp: false, prevLabel: 'Prev 7 days: 3.59%', color: 'hsl(var(--success))' },
   { id: 'cvr', label: 'CVR', value: '6.9%', numericValue: 6.9, trend: '4.4%', trendUp: true, prevLabel: 'Prev 7 days: 6.6%', color: 'hsl(var(--success))' },
   { id: 'acos', label: 'ACOS', value: '22.1%', numericValue: 22.1, trend: '1.8%', trendUp: false, prevLabel: 'Prev 7 days: 21.7%', color: 'hsl(var(--destructive))' },
-  { id: 'tacos', label: 'TACOS', value: '9.4%', numericValue: 9.4, trend: '0.9%', trendUp: true, prevLabel: 'Prev 7 days: 9.5%', color: 'hsl(var(--primary))' },
+  { id: 'tacos', label: 'TACOS', value: '9.4%', numericValue: 9.4, trend: '0.9%', trendUp: true, prevLabel: 'Prev 7 days: 9.5%', color: 'hsl(var(--primary-ink, var(--primary)))' },
 ];
 
 /** The five change categories the morning brief surfaces across the whole platform, not just Signals. */

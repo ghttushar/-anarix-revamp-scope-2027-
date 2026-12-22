@@ -9,6 +9,8 @@ import { ShortcutEditor } from "@/features/shortcuts/ShortcutEditor";
 import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { DeveloperMockControls } from "@/components/settings/DeveloperMockControls";
 import { BillingFlowControls, DisplayControls } from "@/components/settings/BillingFlowControls";
+import { ColourModeSetting, InterfaceSizeSetting } from "@/components/settings/DisplaySettings";
+import { ColourVisionPreview } from "@/components/settings/ColourVisionPreview";
 import { AutomationSettings } from "@/components/settings/AutomationSettings";
 import { usePersistentState } from "@/hooks/usePersistentState";
 
@@ -47,6 +49,7 @@ export default function Preferences() {
         {tab === "developer" && (
           <div className="space-y-4">
             <DisplayControls />
+            <ColourVisionPreview />
             <BillingFlowControls />
             <DeveloperMockControls />
           </div>
@@ -64,6 +67,12 @@ export default function Preferences() {
               </div>
               <ThemeSwitcher />
             </section>
+
+            <Separator />
+            <InterfaceSizeSetting />
+
+            <Separator />
+            <ColourModeSetting />
 
             <Separator />
 

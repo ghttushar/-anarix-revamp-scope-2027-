@@ -6,6 +6,6 @@
   }
 
   &:hover .breakdownLink {
-    color: hsl(var(--primary));
+    color: hsl(var(--primary-ink, var(--primary)));
   }
 }

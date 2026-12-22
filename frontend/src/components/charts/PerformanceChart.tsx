@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { mockCampaigns } from "@/data/mockCampaigns";
 import { ExternalLink } from "lucide-react";
+import { useSeriesCues } from "@/components/charts/cues";
 
 interface PerformanceChartProps {
   data: ChartDataPoint[];
@@ -59,6 +60,8 @@ export function PerformanceChart({ data, title = "Performance Overview", showImp
     else setInternalSelected(next);
   };
   const [chartType, setChartType] = useState<ChartType>("line");
+
+  const cue = useSeriesCues(showImpact); // impact lines are the dashed ones
 
   const chartData = showImpact
     ? data.map((point) => {
@@ -204,34 +207,34 @@ export function PerformanceChart({ data, title = "Performance Overview", showImp
         <BarChart data={chartData} margin={margin} barGap={2}>
           {axes}
           {tip}
-          {selectedConfigs.map((config) => (
-            <Bar key={config.key} dataKey={config.key} name={config.key} yAxisId={config.yAxisId || "left"} {...barSeries(config.color)} />
+          {selectedConfigs.map((config, i) => (
+            <Bar key={config.key} dataKey={config.key} name={config.key} yAxisId={config.yAxisId || "left"} {...barSeries(config.color, cue(i))} />
           ))}
-          {showImpact && selectedConfigs.map((config) => (
-            <Bar key={`${config.key}_impact`} dataKey={`${config.key}_impact`} name={`${config.key}_impact`} yAxisId={config.yAxisId || "left"} {...barSeries(config.color)} fillOpacity={0.4} />
+          {showImpact && selectedConfigs.map((config, i) => (
+            <Bar key={`${config.key}_impact`} dataKey={`${config.key}_impact`} name={`${config.key}_impact`} yAxisId={config.yAxisId || "left"} {...barSeries(config.color, cue(i))} fillOpacity={0.4} />
           ))}
         </BarChart>
       ) : chartType === "area" ? (
         <AreaChart data={chartData} margin={margin}>
-          {seriesGradients(selectedConfigs.map((c) => ({ id: gradientId("perf", c.key), color: c.color })))}
+          {seriesGradients(selectedConfigs.map((c, i) => ({ id: gradientId("perf", c.key), color: c.color, cue: cue(i) })))}
           {axes}
           {tip}
-          {selectedConfigs.map((config) => (
-            <Area key={config.key} dataKey={config.key} name={config.key} yAxisId={config.yAxisId || "left"} {...areaSeries(config.color, gradientId("perf", config.key))} />
+          {selectedConfigs.map((config, i) => (
+            <Area key={config.key} dataKey={config.key} name={config.key} yAxisId={config.yAxisId || "left"} {...areaSeries(config.color, gradientId("perf", config.key), cue(i))} />
           ))}
-          {showImpact && selectedConfigs.map((config) => (
-            <Area key={`${config.key}_impact`} dataKey={`${config.key}_impact`} name={`${config.key}_impact`} yAxisId={config.yAxisId || "left"} {...lineSeries(config.color)} fill="none" strokeWidth={1.5} strokeDasharray="5 4" />
+          {showImpact && selectedConfigs.map((config, i) => (
+            <Area key={`${config.key}_impact`} dataKey={`${config.key}_impact`} name={`${config.key}_impact`} yAxisId={config.yAxisId || "left"} {...lineSeries(config.color, cue(i))} fill="none" strokeWidth={1.5} strokeDasharray="5 4" />
           ))}
         </AreaChart>
       ) : (
         <LineChart data={chartData} margin={margin}>
           {axes}
           {tip}
-          {selectedConfigs.map((config) => (
-            <Line key={config.key} dataKey={config.key} name={config.key} yAxisId={config.yAxisId || "left"} {...lineSeries(config.color)} />
+          {selectedConfigs.map((config, i) => (
+            <Line key={config.key} dataKey={config.key} name={config.key} yAxisId={config.yAxisId || "left"} {...lineSeries(config.color, cue(i))} />
           ))}
-          {showImpact && selectedConfigs.map((config) => (
-            <Line key={`${config.key}_impact`} dataKey={`${config.key}_impact`} name={`${config.key}_impact`} yAxisId={config.yAxisId || "left"} {...lineSeries(config.color)} strokeWidth={1.5} strokeDasharray="5 4" />
+          {showImpact && selectedConfigs.map((config, i) => (
+            <Line key={`${config.key}_impact`} dataKey={`${config.key}_impact`} name={`${config.key}_impact`} yAxisId={config.yAxisId || "left"} {...lineSeries(config.color, cue(i))} strokeWidth={1.5} strokeDasharray="5 4" />
           ))}
         </LineChart>
       )}
@@ -244,6 +247,7 @@ export function PerformanceChart({ data, title = "Performance Overview", showImp
       metrics={metrics}
       onMetricToggle={handleMetricToggle}
       hideMetricPicker
+      markerOnly={showImpact}
       chartType={chartType}
       onChartTypeChange={setChartType}
       extraControls={impactControl}

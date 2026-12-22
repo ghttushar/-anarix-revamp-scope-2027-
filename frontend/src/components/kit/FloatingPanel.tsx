@@ -128,7 +128,7 @@ export function FloatingPanel({ title, subtitle, leading, actions, onClose, anch
       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
       onClick={(e) => e.stopPropagation()}
       className={cn("fixed z-40 isolate flex flex-col overflow-hidden [filter:drop-shadow(0_10px_24px_rgb(16_20_60/0.14))_drop-shadow(0_1px_3px_rgb(16_20_60/0.08))]", className)}
-      style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, width: `min(${width}px, calc(100vw - ${EDGE * 2}px))`, maxHeight: `min(${maxHeight}px, calc(100vh - ${EDGE * 2}px))` }}
+      style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, width: `min(${width}px, calc(100vw / var(--ui-scale, 1) - ${EDGE * 2}px))`, maxHeight: `min(${maxHeight}px, calc(100vh / var(--ui-scale, 1) - ${EDGE * 2}px))` }}
     >
       <div
         className="flex shrink-0 cursor-grab select-none items-center gap-3 border-b border-border py-2.5 pl-3 pr-10 active:cursor-grabbing"

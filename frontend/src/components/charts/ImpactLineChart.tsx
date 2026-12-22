@@ -18,8 +18,10 @@ import {
 } from "@/lib/utils/impactSeries";
 import { IMPACT_METRIC_OPTIONS } from "@/components/advertising/ImpactMetricMultiSelect";
 import { useCurrency } from "@/contexts/CurrencyContext";
+import { markerDot, useSeriesCues } from "@/components/charts/cues";
 import { ChartLegend, useHiddenSeries } from "@/components/charts/ChartCard";
 import { AXIS, CURSOR_LINE, GRID, VALUE_AXIS, compactNumber } from "@/components/charts/theme";
+import { VIZ } from "@/lib/constants/metrics";
 
 interface Props {
   items: ImpactComparison[];
@@ -36,6 +38,7 @@ export function ImpactLineChart({ items, previous, impact, metrics: allMetrics, 
   const { formatCurrency } = useCurrency();
   // metrics switched off in the legend leave the plot
   const hidden = useHiddenSeries();
+  const cueAt = useSeriesCues(true); // dashes mean "previous" here
   const metrics = allMetrics.filter((m) => !hidden.includes(m));
   const data = buildImpactSeries(items, previous, impact, metrics);
 
@@ -141,15 +144,17 @@ export function ImpactLineChart({ items, previous, impact, metrics: allMetrics, 
             yAxisId={hasLeft ? "left" : "right"}
             x1={impactStartLabel}
             x2={impactEndLabel}
-            fill="#6D4BC3"
+            fill={VIZ.violet}
             fillOpacity={0.06}
           />
         )}
         <Tooltip content={<CustomTooltip />} cursor={CURSOR_LINE} />
         {metrics.map((m) => {
           const opt = optionFor(m);
-          const color = opt?.color || "#6D4BC3";
+          const color = opt?.color || VIZ.violet;
           const yAxisId = isRatio(m) ? "right" : "left";
+          const cue = cueAt(allMetrics.indexOf(m));
+          const dot = cue ? markerDot(color, cue) : false;
           return [
             <Line
               key={`${m}-prev`}
@@ -161,7 +166,7 @@ export function ImpactLineChart({ items, previous, impact, metrics: allMetrics, 
               strokeOpacity={0.5}
               strokeDasharray="4 4"
               strokeWidth={1.75}
-              dot={false}
+              dot={dot}
               connectNulls
               isAnimationActive={false}
             />,
@@ -173,7 +178,7 @@ export function ImpactLineChart({ items, previous, impact, metrics: allMetrics, 
               name={`${opt?.label} (Impact)`}
               stroke={color}
               strokeWidth={2.25}
-              dot={false}
+              dot={dot}
               connectNulls
               isAnimationActive={false}
             />,
@@ -191,7 +196,7 @@ export function ImpactLegend({ metrics }: { metrics: ImpactMetricKey[] }) {
       <ChartLegend
         items={metrics.map((m) => {
           const o = IMPACT_METRIC_OPTIONS.find((x) => x.key === m);
-          return { key: m, label: o?.label ?? m, color: o?.color ?? "#6D4BC3" };
+          return { key: m, label: o?.label ?? m, color: o?.color ?? VIZ.violet };
         })}
       />
       <span className="flex items-center gap-3 pt-2 text-2xs text-muted-foreground">

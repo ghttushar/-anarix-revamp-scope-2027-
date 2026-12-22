@@ -3,10 +3,10 @@ import { useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 
 const DOT_POSITIONS = [
   { x: -84, y: -34, color: 'hsl(var(--destructive))', delay: '0s' },
-  { x: 80, y: -50, color: 'hsl(var(--primary))', delay: '.6s' },
+  { x: 80, y: -50, color: 'hsl(var(--primary-ink, var(--primary)))', delay: '.6s' },
   { x: -66, y: 56, color: 'hsl(var(--success))', delay: '1.1s' },
   { x: 90, y: 38, color: 'hsl(var(--warning))', delay: '1.6s' },
-  { x: 2, y: -88, color: 'hsl(var(--primary))', delay: '.3s' },
+  { x: 2, y: -88, color: 'hsl(var(--primary-ink, var(--primary)))', delay: '.3s' },
 ];
 
 function AnarixMark({ size }: { size: number }) {

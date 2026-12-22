@@ -21,6 +21,9 @@ export interface PickerItem {
   keywords?: string;
 }
 
+/** The open search box and the menu under it share one width, so they read as one piece (a caller's w-* sets both). */
+const OPEN_WIDTH = "w-[400px]";
+
 /**
  * The page bar's multi-select search. It isn't a plain text filter: typing finds items, and each result can be ticked
  * to keep it. Ticks survive new searches, so you can search "blaze", tick two, search "storm", tick one more — and the
@@ -100,7 +103,7 @@ export function MultiSearchPicker({
           className={cn(
             "relative flex h-[var(--k-control-h)] shrink-0 items-center gap-1.5 overflow-hidden rounded-md border-2 border-primary/40 bg-control pl-2.5 pr-1.5",
             "transition-[width,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-            expanded ? "w-80" : cn(restingPlaceholder.length > 8 ? "w-[184px]" : "w-[104px]", "cursor-pointer hover:bg-hover"),
+            expanded ? OPEN_WIDTH : cn(restingPlaceholder.length > 8 ? "w-[184px]" : "w-[104px]", "cursor-pointer hover:bg-hover"),
             "focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15",
             className,
           )}
@@ -151,7 +154,7 @@ export function MultiSearchPicker({
       <PopoverContent
         align="start"
         sideOffset={6}
-        className="w-[420px] p-0"
+        className={cn(OPEN_WIDTH, "p-0", className)}
         onOpenAutoFocus={(e) => e.preventDefault()}
         onInteractOutside={(e) => {
           // clicks in the field itself keep the menu open

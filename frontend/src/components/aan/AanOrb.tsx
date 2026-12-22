@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ThinkingOrb } from "thinking-orbs";
 import { cn } from "@/lib/utils";
+import { useColourMode } from "@/lib/colourMode";
 
 /**
  * Ann's thinking and working states, drawn with Thinking Orbs (libraries.dev/orbs, MIT, © Jakub Antalik):
@@ -14,6 +15,8 @@ export type AanOrbMode = "thinking" | "working";
 const AAN_CORAL = "#f46d76";
 /** The library fades the tint toward black for depth on dark substrates, so dark mode needs a lighter coral to read. */
 const AAN_CORAL_ON_DARK = "#ffa3aa";
+
+const cssColour = (name: string) => (typeof document === "undefined" ? "" : getComputedStyle(document.documentElement).getPropertyValue(name).trim());
 
 /** Follows the app's `.dark` class live (the theme toggle flips it on <html>). */
 function useIsDark() {
@@ -44,6 +47,8 @@ interface AanOrbProps {
 
 export function AanOrb({ mode, size = 64, aura = size >= 24, className }: AanOrbProps) {
   const dark = useIsDark();
+  useColourMode(); // re-read Ann's colour when the mode changes: the canvas needs a real value, not a variable
+  const tint = cssColour(dark ? "--ann-light" : "--ann") || (dark ? AAN_CORAL_ON_DARK : AAN_CORAL);
   return (
     <motion.span
       key={mode}
@@ -57,13 +62,13 @@ export function AanOrb({ mode, size = 64, aura = size >= 24, className }: AanOrb
         <span
           aria-hidden
           className="pointer-events-none absolute inset-0 rounded-full"
-          style={{ background: "rgba(244, 109, 118, 0.22)", filter: `blur(${Math.round(size * 0.22)}px)` }}
+          style={{ background: "color-mix(in srgb, var(--ann, #f46d76) 22%, transparent)", filter: `blur(${Math.round(size * 0.22)}px)` }}
         />
       )}
       <ThinkingOrb
         state={mode === "thinking" ? "searching" : "solving"}
         size={presetFor(size)}
-        color={dark ? AAN_CORAL_ON_DARK : AAN_CORAL}
+        color={tint}
         theme="auto"
         aria-label={mode === "thinking" ? "Ann is thinking" : "Ann is working"}
         style={{ position: "relative", width: size, height: size }}

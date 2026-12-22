@@ -30,7 +30,7 @@ interface Tile {
 
 const TILES: Tile[] = [
   { key: 'alerts', icon: <BoltIcon size={19} color="hsl(var(--destructive))" />, x: 72, y: 62, rotate: -9, delay: 0, pillX: 4, pillY: 104, color: 'hsl(var(--destructive))', label: 'Alerts' },
-  { key: 'meetings', icon: <MeetingGlyph size={19} color="hsl(var(--primary))" />, x: 392, y: 54, rotate: 8, delay: .5, pillX: 300, pillY: 12, color: 'hsl(var(--primary))', label: 'Meetings' },
+  { key: 'meetings', icon: <MeetingGlyph size={19} color="hsl(var(--primary))" />, x: 392, y: 54, rotate: 8, delay: .5, pillX: 300, pillY: 12, color: 'hsl(var(--primary-ink, var(--primary)))', label: 'Meetings' },
   { key: 'email', icon: <EnvelopeSmallIcon size={19} color="hsl(var(--muted-foreground))" />, x: 56, y: 232, rotate: 6, delay: 1, pillX: 4, pillY: 256, color: 'hsl(var(--muted-foreground))', label: 'Email' },
   { key: 'workspace', icon: <WorkspaceSmallIcon size={19} color="hsl(var(--warning))" />, x: 404, y: 224, rotate: -7, delay: 1.5, pillX: 302, pillY: 248, color: 'hsl(var(--warning))', label: 'Workspace' },
 ];
@@ -39,9 +39,9 @@ const CENTER = { x: 230, y: 148 };
 
 const PARTICLES = [
   { x: 250, y: 24, size: 11, kind: 'sparkle', color: 'hsl(var(--primary) / 0.32)', delay: 0 },
-  { x: 146, y: 234, size: 6, kind: 'dot', color: 'hsl(var(--primary))', delay: 1.1 },
+  { x: 146, y: 234, size: 6, kind: 'dot', color: 'hsl(var(--primary-ink, var(--primary)))', delay: 1.1 },
   { x: 312, y: 160, size: 5, kind: 'dot', color: 'hsl(var(--highlight))', delay: .6 },
-  { x: 30, y: 150, size: 8, kind: 'ring', color: 'hsl(var(--primary))', delay: 1.8 },
+  { x: 30, y: 150, size: 8, kind: 'ring', color: 'hsl(var(--primary-ink, var(--primary)))', delay: 1.8 },
   { x: 398, y: 130, size: 6, kind: 'plus', color: 'hsl(var(--warning))', delay: .3 },
 ];
 

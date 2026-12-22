@@ -11,6 +11,7 @@ import { measureContext, measureSeries } from "@/data/mockCreativeLab";
 import type { MeasurePoint } from "@/types/creativeLab";
 import { MEASURE_DAYS, daysLive, type LabState } from "./useLabState";
 import { cn } from "@/lib/utils";
+import { VIZ } from "@/lib/constants/metrics";
 
 type MetricKey = "ctr" | "cvr" | "sales" | "tacos" | "profit";
 const METRICS: { value: MetricKey; label: string; fmt: (n: number, c: (v: number) => string) => string; lowerBetter?: boolean }[] = [
@@ -96,9 +97,9 @@ export function MeasurePhase({ lab, productId, isWalmart }: { lab: LabState; pro
               <XAxis dataKey="day" {...AXIS} interval={3} />
               <YAxis {...VALUE_AXIS} tickFormatter={(v: number) => m.fmt(v, money)} />
               <Tooltip contentStyle={chartTooltipStyle} cursor={CURSOR_LINE} formatter={(v: number) => [m.fmt(v, money), m.label]} />
-              <ReferenceLine x="D+1" stroke="#5E6B7A" strokeDasharray="4 4" label={{ value: "Images live", position: "insideTopRight", fontSize: 11, fill: "#5E6B7A" }} />
-              <Line dataKey={metric} {...lineSeries("#6D4BC3")} connectNulls={false} />
-              {collecting && <Line dataKey="early" {...lineSeries("#6D4BC3")} strokeDasharray="4 4" connectNulls={false} />}
+              <ReferenceLine x="D+1" stroke={VIZ.slate} strokeDasharray="4 4" label={{ value: "Images live", position: "insideTopRight", fontSize: 11, fill: VIZ.slate }} />
+              <Line dataKey={metric} {...lineSeries(VIZ.violet)} connectNulls={false} />
+              {collecting && <Line dataKey="early" {...lineSeries(VIZ.violet)} strokeDasharray="4 4" connectNulls={false} />}
             </LineChart>
           </ResponsiveContainer>
         </div>

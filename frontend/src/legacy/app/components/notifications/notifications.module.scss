@@ -1,7 +1,12 @@
 @import '../../../assets/styles/variables/variables.scss';
 
-// Colours as custom properties so the bell, drawer and notification center follow light / dark.
+$primary-color: var(--nt-brand);
+$primary-ink: var(--nt-brand-ink);
+
+// Colours as custom properties so the bell, drawer and notification center follow light / dark and the colour mode.
 :global(:root) {
+  --nt-brand: #3f4fda;
+  --nt-brand-ink: #3f4fda;
   --nt-ink: #1f1f27;
   --nt-body: #464646;
   --nt-muted: #646a76;
@@ -28,7 +33,9 @@
   --nt-faint-3: #abb0ba;
   --nt-surface-2: #f5f6f8;
 }
-:global(.dark) {
+:global(.dark),
+:global(html[data-colour-mode]),
+:global(html[data-contrast]) {
   --nt-ink: hsl(var(--foreground));
   --nt-body: hsl(var(--foreground) / 0.85);
   --nt-muted: hsl(var(--muted-foreground));
@@ -54,6 +61,12 @@
   --nt-faint-2: hsl(var(--muted-foreground) / 0.6);
   --nt-faint-3: hsl(var(--muted-foreground) / 0.6);
   --nt-surface-2: hsl(var(--muted));
+}
+
+:global(html[data-colour-mode]),
+:global(html[data-contrast]) {
+  --nt-brand: hsl(var(--primary));
+  --nt-brand-ink: hsl(var(--primary-text));
 }
 
 // Notifications: header bell, right drawer and the Settings notification center.
@@ -98,7 +111,7 @@ $warn-tint: var(--nt-warn-tint);
   background: var(--nt-card);
   box-shadow: 0 1px 2px rgba(31, 31, 39, 0.06);
   color: $body;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
   transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
 
   &:hover,
@@ -153,7 +166,7 @@ $warn-tint: var(--nt-warn-tint);
   border-radius: 15px;
   background: $primary-color;
   box-shadow: 0 0 0 2px var(--nt-surface-2);
-  color: #ffffff;
+  color: hsl(var(--primary-foreground));
   font-size: 10px;
   font-weight: 600;
   line-height: 16px;
@@ -233,7 +246,7 @@ $warn-tint: var(--nt-warn-tint);
   border-radius: 11px;
   background: transparent;
   color: $muted;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
   transition: background-color 150ms ease-out, color 150ms ease-out;
 
   &:hover {
@@ -269,7 +282,7 @@ $warn-tint: var(--nt-warn-tint);
   color: $muted;
   font-size: 13px;
   font-weight: 500;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
   transition: color 150ms ease-out;
 
   &:hover {
@@ -320,11 +333,11 @@ $warn-tint: var(--nt-warn-tint);
   padding: 6px 0 12px;
   border: 0;
   background: none;
-  color: $primary-color;
+  color: $primary-ink;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 
   &:hover:not(:disabled) {
     text-decoration: underline;
@@ -333,7 +346,7 @@ $warn-tint: var(--nt-warn-tint);
 
   &:disabled {
     color: var(--nt-faint-3);
-    cursor: default;
+    cursor: var(--cur-default, default);
   }
 
   &:focus-visible {
@@ -454,7 +467,7 @@ $read-hover: var(--nt-read-hover);
   color: inherit;
   font: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 
   &:focus-visible {
     outline: 2px solid $primary-color;
@@ -477,7 +490,7 @@ $read-hover: var(--nt-read-hover);
 
 .rowUnread .iconTile {
   background: $brand-tint;
-  color: $primary-color;
+  color: $primary-ink;
 }
 
 .text {
@@ -530,7 +543,7 @@ $read-hover: var(--nt-read-hover);
 }
 
 button.meta {
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 
   &:hover {
     color: $ink;
@@ -582,7 +595,7 @@ button.meta {
   border-radius: 13px;
   background: none;
   color: $muted;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
   transition: background-color 140ms ease-out, color 140ms ease-out;
 
   &:hover {
@@ -668,10 +681,10 @@ button.meta {
   padding: 0;
   border: 0;
   background: none;
-  color: $primary-color;
+  color: $primary-ink;
   font-size: 13px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 
   svg {
     transition: transform 150ms ease-out;
@@ -791,7 +804,7 @@ button.meta {
   color: $ink;
   font-size: 13px;
   outline: none;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 
   &:focus-visible {
     border-color: $primary-color;
@@ -830,7 +843,7 @@ button.meta {
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
   transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
 
   &:hover,
@@ -848,12 +861,12 @@ button.meta {
 .dayTriggerSet {
   border-color: $brand-line;
   background: $brand-tint;
-  color: $primary-color;
+  color: $primary-ink;
 
   &:hover,
   &[aria-expanded='true'] {
     background: $brand-tint;
-    color: $primary-color;
+    color: $primary-ink;
   }
 }
 
@@ -870,7 +883,7 @@ button.meta {
 }
 
 .dayMonth {
-  color: $primary-color;
+  color: $primary-ink;
   font-size: 13px;
   font-weight: 600;
 }
@@ -884,8 +897,8 @@ button.meta {
   border: 0;
   border-radius: 11px;
   background: none;
-  color: $primary-color;
-  cursor: pointer;
+  color: $primary-ink;
+  cursor: var(--cur-pointer, pointer);
 
   &:hover:not(:disabled) {
     background: $hover;
@@ -893,7 +906,7 @@ button.meta {
 
   &:disabled {
     opacity: 0.35;
-    cursor: default;
+    cursor: var(--cur-default, default);
   }
 }
 
@@ -909,10 +922,10 @@ button.meta {
   padding: 4px 2px;
   border: 0;
   background: none;
-  color: $primary-color;
+  color: $primary-ink;
   font-size: 13px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 
   &:hover {
     text-decoration: underline;
@@ -963,7 +976,7 @@ button.meta {
   color: $ink;
   font-size: 13px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
   transition: border-color 150ms ease-out;
 
   &:hover {
@@ -1006,7 +1019,7 @@ button.meta {
   color: inherit;
   font: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
 
   &:focus-visible {
     outline: 2px solid $primary-color;
@@ -1078,7 +1091,7 @@ button.meta {
   color: $muted;
   font-size: 12px;
   font-weight: 500;
-  cursor: pointer;
+  cursor: var(--cur-pointer, pointer);
   transition: color 150ms ease-out;
 
   &[aria-checked='true'] {

@@ -200,6 +200,7 @@ export function SkuCostEditor({ sku, onlyBatch, onClose, onSaved, onDirtyChange,
   return (
     <form
       ref={ref}
+      data-table-panel
       className={cn("rounded-lg border border-primary/30 bg-card ring-2 ring-primary/10", className)}
       data-cost-editor={sku.sku}
       onSubmit={(e) => { e.preventDefault(); void save(); }}
@@ -295,7 +296,7 @@ export function SkuCostEditor({ sku, onlyBatch, onClose, onSaved, onDirtyChange,
                   <EditorRow key={r.id} removed={r.removed} isNew={r.isNew} onRemove={() => removePeriod(r)}>
                     <td className="py-1 pr-2 align-top">
                       <div className="flex items-center gap-1.5">
-                        <DateField value={r.from} onChange={(v) => setPeriod(r.id, { from: v })} aria-label="Effective from" className={cn("h-8 w-[132px] text-xs", e.from && "border-destructive")} />
+                        <DateField value={r.from} onChange={(v) => setPeriod(r.id, { from: v })} aria-label="Effective from" className={cn("h-8 w-[156px] text-xs", e.from && "border-destructive")} />
                         {inEffect === r.id && !r.removed && <span className="whitespace-nowrap rounded bg-positive-50 px-1.5 py-0.5 text-2xs font-medium text-positive-600">In effect</span>}
                       </div>
                       {e.from && <p className="mt-1 text-2xs text-destructive">{e.from}</p>}
@@ -335,17 +336,17 @@ export function SkuCostEditor({ sku, onlyBatch, onClose, onSaved, onDirtyChange,
                   <EditorRow key={r.id} removed={r.removed} isNew={r.isNew} onRemove={() => removeBatch(r)}>
                     <td className="py-1 pr-2 align-top">
                       <div className="flex items-center gap-1.5">
-                        <Input aria-label="Reference" placeholder="PO-1043" value={r.ref} maxLength={120} onChange={(ev) => setBatch(r.id, { ref: ev.target.value })} className={cn("h-8 w-[112px] text-xs", e.ref && "border-destructive")} />
+                        <Input aria-label="Reference" placeholder="PO-1043" value={r.ref} maxLength={120} onChange={(ev) => setBatch(r.id, { ref: ev.target.value })} className={cn("h-8 w-[126px] text-xs", e.ref && "border-destructive")} />
                         {nextBatch === r.id && !r.removed && <span className="whitespace-nowrap rounded bg-positive-50 px-1.5 py-0.5 text-2xs font-medium text-positive-600">Sells next</span>}
                       </div>
                       {e.ref && <p className="mt-1 max-w-[160px] text-2xs text-destructive">{e.ref}</p>}
                     </td>
                     <td className="py-1 pr-2 align-top">
-                      <DateField value={r.received} onChange={(v) => setBatch(r.id, { received: v })} aria-label="Received" className={cn("h-8 w-[124px] text-xs", e.received && "border-destructive")} />
+                      <DateField value={r.received} onChange={(v) => setBatch(r.id, { received: v })} aria-label="Received" className={cn("h-8 w-[144px] text-xs", e.received && "border-destructive")} />
                       {e.received && <p className="mt-1 text-2xs text-destructive">{e.received}</p>}
                     </td>
                     <td className="py-1 pr-2 align-top">
-                      <Input aria-label="Quantity" inputMode="numeric" placeholder="0" value={r.qty} onChange={(ev) => setBatch(r.id, { qty: ev.target.value })} className={cn("h-8 w-[64px] text-right text-xs tabular-nums", e.qty && "border-destructive")} />
+                      <Input aria-label="Quantity" inputMode="numeric" placeholder="0" value={r.qty} onChange={(ev) => setBatch(r.id, { qty: ev.target.value })} className={cn("h-8 w-[66px] text-right text-xs tabular-nums", e.qty && "border-destructive")} />
                       {e.qty && <p className="mt-1 max-w-[120px] text-2xs text-destructive">{e.qty}</p>}
                     </td>
                     <td className="py-1 pr-3 text-right align-top"><span className="inline-block pt-2 text-xs tabular-nums text-muted-foreground">{leftNow ?? "—"}</span></td>
@@ -488,7 +489,7 @@ function EditorRow({ removed, isNew, onRemove, children }: { removed?: boolean; 
 function MoneyCell({ label, value, error, onChange }: { label: string; value: string; error?: string; onChange: (v: string) => void }) {
   return (
     <td className="py-1 pr-2 align-top">
-      <Input aria-label={label} inputMode="decimal" placeholder="0.00" value={value} onChange={(e) => onChange(e.target.value)} className={cn("h-8 w-[76px] text-right text-xs tabular-nums", error && "border-destructive")} />
+      <Input aria-label={label} inputMode="decimal" placeholder="0.00" value={value} onChange={(e) => onChange(e.target.value)} className={cn("h-8 w-[78px] text-right text-xs tabular-nums", error && "border-destructive")} />
       {error && <p className="mt-1 max-w-[96px] text-2xs leading-tight text-destructive">{error}</p>}
     </td>
   );

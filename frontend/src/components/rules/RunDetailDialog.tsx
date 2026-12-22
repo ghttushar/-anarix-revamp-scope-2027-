@@ -43,7 +43,7 @@ function ChangeCell({ e }: { e: RunEntity }) {
 }
 
 /**
- * Screen 3 of Rules › History: every entity one run touched. Search, status segments (with counts), entity type,
+ * Opened from Rules History: every entity one run touched. Search, status segments (with counts), entity type,
  * sort by name / status, pagination, an optional "Group by campaign" view, and CSV export.
  */
 export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {

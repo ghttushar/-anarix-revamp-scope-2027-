@@ -1,51 +1,55 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, LayoutGrid, Plug, Star } from "lucide-react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { BarChip, BarSearch } from "@/components/bars";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/kit/EmptyState";
-import { StatusDot } from "@/components/kit/StatusDot";
 import type { BannerConnect } from "@/components/integrations/IntegrationsBanner";
-import {
-  IntegrationFeatureCard,
-  IntegrationGridCard,
-  IntegrationLogo,
-  useConnections,
-} from "@/components/integrations/IntegrationTile";
-import { CATEGORIES, INTEGRATIONS, type CatalogIntegration, type IntegrationCategory } from "@/data/integrationsCatalog";
-import { cn } from "@/lib/utils";
+import { ConnectionsTable } from "@/components/integrations/ConnectionsTable";
+import { IntegrationFeatureCard, IntegrationGridCard, useConnections } from "@/components/integrations/IntegrationTile";
+import { CATEGORIES, INTEGRATIONS, categoryOf, type CatalogIntegration, type IntegrationCategory } from "@/data/integrationsCatalog";
 
-type View = "all" | "connected" | "featured" | IntegrationCategory;
-type Sort = "popular" | "az" | "new";
-type Availability = "all" | "live" | "soon";
+/** Coming soon starts with this many (full rows at two, three or four across); the rest are one click away. */
+const SOON_PREVIEW = 12;
 
-const SORTS: { value: Sort; label: string }[] = [
-  { value: "popular", label: "Popular" },
-  { value: "az", label: "A–Z" },
-  { value: "new", label: "New" },
-];
-const AVAILABILITY: { value: Availability; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "live", label: "Available now" },
-  { value: "soon", label: "Coming soon" },
-];
+const CATEGORY_OPTIONS = [{ value: "all", label: "All" }, ...CATEGORIES.map((c) => ({ value: c.id as string, label: c.label }))];
+
+const byPopularity = (a: CatalogIntegration, b: CatalogIntegration) => b.popularity - a.popularity;
 
 /**
- * Settings › Integrations: a directory built to hold a hundred-plus integrations. Search and categories in the left
- * rail, show and sort beside the list, your connections and the featured ones on top, then every integration as a card. Each
- * card opens the integration's own page, where you connect, manage, and connect again.
+ * Settings › Integrations. Two tabs: All (what you can connect now, then a first few of what's coming) and
+ * Connected (every connection in one table). Search and one dropdown sit beside the tabs; the tab and the dropdown
+ * live in the URL, so Back from an integration's page returns to the same place.
  */
 export default function Integrations() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [params, setParams] = useSearchParams();
   const connections = useConnections();
-  const [view, setView] = useState<View>("all");
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<Sort>("popular");
-  const [availability, setAvailability] = useState<Availability>("all");
+  const [showAll, setShowAll] = useState(false);
+
+  const view = params.get("view") === "connected" ? "connected" : "all";
+  const category = CATEGORIES.find((c) => c.id === params.get("category"))?.id ?? "all";
+  const setParam = (key: string, value: string, fallback: string) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value === fallback) next.delete(key);
+        else next.set(key, value);
+        return next;
+      },
+      { replace: true },
+    );
+
+  /** The other tab starts clean: neither the search nor a filter carries over. */
+  const switchView = (v: string) => {
+    setQuery("");
+    setParams(v === "connected" ? { view: "connected" } : {}, { replace: true });
+  };
 
   const open = (id: string) => navigate(`/settings/integrations/${id}`);
-  const countOf = (i: CatalogIntegration) => connections[i.id]?.length ?? 0;
 
   // A banner elsewhere asked to connect MCP or a workspace: go to that integration's page with its flow open.
   useEffect(() => {
@@ -55,177 +59,126 @@ export default function Integrations() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.key]);
 
-  const connected = INTEGRATIONS.filter((i) => countOf(i) > 0);
-  const counts = useMemo(() => {
-    const c: Record<string, number> = { all: INTEGRATIONS.length, featured: INTEGRATIONS.filter((i) => i.featured).length, connected: connected.length };
-    for (const cat of CATEGORIES) c[cat.id] = INTEGRATIONS.filter((i) => i.category === cat.id).length;
-    return c;
-  }, [connected.length]);
+  const connectionRows = useMemo(
+    () => INTEGRATIONS.flatMap((integration) => (connections[integration.id] ?? []).map((c) => ({ ...c, integration }))),
+    [connections],
+  );
+
+  // Connected filters by integration instead of category; only worth a dropdown once there are two.
+  const connectedTo = INTEGRATIONS.filter((i) => connections[i.id]?.length);
+  const integrationFilter = connectedTo.some((i) => i.id === params.get("integration")) ? params.get("integration")! : "all";
 
   const q = query.trim().toLowerCase();
-  const list = useMemo(() => {
-    const catLabel = (i: CatalogIntegration) => CATEGORIES.find((c) => c.id === i.category)?.label ?? "";
-    const rows = INTEGRATIONS.filter((i) => {
-      if (view === "connected" && countOf(i) === 0) return false;
-      if (view === "featured" && !i.featured) return false;
-      if (view !== "all" && view !== "connected" && view !== "featured" && i.category !== view) return false;
-      if (availability !== "all" && i.status !== availability) return false;
-      if (q && !`${i.name} ${catLabel(i)} ${i.blurb}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-    const live = (i: CatalogIntegration) => (i.status === "live" ? 1 : 0);
-    return rows.sort((a, b) => {
-      if (sort === "az") return a.name.localeCompare(b.name);
-      if (sort === "new") return Number(!!b.isNew) - Number(!!a.isNew) || live(b) - live(a) || b.popularity - a.popularity;
-      return live(b) - live(a) || b.popularity - a.popularity;
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, availability, q, sort, connections]);
+  const { ready, soon } = useMemo(() => {
+    const found = INTEGRATIONS.filter(
+      (i) => (category === "all" || i.category === category) && (!q || `${i.name} ${categoryOf(i.category).label} ${i.blurb}`.toLowerCase().includes(q)),
+    ).sort(byPopularity);
+    return { ready: found.filter((i) => i.status === "live"), soon: found.filter((i) => i.status === "soon") };
+  }, [category, q]);
 
-  // The landing view (All, no search, no filter) leads with your connections and the featured three.
-  const landing = view === "all" && !q && availability === "all";
-  const featured = INTEGRATIONS.filter((i) => i.featured);
-  const viewLabel =
-    view === "all" ? "All integrations" : view === "connected" ? "Connected" : view === "featured" ? "Featured" : CATEGORIES.find((c) => c.id === view)?.label;
-
-  const RailItem = ({ id, label, icon }: { id: View; label: string; icon?: JSX.Element }) => (
-    <button
-      type="button"
-      onClick={() => setView(id)}
-      aria-current={view === id ? "page" : undefined}
-      className={cn(
-        "flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs transition-colors",
-        view === id ? "bg-selected font-medium text-foreground" : "text-muted-foreground hover:bg-hover hover:text-foreground",
-      )}
-    >
-      {icon}
-      <span className="min-w-0 flex-1 truncate">{label}</span>
-      <span className="tabular-nums text-2xs text-faint">{counts[id] ?? 0}</span>
-    </button>
-  );
+  const browsing = category === "all" && !q;
+  const grouped = browsing && showAll;
+  const soonShown = browsing && !showAll ? soon.slice(0, SOON_PREVIEW) : soon;
+  const soonGrid = "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4";
+  const soonCard = (i: CatalogIntegration) => <IntegrationGridCard key={i.id} integration={i} connections={0} onOpen={() => open(i.id)} />;
+  const clear = () => {
+    setQuery("");
+    setParam("category", "all", "all");
+  };
 
   return (
     <AppLayout>
       <div className="w-full space-y-6">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-[252px_minmax(0,1fr)]">
-          {/* Categories: a list scales to a hundred-plus integrations better than a row of chips. */}
-          <nav aria-label="Integration categories" className="md:sticky md:top-4 md:self-start md:max-h-[calc(100vh-2rem)] md:overflow-y-auto">
-            <div className="space-y-0.5 rounded-xl border border-border bg-card p-2">
-              <BarSearch size="fill" value={query} onChange={setQuery} placeholder="Search integrations…" className="mb-2" />
-              <RailItem id="all" label="All" icon={<LayoutGrid className="h-3.5 w-3.5 shrink-0" />} />
-              <RailItem id="connected" label="Connected" icon={<Plug className="h-3.5 w-3.5 shrink-0" />} />
-              <RailItem id="featured" label="Featured" icon={<Star className="h-3.5 w-3.5 shrink-0" />} />
-              <p className="px-2.5 pb-1 pt-3 text-2xs font-medium uppercase tracking-wide text-faint">Categories</p>
-              {CATEGORIES.map((c) => (
-                <RailItem
-                  key={c.id}
-                  id={c.id}
-                  label={c.label}
-                  icon={<span aria-hidden className="h-2 w-2 shrink-0 rounded-sm" style={{ background: c.tint }} />}
-                />
-              ))}
-            </div>
-          </nav>
+        {/* Tabs, with search and the one filter on the same line. */}
+        <div className="relative">
+          <UnderlineTabs
+            tabs={[
+              { value: "all", label: "All" },
+              { value: "connected", label: "Connected", count: connectionRows.length || undefined },
+            ]}
+            value={view}
+            onChange={switchView}
+          />
+          <div className="mt-3 flex items-center gap-2 md:absolute md:bottom-1.5 md:right-0 md:z-[2] md:mt-0">
+            <BarSearch
+              value={query}
+              onChange={setQuery}
+              placeholder={view === "connected" ? "Search connections…" : "Search integrations…"}
+            />
+            {view === "all" ? (
+              <BarChip label="Category" value={category as string} options={CATEGORY_OPTIONS} onChange={(v) => setParam("category", v as IntegrationCategory | "all", "all")} align="end" />
+            ) : connectedTo.length > 1 ? (
+              <BarChip
+                label="Integration"
+                value={integrationFilter}
+                options={[{ value: "all", label: "All" }, ...connectedTo.map((i) => ({ value: i.id, label: i.name }))]}
+                onChange={(v) => setParam("integration", v, "all")}
+                align="end"
+              />
+            ) : null}
+          </div>
+        </div>
 
-          <div className="min-w-0 space-y-8">
-            {landing && (
-              <section className="space-y-3" aria-labelledby="your-connections">
-                <div className="flex items-baseline justify-between">
-                  <h2 id="your-connections" className="text-sm font-medium text-foreground">Your connections</h2>
-                  {connected.length > 0 && (
-                    <button type="button" onClick={() => setView("connected")} className="text-xs text-primary-text hover:underline hover:underline-offset-2">
-                      See all
-                    </button>
-                  )}
+        {view === "connected" ? (
+          <ConnectionsTable
+            rows={connectionRows.filter(
+              (r) =>
+                (integrationFilter === "all" || r.integration.id === integrationFilter) &&
+                (!q || `${r.label} ${r.meta} ${r.integration.name}`.toLowerCase().includes(q)),
+            )}
+            total={connectionRows.length}
+            query={query.trim()}
+            onOpen={open}
+            onBrowse={() => switchView("all")}
+            onClear={() => {
+              setQuery("");
+              setParam("integration", "all", "all");
+            }}
+          />
+        ) : ready.length + soon.length === 0 ? (
+          <EmptyState
+            kind={q ? "no-results" : "filtered"}
+            query={query.trim()}
+            action={{ label: category === "all" ? "Clear search" : "Clear search and category", onClick: clear }}
+            className="rounded-xl border border-dashed border-border bg-card"
+          />
+        ) : (
+          <div className="space-y-8">
+            {ready.length > 0 && (
+              <section className="space-y-3" aria-labelledby="ready-heading">
+                <h2 id="ready-heading" className="text-sm font-medium text-foreground">Available now</h2>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {ready.map((i) => (
+                    <IntegrationFeatureCard key={i.id} integration={i} connections={connections[i.id]?.length ?? 0} onOpen={() => open(i.id)} />
+                  ))}
                 </div>
-                {connected.length === 0 ? (
-                  <EmptyState
-                    compact
-                    title="Nothing connected yet"
-                    tip="Start with MCP, WhatsApp or Workspace AI below. Each one can hold several accounts."
-                    className="rounded-xl border border-dashed border-border bg-card"
-                  />
-                ) : (
-                  <div className="divide-y divide-border rounded-xl border border-border bg-card">
-                    {connected.map((i) => {
-                      const rows = connections[i.id] ?? [];
-                      const paused = rows.filter((r) => r.paused).length;
-                      return (
-                        <button
-                          key={i.id}
-                          type="button"
-                          onClick={() => open(i.id)}
-                          className="group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-hover"
-                        >
-                          <IntegrationLogo integration={i} size={32} />
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-foreground">{i.name}</p>
-                            <p className="truncate text-xs text-muted-foreground">{rows.map((r) => r.label).join(" · ")}</p>
-                          </div>
-                          <StatusDot
-                            tone={paused === rows.length ? "muted" : paused ? "caution" : "positive"}
-                            label={paused === rows.length ? "Paused" : paused ? `${rows.length - paused} active · ${paused} paused` : `${rows.length} active`}
-                          />
-                          <span className="inline-flex items-center gap-1 text-xs font-medium text-primary-text">
-                            Manage <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                          </span>
-                        </button>
-                      );
-                    })}
+              </section>
+            )}
+
+            {soon.length > 0 && (
+              <section className="space-y-3" aria-labelledby="soon-heading">
+                <h2 id="soon-heading" className="text-sm font-medium text-foreground">Coming soon</h2>
+                {grouped ? (
+                  <div className="space-y-6">
+                    {CATEGORIES.map((c) => (
+                      <div key={c.id} role="group" aria-label={c.label} className="space-y-2">
+                        <h3 className="text-xs text-muted-foreground">{c.label}</h3>
+                        <div className={soonGrid}>{soon.filter((i) => i.category === c.id).map(soonCard)}</div>
+                      </div>
+                    ))}
                   </div>
+                ) : (
+                  <div className={soonGrid}>{soonShown.map(soonCard)}</div>
+                )}
+                {browsing && soon.length > SOON_PREVIEW && (
+                  <Button variant="outline" size="sm" aria-expanded={showAll} onClick={() => setShowAll((s) => !s)}>
+                    {showAll ? "Show fewer" : `Show all ${soon.length}`}
+                  </Button>
                 )}
               </section>
             )}
-
-            {landing && (
-              <section className="space-y-3" aria-labelledby="featured-integrations">
-                <h2 id="featured-integrations" className="text-sm font-medium text-foreground">Featured</h2>
-                <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-                  {featured.map((i) => (
-                    <IntegrationFeatureCard key={i.id} integration={i} connections={countOf(i)} onOpen={() => open(i.id)} />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            <section className="space-y-3" aria-labelledby="integration-list">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 id="integration-list" className="text-sm font-medium text-foreground">
-                  {q ? `Results for “${query.trim()}”` : viewLabel}
-                </h2>
-                <div className="flex items-center gap-2">
-                  <span className="mr-1 text-xs tabular-nums text-muted-foreground">
-                    {list.length} {list.length === 1 ? "integration" : "integrations"}
-                  </span>
-                  <BarChip label="Show" value={availability} options={AVAILABILITY} onChange={(v) => setAvailability(v as Availability)} />
-                  <BarChip label="Sort" value={sort} options={SORTS} onChange={(v) => setSort(v as Sort)} />
-                </div>
-              </div>
-              {list.length === 0 ? (
-                <EmptyState
-                  kind={q ? "no-results" : view === "connected" ? "empty" : "filtered"}
-                  query={query.trim()}
-                  title={view === "connected" && !q ? "Nothing connected yet" : undefined}
-                  tip={view === "connected" && !q ? "Open any available integration to connect it." : undefined}
-                  action={
-                    q || availability !== "all"
-                      ? { label: "Clear search and filters", onClick: () => { setQuery(""); setAvailability("all"); } }
-                      : view !== "all"
-                        ? { label: "Browse all integrations", onClick: () => setView("all") }
-                        : undefined
-                  }
-                  className="rounded-xl border border-dashed border-border bg-card"
-                />
-              ) : (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                  {list.map((i) => (
-                    <IntegrationGridCard key={i.id} integration={i} connections={countOf(i)} onOpen={() => open(i.id)} />
-                  ))}
-                </div>
-              )}
-            </section>
           </div>
-        </div>
+        )}
       </div>
     </AppLayout>
   );

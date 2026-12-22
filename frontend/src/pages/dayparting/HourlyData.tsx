@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppTaskbar } from "@/components/layout/AppTaskbar";
 import { HourlyHeatmap } from "@/components/dayparting/HourlyHeatmap";
 import { MultiSearchPicker } from "@/components/bars/MultiSearchPicker";
-import { ScheduleSection } from "@/components/dayparting/ScheduleSection";
+import { ScheduleSection, type ScheduleCoverage } from "@/components/dayparting/ScheduleSection";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
@@ -15,13 +15,16 @@ import { useFilter } from "@/contexts/FilterContext";
 /** Day Parting: when shoppers buy, hour by hour (the heatmap). Schedules and their jobs live on Scheduled Jobs. */
 export default function HourlyData() {
   const { adType, setAdType } = useFilter();
-  // ?schedule=new opens the new-schedule section above the heatmap; ?schedule=<id> opens that schedule's settings.
+  // ?schedule=new unfolds the new-schedule form inside the heatmap card; ?schedule=<id> opens that schedule's settings.
   const [params, setParams] = useSearchParams();
   const scheduleParam = params.get("schedule");
   const editing = schedules.find((s) => s.id === scheduleParam);
   const sectionOpen = scheduleParam === "new" || !!editing;
   const openSection = () => setParams((p) => { p.set("schedule", "new"); return p; }, { replace: true });
   const closeSection = () => setParams((p) => { p.delete("schedule"); return p; }, { replace: true });
+  // The hours the open form covers, outlined on the heatmap while you set them.
+  const [coverage, setCoverage] = useState<ScheduleCoverage | null>(null);
+  const covered = useMemo(() => new Set(coverage?.days.flatMap((d) => coverage.hours.map((h) => `${d}-${h}`)) ?? []), [coverage]);
   const [metric, setMetric] = useState<MetricType>("roas");
   // The page bar's campaign search (none = all).
   const [picked, setPicked] = useState<string[]>([]);
@@ -62,16 +65,20 @@ export default function HourlyData() {
             }
           />
 
-          <HourlyHeatmap data={hourlyData} metric={metric} />
-          {!sectionOpen && (
-            <div className="flex justify-start">
-              <Button size="sm" data-write-action className="gap-1.5" onClick={openSection}>
-                <Plus className="h-3.5 w-3.5" />Create schedule
-              </Button>
-            </div>
-          )}
-          {/* The schedule form opens here, under the heatmap, so you can read the hours while you set them. */}
-          <ScheduleSection open={sectionOpen} schedule={editing} onClose={closeSection} />
+          {/* One card: Create schedule sits in the heatmap's bar and unfolds its form under the hours. */}
+          <HourlyHeatmap
+            data={hourlyData}
+            metric={metric}
+            selectedCells={covered}
+            action={
+              sectionOpen ? undefined : (
+                <Button size="sm" data-write-action className="mr-1 gap-1.5" onClick={openSection}>
+                  <Plus className="h-3.5 w-3.5" />Create schedule
+                </Button>
+              )
+            }
+            panel={<ScheduleSection open={sectionOpen} schedule={editing} onClose={closeSection} onCoverageChange={setCoverage} />}
+          />
         </div>
       </div>
     </AppLayout>

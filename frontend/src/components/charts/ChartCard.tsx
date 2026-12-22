@@ -6,6 +6,8 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { BarChip, BarDensity, BarIconButton, CHART_HEIGHT, CHART_TYPE_ORDER, type ChartHeight } from "@/components/bars";
+import { CueSwatch, useSeriesCues } from "@/components/charts/cues";
+import { CardSeriesContext } from "@/components/charts/seriesContext";
 import { cn } from "@/lib/utils";
 
 /**
@@ -47,18 +49,20 @@ interface ChartBarProps {
   onChartTypeChange?: (t: ChartKind) => void;
   chartTypes?: ChartKind[];
   onExpand?: () => void;
+  /** The card's one page action (Create schedule), just before Expand. */
+  action?: ReactNode;
   className?: string;
 }
 
 /** The header row of a chart. ChartCard draws it for you; use it on its own only for a chart outside a card. */
-export function ChartBar({ title, hideTitle, context, info, controls, chartType, onChartTypeChange, chartTypes, onExpand, className }: ChartBarProps) {
+export function ChartBar({ title, hideTitle, context, info, controls, chartType, onChartTypeChange, chartTypes, onExpand, action, className }: ChartBarProps) {
   const kinds = (chartTypes ?? []).slice().sort((a, b) => CHART_TYPE_ORDER.indexOf(a) - CHART_TYPE_ORDER.indexOf(b));
   const Current = chartType ? CHART_KINDS[chartType].Icon : null;
   return (
     <div className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-2", className)} data-chart-bar>
       <div className="flex min-w-0 items-baseline gap-1.5">
         <h3 className={cn("truncate font-heading text-sm font-semibold text-foreground", hideTitle && "sr-only")}>{title}</h3>
-        {context && <span className="truncate text-xs text-muted-foreground">{hideTitle ? context : `· ${context}`}</span>}
+        {context && <span className="truncate text-xs text-muted-foreground">{!hideTitle && "· "}{context}</span>}
         {info && (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -85,6 +89,7 @@ export function ChartBar({ title, hideTitle, context, info, controls, chartType,
               align="end"
             />
           )}
+          {action}
           {onExpand && <BarIconButton icon={Maximize2} label="Expand" onClick={onExpand} />}
         </div>
       </BarDensity>
@@ -135,11 +140,14 @@ export function pruneHiddenSeries(node: ReactNode, hidden: string[]): ReactNode 
  */
 export function ChartLegend({ items, onToggle, className }: { items: LegendItem[]; onToggle?: (key: string) => void; className?: string }) {
   const vis = useContext(SeriesVisibility);
+  const card = useContext(CardSeriesContext);
+  const cueAt = useSeriesCues(card?.markerOnly);
   if (!items.length) return null;
   const toggle = onToggle ?? vis?.toggle;
   return (
     <div className={cn("flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-3", className)} data-chart-legend>
-      {items.map((it) => {
+      {items.map((it, i) => {
+        const cue = cueAt(i);
         const on = it.active ?? !(vis?.hidden.includes(it.key) ?? false);
         const Comp = toggle ? "button" : "span";
         return (
@@ -153,13 +161,13 @@ export function ChartLegend({ items, onToggle, className }: { items: LegendItem[
               toggle && "hover:bg-hover",
             )}
           >
-            <span
+            {cue ? <CueSwatch color={it.color} cue={cue} bar={card?.bar} faded={!on} /> : <span
               aria-hidden
               className="flex h-3 w-3 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors"
               style={{ borderColor: on ? it.color : "hsl(var(--muted-foreground) / 0.45)" }}
             >
               <span className={cn("h-1.5 w-1.5 rounded-full transition-transform duration-150", on ? "scale-100" : "scale-0")} style={{ background: it.color }} />
-            </span>
+            </span>}
             {it.label}
           </Comp>
         );
@@ -174,15 +182,21 @@ interface ChartCardProps extends Omit<ChartBarProps, "onExpand"> {
   /** Series under the plot. */
   legend?: LegendItem[];
   onLegendToggle?: (key: string) => void;
+  /** The series keys in legend order, when the legend is drawn in `footer` (so markers match in the plot, legend and tooltip). */
+  series?: string[];
+  /** This chart's dashes already mean something (previous period, impact): tell series apart by marker only. */
+  markerOnly?: boolean;
   /** Anything else under the plot (a gradient scale). Replaces `legend` when both are given. */
   footer?: ReactNode;
   /** Renders the plot. `height` is the px height to draw at ("100%" when the plot fills). */
   children: (size: { height: number | "100%"; expanded: boolean; hidden: string[] }) => ReactNode;
   bodyClassName?: string;
+  /** A panel that unfolds inside the card, under everything else (the heatmap's schedule form). Not in the Expand popup. */
+  panel?: ReactNode;
 }
 
 /** A visualization card: the chart bar, the plot, the legend, and an Expand dialog that repeats the same bar. */
-export function ChartCard({ height = "md", legend, onLegendToggle, footer, children, className, bodyClassName, ...bar }: ChartCardProps) {
+export function ChartCard({ height = "md", legend, onLegendToggle, series, markerOnly, footer, children, className, bodyClassName, action, panel, ...bar }: ChartCardProps) {
   const [expanded, setExpanded] = useState(false);
   const px = typeof height === "number" ? height : height === "fill" || height === "auto" ? null : CHART_HEIGHT[height];
   // Series switched off in the legend (unless the page drives the legend itself with onLegendToggle).
@@ -191,14 +205,18 @@ export function ChartCard({ height = "md", legend, onLegendToggle, footer, child
   const under = footer ?? (legend ? <ChartLegend items={legend} onToggle={onLegendToggle} /> : null);
   const plot = (size: { height: number | "100%"; expanded: boolean }) => pruneHiddenSeries(children({ ...size, hidden }), hidden);
 
+  const cardSeries = { keys: series ?? (legend ?? []).map((l) => l.key), bar: bar.chartType === "bar", markerOnly };
+
   return (
     <SeriesVisibility.Provider value={{ hidden, toggle }}>
+    <CardSeriesContext.Provider value={cardSeries}>
     <div className={cn("flex min-w-0 flex-col rounded-lg border border-border bg-card p-4", className)} data-chart-card>
-      <ChartBar {...bar} onExpand={() => setExpanded(true)} />
+      <ChartBar {...bar} action={action} onExpand={() => setExpanded(true)} />
       <div className={cn("mt-3 min-w-0", height === "fill" && "min-h-[240px] flex-1", bodyClassName)} style={px ? { height: px } : undefined}>
         {plot({ height: px ?? "100%", expanded: false })}
       </div>
       {under}
+      {panel}
 
       <Dialog open={expanded} onOpenChange={setExpanded}>
         <DialogContent className={CHART_POPUP_CLASS}>
@@ -210,6 +228,7 @@ export function ChartCard({ height = "md", legend, onLegendToggle, footer, child
         </DialogContent>
       </Dialog>
     </div>
+    </CardSeriesContext.Provider>
     </SeriesVisibility.Provider>
   );
 }
