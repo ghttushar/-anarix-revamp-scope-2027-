@@ -232,7 +232,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                       }}
                     >
                       <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors border-r border-border/20">
-                        <div className="flex w-[390px] min-w-full items-center gap-3">
+                        <div className="flex w-[396px] min-w-full items-center gap-3">
                           {cat.standalone ? <span aria-hidden className="-ml-1 h-6 w-6 flex-shrink-0" /> : <button
                             type="button"
                             data-cat-toggle
@@ -281,7 +281,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                       <TableRow key={product.id} className="tree-child bg-card hover:bg-hover group" style={{ "--tree-i": ci } as React.CSSProperties}>
                         <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors border-r border-border/20">
                           {/* Indented to the parent's name, with a tree line down from the centre of the parent's picture. */}
-                          <div className="relative flex w-[390px] min-w-full items-center gap-3 pl-16">
+                          <div className="relative flex w-[396px] min-w-full items-center gap-3 pl-16">
                             <TreeLine last={ci === cat.items.length - 1} />
                             <ProductThumb src={product.image} className="h-7 w-7 shrink-0 rounded" info={{ name: product.name, sku: product.sku, itemId: product.itemId, price: product.price }} />
                             <ProductDetails
