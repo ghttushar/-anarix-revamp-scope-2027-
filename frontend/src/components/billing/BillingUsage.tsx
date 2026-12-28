@@ -22,7 +22,7 @@ const FEATURE_COLORS: Record<(typeof CREDIT_FEATURES)[number], string> = {
   "Ann chat": VIZ.violet,
   Signals: VIZ.teal,
   "Briefs & reports": VIZ.orange,
-  "Rules & campaigns": VIZ.magenta,
+  "Automations & campaigns": VIZ.magenta,
 };
 
 const KIND_LABEL = { grant: "Monthly credits", topup: "Top-up", usage: "Used", expiry: "Expired", rollover: "Rolled over" } as const;

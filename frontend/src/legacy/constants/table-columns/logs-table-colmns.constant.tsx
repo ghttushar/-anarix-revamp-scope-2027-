@@ -16,10 +16,10 @@ const text = (value?: string | null) => (value ? value : '-');
 
 /** What each column means, shown from the (i) next to its name. */
 const TIPS: { [column: string]: string } = {
-  Service: 'The part of Anarix that recorded the change, such as advertising, dayparting or rules.',
-  'Entity Type': 'The kind of item that changed: campaign, ad group, keyword, target, rule and so on.',
+  Service: 'The part of Anarix that recorded the change, such as advertising, dayparting or automations.',
+  'Entity Type': 'The kind of item that changed: campaign, ad group, keyword, target, automation and so on.',
   Entity: 'The name of the item that changed, with its ID underneath.',
-  Changes: 'What was done to the item: a field updated, the item created or archived, or a rule or job executed. Where there is more to see, a View link opens it.',
+  Changes: 'What was done to the item: a field updated, the item created or archived, or an automation or job executed. Where there is more to see, a View link opens it.',
   From: 'The value before the change.',
   To: 'The value after the change.',
   Through: 'Where the change was made from: a page in Anarix, Ann, or a connected tool such as Slack or Claude.',

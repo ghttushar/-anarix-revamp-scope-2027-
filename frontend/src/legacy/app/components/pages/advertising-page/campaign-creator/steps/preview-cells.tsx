@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from '@legacy/shell/legacy-portal';
-import { HoldButton } from '@/components/motion/HoldButton';
+import { SaveButton } from '@/components/motion/SaveButton';
 import { Button } from '@/components/ui/button';
 import { DEFAULT_NAMING, type CcCampaign, type CcProduct, type NamingSettings, type PlacementAdjust, type TargetSource, type TargetingStrategyId, type BiddingStrategy } from '../campaign-creator.types';
 import { adGroupNameFor, campaignNameFor } from './naming';
@@ -153,7 +153,7 @@ export function PlacementCell({ value, onChange, campaignName }: { value: Placem
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 14, marginTop: 12 }}>
               <button type="button" onClick={() => { onChange({ top: null, product: null, rest: null }); close(); }} style={{ padding: 0, border: 'none', background: 'none', color: TEXT_MUTED, font: `600 calc(12.5px + var(--table-bump, 0px))/1 ${FONT}`, cursor: 'pointer' }}>Clear</button>
               <Button variant="text" size="xs" onClick={close}>Cancel</Button>
-              <HoldButton tone="primary" size="xs" onConfirm={() => { onChange(draft); close(); }}>Save</HoldButton>
+              <SaveButton size="xs" onSave={() => { onChange(draft); close(); }}>Save</SaveButton>
             </div>
           </div>
         </>,

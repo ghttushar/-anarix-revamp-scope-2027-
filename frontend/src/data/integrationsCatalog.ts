@@ -85,7 +85,7 @@ const LIVE: CatalogIntegration[] = [
     id: "whatsapp",
     name: "WhatsApp",
     category: "chat",
-    blurb: "Get operational alerts on WhatsApp: ACoS spikes, stockouts, rule triggers.",
+    blurb: "Get operational alerts on WhatsApp: ACoS spikes, stockouts, automation triggers.",
     about:
       "Send Ann's alerts to WhatsApp numbers. Pick the services and accounts each number hears about, and add as many numbers as your team needs.",
     capabilities: [
@@ -256,7 +256,7 @@ const CAPS: Record<IntegrationCategory, string[]> = {
   ai: ["Answer questions about your stores", "Explain alerts in plain words"],
   chat: ["Send alerts where you chat", "Answer questions when asked"],
   marketplaces: ["Bring sales, orders and inventory into Anarix", "Show this channel in Glance and Profitability"],
-  ads: ["Show spend and results next to marketplace ads", "Let rules and alerts watch these campaigns"],
+  ads: ["Show spend and results next to marketplace ads", "Let automations and alerts watch these campaigns"],
   analytics: ["Send Anarix metrics to your reports", "Keep dashboards refreshed daily"],
   warehouses: ["Export every table on a schedule", "Keep history for your own models"],
   sheets: ["Send live tables and reports", "Refresh them on a schedule"],

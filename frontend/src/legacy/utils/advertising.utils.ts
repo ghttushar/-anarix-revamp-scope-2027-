@@ -176,7 +176,7 @@ export const getSearchPlaceholder = (title: string) => {
     case WalmartSPCampaignLevelTitles.AUTOMATION_RULES:
     case WalmartSBCampaignLevelTitles.AUTOMATION_RULES:
     case WalmartSVCampaignLevelTitles.AUTOMATION_RULES:
-      placeholder = 'Search by Rules';
+      placeholder = 'Search by Automations';
       break;
 
     case 'AMC_Queries':
@@ -234,7 +234,7 @@ export const getSearchPlaceholder = (title: string) => {
       break;
 
     case RulesPageTitleEnum.APPLIED_RULES:
-      placeholder = 'Search by Rule Name/ID/Type';
+      placeholder = 'Search by Automation Name/ID/Type';
       break;
 
     default:

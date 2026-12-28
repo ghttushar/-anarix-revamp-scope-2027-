@@ -24,20 +24,18 @@ export function SortGlyph({ active, dir, className }: { active: boolean; dir?: "
   );
 }
 
-/** Header cell content for hand-rolled sortable headers: label + glyph, one look everywhere. */
+/** Header cell content for hand-rolled sortable headers: glyph + label, one look everywhere. */
 export function SortLabel({
   children,
   active,
   dir,
   onClick,
-  align = "left",
   className,
 }: {
   children: React.ReactNode;
   active: boolean;
   dir?: "asc" | "desc" | null;
   onClick: () => void;
-  align?: "left" | "right" | "center";
   className?: string;
 }) {
   return (
@@ -47,12 +45,11 @@ export function SortLabel({
       className={cn(
         "group/sortl inline-flex items-center gap-1 rounded-sm transition-colors duration-press hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         active && "text-primary-text",
-        align === "right" && "flex-row-reverse",
         className,
       )}
     >
-      <span>{children}</span>
       <SortGlyph active={active} dir={dir} className={cn(!active && "opacity-40 group-hover/sortl:opacity-100")} />
+      <span>{children}</span>
     </button>
   );
 }

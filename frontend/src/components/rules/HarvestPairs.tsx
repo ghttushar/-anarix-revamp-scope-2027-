@@ -127,8 +127,8 @@ export function HarvestPairs({
     <div className="flex flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">Choose what this rule harvests from</h2>
-          <p className="text-xs text-muted-foreground">Tick the source → target ad group pairs this rule harvests keywords between. Unticked pairs are ignored.</p>
+          <h2 className="text-sm font-semibold text-foreground">Choose what this automation harvests from</h2>
+          <p className="text-xs text-muted-foreground">Tick the source → target ad group pairs this automation harvests keywords between. Unticked pairs are ignored.</p>
         </div>
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Info className="h-3.5 w-3.5 shrink-0 text-faint" />
@@ -213,9 +213,9 @@ export function HarvestPairs({
       <StepFooter
         onBack={onBack}
         step={{ current: 1, total: 2, label: "Choose harvest pairs" }}
-        draft={{ onSave: onSaveDraft, hold: false }}
+        draft={{ onSave: onSaveDraft }}
         onNext={onNext}
-        nextLabel="Build the rule"
+        nextLabel="Build the automation"
         nextDisabled={picked.size === 0 || ticked.some((p) => p.matchTypes.length === 0)}
         reason={picked.size === 0 ? "Tick at least one pair" : "Pick a match type for every ticked pair"}
       />

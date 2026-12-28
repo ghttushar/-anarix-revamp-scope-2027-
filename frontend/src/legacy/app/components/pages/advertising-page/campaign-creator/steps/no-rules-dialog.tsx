@@ -28,16 +28,16 @@ function Dialog({ campaignCount, onAttach, onCreate, onClose }: { campaignCount:
         <div className="ccd-rp-body">
           <span className="ccd-rp-icon ccd-rp-icon--brand" aria-hidden><LightningIcon size={20} weight="fill" /></span>
           <div>
-            <h2 id="ccd-nr-title">Create without Rules?</h2>
+            <h2 id="ccd-nr-title">Create without Automations?</h2>
             <p id="ccd-nr-body">
-              {all} attached to a Rule, so {campaignCount === 1 ? 'it' : 'they'}’ll run without automation for budgets, bids or inventory.
-              You can also attach Rules later from Campaign Manager.
+              {all} attached to an Automation, so {campaignCount === 1 ? 'it' : 'they'}’ll run without automation for budgets, bids or inventory.
+              You can also attach Automations later from Campaign Manager.
             </p>
           </div>
         </div>
         <footer className="ccd-cm-foot">
-          <button type="button" className="ccd-tm-btn" onClick={onCreate}>Create without Rules</button>
-          <button ref={attachRef} type="button" className="ccd-tm-btn ccd-tm-btn--primary" onClick={onAttach}>Attach a Rule</button>
+          <button type="button" className="ccd-tm-btn" onClick={onCreate}>Create without Automations</button>
+          <button ref={attachRef} type="button" className="ccd-tm-btn ccd-tm-btn--primary" onClick={onAttach}>Attach an Automation</button>
         </footer>
       </motion.div>
     </motion.div>

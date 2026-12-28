@@ -25,7 +25,7 @@ export const LOG_ENTITY_TYPES: { [key: string]: string } = {
   PRODUCT_AD: 'Product ad',
   BID_MULTIPLIER: 'Bid multiplier',
   BRAND_PROFILE: 'Brand profile',
-  RULE: 'Rule',
+  RULE: 'Automation',
   DAYPARTING_JOB: 'Dayparting job',
 };
 
@@ -33,11 +33,11 @@ export const LOG_ENTITY_TYPES: { [key: string]: string } = {
 export const LOG_SOURCE_LABELS: { [key: string]: string } = {
   campaign_manager: 'Anarix - Campaign Manager',
   campaign_creator: 'Anarix - Campaign Creator',
-  rules: 'Anarix - Rules',
+  rules: 'Anarix - Automations',
   chatbot: 'Anarix - Ann',
-  slack_bot_rules: 'Slack bot - Ann - Anarix - Rules',
+  slack_bot_rules: 'Slack bot - Ann - Anarix - Automations',
   slack_bot_campaign_creator: 'Slack bot - Ann - Anarix - Campaign Creator',
-  claude_rules: 'Claude - Ann - Anarix - Rules',
+  claude_rules: 'Claude - Ann - Anarix - Automations',
 };
 
 /** Shows sample rows while the change-log endpoint has nothing to return. */

@@ -6,14 +6,14 @@ import { RuleCompare, RuleImpact, readImpact, readRuleCompare } from './rule-nug
 // Nuggets built from Rules: what a rule changes against a baseline, and how two rules of a kind compare.
 // Each picks its own sides, metrics and view inside the nugget; the date range sits with them on the control strip.
 
-const RULES_LINK = { label: 'Open applied rules', to: '/advertising/rules/applied' };
+const RULES_LINK = { label: 'Open applied automations', to: '/advertising/rules/applied' };
 
 export const RULES_WIDGETS: WidgetDefinition[] = [
   {
     kind: 'rule-impact',
-    title: 'Rule impact',
-    category: 'Rules',
-    summary: 'Any campaign, keyword, target or ASIN with its rule, against a baseline without it.',
+    title: 'Automation impact',
+    category: 'Automations',
+    summary: 'Any campaign, keyword, target or ASIN with its automation, against a baseline without it.',
     dataPoints: ['Campaigns', 'Keywords', 'Targets', 'ASINs', '10 ad metrics'],
     size: { w: 8, h: 10, minW: 4, minH: 7 },
     defaults: { range: '7', a: 'c-summer', b: 'c-summer', metrics: ['roas'], viz: 'line' },
@@ -29,10 +29,10 @@ export const RULES_WIDGETS: WidgetDefinition[] = [
   },
   {
     kind: 'rule-compare',
-    title: 'Rule vs rule',
-    category: 'Rules',
-    summary: 'Two rules or templates of the same type, side by side on shared metrics.',
-    dataPoints: ['Rules', 'Templates', 'Ad spend', 'ROAS', 'ACOS', 'CVR', 'CTR'],
+    title: 'Automation vs automation',
+    category: 'Automations',
+    summary: 'Two automations or templates of the same type, side by side on shared metrics.',
+    dataPoints: ['Automations', 'Templates', 'Ad spend', 'ROAS', 'ACOS', 'CVR', 'CTR'],
     size: { w: 8, h: 10, minW: 4, minH: 7 },
     defaults: { range: '30', ruleType: 'bidding', a: 'bid-conservative', b: 'bid-aggressive', metrics: RULE_COMPARE_METRICS, viz: 'table' },
     fields: [],

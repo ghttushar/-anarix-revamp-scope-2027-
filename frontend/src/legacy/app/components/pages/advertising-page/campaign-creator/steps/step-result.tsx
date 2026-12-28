@@ -122,7 +122,7 @@ export default function StepResult({ draft, selectedProducts }: { draft: CcDraft
 
       {rules.length > 0 && (
         <section style={{ marginTop: 24 }}>
-          <h2 style={{ margin: '0 0 4px', font: `600 calc(14px + var(--table-bump, 0px))/1.3 ${FONT}`, color: TEXT_PRIMARY }}>Rule assignment</h2>
+          <h2 style={{ margin: '0 0 4px', font: `600 calc(14px + var(--table-bump, 0px))/1.3 ${FONT}`, color: TEXT_PRIMARY }}>Automation assignment</h2>
           <p style={{ margin: '0 0 4px', font: `400 calc(12.5px + var(--table-bump, 0px))/1.5 ${FONT}`, color: TEXT_FAINT }}>Tracked separately from campaign creation.</p>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {rules.map((rule, i) => {
@@ -136,7 +136,7 @@ export default function StepResult({ draft, selectedProducts }: { draft: CcDraft
               return (
                 <Line
                   key={rule.id} ok={ok}
-                  sub={!ok ? (hasGap ? 'The campaigns that were not created could not be assigned.' : '1 campaign could not be assigned. The Rule was busy updating, so it can be retried.') : undefined}
+                  sub={!ok ? (hasGap ? 'The campaigns that were not created could not be assigned.' : '1 campaign could not be assigned. The Automation was busy updating, so it can be retried.') : undefined}
                 >
                   {rule.name} — {done}/{planned} campaigns
                   {!ok && !hasGap && <span style={{ marginLeft: 12 }}><TextButton onClick={() => setRuleRetried(true)}>Retry assignment</TextButton></span>}

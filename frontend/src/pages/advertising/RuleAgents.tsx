@@ -10,6 +10,10 @@ import {
 } from "@/components/icons";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { AppTaskbar } from "@/components/layout/AppTaskbar";
+import { FilterButton } from "@/components/bars";
+import { EmptyState } from "@/components/kit";
+import { matchesFilters, type FilterGetters, type FilterRule } from "@/lib/tableFilters";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AanMascot } from "@/components/aan/AanMascot";
@@ -33,17 +37,13 @@ const TYPE_MARK: Record<string, { icon: ReactNode; tone: string }> = {
   keyword: { icon: <AnxSearch className="h-4 w-4" />, tone: "pf-tone-plum" },
   target: { icon: <AnxTargeting className="h-4 w-4" />, tone: "pf-tone-plum" },
 };
-/** What each rule type works on, and what it can do to it. */
-const ACTS_ON: Record<string, { on: string; does: string }> = {
-  inventory: { on: "Products", does: "pause, enable" },
-  placement: { on: "Placements", does: "raise, hold, lower multipliers" },
-  "state-change": { on: "Campaigns", does: "pause, enable" },
-  budget: { on: "Budgets", does: "raise, hold, lower" },
-  "bidding-strategy": { on: "Campaigns", does: "switch bidding strategy" },
-  bidder: { on: "Keyword bids", does: "raise, lower, pause" },
-  "keyword-harvesting": { on: "Search terms", does: "add as keywords or negatives" },
-  keyword: { on: "Keywords", does: "change bids, pause, enable" },
-  target: { on: "Product targets", does: "change bids, pause, enable" },
+const liveOf = (type: RuleTemplate) => appliedRules.filter((r) => r.ruleType === type.name && r.status === "active").length;
+/** The page bar's Filter: each field and how to read it off an automation type. */
+const TYPE_FILTERS: FilterGetters<RuleTemplate> = {
+  Name: (t) => t.name,
+  "Works on": (t) => (t.category === "campaign" ? "Campaigns" : "Targeting"),
+  Templates: (t) => templatesOf(t.id).length,
+  "Live automations": liveOf,
 };
 const markOf = (id: string) => TYPE_MARK[id] ?? { icon: <AnxRefresh className="h-4 w-4" />, tone: "pf-tone-lilac" };
 
@@ -67,6 +67,18 @@ export default function RuleAgents() {
 
   const [prompt, setPrompt] = useState("");
   const { openCopilot } = useAan();
+  // The page bar's search and filter narrow the cards; the search also looks inside each type's templates.
+  const [query, setQuery] = useState("");
+  const [filters, setFilters] = useState<FilterRule[]>([]);
+  const q = query.trim().toLowerCase();
+  const shown = ruleTypes.filter((t) =>
+    (!q || [t.name, t.description, ...templatesOf(t.id).map((x) => x.name)].some((x) => x.toLowerCase().includes(q))) &&
+    (filters.length === 0 || matchesFilters(t, filters, TYPE_FILTERS)));
+  const drafts = draftCount > 0 && (
+    <Button variant="link" size="sm" className="h-6 px-0 text-xs" onClick={() => navigate("/advertising/rules/applied?tab=draft")}>
+      Drafts ({draftCount})
+    </Button>
+  );
   const field = useRef<HTMLTextAreaElement>(null);
   // The field starts as one line and grows with what you type.
   const grow = (el: HTMLTextAreaElement) => {
@@ -117,7 +129,10 @@ export default function RuleAgents() {
   return (
     <AppLayout>
       <div className="space-y-5">
-        <PageHeader title="Rule Agents" />
+        <PageHeader title="Automation Agents" />
+        <AppTaskbar search={{ value: query, onChange: setQuery, placeholder: "Search automations and templates…" }}>
+          <FilterButton variant="chip" fields={Object.keys(TYPE_FILTERS)} value={filters} onChange={setFilters} />
+        </AppTaskbar>
 
         {/* Ask Ann */}
         {/* One quiet composer: a title line, a single growing field with its send button inside, and a strip of
@@ -148,10 +163,10 @@ export default function RuleAgents() {
               <AanMascot size={36} state={building ? "thinking" : prompt.trim() ? "listening" : "idle"} interactive layoutId="aan-island-mascot" />
             </motion.button>
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-sm font-medium text-foreground">What should your rule do?</h2>
+              <h2 className="truncate text-sm font-medium text-foreground">What should your automation do?</h2>
               <p className="truncate text-2xs text-muted-foreground">
                 <span className="mr-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-highlight align-middle" />
-                <AanWord /> is ready — describe it and it builds the rule on a canvas
+                <AanWord /> is ready — describe it and it builds the automation on a canvas
               </p>
             </div>
           </div>
@@ -175,7 +190,7 @@ export default function RuleAgents() {
                 placeholder={typed || "Describe it like you'd tell a colleague…"}
                 onFocus={() => setFieldFocus(true)}
                 onBlur={() => setFieldFocus(false)}
-                aria-label="Describe a rule"
+                aria-label="Describe an automation"
                 className="block max-h-40 min-h-[2rem] flex-1 resize-none bg-transparent py-1.5 text-sm leading-5 outline-none placeholder:text-muted-foreground"
               />
               <Button
@@ -218,23 +233,14 @@ export default function RuleAgents() {
 
         {/* Rule types as cards; each card lists its templates (open one to get a filled-in rule form) and a custom rule. */}
         <section className="!mt-10 space-y-4">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h3 className="font-heading text-sm font-semibold text-foreground">Start from a rule type</h3>
-              <p className="text-xs text-muted-foreground">Each type has templates that fill the rule form with criteria — or start a custom rule of that type.</p>
-            </div>
-            <div className="flex items-center gap-1">
-              {draftCount > 0 && (
-                <Button variant="link" size="sm" className="h-8 px-2 text-xs" onClick={() => navigate("/advertising/rules/applied?tab=draft")}>
-                  Drafts ({draftCount})
-                </Button>
-              )}
-            </div>
-          </div>
-          <TypeSection title="Campaign rules" types={ruleTypes.filter((t) => t.category === "campaign")} onTemplate={openTemplate} onCustom={custom} />
-          <TypeSection title="Targeting rules" types={ruleTypes.filter((t) => t.category === "targeting")} onTemplate={openTemplate} onCustom={custom} />
+          {(["campaign", "targeting"] as const).filter((c) => shown.some((t) => t.category === c)).map((c, i) => (
+            <TypeSection key={c} title={c === "campaign" ? "Campaign automations" : "Targeting automations"} aside={i === 0 && drafts} types={shown.filter((t) => t.category === c)} onTemplate={openTemplate} onCustom={custom} />
+          ))}
+          {shown.length === 0 && (
+            <EmptyState title="No automations match" tip="Try another word, or clear the search and filters." action={{ label: "Clear all", onClick: () => { setQuery(""); setFilters([]); } }} />
+          )}
           <p className="flex items-center gap-1.5 text-2xs text-faint">
-            <ShieldCheck className="h-3.5 w-3.5" /> Every rule can be previewed before it runs, and every run is logged in History.
+            <ShieldCheck className="h-3.5 w-3.5" /> Every automation can be previewed before it runs, and every run is logged in History.
           </p>
         </section>
       </div>
@@ -254,12 +260,15 @@ function doesWhat(t: RuleTypeTemplate): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function TypeSection({ title, types, onTemplate, onCustom }: {
-  title: string; types: RuleTemplate[]; onTemplate: (t: RuleTypeTemplate) => void; onCustom: (typeId: string) => void;
+function TypeSection({ title, aside, types, onTemplate, onCustom }: {
+  title: string; aside?: ReactNode; types: RuleTemplate[]; onTemplate: (t: RuleTypeTemplate) => void; onCustom: (typeId: string) => void;
 }) {
   return (
     <div className="space-y-2">
-      <p className="text-2xs font-semibold uppercase tracking-wider text-foreground">{title}</p>
+      <div className="flex min-h-6 items-center justify-between gap-3">
+        <p className="text-2xs font-semibold uppercase tracking-wider text-foreground">{title}</p>
+        {aside}
+      </div>
       <div className="grid auto-rows-fr grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {types.map((t) => <TypeCard key={t.id} type={t} onTemplate={onTemplate} onCustom={() => onCustom(t.id)} />)}
       </div>
@@ -268,12 +277,11 @@ function TypeSection({ title, types, onTemplate, onCustom }: {
 }
 
 /**
- * A rule type: one even card (mark, name, purpose, how many templates). Clicking it opens a popup with its templates
+ * A rule type: one even card (mark, name, purpose). Clicking it opens a popup with its templates
  * (each opens a filled-in rule form) and, once at the bottom, a custom rule of that type.
  */
 function TypeCard({ type, onTemplate, onCustom }: { type: RuleTemplate; onTemplate: (t: RuleTypeTemplate) => void; onCustom: () => void }) {
   const mark = markOf(type.id);
-  const live = appliedRules.filter((r) => r.ruleType === type.name && r.status === "active").length;
   const templates = templatesOf(type.id);
   const n = templates.length;
   return (
@@ -293,14 +301,6 @@ function TypeCard({ type, onTemplate, onCustom }: { type: RuleTemplate; onTempla
               <ArrowRight className="ml-auto h-3.5 w-3.5 text-faint opacity-0 transition-opacity group-hover:opacity-100" />
             </span>
             <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{type.description}</span>
-            <span className="mb-2" />
-            {/* What this type works on and what it can do, and how many of your rules of this type are live. */}
-            <span className="mt-auto flex items-center gap-1.5 rounded-md bg-muted/60 px-2 py-1 text-2xs">
-              <span className="shrink-0 font-medium text-foreground">{ACTS_ON[type.id]?.on ?? "Campaigns"}</span>
-              <ArrowRight className="h-3 w-3 shrink-0 text-faint" />
-              <span className="min-w-0 flex-1 truncate text-body">{ACTS_ON[type.id]?.does ?? "adjust"}</span>
-              {live > 0 && <span className="shrink-0 tabular-nums text-muted-foreground">{live} live</span>}
-            </span>
           </span>
         </button>
       </DialogTrigger>
@@ -311,7 +311,7 @@ function TypeCard({ type, onTemplate, onCustom }: { type: RuleTemplate; onTempla
           <div className="min-w-0">
             <DialogTitle className="text-base font-semibold text-foreground">{type.name}</DialogTitle>
             <DialogDescription className="mt-0.5 text-xs text-muted-foreground">
-              {n > 0 ? `Pick a template to open a filled-in rule form — ${n} template${n === 1 ? "" : "s"}.` : "No templates for this type yet."}
+              {n > 0 ? `Pick a template to open a filled-in automation form — ${n} template${n === 1 ? "" : "s"}.` : "No templates for this type yet."}
             </DialogDescription>
           </div>
         </div>
@@ -337,7 +337,7 @@ function TypeCard({ type, onTemplate, onCustom }: { type: RuleTemplate; onTempla
         <div className="flex items-center justify-between gap-3 px-5 py-3">
           <span className="text-2xs text-muted-foreground">Or build one yourself, criteria and all.</span>
           <Button variant="ghost" size="sm" onClick={onCustom} className="gap-1.5 font-medium text-primary-text hover:text-primary-text">
-            <Plus className="h-3.5 w-3.5" /> Start a custom rule
+            <Plus className="h-3.5 w-3.5" /> Start a custom automation
           </Button>
         </div>
       </DialogContent>

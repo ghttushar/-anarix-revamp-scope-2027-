@@ -168,7 +168,7 @@ let seq = 0;
 export const uid = (p: string) => `${p}-${Date.now().toString(36)}-${(seq++).toString(36)}`;
 
 export const emptyDraft = (): RuleDraft => ({
-  name: "Untitled rule",
+  name: "Untitled automation",
   schedule: { days: "all" },
   scope: { adTypes: [] },
   logic: "all",
@@ -183,7 +183,7 @@ const A = (type: ActionType, value?: number, unit?: "%" | "$"): Action => ({ id:
 /** A sensible starting point for each template. */
 export function draftFromTemplate(templateId: string): RuleDraft {
   const t = ruleTemplates.find((x) => x.id === templateId);
-  const base = { ...emptyDraft(), name: t?.name ?? "Untitled rule", templateId };
+  const base = { ...emptyDraft(), name: t?.name ?? "Untitled automation", templateId };
   const presets: Record<string, Partial<RuleDraft>> = {
     inventory: { schedule: { frequency: "daily", time: "06:00", days: "all" }, scope: { adTypes: ["SP"], entity: "campaigns" }, lookbackDays: 30, conditions: [C("dos", "lt", 14)], actions: [A("pause")], guardrails: { cooldownDays: 3 } },
     platform: { schedule: { frequency: "daily", time: "09:00", days: "all" }, scope: { adTypes: ["SP"], entity: "campaigns" }, lookbackDays: 14, conditions: [C("roas", "lt", 2)], actions: [A("lower_bid", 10, "%")], guardrails: { minBid: 0.2 } },
@@ -398,7 +398,7 @@ export function understand(message: string, current: RuleDraft): Understood {
   if (cool) { d.guardrails.cooldownDays = parseInt(cool[1], 10); changed.add("guard"); }
 
   // NAME: a fresh rule takes its name from what it does
-  if ((d.name === "Untitled rule" || !current.conditions.length) && d.actions.length && !current.templateId) d.name = autoName(d);
+  if ((d.name === "Untitled automation" || !current.conditions.length) && d.actions.length && !current.templateId) d.name = autoName(d);
 
   let reply = replyFor(d, Array.from(changed), said);
   if (guessed.length) reply += ` (I picked the usual ${guessed.length > 1 ? "thresholds" : "threshold"} for that — tell me a number if you had one in mind.)`;
@@ -497,7 +497,7 @@ export function dryRun(d: RuleDraft): DryRun {
     const name = pick(r, POOL[entity]);
     const id = String(100000000000 + Math.floor(r() * 899999999999));
     const c = d.conditions[0];
-    let why = "Matched the rule";
+    let why = "Matched the automation";
     if (c) {
       const actual = c.operator === "eq" ? c.value : c.operator === "lt" || c.operator === "lte" ? c.value * (0.3 + r() * 0.6) : c.value * (1.1 + r() * 0.8);
       why = `${metricOf(c.metric).label} ${formatValue(c.metric, actual >= 10 ? Math.round(actual) : Math.round(actual * 100) / 100)}`;

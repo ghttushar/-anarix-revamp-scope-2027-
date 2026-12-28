@@ -75,7 +75,7 @@ export function RuleImpact({ config, onConfig, preview }: WidgetBodyProps) {
   const days = RANGE_DAYS[c.range];
   const aDays = useMemo(() => entitySeries(c.a, 'with', c.range), [c.a, c.range]);
   const bDays = useMemo(() => entitySeries(c.b, 'without', c.range), [c.b, c.range]);
-  const bCaption = c.a === c.b ? `Without rule, prior ${days} days` : `Without rule, ${ENTITY_TYPES.find((t) => t.id === eb.type)?.label.toLowerCase()} before its rule`;
+  const bCaption = c.a === c.b ? `Without automation, prior ${days} days` : `Without automation, ${ENTITY_TYPES.find((t) => t.id === eb.type)?.label.toLowerCase()} before its automation`;
 
   return (
     <div className={styles.rc}>
@@ -83,7 +83,7 @@ export function RuleImpact({ config, onConfig, preview }: WidgetBodyProps) {
         options={ALL_METRICS} metrics={c.metrics} viz={c.viz} range={c.range} onConfig={onConfig} preview={preview}
         sides={(
           <>
-            <SideButton letter="A" label="With rule" caption={`With ${rule?.name ?? 'rule'}`} color={COLOR_A} items={ENTITY_ITEMS} groups={ENTITY_GROUPS} value={c.a} onPick={(id) => onConfig({ a: id })} preview={preview} />
+            <SideButton letter="A" label="With automation" caption={`With ${rule?.name ?? 'automation'}`} color={COLOR_A} items={ENTITY_ITEMS} groups={ENTITY_GROUPS} value={c.a} onPick={(id) => onConfig({ a: id })} preview={preview} />
             <span className={styles.rcVs} aria-hidden>vs</span>
             <SideButton letter="B" label="Baseline" caption={bCaption} color={COLOR_BASELINE} items={ENTITY_ITEMS} groups={ENTITY_GROUPS} value={c.b} onPick={(id) => onConfig({ b: id })} preview={preview} />
           </>
@@ -92,7 +92,7 @@ export function RuleImpact({ config, onConfig, preview }: WidgetBodyProps) {
       <div className={styles.rcView}>
         <CompareView
           viz={c.viz} metrics={c.metrics} tone="impact" preview={preview}
-          a={{ label: 'With rule', color: COLOR_A, days: aDays }}
+          a={{ label: 'With automation', color: COLOR_A, days: aDays }}
           b={{ label: 'Baseline', color: COLOR_BASELINE, dashed: true, days: bDays }}
         />
       </div>

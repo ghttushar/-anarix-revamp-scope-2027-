@@ -1,11 +1,11 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { isPreviewUrl, usePreviewPages } from "@/lib/previewPages";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   AnxGlance, AnxSignals, AnxProfitLoss, AnxUploadCogs, AnxDashboard, AnxTrends, AnxGeo, AnxAdvertising, AnxCampaignManager,
   AnxCampaignCreator, AnxImpact, AnxTargeting, AnxRules, AnxRuleAgents, AnxHistory, AnxCatalog, AnxInsights, AnxAmc, AnxLogs, AnxSchedule,
   AnxTeam, AnxBi, AnxSearch, AnxDayParting,
-  AnxPin, AnxPinSolid, AnxChevronDown as ChevronDown, AnxChevronRight as ChevronRight, AnxSettings as Settings,
+  AnxChevronDown as ChevronDown, AnxChevronRight as ChevronRight, AnxSettings as Settings,
   AnxLink as Link, AnxIntegrations as Plug, AnxTeam as Users, AnxBilling as CreditCard, AnxLogs as ScrollText,
   AnxUser as User, AnxLogout as LogOut, AnxConfiguration as SlidersHorizontal,
 } from "@/components/icons";
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { NavPin, useNavPeek } from "./navPeek";
 import { MarketplaceSelector } from "./MarketplaceSelector";
 
 import { AanOutlineIcon } from "@/components/aan/AanOutlineIcon";
@@ -80,9 +81,9 @@ const navigationGroups: NavGroup[] = [{
   label: "Automation",
   icon: AnxRules,
   items: [
-    { title: "Rule Agents", url: "/advertising/rules/agents", icon: AnxRuleAgents },
-    { title: "Applied Rules", url: "/advertising/rules/applied", icon: AnxRules },
-    { title: "Rules History", url: "/advertising/rules/history", icon: AnxHistory },
+    { title: "Automation Agents", url: "/advertising/rules/agents", icon: AnxRuleAgents },
+    { title: "Applied Automations", url: "/advertising/rules/applied", icon: AnxRules },
+    { title: "Automation History", url: "/advertising/rules/history", icon: AnxHistory },
   ]
 }, {
   label: "Day Parting",
@@ -136,31 +137,8 @@ export function AppSidebar() {
   const currentPath = location.pathname;
   // (the Ann pill navigates to /aan via react-router; "Ask Ann" is only the minimized Ann)
   // theme toggle moved to Floating Action Island
-  // Collapsed, hovering the rail opens the whole nav over the page ("peek"); leaving folds it back.
-  const [peek, setPeek] = useState(false);
-  // The pin's press-in plays only when the user pins (clicks the pin), not every time the nav mounts on a page change.
-  const [justPinned, setJustPinned] = useState(false);
-  const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const menuOpen = useRef(false); // a profile menu portals outside the rail: don't fold while it's open
-  const clearPeekTimer = () => { if (peekTimer.current) { clearTimeout(peekTimer.current); peekTimer.current = null; } };
-  const onRailEnter = useCallback(() => {
-    if (!collapsed) return;
-    clearPeekTimer();
-    peekTimer.current = setTimeout(() => setPeek(true), 120);
-  }, [collapsed]);
-  const onRailLeave = useCallback(() => {
-    clearPeekTimer();
-    if (menuOpen.current) return;
-    peekTimer.current = setTimeout(() => setPeek(false), 200);
-  }, []);
-  useEffect(() => () => clearPeekTimer(), []);
-  useEffect(() => { if (!collapsed) setPeek(false); }, [collapsed]);
-  useEffect(() => { setPeek(false); }, [currentPath]);
-  const compact = collapsed && !peek;
-  const onMenuOpenChange = (open: boolean) => {
-    menuOpen.current = open;
-    if (!open) onRailLeave();
-  };
+  // Unpinned, hovering the rail opens the whole nav over the page (navPeek.tsx, shared with Ann's nav).
+  const { peek, setPeek, compact, hold: onMenuOpenChange, rail } = useNavPeek(collapsed, currentPath);
 
   // Up to two sections open at a time: opening a third closes the one opened longest ago. The page's own group opens.
   const groupFor = (path: string) => navigationGroups.find(g => g.items.some(item => path.startsWith(item.url)))?.label ?? null;
@@ -189,8 +167,7 @@ export function AppSidebar() {
       data-app-sidebar=""
       data-peek={peek ? "" : undefined}
       peek={peek}
-      onMouseEnter={onRailEnter}
-      onMouseLeave={onRailLeave}
+      {...rail}
       className={cn(
         "overflow-hidden rounded-r-2xl border-r border-sidebar-border bg-sidebar transition-all duration-200",
         compact ? "w-14" : "w-[--sidebar-width]",
@@ -217,20 +194,7 @@ export function AppSidebar() {
           ) : (
             <>
               <AnarixLogo variant="full" className="h-9 w-auto" />
-              <button
-                onClick={() => { if (peek) setJustPinned(true); toggleSidebar(); }}
-                aria-label={peek ? "Pin sidebar open" : "Unpin sidebar"}
-                aria-pressed={!peek}
-                title={peek ? "Pin sidebar open" : "Unpin sidebar"}
-                className={cn(
-                  "flex items-center justify-center h-8 w-8 rounded-md hover:bg-sidebar-accent transition-colors",
-                  // Pinned open: the pin shows in primary; while the rail is only hover-peeking it's a quiet pin to keep it open.
-                  peek ? "text-muted-foreground hover:text-foreground" : "text-primary-text",
-                )}
-              >
-                {/* Pinned: a solid pin that presses in (keyed, so the motion replays on each pin); peeking: the outline pin. */}
-                {peek ? <AnxPin key="pin-out" className="h-4 w-4" /> : <AnxPinSolid key="pin-in" className={cn("h-4 w-4", justPinned && "nav-pin-in")} onAnimationEnd={() => setJustPinned(false)} />}
-              </button>
+              <NavPin peek={peek} onToggle={toggleSidebar} />
             </>
           )}
         </div>

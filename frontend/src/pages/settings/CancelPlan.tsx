@@ -83,7 +83,7 @@ export default function CancelPlan() {
   const expiringCredits = b.credits.monthly.left + b.credits.rollover.left;
   const loses = plan === "app"
     ? [
-        { icon: Bot, value: "14", label: "rules running on your campaigns" },
+        { icon: Bot, value: "14", label: "automations running on your campaigns" },
         { icon: Bell, value: "38", label: "Signals alerts sent this month" },
         { icon: Layers, value: "126", label: "campaigns Ann watches" },
         { icon: Plug, value: String(integrationCount), label: integrationCount === 1 ? "connected integration stops" : "connected integrations stop" },
@@ -112,7 +112,7 @@ export default function CancelPlan() {
       if (lower) {
         const saves = b.appMonthly - priceOf(lower.id, sub.appCycle);
         const keeps = lower.features.filter((f) => !f.startsWith("Everything")).slice(0, 4);
-        return { kind: "downgrade", plan: "app", target: { appTier: lower.id }, title: `Move to ${lower.name} for ${money(priceOf(lower.id, sub.appCycle))}/mo`, body: `Save ${money(saves)} a month from ${fmtDate(sub.appRenewsOn)}. Your data, rules and history stay right where they are.`, saves, keeps, cta: `Move to ${lower.name}` };
+        return { kind: "downgrade", plan: "app", target: { appTier: lower.id }, title: `Move to ${lower.name} for ${money(priceOf(lower.id, sub.appCycle))}/mo`, body: `Save ${money(saves)} a month from ${fmtDate(sub.appRenewsOn)}. Your data, automations and history stay right where they are.`, saves, keeps, cta: `Move to ${lower.name}` };
       }
       if (sub.appCycle === "monthly") {
         const saves = (priceOf(sub.appTier, "monthly") - priceOf(sub.appTier, "yearly")) * 12;
@@ -121,11 +121,11 @@ export default function CancelPlan() {
       if (sub.aiCredits) return { kind: "drop_ai", title: "Keep Anarix, drop Ann Plus", body: `Save ${money(b.aiMonthly)} a month and keep the 100 Ann credits every App plan includes.`, saves: b.aiMonthly, cta: "Drop Ann Plus only" };
     }
     if (reason === "low_use" || reason === "price") {
-      return { kind: "pause", title: "Pause instead", body: `No charges while paused. Your rules, data and settings wait for you, and the plan restarts on its own. You can come back early any time.`, cta: "Pause my plan" };
+      return { kind: "pause", title: "Pause instead", body: `No charges while paused. Your automations, data and settings wait for you, and the plan restarts on its own. You can come back early any time.`, cta: "Pause my plan" };
     }
     const bodies: Record<Reason, string> = {
       missing: "Tell us what you need. It may already be there, on the roadmap, or something we can set up for you.",
-      hard: "Book a free 30-minute setup session. We'll build your first rules and alerts with you.",
+      hard: "Book a free 30-minute setup session. We'll build your first automations and alerts with you.",
       switching: "Tell us what the other tool does better. We often match it, and we'll help you move your data either way.",
       other: "A real person reads every message. Tell us what's going on and we'll see what we can do.",
       price: "", low_use: "",
@@ -318,7 +318,7 @@ export default function CancelPlan() {
                   <ul className="mt-4 space-y-2.5">
                     {[
                       `Your ${planName} ends on ${fmtDate(endsOn)}. You keep full access until then and won't be charged again.`,
-                      plan === "app" ? "Rules, alerts and automations stop on that date. Your data is kept for 90 days." : "You go back to the 100 credits a month included with your App plan.",
+                      plan === "app" ? "Automations and alerts stop on that date. Your data is kept for 90 days." : "You go back to the 100 credits a month included with your App plan.",
                       b.credits.topup.left > 0 ? `Your ${b.credits.topup.left.toLocaleString()} top-up credits stay valid until ${fmtDate(b.credits.topup.expiresOn)}.` : "Monthly and rolled-over credits expire on that date.",
                       "Changed your mind? Resume with one click from Billing, any time before then.",
                     ].map((t) => (

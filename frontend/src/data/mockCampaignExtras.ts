@@ -28,12 +28,12 @@ export interface PlacementRow {
 
 const NEG: [string, NegativeTarget["matchType"], string, string][] = [
   ["free", "Negative Phrase", "Manual", "2026-11-02"],
-  ["cheap water bottle", "Negative Exact", "Rule · Search Term Harvester", "2026-11-09"],
+  ["cheap water bottle", "Negative Exact", "Automation · Search Term Harvester", "2026-11-09"],
   ["used", "Negative Phrase", "Manual", "2026-11-12"],
   ['asin="B07XJ8C8F5"', "Negative ASIN", "Ann", "2026-11-18"],
-  ["glass bottle", "Negative Exact", "Rule · Search Term Harvester", "2026-11-21"],
+  ["glass bottle", "Negative Exact", "Automation · Search Term Harvester", "2026-11-21"],
   ["kids cup", "Negative Exact", "Manual", "2026-11-27"],
-  ['asin="B08L5NP6NG"', "Negative ASIN", "Rule · Low ROAS Pauser", "2026-12-03"],
+  ['asin="B08L5NP6NG"', "Negative ASIN", "Automation · Low ROAS Pauser", "2026-12-03"],
   ["replacement lid", "Negative Phrase", "Ann", "2026-12-08"],
 ];
 const GROUPS = ["Bottles · Exact", "Bottles · Broad"];

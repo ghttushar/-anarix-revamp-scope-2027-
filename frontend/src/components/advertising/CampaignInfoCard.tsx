@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { addDays, format, isValid, parseISO } from "date-fns";
-import { HoldButton } from "@/components/motion/HoldButton";
+import { SaveButton } from "@/components/motion/SaveButton";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Pencil } from "lucide-react";
 import { StatusBadge } from "@/components/status/StatusBadge";
@@ -216,9 +216,9 @@ export function CampaignInfoCard({ campaign, onUpdate }: CampaignInfoCardProps) 
       <Button type="button" variant="text" size="sm" onClick={() => setEditing(false)} disabled={saving}>
         Cancel
       </Button>
-      <HoldButton tone="primary" size="sm" disabled={!dirty} className="min-w-16" onConfirm={save}>
+      <SaveButton size="sm" disabled={!dirty} className="min-w-16" onSave={save}>
         Save
-      </HoldButton>
+      </SaveButton>
     </motion.div>
   );
 

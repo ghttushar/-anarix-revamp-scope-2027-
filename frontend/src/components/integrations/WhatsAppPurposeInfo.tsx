@@ -2,7 +2,7 @@ import { Bell, ShieldCheck, Zap } from "lucide-react";
 
 export function WhatsAppPurposeInfo() {
   const items = [
-    { icon: Bell, label: "Real-time alerts", text: "ACoS spikes, stockouts, rule triggers — pushed the moment they happen." },
+    { icon: Bell, label: "Real-time alerts", text: "ACoS spikes, stockouts, automation triggers — pushed the moment they happen." },
     { icon: Zap, label: "Daily digests", text: "Morning recap of yesterday's profitability and pacing for chosen accounts." },
     { icon: ShieldCheck, label: "You stay in control", text: "Anarix never replies on your behalf. Mute, edit, or remove anytime." },
   ];

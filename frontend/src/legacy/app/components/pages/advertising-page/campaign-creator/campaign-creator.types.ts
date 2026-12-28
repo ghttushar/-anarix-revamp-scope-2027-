@@ -743,17 +743,17 @@ export const RULE_SCHEDULE: Record<string, RuleSchedule> = {
 
 /** Why a Rule can't be assigned to the generated campaigns, or null when it's compatible. */
 export function ruleIncompatibility(rule: CcRule, marketplace: Marketplace): string | null {
-  if (rule.adType !== 'Sponsored Products') return `This Rule is configured for ${rule.adType} and cannot be assigned to Sponsored Products.`;
-  if (!rule.marketplaces.includes(marketplace)) return `This Rule only applies to ${rule.marketplaces.map((m) => MARKETPLACE_CAPABILITY[m].label).join(' and ')} campaigns.`;
-  if (rule.status === 'Inactive') return 'This Rule is inactive. Turn it on from Rules before assigning campaigns to it.';
+  if (rule.adType !== 'Sponsored Products') return `This Automation is configured for ${rule.adType} and cannot be assigned to Sponsored Products.`;
+  if (!rule.marketplaces.includes(marketplace)) return `This Automation only applies to ${rule.marketplaces.map((m) => MARKETPLACE_CAPABILITY[m].label).join(' and ')} campaigns.`;
+  if (rule.status === 'Inactive') return 'This Automation is inactive. Turn it on from Automations before assigning campaigns to it.';
   return null;
 }
 
 /** Existing Rules worth highlighting for this set of products — never creates or edits one. */
 export function recommendedRules(products: CcProduct[]): { ruleId: string; reason: string }[] {
   const out: { ruleId: string; reason: string }[] = [];
-  if (products.some((p) => p.inventory < 200)) out.push({ ruleId: 'r-inventory', reason: 'Some of your selected products have limited inventory, and this Rule is commonly used with them.' });
-  if (products.length > 1) out.push({ ruleId: 'r-budget', reason: 'With several products competing for one budget, this Rule moves spend toward the campaigns that perform.' });
+  if (products.some((p) => p.inventory < 200)) out.push({ ruleId: 'r-inventory', reason: 'Some of your selected products have limited inventory, and this Automation is commonly used with them.' });
+  if (products.length > 1) out.push({ ruleId: 'r-budget', reason: 'With several products competing for one budget, this Automation moves spend toward the campaigns that perform.' });
   return out;
 }
 

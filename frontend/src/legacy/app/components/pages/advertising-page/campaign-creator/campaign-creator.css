@@ -52,8 +52,8 @@
 .ccd-dyn-dot.is-empty { border: 1px dashed var(--ccd-line-strong); background: var(--ccd-page-bg); box-shadow: none; }
 .ccd-dock-topology { display:flex; align-items:center; gap:4px; }.ccd-dock-topology i { width:18px; height:14px; border:1px dashed var(--ccd-brand-line); border-radius:7px; background:var(--ccd-surface); }.ccd-dock-topology i:nth-child(2) { transform:translateY(-5px); }.ccd-dock-topology.is-set i { border-style:solid; border-color:hsl(var(--text-faint)); background:hsl(var(--line-2)); }
 /* Boxed like the app's page bar and step footer (components/kit/StepFooter): a card on the content's edges, 24px off the bottom. */
-.ccd-footer { z-index: 15; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 48px; margin: 0 32px 24px; padding: 8px; border: 1px solid hsl(var(--border)); border-radius: var(--radius); background: hsl(var(--card)); box-shadow: 0 -18px 26px -22px rgb(16 20 60 / 0.3); }
-.dark .ccd-footer { box-shadow: 0 -18px 28px -18px rgb(0 0 0 / 0.85); }
+.ccd-footer { z-index: 15; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 3rem; margin: 0 32px 24px; padding: 0.5rem; border-radius: var(--radius); background: hsl(var(--card)); }
+.ccd-footer button { height: var(--k-control-h) !important; min-height: 0 !important; }
 .ccd-footer > :last-child { justify-self: end; }
 .ccd-footer__end { display: flex; align-items: center; gap: 20px; }
 .ccd-footer__groups { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }

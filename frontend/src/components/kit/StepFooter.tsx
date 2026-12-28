@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 import { MorphButton } from "@/components/motion/MorphButton";
 import { ReasonMark, WithReason } from "./DisabledHint";
 import { StepIndicator } from "./StepIndicator";
-import { HoldButton } from "@/components/motion/HoldButton";
 
 interface StepFooterProps {
   /** Left: go back a step (or out of the flow). Omit to leave the left side empty. */
@@ -28,10 +27,10 @@ interface StepFooterProps {
   status?: ReactNode;
   /** Where you are in the flow. Every flow shows it here, centred in the footer, so it never moves between steps. */
   step?: { current: number; total: number; label?: string };
-  /** Save as draft: a quiet hold-to-save button before Next (a draft isn't a final action, so it's never primary). */
-  draft?: { onSave: () => unknown; disabled?: boolean; reason?: string; /** false: a plain click saves (no hold). */ hold?: boolean };
-  /** Hold to confirm the next step (e.g. Apply Rule): a primary hold button that runs nextAction, then onNext. */
-  nextHold?: boolean;
+  /** Save as draft: a quiet button before Next (a draft isn't a final action, so it's never primary). */
+  draft?: { onSave: () => unknown; disabled?: boolean; reason?: string; };
+  /** Next finishes the job (Apply Rule, Save settings), so its label has no arrow. */
+  nextFinal?: boolean;
   className?: string;
 }
 
@@ -49,8 +48,8 @@ function DraftButton({ onSave, disabled }: { onSave: () => unknown; disabled?: b
   const [saving, setSaving] = useState(false);
   return (
     <Button
-      variant="outline"
-      size="sm"
+      variant="primary-ghost"
+      size="xs"
       disabled={disabled || saving}
       onClick={async () => {
         setSaving(true);
@@ -66,7 +65,7 @@ function DraftButton({ onSave, disabled }: { onSave: () => unknown; disabled?: b
   );
 }
 
-export function StepFooter({ onBack, backLabel = "Back", onNext, nextLabel, nextDisabled, nextMorph, nextAction, reason, onPointReason, status, step, draft, nextHold, className }: StepFooterProps) {
+export function StepFooter({ onBack, backLabel = "Back", onNext, nextLabel, nextDisabled, nextMorph, nextAction, reason, onPointReason, status, step, draft, nextFinal, className }: StepFooterProps) {
   const why = nextDisabled ? reason : null;
   // lift the floating action island above this footer while it's on screen
   useEffect(() => {
@@ -80,7 +79,7 @@ export function StepFooter({ onBack, backLabel = "Back", onNext, nextLabel, next
     <footer
       data-step-footer
       className={cn(
-        // The page bar's twin at the foot of the page: the same boxed card, edges and height. It rests 24px above the
+        // The page bar's twin at the foot of the page: the same boxed card, edges, height and 30px controls. It rests 24px above the
         // page's end and, over a long page, stays pinned 8px off the bottom on a ring of page background (index.css
         // [data-step-footer]) so the content scrolling under it never shows around it.
         "sticky -bottom-[56px] z-20 -mb-[40px] mt-auto grid min-h-12 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center rounded-lg border border-border bg-card px-2 py-2",
@@ -89,37 +88,20 @@ export function StepFooter({ onBack, backLabel = "Back", onNext, nextLabel, next
     >
       <div>
         {onBack && (
-          <BackButton onClick={onBack}>{backLabel}</BackButton>
+          <BackButton size="xs" onClick={onBack}>{backLabel}</BackButton>
         )}
       </div>
       <div className="flex justify-center">{step && <StepIndicator current={step.current} total={step.total} label={step.label} />}</div>
-      <div className="flex items-center justify-end gap-3">
+      <div className="flex items-center justify-end gap-1.5">
         {status}
-        {draft && draft.hold === false && <DraftButton onSave={draft.onSave} disabled={draft.disabled} />}
-        {draft && draft.hold !== false && (
-          <HoldButton tone="quiet" size="sm" disabled={draft.disabled} doneLabel="Draft saved" onConfirm={draft.onSave}>
-            Save draft
-          </HoldButton>
-        )}
+        {draft && <DraftButton onSave={draft.onSave} disabled={draft.disabled} />}
         {onNext && (
           <WithReason reason={why} onPoint={onPointReason}>
-        {nextHold && (
-          <HoldButton
-            tone="primary"
-            size="sm"
-            disabled={nextDisabled}
-            workingLabel={nextMorph?.working}
-            doneLabel={nextMorph?.done ?? "Done"}
-            onConfirm={() => Promise.resolve(nextAction?.()).then(() => { window.setTimeout(onNext, 700); })}
-          >
-            <ReasonMark show={Boolean(why)} />{nextLabel}
-          </HoldButton>
+        {nextMorph && (
+          <MorphButton size="xs" className="gap-1.5" label={<><ReasonMark show={Boolean(why)} />{nextLabel}{!nextFinal && <ArrowRight className="h-3.5 w-3.5" />}</>} workingLabel={nextMorph.working} doneLabel={nextMorph.done} doneMs={900} disabled={nextDisabled} onAction={nextAction ?? (() => undefined)} onDone={onNext} />
         )}
-        {!nextHold && nextMorph && (
-          <MorphButton size="sm" className="gap-1.5" label={<><ReasonMark show={Boolean(why)} />{nextLabel}<ArrowRight className="h-3.5 w-3.5" /></>} workingLabel={nextMorph.working} doneLabel={nextMorph.done} doneMs={900} disabled={nextDisabled} onAction={nextAction ?? (() => undefined)} onDone={onNext} />
-        )}
-        {!nextHold && !nextMorph && (
-          <Button size="sm" onClick={onNext} disabled={nextDisabled} className="gap-1.5">
+        {!nextMorph && (
+          <Button size="xs" onClick={onNext} disabled={nextDisabled} className="gap-1.5">
             <ReasonMark show={Boolean(why)} />{nextLabel}
             <ArrowRight className="h-3.5 w-3.5" />
           </Button>

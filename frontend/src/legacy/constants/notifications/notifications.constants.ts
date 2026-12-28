@@ -20,7 +20,7 @@ export const NOTIFICATION_Z_INDEX = { backdrop: 1400, drawer: 1401, popover: 140
 
 export const NOTIFICATION_CATEGORY_LABELS: Record<NotificationCategory, string> = {
   campaign: 'Campaigns',
-  rule: 'Rules',
+  rule: 'Automations',
   report: 'Reports',
   account: 'Account',
   whatsnew: "What's new",

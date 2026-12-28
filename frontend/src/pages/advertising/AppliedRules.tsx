@@ -45,7 +45,7 @@ const SORT_KEYS: SortKey[] = ["name", "ruleType", "entitiesCount", "frequency", 
 
 const breadcrumbItems = [
   { label: "Automation", href: "/advertising/rules/applied" },
-  { label: "Applied Rules" },
+  { label: "Applied Automations" },
 ];
 export default function AppliedRules() {
   const navigate = useNavigate();
@@ -55,7 +55,7 @@ export default function AppliedRules() {
 
   const viewKey = useLocation().pathname; // this view's saved state (§15)
   const [status, setStatusFilter] = useState(initialStatus);
-  const [ruleType, setRuleType] = usePersistentState(`${viewKey}:ruleType`, "all");
+  const [ruleType, setRuleType] = usePersistentState(`${viewKey}:automationType`, "all");
   const [schedule, setSchedule] = usePersistentState(`${viewKey}:schedule`, "all");
   const [groupBy, setGroupByState] = usePersistentState<"none" | "entity">(`${viewKey}:groupBy`, "none");
   const grouping = groupBy !== "none";
@@ -123,7 +123,7 @@ export default function AppliedRules() {
   const setStatus = (to: BulkStatus) => {
     const movable = ticked.filter((r) => r.status !== to && !(r.status === "ended" && to !== "ended") && !(r.status === "draft" && to === "paused"));
     if (movable.length === 0) {
-      toast.info(`Nothing to change`, { description: `The ticked rules can't be ${BULK_VERB[to]} from their current status.` });
+      toast.info(`Nothing to change`, { description: `The ticked automations can't be ${BULK_VERB[to]} from their current status.` });
       return;
     }
     const before = rules;
@@ -131,7 +131,7 @@ export default function AppliedRules() {
     setRules((rs) => rs.map((r) => (ids.has(r.id) ? { ...r, status: to } : r)));
     setSelected(new Set());
     const skipped = ticked.length - movable.length;
-    toast.success(`${movable.length} rule${movable.length === 1 ? "" : "s"} ${BULK_VERB[to]}`, {
+    toast.success(`${movable.length} automation${movable.length === 1 ? "" : "s"} ${BULK_VERB[to]}`, {
       description: skipped ? `${skipped} skipped — already ${to} or can't change` : undefined,
       action: { label: "Undo", onClick: () => setRules(before) },
     });
@@ -141,10 +141,10 @@ export default function AppliedRules() {
     const n = ticked.length;
     setRules((rs) => rs.filter((r) => !selected.has(r.id)));
     setSelected(new Set());
-    toast.success(`${n} rule${n === 1 ? "" : "s"} deleted`, { action: { label: "Undo", onClick: () => setRules(before) } });
+    toast.success(`${n} automation${n === 1 ? "" : "s"} deleted`, { action: { label: "Undo", onClick: () => setRules(before) } });
   };
   const none = ticked.length === 0;
-  const hint = none ? "Tick rules first" : `Applies to ${ticked.length} rule${ticked.length === 1 ? "" : "s"}`;
+  const hint = none ? "Tick automations first" : `Applies to ${ticked.length} automation${ticked.length === 1 ? "" : "s"}`;
 
   const { pinnedColumns, handlePinToggle, ps, pc } = usePinning(SORT_KEYS);
   const sp = { sortField: sortKey, sortDirection: sortDir, onSort: (f: string) => handleSort(f as SortKey), pinnedColumns, onPinToggle: handlePinToggle };
@@ -158,13 +158,13 @@ export default function AppliedRules() {
     <AppLayout>
       <div className="space-y-6">
         <PageHeader
-          title="Applied Rules"
-          subtitle="Every rule you've switched on — and what each one is up to"
+          title="Applied Automations"
+          subtitle="Every automation you've switched on — and what each one is up to"
         />
         <AppTaskbar
           filters={[
             { key: "status", label: "Status", value: status, options: optionsOf(rules, "status", "All statuses", cap), onChange: (v: string) => { setStatusFilter(v); setPage(0); } },
-            { key: "ruleType", label: "Rule type", value: ruleType, options: optionsOf(rules, "ruleType", "All rule types"), onChange: (v: string) => { setRuleType(v); setPage(0); } },
+            { key: "ruleType", label: "Automation type", value: ruleType, options: optionsOf(rules, "ruleType", "All automation types"), onChange: (v: string) => { setRuleType(v); setPage(0); } },
             { key: "schedule", label: "Schedule", value: schedule, options: optionsOf(rules, "frequency", "All schedules"), onChange: (v: string) => { setSchedule(v); setPage(0); } },
             { key: "group", label: "Group by", value: groupBy, options: GROUP_OPTIONS, onChange: (v: string) => setGroupBy(v as "none" | "entity") },
           ]}
@@ -173,8 +173,8 @@ export default function AppliedRules() {
               items={rules.map((r) => ({ id: r.id, name: r.name, meta: [{ value: r.ruleType }, { value: ((x: string) => x.charAt(0).toUpperCase() + x.slice(1))(r.status) }, { label: r.frequency, value: `· ${r.entitiesCount} ${r.entityLabel}` }] }))}
               selected={picked}
               onChange={(ids) => { setPicked(ids); setPage(0); }}
-              noun="rules"
-              placeholder="Search rules…"
+              noun="automations"
+              placeholder="Search automations…"
             />
           }
         />
@@ -183,7 +183,7 @@ export default function AppliedRules() {
           searchValue=""
           onSearchChange={() => {}}
           hideSearch
-          primaryAction={{ label: "Create rule", write: true, onClick: () => navigate("/advertising/rules/agents") }}
+          primaryAction={{ label: "Create automation", write: true, onClick: () => navigate("/advertising/rules/agents") }}
           showViewToggle
           editDisabledReason={grouping ? "Grouped rows can't be edited. Set Group by to None first." : undefined}
           viewMode={viewMode}
@@ -206,7 +206,7 @@ export default function AppliedRules() {
                     { value: "ended", label: "End", icon: CircleStop, tone: "danger" },
                   ]}
                 />
-                <HoldButton aria-label="Hold to delete the ticked rules" disabled={none} onConfirm={deleteTicked}>
+                <HoldButton aria-label="Hold to delete the ticked automations" disabled={none} onConfirm={deleteTicked}>
                   <Trash2 className="h-3.5 w-3.5" /> Delete
                 </HoldButton>
               </>
@@ -220,12 +220,12 @@ export default function AppliedRules() {
               <TableRow className="bg-card hover:bg-card">
                 {editing && (
                   <TableHead className="w-10 text-center [&>button]:mx-auto [&>button]:flex">
-                    <Checkbox checked={pageAllTicked ? true : pageSomeTicked ? "indeterminate" : false} onCheckedChange={(c) => tickPage(c === true)} aria-label="Select all rules on this page" />
+                    <Checkbox checked={pageAllTicked ? true : pageSomeTicked ? "indeterminate" : false} onCheckedChange={(c) => tickPage(c === true)} aria-label="Select all automations on this page" />
                   </TableHead>
                 )}
                 {editing && <TableHead className="w-[72px] text-center">Actions</TableHead>}
-                <SortHeader label="Rule Name" field="name" />
-                <SortHeader label="Rule Type" field="ruleType" />
+                <SortHeader label="Automation Name" field="name" />
+                <SortHeader label="Automation Type" field="ruleType" />
                 <SortHeader label="Entities Count" field="entitiesCount" />
                 <SortHeader label="Schedule" field="frequency" />
                 <SortHeader label="Last Run" field="lastRun" />
@@ -234,11 +234,11 @@ export default function AppliedRules() {
             <TableBody>
               {pageData.length === 0 ? (
                 picked.length > 0 ? (
-                  <TableEmpty colSpan={cols} kind="filtered" title="None of the kept rules match the filters" tip="Clear the search in the page bar to see every rule." action={{ label: "Clear search", onClick: () => setPicked([]) }} />
+                  <TableEmpty colSpan={cols} kind="filtered" title="None of the kept automations match the filters" tip="Clear the search in the page bar to see every automation." action={{ label: "Clear search", onClick: () => setPicked([]) }} />
                 ) : !filtersOn ? (
-                  <TableEmpty colSpan={cols} title="No rules yet" tip="Rules watch your campaigns and adjust bids and budgets for you. Start from a template or describe one to Ann." action={{ label: "Create rule", onClick: () => navigate("/advertising/rules/agents") }} />
+                  <TableEmpty colSpan={cols} title="No automations yet" tip="Automations watch your campaigns and adjust bids and budgets for you. Start from a template or describe one to Ann." action={{ label: "Create automation", onClick: () => navigate("/advertising/rules/agents") }} />
                 ) : (
-                  <TableEmpty colSpan={cols} kind="filtered" title="No rules match these filters" tip="Try another status, rule type or schedule." action={{ label: "Clear filters", onClick: clearFilters }} />
+                  <TableEmpty colSpan={cols} kind="filtered" title="No automations match these filters" tip="Try another status, automation type or schedule." action={{ label: "Clear filters", onClick: clearFilters }} />
                 )
               ) : (
                 withGroupHeaders(pageData, keyOf, (rule) => (
@@ -250,7 +250,7 @@ export default function AppliedRules() {
                     )}
                     {editing && (
                       <TableCell className="text-center">
-                        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Edit ${rule.name}`} title="Edit rule" onClick={() => navigate(`/advertising/rules/edit/${rule.id}`)}>
+                        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Edit ${rule.name}`} title="Edit automation" onClick={() => navigate(`/advertising/rules/edit/${rule.id}`)}>
                           <Edit className="h-3.5 w-3.5" />
                         </Button>
                       </TableCell>
@@ -260,7 +260,7 @@ export default function AppliedRules() {
                       <div className="flex min-w-0 items-center gap-2">
                           <button
                             className="min-w-0 truncate font-medium text-primary-text hover:underline"
-                            title={rule.status === "draft" ? "Open the draft" : "Open this rule"}
+                            title={rule.status === "draft" ? "Open the draft" : "Open this automation"}
                             onClick={() => navigate(`/advertising/rules/edit/${rule.id}`)}
                           >
                             {rule.name}
@@ -292,7 +292,7 @@ export default function AppliedRules() {
                       })()}
                     </TableCell>
                   </TableRow>
-                ), (k) => <GroupHeaderRow key={`g-${k}`} label={cap(k)} count={grouped.counts.get(k) ?? 0} colSpan={cols} noun="rule" />)
+                ), (k) => <GroupHeaderRow key={`g-${k}`} label={cap(k)} count={grouped.counts.get(k) ?? 0} colSpan={cols} noun="automation" />)
               )}
             </TableBody>
           </Table>

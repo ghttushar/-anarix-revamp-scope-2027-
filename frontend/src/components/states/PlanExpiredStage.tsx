@@ -10,7 +10,7 @@ import { Ink, StatePill, StateStage } from "./parts";
 
 const TUCKED = [
   { n: 48, label: "campaigns" },
-  { n: 12, label: "rules" },
+  { n: 12, label: "automations" },
   { n: 9, label: "reports" },
 ];
 
@@ -96,7 +96,7 @@ export function PlanExpiredStage() {
       title={<>Your plan is taking a little <Ink>nap</Ink>.</>}
       body={
         <>
-          Nothing's lost. Every campaign, rule and report is tucked in exactly where you left it. Renew whenever you're
+          Nothing's lost. Every campaign, automation and report is tucked in exactly where you left it. Renew whenever you're
           ready and <AanWord /> picks up mid-sentence.
         </>
       }

@@ -94,7 +94,7 @@ function MetricsTab() {
   return (
     <>
       <p className="text-xs text-muted-foreground">
-        The goals your account optimises toward. Rules, Ann and the dashboards use them so decisions go beyond ROAS and revenue, toward profit.
+        The goals your account optimises toward. Automations, Ann and the dashboards use them so decisions go beyond ROAS and revenue, toward profit.
       </p>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
@@ -145,7 +145,7 @@ function MetricsTab() {
         label="Save metrics"
         disabled={!dirty || invalid}
         reason={invalid ? "Fix the highlighted targets" : "No changes to save"}
-        onSave={() => mockRequest().then(() => { setSaved(m); toast.success("Metrics saved", { description: "Rules and Ann use the new targets from now on." }); })}
+        onSave={() => mockRequest().then(() => { setSaved(m); toast.success("Metrics saved", { description: "Automations and Ann use the new targets from now on." }); })}
       />
     </>
   );
@@ -166,7 +166,7 @@ function HeroItemsTab() {
         plain
         heading={(dateRange) => (
           <div className="mb-3 flex items-center justify-between gap-3">
-            <p className="text-xs text-muted-foreground">Your hero items get priority in rules, Ann's suggestions and the dashboards. Add the products that matter most.</p>
+            <p className="text-xs text-muted-foreground">Your hero items get priority in automations, Ann's suggestions and the dashboards. Add the products that matter most.</p>
             {dateRange}
           </div>
         )}
@@ -261,7 +261,7 @@ function TargetingActionTab() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">
-          Which ad group each one harvests keywords into, with the match types to add. Keyword harvesting rules run on these pairs.
+          Which ad group each one harvests keywords into, with the match types to add. Keyword harvesting automations run on these pairs.
         </p>
         {unmapped > 0 && (
           <p className="text-xs text-muted-foreground">
@@ -280,7 +280,7 @@ function TargetingActionTab() {
           editDirty={dirty}
           onEditSave={save}
           onEditDiscard={() => setRows(saved)}
-          primaryAction={{ label: "Generate mapping", icon: Wand2, onClick: generate, hint: "Map unmapped ad groups automatically", hold: { working: "Generating", done: "Generated" } }}
+          primaryAction={{ label: "Generate mapping", icon: Wand2, onClick: generate, hint: "Map unmapped ad groups automatically", progress: { working: "Generating", done: "Generated" } }}
           selection={{ count: picked.size, total: rows.length, onClear: () => setPicked(new Set()), onSelectAll: () => setPicked(new Set(rows.map((r) => r.id))) }}
           editActions={
             <>
@@ -372,9 +372,9 @@ function TargetingActionTab() {
 
 /* ───────────────────────── Page ───────────────────────── */
 
-/** The page's footer: one hold-to-save on the right (each tab saves its own settings). */
+/** The page's footer: one Save on the right (each tab saves its own settings). */
 function SaveFooter({ label, disabled, reason, onSave }: { label: string; disabled: boolean; reason: string; onSave: () => Promise<unknown> }) {
-  return <StepFooter nextLabel={label} nextDisabled={disabled} reason={reason} nextHold nextAction={onSave} nextMorph={{ working: "Saving", done: "Saved" }} onNext={() => undefined} />;
+  return <StepFooter nextLabel={label} nextDisabled={disabled} reason={reason} nextFinal nextAction={onSave} nextMorph={{ working: "Saving", done: "Saved" }} onNext={() => undefined} />;
 }
 
 /**
@@ -388,7 +388,7 @@ export default function Configuration() {
   return (
     <AppLayout>
       <div className="flex min-h-full min-w-0 flex-1 flex-col gap-4 [&_.bg-field]:bg-card">
-        <PageHeader title="Configuration" subtitle="The goals, hero items and ad group mappings your rules and Ann work toward" />
+        <PageHeader title="Configuration" subtitle="The goals, hero items and ad group mappings your automations and Ann work toward" />
         <UnderlineTabs sticky tabs={TABS} value={tab} onChange={(v) => navigate(`/settings/configuration/${v}`, { replace: true })} />
         {tab === "metrics" && <MetricsTab />}
         {tab === "hero-items" && <HeroItemsTab />}

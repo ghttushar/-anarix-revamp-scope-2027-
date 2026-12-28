@@ -52,7 +52,7 @@ function createCriteria(priority: number): RuleCriteria {
 
 const breadcrumbItems = [
   { label: "Automation", href: "/advertising/rules/create" },
-  { label: "Rule Creation" },
+  { label: "Automation Creation" },
 ];
 export default function RuleCreation() {
   const navigate = useNavigate();
@@ -175,7 +175,7 @@ export default function RuleCreation() {
   // Unsaved work is guarded (§12.3): anything typed here asks before a stray click takes you away.
   const initial = useRef(JSON.stringify({ ruleName, criteria }));
   const dirty = JSON.stringify({ ruleName, criteria }) !== initial.current;
-  const guard = useLeaveGuard(dirty, "This rule isn't saved yet — its name and criteria will be lost if you leave.");
+  const guard = useLeaveGuard(dirty, "This automation isn't saved yet — its name and criteria will be lost if you leave.");
   const [savingDraft, setSavingDraft] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
   const point = useRequirementFocus();
@@ -184,7 +184,7 @@ export default function RuleCreation() {
     setSavingDraft(true);
     try {
       await mockRequest();
-      toast.success("Draft saved", { description: `${ruleName || "Untitled rule"} · find it under Automation › Drafts` });
+      toast.success("Draft saved", { description: `${ruleName || "Untitled automation"} · find it under Automation › Drafts` });
       initial.current = JSON.stringify({ ruleName, criteria });
       navigate("/advertising/rules/applied?tab=draft");
     } catch {
@@ -200,11 +200,11 @@ export default function RuleCreation() {
     { label: "Automation", href: "/advertising/rules/agents" },
     { label: "Agents", href: "/advertising/rules/agents" },
     ...(ruleType ? [{ label: ruleType.name }] : []),
-    { label: isEdit ? "Edit Rule" : (preset?.name || "Create Rule") },
+    { label: isEdit ? "Edit Automation" : (preset?.name || "Create Automation") },
   ];
 
   const handleApplyRule = () => {
-    toast.success(isEdit ? "Rule updated" : "Rule is live", { description: `${ruleName || "Untitled rule"} · first run at the next scheduled time` });
+    toast.success(isEdit ? "Automation updated" : "Automation is live", { description: `${ruleName || "Untitled automation"} · first run at the next scheduled time` });
     navigate("/advertising/rules/applied");
   };
 
@@ -212,16 +212,16 @@ export default function RuleCreation() {
     <AppLayout>
       <div className="flex min-h-full flex-col gap-6">
         <PageHeader
-          title={isEdit ? "Edit Rule" : "Create Rule"}
+          title={isEdit ? "Edit Automation" : "Create Automation"}
           subtitle={
             step === "campaigns"
-              ? "Select campaigns to apply this rule to"
+              ? "Select campaigns to apply this automation to"
               : step === "pairs"
               ? `${ruleType?.name} · pick the ad group pairs to harvest between`
               : preset
               ? `${ruleType?.name} · from the ${preset.name} template`
               : ruleType
-              ? `${ruleType.name} · custom rule`
+              ? `${ruleType.name} · custom automation`
               : "Define conditions, actions, and apply to campaigns"
           }
         />
@@ -245,18 +245,18 @@ export default function RuleCreation() {
                   <h3 className="font-heading text-xs font-semibold text-foreground">Basic information</h3>
                   <label className="flex cursor-pointer items-center gap-2 text-2xs text-muted-foreground">
                     <span>{status ? "Active" : "Paused"}</span>
-                    <Switch checked={status} onCheckedChange={setStatus} aria-label="Rule status" />
+                    <Switch checked={status} onCheckedChange={setStatus} aria-label="Automation status" />
                   </label>
                 </div>
                 <div className="grid grid-cols-1 gap-x-3 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,1.1fr)]">
                   <div className="space-y-1">
-                    <Label htmlFor="rule-name" className="text-2xs font-medium text-muted-foreground">Rule name</Label>
+                    <Label htmlFor="rule-name" className="text-2xs font-medium text-muted-foreground">Automation name</Label>
                     <Input
                       className="h-8 text-xs md:text-xs"
                       id="rule-name"
                       value={ruleName}
                       onChange={(e) => { setRuleName(e.target.value); if (nameError && e.target.value.trim()) setNameError(null); }}
-                      onBlur={() => setNameError(ruleName.trim() ? null : "Give the rule a name, like “Cut bids on high ACOS”")}
+                      onBlur={() => setNameError(ruleName.trim() ? null : "Give the automation a name, like “Cut bids on high ACOS”")}
                       placeholder="e.g. Cut bids on high ACOS"
                       aria-invalid={nameError ? true : undefined}
                       aria-describedby={nameError ? "rule-name-error" : undefined}
@@ -297,8 +297,8 @@ export default function RuleCreation() {
                   <CollapsibleContent className="space-y-5 pt-4">
                     {isHarvest && <MatchTypeAdjust value={matchAdjust} onChange={setMatchAdjust} />}
                     <div className="space-y-1.5">
-                      <Label className="text-xs">Exclude Rule on</Label>
-                      <p className="text-2xs text-muted-foreground">You can select “exclude rule” dates only within the date range above. Other dates won’t be selectable.</p>
+                      <Label className="text-xs">Exclude Automation on</Label>
+                      <p className="text-2xs text-muted-foreground">You can select “exclude automation” dates only within the date range above. Other dates won’t be selectable.</p>
                       <ExcludeDates range={dateRange} value={excluded} onChange={setExcluded} />
                     </div>
                   </CollapsibleContent>
@@ -354,15 +354,15 @@ export default function RuleCreation() {
               onBack={isHarvest ? () => setStep("pairs") : () => guard(() => (window.history.length > 1 ? navigate(-1) : navigate("/advertising/rules/applied")))}
               backLabel={isHarvest ? "Harvest pairs" : "Back"}
               onNext={isHarvest ? handleApplyRule : () => setStep("campaigns")}
-              step={{ current: isHarvest ? 2 : 1, total: 2, label: "Build the rule" }}
-              draft={isEdit ? undefined : { onSave: handleSaveDraft, hold: false }}
-              nextHold={isHarvest}
+              step={{ current: isHarvest ? 2 : 1, total: 2, label: "Build the automation" }}
+              draft={isEdit ? undefined : { onSave: handleSaveDraft }}
+              nextFinal={isHarvest}
               nextAction={isHarvest ? () => mockRequest() : undefined}
               nextMorph={isHarvest ? (isEdit ? { working: "Updating", done: "Updated" } : { working: "Activating", done: "Activated" }) : undefined}
-              nextLabel={isHarvest ? (isEdit ? "Update Rule" : "Apply Rule") : isEdit ? "Update campaigns" : "Choose campaigns"}
+              nextLabel={isHarvest ? (isEdit ? "Update Automation" : "Apply Automation") : isEdit ? "Update campaigns" : "Choose campaigns"}
               nextDisabled={!ruleName.trim()}
-              reason="Name the rule to continue"
-              onPointReason={() => { setNameError("Give the rule a name, like “Cut bids on high ACOS”"); point("#rule-name"); }}
+              reason="Name the automation to continue"
+              onPointReason={() => { setNameError("Give the automation a name, like “Cut bids on high ACOS”"); point("#rule-name"); }}
             />
           </div>
         ) : (

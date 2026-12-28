@@ -1,6 +1,7 @@
 import { CheckIcon, ConfettiIcon, InfoIcon, LayoutIcon, PencilSimpleIcon, PlusIcon, SquaresFourIcon, TrashIcon, XIcon, type Icon } from '@phosphor-icons/react';
 import { SearchField } from '@/components/bars';
 import { HoldButton } from '@/components/motion/HoldButton';
+import { SaveButton } from '@/components/motion/SaveButton';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from '@legacy/shell/legacy-portal';
@@ -426,10 +427,9 @@ function LibraryBody({ initialView, widgets, templates, currentName, onAdd, onCl
             </div>
             <div className={styles.libHeadActions}>
               {view === 'templates' && !q && (
-                <HoldButton
-                  tone="primary" size="xs" onConfirm={saveCurrent} disabled={widgets.length === 0}
-                  hint={widgets.length === 0 ? 'Add a nugget to the dashboard first' : 'Hold to save the current dashboard as a template'}
-                >Save as template</HoldButton>
+                <SaveButton size="xs" onSave={saveCurrent} disabled={widgets.length === 0}
+                  title={widgets.length === 0 ? 'Add a nugget to the dashboard first' : 'Save the current dashboard as a template'}
+                >Save as template</SaveButton>
               )}
               <button type="button" className={styles.iconBtn} onClick={onClose} aria-label="Close"><XIcon size={17} /></button>
             </div>

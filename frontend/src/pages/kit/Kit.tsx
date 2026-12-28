@@ -23,6 +23,7 @@ import { originFromEvent } from "@/lib/theme-transition";
 import { cn } from "@/lib/utils";
 import { IconGallery } from "@/components/icons";
 import { HoldButton } from "@/components/motion/HoldButton";
+import { SaveButton } from "@/components/motion/SaveButton";
 import { BackButton } from "@/components/kit/BackButton";
 import { AskAanButton } from "@/components/aan/AskAanButton";
 import { DateRangePicker, DatePicker, type Range } from "@/components/kit/DatePicker";
@@ -177,7 +178,7 @@ export default function Kit() {
           <Zone header={<ZoneHeader title="Buttons" />}>
             <div className="flex flex-wrap items-end gap-4">
               <Spec label="primary"><Button size="xs"><Plus /> Create campaign</Button></Spec>
-              <Spec label="hold to save"><HoldButton tone="primary" size="xs" onConfirm={() => new Promise((r) => setTimeout(r, 700))}>Save</HoldButton></Spec>
+              <Spec label="Save"><SaveButton size="xs" onSave={() => new Promise((r) => setTimeout(r, 700))}>Save</SaveButton></Spec>
               <Spec label="Cancel (text)"><Button size="xs" variant="text">Cancel</Button></Spec>
               <Spec label="Back (text + arrow)"><BackButton size="xs" /></Spec>
               <Spec label="ghost"><Button size="xs" variant="ghost">Reset</Button></Spec>
@@ -284,7 +285,7 @@ export default function Kit() {
                 <DialogContent>
                   <DialogHeader><DialogTitle>Rename campaign</DialogTitle><DialogDescription>Fields inside raised surfaces are inset wells.</DialogDescription></DialogHeader>
                   <Input defaultValue="Brand Awareness Q1" className="text-xs" />
-                  <DialogFooter><Button size="xs" variant="text">Cancel</Button><HoldButton tone="primary" size="xs" onConfirm={() => undefined}>Save</HoldButton></DialogFooter>
+                  <DialogFooter><Button size="xs" variant="text">Cancel</Button><SaveButton size="xs" onSave={() => undefined}>Save</SaveButton></DialogFooter>
                 </DialogContent>
               </Dialog>
               <Tooltip>

@@ -47,7 +47,7 @@ function Nudge({ a }: { a: BillingActions }) {
     const s = b.sub.appScheduled;
     tone = "caution"; icon = <CalendarClock className="h-4 w-4" />;
     title = s.kind === "cancel" ? `Your App plan ends on ${fmtDate(b.sub.appRenewsOn)}` : s.kind === "pause" ? `Your App plan pauses on ${fmtDate(b.sub.appRenewsOn)}` : `Your App plan moves to ${s.toTier ? tierById(s.toTier).name : "a lower tier"} on ${fmtDate(b.sub.appRenewsOn)}`;
-    body = s.kind === "cancel" ? "You keep everything until then. Your rules, alerts and history are kept for 90 days after." : "Nothing changes until then. You can keep your current plan any time before.";
+    body = s.kind === "cancel" ? "You keep everything until then. Your automations, alerts and history are kept for 90 days after." : "Nothing changes until then. You can keep your current plan any time before.";
     primary = {
       label: s.kind === "cancel" ? "Resume plan" : s.kind === "pause" ? "Don't pause" : "Keep current plan",
       run: () => {

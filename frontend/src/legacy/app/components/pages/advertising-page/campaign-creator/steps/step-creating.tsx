@@ -18,7 +18,7 @@ export default function StepCreating({ draft, selectedProducts, onDone }: {
     { label: 'Ad groups created', total: totalAdGroups(campaigns) },
     { label: 'Product ads created', total: totalAdGroups(campaigns) },
     { label: 'Targeting added', total: totalTargets(campaigns) },
-    ...(ruleCount > 0 ? [{ label: 'Campaigns assigned to Rules', total: ruleCount }] : []),
+    ...(ruleCount > 0 ? [{ label: 'Campaigns assigned to Automations', total: ruleCount }] : []),
   ];
   const [progress, setProgress] = useState<number[]>(rows.map(() => 0));
 

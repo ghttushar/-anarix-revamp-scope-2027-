@@ -287,7 +287,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                             <ProductDetails
                               product={product}
                               actions={(onCogsClick || onTrendsClick) && <>
-                                {onCogsClick && <ProductAction icon={ExternalLink} label="Edit COGS" onClick={() => onCogsClick(product)} />}
+                                {onCogsClick && <ProductAction icon={ExternalLink} label="Edit COGS" iconOnly onClick={() => onCogsClick(product)} />}
                                 {onTrendsClick && <ProductAction icon={TrendingUp} label="Trends" onClick={() => onTrendsClick(product)} />}
                               </>}
                             />

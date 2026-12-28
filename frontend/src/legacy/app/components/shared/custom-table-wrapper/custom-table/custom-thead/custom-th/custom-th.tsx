@@ -108,10 +108,6 @@ export function CustomTh<T>(props: CustomThProps<T>) {
                 justifyContent: 'center',
               }}
             >
-              {flexRender(header.column.columnDef.header, header.getContext())}
-            </span>
-
-            <span>
               {shouldShowResizingAndSorting && (
                 <ColumnSorter
                   header={header}
@@ -119,6 +115,7 @@ export function CustomTh<T>(props: CustomThProps<T>) {
                   isNewDesign={isNewDesign}
                 />
               )}
+              {flexRender(header.column.columnDef.header, header.getContext())}
             </span>
           </div>
         )}

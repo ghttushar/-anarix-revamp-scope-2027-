@@ -3,7 +3,7 @@ import { ReasonMark, WithReason } from "@/components/kit/DisabledHint";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { BackButton } from "@/components/kit/BackButton";
-import { HoldButton } from "@/components/motion/HoldButton";
+import { SaveButton } from "@/components/motion/SaveButton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -294,9 +294,9 @@ export function IntegrationWhatsAppFlow({ open, onOpenChange, editId }: Props) {
           )}
           <WithReason reason={canContinue ? null : why} className="ml-auto">
           {step === "accounts" && editing ? (
-            <HoldButton tone="primary" size="default" onConfirm={goNext} disabled={!canContinue}>
+            <SaveButton size="default" onSave={goNext} disabled={!canContinue}>
               <ReasonMark show={!canContinue} />Save changes
-            </HoldButton>
+            </SaveButton>
           ) : (
             <Button onClick={goNext} disabled={!canContinue}>
               <ReasonMark show={!canContinue} />

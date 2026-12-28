@@ -147,8 +147,8 @@ export function FilterButton(props: FilterButtonProps) {
                     type="button"
                     onClick={() => setDraft((d) => d.filter((r) => r.id !== rule.id))}
                     className="flex h-[var(--k-control-h)] w-[var(--k-control-h)] shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-foreground"
-                    title="Remove rule"
-                    aria-label="Remove rule"
+                    title="Remove filter"
+                    aria-label="Remove filter"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>

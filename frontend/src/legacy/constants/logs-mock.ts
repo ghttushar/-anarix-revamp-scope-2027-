@@ -130,7 +130,7 @@ const FIRST_ROWS: ILogsData[] = [
     userName: 'Tushar G',
     timestamp: '2026-10-10T14:05:00Z',
     createdTable: {
-      columns: ['Rule', 'Applies to', 'Condition', 'Action', 'Frequency', 'Status'],
+      columns: ['Automation', 'Applies to', 'Condition', 'Action', 'Frequency', 'Status'],
       rows: [
         ['Pause campaigns above 45% ACOS', 'All campaigns', 'ACOS > 45% (last 7 days)', 'Pause campaign', 'Daily', 'Enabled'],
       ],

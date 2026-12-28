@@ -14,7 +14,7 @@ import {
 import { ProfitabilityProduct } from "@/types/profitability";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { ScrubInput } from "@/components/motion/ScrubInput";
-import { HoldButton } from "@/components/motion/HoldButton";
+import { SaveButton } from "@/components/motion/SaveButton";
 
 interface COGSEditModalProps {
   product: ProfitabilityProduct | null;
@@ -86,9 +86,9 @@ export function COGSEditModal({ product, isOpen, onClose, onSave }: COGSEditModa
         <DialogFooter className="items-center sm:space-x-0 gap-2">
           <Button variant="text" onClick={onClose}>Cancel</Button>
           <WithReason reason={cogsWhy}>
-            <HoldButton tone="primary" size="default" doneLabel="COGS saved" onConfirm={async () => { await mockRequest(); handleSave(); }} disabled={Boolean(cogsWhy)}>
+            <SaveButton size="default" doneLabel="COGS saved" onSave={async () => { await mockRequest(); handleSave(); }} disabled={Boolean(cogsWhy)}>
               <ReasonMark show={Boolean(cogsWhy)} />Save COGS
-            </HoldButton>
+            </SaveButton>
           </WithReason>
         </DialogFooter>
       </DialogContent>

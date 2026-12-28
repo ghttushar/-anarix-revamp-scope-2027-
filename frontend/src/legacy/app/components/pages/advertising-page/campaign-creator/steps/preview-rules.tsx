@@ -30,7 +30,7 @@ export const attachedRuleCount = (draft: CcDraft): number => MOCK_RULES.filter((
 
 /** The Rules table's filters (the shared toolbar's Filter editor). */
 const RULE_FILTERS: FilterGetters<CcRule> = {
-  'Rule type': (r) => r.type,
+  'Automation type': (r) => r.type,
   Status: (r) => r.status,
   Scope: (r) => r.scope,
 };
@@ -220,28 +220,28 @@ export default function RulesSection({ draft, campaigns, onChange, focusSignal =
   const shownIds = new Set(campaigns.map((c) => c.id));
   const coveredCount = new Set(attachedRules.flatMap((r) => campaignsForRule(draft, r.id)).filter((id) => shownIds.has(id))).size;
   const status = attachedRules.length === 0
-    ? 'No Rules attached'
-    : `${attachedRules.length} Rule${attachedRules.length === 1 ? '' : 's'} attached · ${coveredCount} of ${campaigns.length} campaign${campaigns.length === 1 ? '' : 's'}`;
+    ? 'No Automations attached'
+    : `${attachedRules.length} Automation${attachedRules.length === 1 ? '' : 's'} attached · ${coveredCount} of ${campaigns.length} campaign${campaigns.length === 1 ? '' : 's'}`;
 
   return (
     <div ref={wrapRef} className={`ccd-rl-wrap${flash ? ' ccd-rl-flash' : ''}`}>
     <Panel
       title={(
         <button type="button" className="ccd-rl-head-btn" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
-          Rules <span className="ccd-rl-optional">(Optional)</span>
+          Automations <span className="ccd-rl-optional">(Optional)</span>
           <span className={`ccd-rl-status${attachedRules.length ? ' is-on' : ''}`}>{status}</span>
         </button>
       )}
       pad={expanded ? 20 : 0}
       aside={
-        <button type="button" className={`ccd-rl-toggle${expanded ? ' is-open' : ''}`} aria-expanded={expanded} aria-label={expanded ? 'Hide rules' : 'Show rules'} onClick={() => setExpanded((v) => !v)}>
+        <button type="button" className={`ccd-rl-toggle${expanded ? ' is-open' : ''}`} aria-expanded={expanded} aria-label={expanded ? 'Hide automations' : 'Show automations'} onClick={() => setExpanded((v) => !v)}>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden><path d="M4 6.2l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
       }
     >
       {expanded && (<>
       <p style={{ margin: '0 0 16px', font: `400 calc(13px + var(--table-bump, 0px))/1.55 ${FONT}`, color: TEXT_MUTED }}>
-        Attach your new campaigns to the Rules already in your account. Rules can't be created or changed from here.
+        Attach your new campaigns to the Automations already in your account. Automations can't be created or changed from here.
       </p>
 
       <DataTableToolbar
@@ -257,14 +257,14 @@ export default function RulesSection({ draft, campaigns, onChange, focusSignal =
           <TableHeader>
             <TableRow className="bg-card hover:bg-card">
               <TableHead aria-label="Details" />
-              <TableHead>Rule name</TableHead><TableHead>Rule type</TableHead><TableHead>Status</TableHead><TableHead>Linked campaigns</TableHead><TableHead>Run between</TableHead><TableHead>Frequency</TableHead><TableHead>Last run</TableHead><TableHead>Next trigger</TableHead><TableHead className="text-right">Attach</TableHead>
+              <TableHead>Automation name</TableHead><TableHead>Automation type</TableHead><TableHead>Status</TableHead><TableHead>Linked campaigns</TableHead><TableHead>Run between</TableHead><TableHead>Frequency</TableHead><TableHead>Last run</TableHead><TableHead>Next trigger</TableHead><TableHead className="text-right">Attach</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody
             empty={
               <TableEmpty
-                colSpan={RULE_COLUMNS} kind="filtered" title="No Rules match these filters"
-                tip="Try a different name or type, or clear the filters to see every Rule you can use here."
+                colSpan={RULE_COLUMNS} kind="filtered" title="No Automations match these filters"
+                tip="Try a different name or type, or clear the filters to see every Automation you can use here."
                 action={{ label: 'Clear filters', onClick: clearFilters }}
               />
             }
@@ -281,10 +281,10 @@ export default function RulesSection({ draft, campaigns, onChange, focusSignal =
 
       <div className="ccd-rl-summary">
         {attachedRules.length === 0 ? (
-          <p style={{ margin: 0, font: `400 calc(12.5px + var(--table-bump, 0px))/1.5 ${FONT}`, color: TEXT_FAINT }}>No campaigns attached to a Rule yet. Rules are optional, and your campaigns will be created without any automation.</p>
+          <p style={{ margin: 0, font: `400 calc(12.5px + var(--table-bump, 0px))/1.5 ${FONT}`, color: TEXT_FAINT }}>No campaigns attached to an Automation yet. Automations are optional, and your campaigns will be created without any automation.</p>
         ) : (
           <>
-            <div style={{ font: `600 calc(13px + var(--table-bump, 0px))/1.3 ${FONT}`, color: TEXT_PRIMARY, marginBottom: 6 }}>{attachedRules.length} Rule{attachedRules.length === 1 ? '' : 's'} attached</div>
+            <div style={{ font: `600 calc(13px + var(--table-bump, 0px))/1.3 ${FONT}`, color: TEXT_PRIMARY, marginBottom: 6 }}>{attachedRules.length} Automation{attachedRules.length === 1 ? '' : 's'} attached</div>
             {attachedRules.map((r) => {
               const n = campaignsForRule(draft, r.id).length;
               return (

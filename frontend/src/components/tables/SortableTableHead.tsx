@@ -67,9 +67,8 @@ export function SortableTableHead({
     </button>
   );
 
-  // Sort and pin sit on opposite sides of the label, so they never crowd each other:
-  //   right-aligned:  [⇅ LABEL 📌]        left-aligned:  [📌 LABEL ⇅]
-  // Both sit in the flow (not overlaid), so the column is always wide enough for label + controls and nothing
+  // Every column reads the same, whatever its alignment: sort, LABEL, then pin.
+  // The controls sit in the flow (not overlaid), so the column is always wide enough for label + controls and nothing
   // spills into the next column. Idle controls are always there, just quiet (the buttons carry their own faint
   // opacity), and come up fully when the header is hovered, so every table visibly offers sort and pin.
   const right = align === "right";
@@ -91,9 +90,9 @@ export function SortableTableHead({
           align === "center" && "justify-center"
         )}
       >
-        {right ? sortSlot : pinSlot}
+        {sortSlot}
         <span className="inline-flex min-w-0 items-center truncate" data-head-label>{children}</span>
-        {right ? pinSlot : sortSlot}
+        {pinSlot}
       </div>
     </TableHead>
   );

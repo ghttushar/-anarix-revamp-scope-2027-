@@ -10,7 +10,7 @@ import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { BarChip } from "@/components/bars";
 import { CogsUploadButton } from "@/components/cogs/CogsActions";
 import { useCogs } from "@/components/cogs/CogsStore";
-import { DailyCogsTable, FLAG_ORDER, InventoryValueTable, NeedsAttentionTable, useValuation } from "@/components/cogs/CogsReports";
+import { DailyCogsTable, InventoryValueTable, NeedsAttentionTable, useValuation } from "@/components/cogs/CogsReports";
 import { skuOf } from "@/components/cogs/shared";
 import { SkuCostEditor } from "@/components/cogs/SkuCostEditor";
 import { CogsTrendChart, TREND_SERIES } from "@/components/cogs/CogsCharts";
@@ -20,10 +20,10 @@ import type { SkuPricing } from "@/types/cogs";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { exportVisibleTable } from "@/lib/exportCsv";
-import { FLAG_LABEL, TODAY, addDays, dailyCogs, isoOf, needsAttention } from "@/lib/cogs";
+import { TODAY, addDays, dailyCogs, isoOf, needsAttention } from "@/lib/cogs";
 import { mockRequest } from "@/lib/mockApi";
 import { toast } from "@/lib/toast";
-import type { CogsFlag, CogsMethod } from "@/types/cogs";
+import type { CogsMethod } from "@/types/cogs";
 
 /*
   Profitability › COGS: a report page, top to bottom — the page bar (range + default method), four totals, the daily
@@ -32,7 +32,6 @@ import type { CogsFlag, CogsMethod } from "@/types/cogs";
 */
 
 type Tab = "attention" | "valuation" | "daily";
-type FlagView = "ALL" | CogsFlag;
 
 const MAX_DAYS = 366;
 
@@ -76,7 +75,6 @@ export default function ProfitabilityCogs() {
   const [range, setRange] = useState<{ from: Date; to: Date }>(() => ({ from: parseISO(addDays(TODAY, -29)), to: parseISO(TODAY) }));
   const [defaultMethod, setDefaultMethod] = usePersistentState<CogsMethod>("cogs:defaultMethod", "PERIOD");
   const [search, setSearch] = useState("");
-  const [flagView, setFlagView] = useState<FlagView>("ALL");
   const [openSku, setOpenSku] = useState<string | null>(null);
 
   // From an order's cost breakdown (Profitability › Orders): ?sku=… opens that product's costs here.
@@ -115,9 +113,7 @@ export default function ProfitabilityCogs() {
   const kpiPrev = useMemo(() => (tooLong ? null : summarize(pricing, prevFrom, prevTo)), [pricing, prevFrom, prevTo, tooLong]);
   const [kpiKeys, setKpiKeys] = usePersistentState<KpiKey[]>("/profitability/cogs:kpis", ["net", "cogs", "returns", "shrinkage", "unpriced"]);
 
-  const attentionAll = useMemo(() => (tooLong ? [] : needsAttention(pricing, from, to)), [pricing, from, to, tooLong]);
-  const attentionSearched = attentionAll;
-  const attention = attentionSearched.filter((r) => flagView === "ALL" || r.flag === flagView);
+  const attention = useMemo(() => (tooLong ? [] : needsAttention(pricing, from, to)), [pricing, from, to, tooLong]);
   const daily = useMemo(() => (tooLong ? [] : dailyCogs(pricing, from, to)), [pricing, from, to, tooLong]);
   const valuation = useValuation(search);
 
@@ -128,8 +124,6 @@ export default function ProfitabilityCogs() {
     const m = KPI_METRICS.find((x) => x.key === k)!;
     return { label: m.label, value: kpiNow?.[k] ?? 0, previousValue: kpiPrev?.[k] ?? 0, format: m.format, color: m.color };
   });
-
-  const flagCount = (f: CogsFlag) => attentionSearched.filter((r) => r.flag === f).length;
 
   return (
     <AppLayout>
@@ -159,7 +153,7 @@ export default function ProfitabilityCogs() {
         <UnderlineTabs
           sticky
           tabs={[
-            { value: "attention", label: "Needs attention", count: attentionAll.length },
+            { value: "attention", label: "Needs attention", count: attention.length },
             { value: "valuation", label: "Inventory value" },
             { value: "daily", label: "Daily COGS" },
           ]}
@@ -191,14 +185,6 @@ export default function ProfitabilityCogs() {
             hideSearch
             searchValue={search}
             onSearchChange={setSearch}
-            view={tab === "attention" ? {
-              value: flagView,
-              onChange: (v) => setFlagView(v as FlagView),
-              items: [
-                { value: "ALL", label: "All flags", count: attentionSearched.length },
-                ...FLAG_ORDER.map((f) => ({ value: f, label: FLAG_LABEL[f], count: flagCount(f) })),
-              ],
-            } : undefined}
             tools={<CogsUploadButton />}
             onDownload={() => exportVisibleTable(null, `cogs-${tab}.csv`, `cogs-${tab}`)}
           />
@@ -208,7 +194,7 @@ export default function ProfitabilityCogs() {
           )}
 
           {tab === "attention" && (
-            <NeedsAttentionTable rows={attention} openSku={openSku} onOpenSku={setOpenSku} filtered={!!search.trim() || flagView !== "ALL"} onClearSearch={() => { setSearch(""); setFlagView("ALL"); }} />
+            <NeedsAttentionTable rows={attention} openSku={openSku} onOpenSku={setOpenSku} filtered={!!search.trim()} onClearSearch={() => setSearch("")} />
           )}
           {tab === "valuation" && <InventoryValueTable rows={valuation} filtered={!!search.trim()} onClearSearch={() => setSearch("")} />}
           {tab === "daily" && <DailyCogsTable rows={tooLong ? [] : daily} />}

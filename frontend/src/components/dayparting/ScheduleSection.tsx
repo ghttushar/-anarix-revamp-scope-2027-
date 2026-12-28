@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Megaphone, Plus, X } from "lucide-react";
-import { HoldButton } from "@/components/motion/HoldButton";
+import { SaveButton } from "@/components/motion/SaveButton";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -409,10 +409,10 @@ export function ScheduleSection({ open, schedule, onClose, onCoverageChange }: {
                 reason={needsCampaign ? "Select at least one campaign to create the schedule" : null}
                 onPoint={() => document.querySelector<HTMLInputElement>('#schedule-section input[type="search"]')?.focus()}
               >
-                <HoldButton tone="primary" size="sm" className="min-w-16" disabled={schedule ? !dirty : needsCampaign} onConfirm={save}>
+                <SaveButton size="sm" className="min-w-16" disabled={schedule ? !dirty : needsCampaign} onSave={save}>
                   <ReasonMark show={needsCampaign} />
                   {schedule ? "Save" : "Create schedule"}
-                </HoldButton>
+                </SaveButton>
               </WithReason>
             </div>
           </div>

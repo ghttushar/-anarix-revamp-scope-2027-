@@ -183,7 +183,7 @@ export default function CampaignsTable({ draft, campaigns, selectedProducts, sho
                   <TableCell className="whitespace-normal">
                     <span className="ccd-ctab-two">
                       <CounterInput value={c.name} max={255} label="Campaign name" onChange={(v) => patchCampaign(c.id, { name: v })} />
-                      {rules.length > 0 && <span className="ccd-ctab-ruleline">{plural(rules.length, 'rule')}: {rules.join(', ')}</span>}
+                      {rules.length > 0 && <span className="ccd-ctab-ruleline">{plural(rules.length, 'automation')}: {rules.join(', ')}</span>}
                       {issueRows?.[c.id] && (
                         <span role="alert" className="text-caption text-destructive-text">
                           {issueRows[c.id].message}

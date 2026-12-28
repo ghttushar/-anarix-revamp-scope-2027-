@@ -26,7 +26,7 @@ export type ArtShape = 'list' | 'stats' | 'gauge' | 'split' | 'heat' | 'feed';
  * widgets from another area (Advertising, Profitability, Catalog...) is one new category plus its widget definitions.
  */
 export type WidgetCategory =
-  | 'Signals' | 'Rules' | 'Campaign Manager' | 'Catalog' | 'Inventory' | 'Pricing' | 'Profitability'
+  | 'Signals' | 'Automations' | 'Campaign Manager' | 'Catalog' | 'Inventory' | 'Pricing' | 'Profitability'
   | 'COGS' | 'Market intelligence' | 'Reviews' | 'Account health';
 
 export interface CategoryMeta {

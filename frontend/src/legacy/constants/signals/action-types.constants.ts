@@ -86,7 +86,7 @@ export const ACTION_TYPES: ActionType[] = [
   { id: 'business-development', label: 'Business development/new customer acquisition', category: 'Growth & Events', isEmailAction: false },
   { id: 'troubleshoot-technical-image-issue', label: 'Troubleshoot technical/image issue', category: 'Platform & Ops', isEmailAction: false },
   { id: 'onboard-train-client-team', label: 'Onboard/train client team member', category: 'Client Communication', isEmailAction: false },
-  { id: 'setup-automation-rules', label: 'Set up/adjust automation rules (bid/budget/inventory)', category: 'Platform & Ops', isEmailAction: false },
+  { id: 'setup-automation-rules', label: 'Set up/adjust automations (bid/budget/inventory)', category: 'Platform & Ops', isEmailAction: false },
   { id: 'conversion-rate-optimization', label: 'Conversion rate optimization analysis', category: 'Investigation & Analysis', isEmailAction: false },
   { id: 'coordinate-sample-shipment', label: 'Coordinate physical sample shipment', category: 'Inventory & Fulfillment', isEmailAction: false },
   { id: 'investigate-fulfillment-fee-classification', label: 'Investigate fulfillment/fee classification issue', category: 'Investigation & Analysis', isEmailAction: false },

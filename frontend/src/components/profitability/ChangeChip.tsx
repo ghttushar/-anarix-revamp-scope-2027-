@@ -8,13 +8,11 @@ import { cn } from "@/lib/utils";
  * going down are green). Hover shows the compared value and dates.
  */
 export function ChangeChip({
-  metric, current, previous, format, vs, size = "sm", variant = "pill", plain = false, className,
+  metric, current, previous, format, vs, size = "sm", variant = "pill", className,
 }: {
-  /** pill: a tinted pill with an arrow. ticker: a tiny coloured "+5.3%" raised after a figure, like a stock ticker; it
+  /** pill: plain coloured text (no pill behind it any more). ticker: a tiny coloured "+5.3%" raised after a figure, like a stock ticker; it
    *  takes no line height, so a card never grows when compare turns on. */
   variant?: "pill" | "ticker";
-  /** Coloured text only, no tinted pill behind it (the KPI cards). */
-  plain?: boolean;
   metric: string;
   current: number;
   previous: number;
@@ -61,12 +59,11 @@ export function ChangeChip({
         <span
           data-change={c.tone}
           className={cn(
-            "inline-flex cursor-default items-center gap-0.5 whitespace-nowrap rounded-full font-medium tabular-nums",
-            size === "xs" ? "px-1 text-[12px] leading-4" : "px-1.5 py-px text-xs",
-            c.tone === "good" && cn("text-success", !plain && "bg-success/10"),
-            c.tone === "bad" && cn("text-destructive", !plain && "bg-destructive/10"),
-            c.tone === "neutral" && cn("text-muted-foreground", !plain && "bg-muted"),
-            plain && "px-0 font-semibold",
+            "inline-flex cursor-default items-center gap-0.5 whitespace-nowrap font-semibold tabular-nums",
+            size === "xs" ? "text-[12px] leading-4" : "text-xs",
+            c.tone === "good" && "text-success",
+            c.tone === "bad" && "text-destructive",
+            c.tone === "neutral" && "text-muted-foreground",
             className,
           )}
         >

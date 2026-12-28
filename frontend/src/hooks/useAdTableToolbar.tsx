@@ -213,7 +213,7 @@ export function useAdTableToolbar({ storageKey, tab, pickedIds, searchQuery, onS
       : undefined,
     editActions,
     primaryAction: isEdit
-      ? { label: "Save changes", icon: Check, write: true, onClick: saveEdits, hold: { onDone: () => setViewMode("view") } }
+      ? { label: "Save changes", icon: Check, write: true, onClick: saveEdits, progress: { onDone: () => setViewMode("view") } }
       : primaryAction,
   };
 

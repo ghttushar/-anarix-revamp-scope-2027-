@@ -129,7 +129,7 @@ export function RuleCampaignSelector({ onBack, onSaveDraft, onApplyRule, ruleNam
     <div className="flex flex-1 flex-col gap-4">
       <div className="flex items-center justify-end gap-4">
         <span className="text-xs text-muted-foreground">
-          Applying rule: <span className="font-medium text-foreground">{ruleName || "Untitled Rule"}</span>
+          Applying automation: <span className="font-medium text-foreground">{ruleName || "Untitled Automation"}</span>
         </span>
       </div>
 
@@ -242,7 +242,7 @@ export function RuleCampaignSelector({ onBack, onSaveDraft, onApplyRule, ruleNam
               <TableBody
                 empty={
                   addedIds.size === 0 ? (
-                    <TableEmpty colSpan={7} title="No campaigns added yet" tip="Tick campaigns on the left and press Add — the rule runs only on these." />
+                    <TableEmpty colSpan={7} title="No campaigns added yet" tip="Tick campaigns on the left and press Add — the automation runs only on these." />
                   ) : (
                     <TableEmpty
                       colSpan={7}
@@ -276,16 +276,16 @@ export function RuleCampaignSelector({ onBack, onSaveDraft, onApplyRule, ruleNam
       {/* Flow footer, as in the Campaign Creator */}
       <StepFooter
         onBack={onBack}
-        backLabel="Back to rule"
+        backLabel="Back to automation"
         step={{ current: 2, total: 2, label: "Choose campaigns" }}
-        draft={isEdit ? undefined : { onSave: onSaveDraft, hold: false }}
+        draft={isEdit ? undefined : { onSave: onSaveDraft }}
         onNext={onApplyRule}
         nextDisabled={addedIds.size === 0}
-        reason="Add at least one campaign to apply this rule"
+        reason="Add at least one campaign to apply this automation"
         onPointReason={() => point('[data-tb-primary]')}
         nextAction={() => mockRequest()}
-        nextHold
-        nextLabel={isEdit ? "Update Campaigns" : "Apply Rule"}
+        nextFinal
+        nextLabel={isEdit ? "Update Campaigns" : "Apply Automation"}
         nextMorph={isEdit ? { working: "Updating", done: "Updated" } : { working: "Activating", done: "Activated" }}
       />
     </div>

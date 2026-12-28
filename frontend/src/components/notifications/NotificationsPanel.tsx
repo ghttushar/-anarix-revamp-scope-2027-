@@ -16,7 +16,7 @@ interface Notification {
 const mockNotifications: Notification[] = [
   { id: "n1", type: "success", title: "Schedule completed", description: "Day parting schedule 'Peak Hours Boost' executed successfully for 12 campaigns.", timestamp: new Date(Date.now() - 600000), read: false },
   { id: "n2", type: "warning", title: "Budget threshold reached", description: "Campaign 'SP | Bamboo Queen' has spent 90% of daily budget by 2:00 PM.", timestamp: new Date(Date.now() - 1800000), read: false },
-  { id: "n3", type: "action", title: "Rule triggered: Pause Low ROAS", description: "Automation rule paused 3 keywords with ROAS below 1.5x threshold.", timestamp: new Date(Date.now() - 3600000), read: false },
+  { id: "n3", type: "action", title: "Automation triggered: Pause Low ROAS", description: "Automation paused 3 keywords with ROAS below 1.5x threshold.", timestamp: new Date(Date.now() - 3600000), read: false },
   { id: "n4", type: "info", title: "COGS upload processed", description: "Your COGS file (electronics_q1.csv) has been processed. 47 products updated.", timestamp: new Date(Date.now() - 7200000), read: true },
   { id: "n5", type: "success", title: "Report generated", description: "Weekly Performance Report for Jan 1-7 is ready to view.", timestamp: new Date(Date.now() - 14400000), read: true },
   { id: "n6", type: "warning", title: "Inventory alert", description: "5 products have less than 7 days of inventory remaining.", timestamp: new Date(Date.now() - 28800000), read: true },

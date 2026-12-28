@@ -445,7 +445,7 @@ const SHAPES: Record<ArtShape, (p: { kind: string }) => JSX.Element> = { list: L
 /** Each area's tint and mark colour, for the newer nuggets' drawings. */
 const AREA: Record<WidgetCategory, string> = {
   Signals: s.artAreaSignals,
-  Rules: s.artAreaRules,
+  Automations: s.artAreaRules,
   'Campaign Manager': s.artAreaAds,
   Catalog: s.artAreaCatalog,
   Inventory: s.artAreaInventory,

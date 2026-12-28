@@ -29,13 +29,13 @@ export const getMockNotifications = (now = Date.now()): INotificationItem[] => [
     title: 'Low ACOS Bid Optimization ran',
     preview: 'Lowered 41 bids across 24 campaigns.',
     details:
-      'The rule checked 24 campaigns against your ACOS target and lowered bids where the last 14 days ran above it.',
+      'The automation checked 24 campaigns against your ACOS target and lowered bids where the last 14 days ran above it.',
     facts: [
       { label: 'Campaigns checked', value: '24' },
       { label: 'Bids lowered', value: '41' },
       { label: 'Next run', value: 'Tomorrow, 6:00 am' },
     ],
-    cta: { label: 'View rule', path: '/advertising/rules/applied' },
+    cta: { label: 'View automation', path: '/advertising/rules/applied' },
     createdAt: now - 14 * MIN,
     read: false,
   },
@@ -121,12 +121,12 @@ export const getMockNotifications = (now = Date.now()): INotificationItem[] => [
     title: 'Inventory Protection paused 6 campaigns',
     preview: 'Stock fell below 14 days of cover on 4 products.',
     details:
-      'Campaigns restart on their own once stock is back above the threshold you set in the rule.',
+      'Campaigns restart on their own once stock is back above the threshold you set in the automation.',
     facts: [
       { label: 'Products', value: '4' },
       { label: 'Campaigns paused', value: '6' },
     ],
-    cta: { label: 'View rule', path: '/advertising/rules/applied' },
+    cta: { label: 'View automation', path: '/advertising/rules/applied' },
     createdAt: now - 2 * DAY - 4 * HOUR,
     read: true,
   },
@@ -183,7 +183,7 @@ export const SIMULATED_NOTIFICATIONS: SimulatedTemplate[] = [
     tone: 'success',
     title: 'Placement Optimization raised top of search bids on 9 campaigns.',
     preview: 'Raised top of search bids on 9 campaigns.',
-    cta: { label: 'View rule', path: '/advertising/rules/applied' },
+    cta: { label: 'View automation', path: '/advertising/rules/applied' },
   },
   {
     category: 'account',

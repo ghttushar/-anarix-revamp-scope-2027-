@@ -86,7 +86,7 @@ export function FrequencyPicker({ value, onChange }: { value: RuleFrequency; onC
           value={value.mode ?? ("" as FrequencyMode)}
           onChange={(mode) => set({ mode })}
           items={[{ value: "daily", label: "Daily" }, { value: "weekly", label: "Weekly" }, { value: "monthly", label: "Monthly" }]}
-          aria-label="How often the rule runs"
+          aria-label="How often the automation runs"
           className="w-full [&>*]:flex-1"
         />
 

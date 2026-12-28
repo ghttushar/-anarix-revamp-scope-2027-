@@ -477,9 +477,9 @@ export const PROTOTYPE_ALERTS: PrototypeAlert[] = [
     linkedMeetingId: 'm1',
     meetingLabel: 'In your 10:30',
     windowLabel: 'Act within 4 hrs',
-    subheader: 'A bid-automation rule removed its own spend cap overnight, tripling spend across 24 campaigns with no matching sales lift.',
-    why: 'An automation rule update on 30 Oct dropped the daily budget cap field, letting bids scale unchecked overnight.',
-    root: 'The automation rules editor allows saving a rule with an empty cap field instead of rejecting it.',
+    subheader: 'A bid automation removed its own spend cap overnight, tripling spend across 24 campaigns with no matching sales lift.',
+    why: 'An automation update on 30 Oct dropped the daily budget cap field, letting bids scale unchecked overnight.',
+    root: 'The automation editor allows saving an automation with an empty cap field instead of rejecting it.',
     oppWindow: '3 days',
     revLabel: 'Revenue at risk',
     revValue: '$128,400',
@@ -496,7 +496,7 @@ export const PROTOTYPE_ALERTS: PrototypeAlert[] = [
       { name: 'Manual · Branded Defense', sku: 'CMP-2233', impact: '−$26,300', color: 'hsl(var(--destructive))' },
     ],
     options: [
-      { id: 'o1', kind: 'INSTRUCTIVE', label: 'Pause all 24 campaigns and restore the previous spend cap', desc: 'Stops further overspend immediately, reversible once the rule is fixed.', expected: '+$128,400', confidence: 88, recommended: true },
+      { id: 'o1', kind: 'INSTRUCTIVE', label: 'Pause all 24 campaigns and restore the previous spend cap', desc: 'Stops further overspend immediately, reversible once the automation is fixed.', expected: '+$128,400', confidence: 88, recommended: true },
       { id: 'other', kind: 'OTHER', label: 'Do something else', desc: 'Write your own action.', isOther: true },
     ],
   },
@@ -1822,7 +1822,7 @@ export const WORKSTATION_TASKS: WorkstationTask[] = [
   },
   {
     id: 't11', text: 'Pause the 24 spend-spike campaigns and restore the Nutrabay budget cap',
-    description: 'An automation rule dropped its own daily budget cap overnight, tripling ad spend across 24 Walmart campaigns with no matching sales lift — about $128.4K at risk. Pausing the affected campaigns now stops further loss.',
+    description: 'An automation dropped its own daily budget cap overnight, tripling ad spend across 24 Walmart campaigns with no matching sales lift — about $128.4K at risk. Pausing the affected campaigns now stops further loss.',
     priority: 'High',
     assignee: 'You', assigneeId: 'self', createdBy: 'You', due: 'Today', dueColor: 'hsl(var(--destructive))', overdue: false, status: 'open', origin: 'alert', alertId: 'a8',
     logs: [{ time: '2 hours ago', text: 'Created from alert: Ad spend spike', by: 'Ann' }],
@@ -2188,7 +2188,7 @@ export const DASHBOARD_METRICS: DashboardMetric[] = [
 ];
 
 /** The five change categories the morning brief surfaces across the whole platform, not just Signals. */
-export type PlatformChangeCategory = 'Rules action changes' | 'MCP Agents changes' | 'Users made changes' | 'Keywords harvesting' | 'Dayparting rule actions';
+export type PlatformChangeCategory = 'Automation action changes' | 'MCP Agents changes' | 'Users made changes' | 'Keywords harvesting' | 'Dayparting automation actions';
 
 export interface PlatformChangeItem {
   time: string;
@@ -2201,12 +2201,12 @@ export interface PlatformChangeItem {
 
 /** What changed overnight across rules, agents, people, keyword discovery, and scheduling — the "while you were away" feed for the whole platform. */
 export const PLATFORM_CHANGE_TIMELINE: PlatformChangeItem[] = [
-  { time: '05:40 AM', category: 'Rules action changes', title: 'Bid ceilings tightened on 18 campaigns', detail: 'Rules reduced keyword and product target bids on Nutrabay where ACOS crossed the 28% guardrail for two consecutive windows.', impact: 'Spend trimmed by $6.8K while preserving 94% of revenue volume.', impactColor: 'hsl(var(--success))' },
+  { time: '05:40 AM', category: 'Automation action changes', title: 'Bid ceilings tightened on 18 campaigns', detail: 'Automations reduced keyword and product target bids on Nutrabay where ACOS crossed the 28% guardrail for two consecutive windows.', impact: 'Spend trimmed by $6.8K while preserving 94% of revenue volume.', impactColor: 'hsl(var(--success))' },
   { time: '06:15 AM', category: 'MCP Agents changes', title: 'Agent reconciled budget pacing anomalies', detail: 'The budget-monitor agent found campaigns spending too fast on Amazon US and moved six of them into a conservative pacing band.', impact: 'Prevented 4 campaigns from exhausting budget before peak evening hours.', impactColor: 'hsl(var(--success))' },
   { time: '07:05 AM', category: 'Users made changes', title: 'Team raised daily budgets on top movers', detail: 'Priya and Mike increased budget on Nutrabay’s hero SKUs and two Wellbeing Nutrition products after this morning’s stock check.', impact: 'Adds room for roughly $21K in incremental ad-attributed sales today.', impactColor: 'hsl(var(--text-body))' },
   { time: '07:42 AM', category: 'Keywords harvesting', title: 'High-converting search terms promoted', detail: '43 search terms moved from discovery into manual campaigns, exact match preferred for terms above 4.5x ROAS.', impact: 'New keywords contributed $9.6K in yesterday-attributed sales during the test window.', impactColor: 'hsl(var(--success))' },
-  { time: '08:10 AM', category: 'Dayparting rule actions', title: 'Midday and evening schedules rebalanced', detail: 'The system shifted budget weight away from 1–5 AM and increased coverage from 10 AM–2 PM and 6 PM–9 PM.', impact: 'Hourly ROAS improved from 4.8x to 5.6x across the adjusted windows.', impactColor: 'hsl(var(--success))' },
-  { time: '08:35 AM', category: 'Rules action changes', title: 'Auto-pause guardrail fired on a Boldfit SKU', detail: 'ACOS drifted 3x above target for four straight days, so the standing rule paused spend automatically.', impact: '+$1,150 saved before the next review.', impactColor: 'hsl(var(--success))' },
+  { time: '08:10 AM', category: 'Dayparting automation actions', title: 'Midday and evening schedules rebalanced', detail: 'The system shifted budget weight away from 1–5 AM and increased coverage from 10 AM–2 PM and 6 PM–9 PM.', impact: 'Hourly ROAS improved from 4.8x to 5.6x across the adjusted windows.', impactColor: 'hsl(var(--success))' },
+  { time: '08:35 AM', category: 'Automation action changes', title: 'Auto-pause guardrail fired on a Boldfit SKU', detail: 'ACOS drifted 3x above target for four straight days, so the standing automation paused spend automatically.', impact: '+$1,150 saved before the next review.', impactColor: 'hsl(var(--success))' },
   { time: '08:52 AM', category: 'MCP Agents changes', title: 'Catalog agent drafted a compliance fix', detail: 'A replacement white-background image was generated for the two Wellbeing Nutrition listings suppressed on image compliance — awaiting your review.', impact: '−$3,400 still at risk until approved.', impactColor: 'hsl(var(--destructive))' },
 ];
 
@@ -2257,11 +2257,11 @@ export interface ActionMixItem { source: PlatformChangeCategory; count: number; 
 
 /** Counts behind the "Action mix" donut — the same five categories as PLATFORM_CHANGE_TIMELINE. */
 export const ACTION_MIX: ActionMixItem[] = [
-  { source: 'Rules action changes', count: 126, impact: '+$18.4K protected' },
+  { source: 'Automation action changes', count: 126, impact: '+$18.4K protected' },
   { source: 'MCP Agents changes', count: 58, impact: '21 checks completed' },
   { source: 'Users made changes', count: 34, impact: '8 budget edits' },
   { source: 'Keywords harvesting', count: 71, impact: '43 promoted' },
-  { source: 'Dayparting rule actions', count: 23, impact: '9 schedules changed' },
+  { source: 'Dayparting automation actions', count: 23, impact: '9 schedules changed' },
 ];
 
 export interface ChannelHealth { name: string; revenue: string; delta: string; roas: string; acos: string; budget: number; status: string }

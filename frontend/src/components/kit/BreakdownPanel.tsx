@@ -4,9 +4,10 @@ import { cn } from "@/lib/utils";
 import { FloatingPanel } from "@/components/kit/FloatingPanel";
 
 /*
-  The app's one "More" component: the Profitability dashboard's "Where every dollar went" (a period's View More).
-  - Money lines, each with an optional change chip; a line with sub-lines expands (chevron), "Expand all" in the header.
-  - A pinned "What's left" footer in the totals fill (bg-muted), all lines in black.
+  The app's one "More" component (a period's View More, a product's or region's details).
+  - What it comes to, first: net profit (coloured by its sign), then its ratios, all one size.
+  - Then the lines, in aligned columns; a line with sub-lines expands. With `compare`, every line shows this period, the
+    previous one and the change; without it, a share and the amount.
   Two frames, one body: <BreakdownCard> sits in the page (the dashboard, beside its cards); <BreakdownPanel> is the
   in-screen popup every other "More" opens (beside the click, the page stays usable).
 */
@@ -15,7 +16,9 @@ export interface BreakdownLine {
   key: string;
   label: string;
   value: string;
-  /** Beside the value: a change chip, a share… */
+  /** The compared period's value (`compare` on). */
+  previous?: string;
+  /** The line's change (`compare` on) or its share. */
   extra?: ReactNode;
   /** Colours the value: a gain or a loss. */
   tone?: "positive" | "negative";
@@ -27,9 +30,10 @@ export interface BreakdownGroup extends BreakdownLine {
 
 export interface BreakdownBodyProps {
   groups: BreakdownGroup[];
-  /** The pinned footer's lines ("What's left": net profit, margin…). Its first line is coloured by its tone. */
+  /** What it comes to (net profit, margin…), shown first, all one size. */
   footer?: BreakdownLine[];
-  footerTitle?: string;
+  /** Compare on: the two periods' names, heading the columns. */
+  compare?: { current: string; previous: string };
   /** Groups open at first. */
   defaultOpen?: string[];
 }
@@ -63,58 +67,80 @@ function ExpandAll({ allOpen, onClick }: { allOpen: boolean; onClick: () => void
   );
 }
 
-function Groups({ groups, state, scroll = true }: { groups: BreakdownGroup[]; state: ReturnType<typeof useBreakdown>; scroll?: boolean }) {
+/** Label · share · amount, or with compare: label · this period · previous · change. */
+const colsOf = (compare: boolean) => (compare ? "minmax(0,1fr) minmax(74px,auto) minmax(74px,auto) 52px" : "minmax(0,1fr) auto minmax(84px,auto)");
+
+function Cells({ line, compare, strong }: { line: BreakdownLine; compare: boolean; strong?: boolean }) {
+  const value = <span className={cn("text-right tabular-nums", strong && "font-semibold", toneClass(line.tone))}>{line.value}</span>;
+  if (!compare) return <><span className="flex justify-end">{line.extra}</span>{value}</>;
+  return <>{value}<span className="text-right tabular-nums text-muted-foreground">{line.previous}</span><span className="flex justify-end">{line.extra}</span></>;
+}
+
+function Groups({ groups, state, compare, scroll = true }: { groups: BreakdownGroup[]; state: ReturnType<typeof useBreakdown>; compare?: BreakdownBodyProps["compare"]; scroll?: boolean }) {
+  // One grid for every row (subgrid), so amounts line up whatever their length.
   return (
-      <div className={cn("pf-stagger", scroll && "min-h-0 flex-1 overflow-auto")}>
+    <div className={cn("px-2 pb-2", scroll && "min-h-0 flex-1 overflow-auto")}>
+      <div className="grid gap-x-3 text-sm" style={{ gridTemplateColumns: colsOf(!!compare) }} data-breakdown-grid>
+        {compare && (
+          <div className="sticky top-0 z-[1] col-span-full grid grid-cols-subgrid items-center border-b border-border bg-card px-2 py-1.5 text-2xs text-muted-foreground">
+            <span />
+            <span className="whitespace-nowrap text-right font-medium text-foreground">{compare.current}</span>
+            <span className="whitespace-nowrap text-right">{compare.previous}</span>
+            <span className="text-right">Change</span>
+          </div>
+        )}
         {groups.map((g) => {
           const kids = g.children?.length ? g.children : null;
+          const open = !!kids && !!state.open[g.key];
+          const row = (
+            <>
+              <span className="flex min-w-0 items-center gap-1.5 font-semibold text-foreground" title={g.label}>
+                <span className="truncate">{g.label}</span>
+                {kids && <ChevronRight aria-hidden className={cn("h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200", open && "rotate-90")} />}
+              </span>
+              <Cells line={g} compare={!!compare} strong />
+            </>
+          );
+          const cls = "col-span-full grid min-h-8 grid-cols-subgrid items-center rounded-md px-2 py-1 text-left";
           return (
-            <div key={g.key} className="border-b border-border/60 last:border-b-0">
-              <button
-                type="button"
-                onClick={() => kids && state.toggle(g.key)}
-                aria-expanded={kids ? !!state.open[g.key] : undefined}
-                className={cn("flex w-full items-center gap-2 px-3 py-2 text-left transition-colors", kids ? "hover:bg-hover" : "cursor-default")}
-              >
-                <span className="w-3.5 shrink-0 text-muted-foreground">
-                  {kids && <ChevronRight className={cn("h-3.5 w-3.5 transition-transform duration-200", state.open[g.key] && "rotate-90")} />}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground" title={g.label}>{g.label}</span>
-                {g.extra}
-                <span className={cn("min-w-[84px] text-right text-sm font-semibold tabular-nums", toneClass(g.tone))}>{g.value}</span>
-              </button>
-              {kids && state.open[g.key] && (
-                <div className="pf-stagger pb-1">
-                  {kids.map((c) => (
-                    <div key={c.key} className="flex items-center gap-2 border-t border-border/40 py-1.5 pl-10 pr-3 text-sm first:border-t-0">
-                      <span className="min-w-0 flex-1 truncate text-foreground" title={c.label}>{c.label}</span>
-                      {c.extra}
-                      <span className={cn("min-w-[84px] text-right tabular-nums", toneClass(c.tone))}>{c.value}</span>
-                    </div>
-                  ))}
-                </div>
+            <div key={g.key} className="col-span-full grid grid-cols-subgrid border-b border-border/60 py-0.5 last:border-b-0">
+              {kids ? (
+                <button type="button" onClick={() => state.toggle(g.key)} aria-expanded={open} className={cn(cls, "transition-colors hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring")}>{row}</button>
+              ) : (
+                <div className={cls}>{row}</div>
               )}
+              {open && kids!.map((c) => (
+                <div key={c.key} className="pf-fade col-span-full grid min-h-7 grid-cols-subgrid items-center px-2 py-0.5">
+                  <span className="min-w-0 truncate pl-3.5 text-muted-foreground" title={c.label}>{c.label}</span>
+                  <Cells line={c} compare={!!compare} />
+                </div>
+              ))}
             </div>
           );
         })}
       </div>
+    </div>
   );
 }
 
-/** "What's left": pinned under the lines, which scroll beneath it however many groups are open. */
-function Footer({ footer, footerTitle = "What's left", bordered = true }: { footer?: BreakdownLine[]; footerTitle?: string; bordered?: boolean }) {
-  if (!footer?.length) return null;
+/** What it comes to: net profit and its ratios in one row, each with the compared value and change under it. */
+function Summary({ lines, compare }: { lines?: BreakdownLine[]; compare: boolean }) {
+  if (!lines?.length) return null;
   return (
-        <div className={cn("shrink-0 bg-muted px-3 py-2", bordered && "border-t border-border")}>
-          <p className="mb-1 text-xs font-normal uppercase tracking-wide text-foreground">{footerTitle}</p>
-          {footer.map((c, i) => (
-            <div key={c.key} className="flex items-center gap-2 border-t border-foreground/20 py-1 text-xs first:border-t-0">
-              <span className="min-w-0 flex-1 truncate font-bold text-foreground">{c.label}</span>
-              {c.extra}
-              <span className="min-w-[84px] text-right font-bold tabular-nums text-foreground">{c.value}</span>
+    <div className="shrink-0 border-b border-border px-4 pb-3 pt-3">
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-2.5">
+          {lines.map((l) => (
+            <div key={l.key} className="min-w-0">
+              <span className="block text-xs text-muted-foreground">{l.label}</span>
+              <span className="flex items-baseline gap-1.5 whitespace-nowrap">
+                <span className={cn("text-lg font-semibold tabular-nums", toneClass(l.tone))}>{l.value}</span>
+                {compare && l.extra}
+              </span>
+              {compare && <span className="block whitespace-nowrap text-xs tabular-nums text-muted-foreground">vs {l.previous}</span>}
             </div>
           ))}
         </div>
+    </div>
   );
 }
 
@@ -123,19 +149,19 @@ export function BreakdownCard({ title, subtitle, leading, onClose, className, ..
   const state = useBreakdown(body.groups, body.defaultOpen);
   return (
     <div className={cn("pf-rise flex h-full min-h-[320px] flex-col overflow-hidden rounded-lg border border-border bg-card", className)}>
-      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-3 text-foreground">
+      <div className="flex min-h-12 shrink-0 items-center gap-2 border-b border-border py-1.5 pl-4 pr-2.5 text-foreground">
         {leading}
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold">{title}</span>
-          {subtitle && <span className="block truncate text-2xs text-muted-foreground">{subtitle}</span>}
+          <span className="block truncate text-lg font-semibold">{title}</span>
+          {subtitle && <span className="block truncate text-xs text-muted-foreground">{subtitle}</span>}
         </span>
         {state.hasExpandable && <ExpandAll allOpen={state.allOpen} onClick={state.toggleAll} />}
         <button type="button" onClick={onClose} className="rounded p-1 transition-colors hover:bg-primary/10" aria-label="Close breakdown">
           <X className="h-4 w-4" />
         </button>
       </div>
-      <Groups groups={body.groups} state={state} />
-      <Footer footer={body.footer} footerTitle={body.footerTitle} />
+      <Summary lines={body.footer} compare={!!body.compare} />
+      <Groups groups={body.groups} state={state} compare={body.compare} />
     </div>
   );
 }
@@ -157,9 +183,9 @@ export function BreakdownPanel({
       title={title}
       subtitle={subtitle}
       actions={state.hasExpandable ? <ExpandAll allOpen={state.allOpen} onClick={state.toggleAll} /> : undefined}
-      footer={body.footer?.length ? <Footer footer={body.footer} footerTitle={body.footerTitle} bordered={false} /> : undefined}
     >
-      <Groups groups={body.groups} state={state} scroll={false} />
+      <Summary lines={body.footer} compare={!!body.compare} />
+      <Groups groups={body.groups} state={state} compare={body.compare} scroll={false} />
     </FloatingPanel>
   );
 }

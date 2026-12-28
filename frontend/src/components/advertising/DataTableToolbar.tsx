@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ReasonMark, WithReason } from "@/components/kit/DisabledHint";
 import { AppliedChip, AppliedRow } from "@/components/kit/AppliedRow";
 import { Trash2, type LucideIcon } from "lucide-react";
@@ -26,7 +26,7 @@ import { GlideTooltipGroup } from "@/components/motion/GlideTooltip";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { EASE } from "@/lib/motion";
 import { MagnifyDock } from "@/components/motion/MagnifyDock";
-import { HoldButton } from "@/components/motion/HoldButton";
+import { SaveButton } from "@/components/motion/SaveButton";
 import { RollingNumber } from "@/components/motion/RollingNumber";
 
 interface FilterRule {
@@ -131,8 +131,8 @@ export interface TablePrimaryAction {
   write?: boolean;
   /** "end": a quiet primary-text button at the far right, after the table tools (e.g. a picker table's "Add selections"). */
   placement?: "start" | "end";
-  /** Hold to save (a primary HoldButton): onClick runs once the hold completes (may return a promise → working → done); onDone runs after "done" has shown. */
-  hold?: { working?: string; done?: string; onDone?: () => void };
+  /** Show the click's progress (onClick may return a promise → working → done); onDone runs after "done" has shown. */
+  progress?: { working?: string; done?: string; onDone?: () => void };
 }
 
 export function DataTableToolbar({
@@ -207,6 +207,30 @@ export function DataTableToolbar({
   const editing = viewMode === "edit" && bulkContent !== undefined;
   const bulkStrip = editing ? bulkContent : null;
   const bulkIdle = editing && editActions === undefined && !!selection && selection.count === 0;
+
+  // Edit mode adds the selection and bulk actions. When they no longer fit beside the tools they take a second row of
+  // their own: [Save changes] ····· [tools] / [n selected] [bulk actions]. Only CSS order changes, so nothing remounts.
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [twoRows, setTwoRows] = useState(false);
+  const hasSelection = !!selection;
+  /** Room the selection grows into as rows are ticked (Clear, more digits), so ticking never changes the layout. */
+  const tickRoom = selection
+    ? (selection.count > 0 ? 0 : 56) + 8 * Math.max(0, String(selection.total ?? "").length - String(selection.count).length)
+    : 0;
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (!editing || !row) return setTwoRows(false);
+    const parts = [...row.querySelectorAll<HTMLElement>("[data-tb-part]")];
+    const fit = () => {
+      const widths = parts.map((p) => p.offsetWidth).filter(Boolean);
+      const needed = widths.reduce((a, b) => a + b, tickRoom) + 8 * (widths.length - 1);
+      setTwoRows(needed > row.clientWidth);
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    [row, ...parts].forEach((el) => watch.observe(el));
+    return () => watch.disconnect();
+  }, [editing, hasSelection, tickRoom]);
 
   // Edit mode with unsaved edits: a click anywhere outside the table and its toolbar is held back and asks to save
   // first; after Save or Discard the click goes through (the nav link opens, the metric card selects…).
@@ -324,22 +348,18 @@ export function DataTableToolbar({
     }
   };
 
-  const primaryButton = primaryAction && primaryAction.hold ? (
+  const primaryButton = primaryAction && primaryAction.progress ? (
     <span className="inline-flex" data-write-action={primaryAction.write || undefined} data-tb-primary>
-      <HoldButton
-        tone="primary"
+      <SaveButton
         size="xs"
-        workingLabel={primaryAction.hold.working}
-        doneLabel={primaryAction.hold.done}
-        onConfirm={async () => {
-          await (primaryAction.onClick?.() as unknown);
-          const done = primaryAction.hold?.onDone;
-          if (done) window.setTimeout(done, 700);
-        }}
+        workingLabel={primaryAction.progress.working}
+        doneLabel={primaryAction.progress.done}
+        onSave={() => primaryAction.onClick?.()}
+        onDone={primaryAction.progress.onDone}
         disabled={primaryAction.disabled}
       >
         <ReasonMark show={Boolean(primaryAction.disabled && primaryAction.hint)} />{primaryAction.label}
-      </HoldButton>
+      </SaveButton>
     </span>
   ) : primaryAction && primaryAction.placement === "end" ? (
     <Button
@@ -380,8 +400,8 @@ export function DataTableToolbar({
           [Primary] [view] [search] or [Primary] [n selected · actions]   ·····   ✎ | Δ ⇅ ⏷ ▥ | ⤒ ⤓
           The primary (Create / Add / Save) has exactly one home on every table: the far left, away from the table tools.
           The icon actions keep this order on every table; a table only switches them on or off. */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+      <div ref={rowRef} className={cn("flex flex-wrap items-center justify-between gap-x-2", twoRows ? "gap-y-1" : "gap-y-2")} data-tb-rows={editing ? (twoRows ? 2 : 1) : undefined}>
+        <div className={cn("flex min-w-0 flex-wrap items-center gap-2 empty:hidden", !editing && "flex-1")} data-tb-part>
           {/* Search always sits at the toolbar's far left, before everything else. */}
           {!hideSearch && !(selection && selection.count > 0 && !editing && !selection.actions) && (
             picker ? (
@@ -399,40 +419,7 @@ export function DataTableToolbar({
           )}
           {leading}
           {primaryAction?.placement !== "end" && primaryWithReason}
-          {editing ? (
-            <>
-              {selection && (
-                <div className="flex h-7 items-center gap-1 text-xs text-muted-foreground" data-tb-selection>
-                  {/* The count doubles as "select all across pages": its checkbox ticks every row in the table, on
-                      every page — the column-head checkbox only covers the page you're on. */}
-                  {selection.onSelectAll && selection.total !== undefined ? (
-                    <label
-                      className="flex h-7 cursor-pointer items-center gap-2 rounded-md px-1.5 transition-colors hover:bg-hover"
-                      title={selection.count === selection.total ? "Clear the selection" : `Select all ${selection.total} rows on every page`}
-                    >
-                      <Checkbox
-                        checked={selection.count > 0 && selection.count === selection.total ? true : selection.count > 0 ? "indeterminate" : false}
-                        onCheckedChange={() => (selection.count === selection.total ? selection.onClear() : selection.onSelectAll!())}
-                        aria-label={`Select all ${selection.total} rows across every page`}
-                      />
-                      <span>
-                        <RollingNumber value={selection.count} className={cn("font-medium", selection.count > 0 ? "text-primary-text" : "text-foreground")} />
-                        {" "}of {selection.total} selected
-                      </span>
-                    </label>
-                  ) : (
-                    <span>
-                      <RollingNumber value={selection.count} className={cn("font-medium", selection.count > 0 ? "text-primary-text" : "text-foreground")} />
-                      {selection.total !== undefined && <> of {selection.total}</>} selected
-                    </span>
-                  )}
-                  {selection.count > 0 && (
-                    <Button variant="ghost" size="xs" className="h-6 px-1.5 text-muted-foreground" onClick={selection.onClear}>Clear</Button>
-                  )}
-                </div>
-              )}
-            </>
-          ) : selection && selection.count > 0 && !selection.actions ? (
+          {editing ? null : selection && selection.count > 0 && !selection.actions ? (
             <div className="flex h-8 items-center gap-1 rounded-md bg-primary/[0.08] pl-2.5 pr-1 text-xs">
               <span className="font-medium text-primary-text"><RollingNumber value={selection.count} /> selected</span>
               <Button variant="ghost" size="xs" className="h-6 px-2 text-muted-foreground" onClick={selection.onClear}>Clear</Button>
@@ -444,14 +431,46 @@ export function DataTableToolbar({
           )}
         </div>
 
-        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-0.5 gap-y-1.5" data-tb-actions>
+        {editing && selection && (
+          <div className={cn("flex h-7 shrink-0 items-center gap-1 text-xs text-muted-foreground", twoRows ? "order-3" : "mr-auto", twoRows && selection.onSelectAll && "-ml-1.5")} data-tb-selection data-tb-part>
+            {/* The count doubles as "select all across pages": its checkbox ticks every row in the table, on
+                every page — the column-head checkbox only covers the page you're on. */}
+            {selection.onSelectAll && selection.total !== undefined ? (
+              <label
+                className="flex h-7 cursor-pointer items-center gap-2 rounded-md px-1.5 transition-colors hover:bg-hover"
+                title={selection.count === selection.total ? "Clear the selection" : `Select all ${selection.total} rows on every page`}
+              >
+                <Checkbox
+                  checked={selection.count > 0 && selection.count === selection.total ? true : selection.count > 0 ? "indeterminate" : false}
+                  onCheckedChange={() => (selection.count === selection.total ? selection.onClear() : selection.onSelectAll!())}
+                  aria-label={`Select all ${selection.total} rows across every page`}
+                />
+                <span>
+                  <RollingNumber value={selection.count} className={cn("font-medium", selection.count > 0 ? "text-primary-text" : "text-foreground")} />
+                  {" "}of {selection.total} selected
+                </span>
+              </label>
+            ) : (
+              <span>
+                <RollingNumber value={selection.count} className={cn("font-medium", selection.count > 0 ? "text-primary-text" : "text-foreground")} />
+                {selection.total !== undefined && <> of {selection.total}</>} selected
+              </span>
+            )}
+            {selection.count > 0 && (
+              <Button variant="ghost" size="xs" className="h-6 px-1.5 text-muted-foreground" onClick={selection.onClear}>Clear</Button>
+            )}
+          </div>
+        )}
+        {twoRows && <div className="order-2 h-0 basis-full" aria-hidden />}
+
+        <div className={editing ? "contents" : "flex min-w-0 max-w-full flex-wrap items-center gap-x-0.5 gap-y-1.5"} data-tb-actions>
           {/* Edit mode: the bulk actions slide out of the tool dock's left edge, as an extension of the toolbar. */}
           <AnimatePresence initial={false}>
             {bulkStrip && (
               <motion.div
                 key="bulk"
                 data-tb-bulk
-                className="flex items-center overflow-hidden"
+                className={cn("flex items-center", twoRows ? "order-4 min-w-0 flex-1 basis-0 overflow-x-auto [scrollbar-width:thin]" : "overflow-hidden", !selection && !twoRows && "ml-auto")}
                 initial={reduceMotion ? { opacity: 0 } : { width: 0 }}
                 animate={reduceMotion ? { opacity: 1 } : { width: "auto" }}
                 exit={reduceMotion ? { opacity: 0 } : { width: 0 }}
@@ -460,6 +479,7 @@ export function DataTableToolbar({
                 {/* Like a drawer: the whole strip slides out from behind the dock (clipped by the opening), rather
                     than fading in place. */}
                 <motion.div
+                  data-tb-part
                   className="flex shrink-0 items-center gap-0.5 whitespace-nowrap pr-1"
                   initial={reduceMotion ? false : { x: "100%" }}
                   animate={{ x: 0 }}
@@ -472,11 +492,13 @@ export function DataTableToolbar({
                       {bulkStrip}
                     </GlideTooltipGroup>
                   </div>
-                  <BarDivider className="ml-1 mr-0.5" />
+                  {/* hidden, not removed, so the measured width never depends on the layout */}
+                  <BarDivider className={cn("ml-1 mr-0.5", twoRows && "invisible")} />
                 </motion.div>
               </motion.div>
             )}
           </AnimatePresence>
+          <div className={editing ? cn("flex min-w-0 max-w-full flex-wrap items-center gap-x-0.5 gap-y-1.5", twoRows && "order-1") : "contents"} data-tb-part={editing || undefined}>
           {(() => {
             // The same tools in view and edit mode; edit mode only adds the bulk actions on the left.
             const groups: ReactNode[][] = [
@@ -613,7 +635,7 @@ export function DataTableToolbar({
               {primaryWithReason}
             </>
           )}
-
+          </div>
         </div>
       </div>
 
@@ -686,7 +708,7 @@ export function DataTableToolbar({
             <AlertDialogCancel autoFocus className="border-0 shadow-none">Keep editing</AlertDialogCancel>
             <div className="flex gap-2">
               <AlertDialogCancel onClick={awayDiscard}>Discard</AlertDialogCancel>
-              <HoldButton tone="primary" size="default" onConfirm={awaySave}>Save</HoldButton>
+              <SaveButton size="default" onSave={awaySave}>Save</SaveButton>
             </div>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -703,7 +725,7 @@ export function DataTableToolbar({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={handleEditDiscard}>Discard</AlertDialogCancel>
-            <HoldButton tone="primary" size="default" onConfirm={handleEditSave}>Save</HoldButton>
+            <SaveButton size="default" onSave={handleEditSave}>Save</SaveButton>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

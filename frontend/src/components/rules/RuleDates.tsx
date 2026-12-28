@@ -8,7 +8,7 @@ const fmt = (d: Date) => format(d, "MMM dd, yyyy");
 /** The dates the rule is active: a start date and, optionally, an end date (none = runs until you stop it). The kit's
  *  open-ended range picker, so it looks and behaves like every other date field. */
 export function RuleDateRange({ value, onChange }: { value: DateRange | undefined; onChange: (r: DateRange | undefined) => void }) {
-  return <DateOpenRangePicker value={value} onChange={onChange} placeholder="Pick when the rule is active" disabledDays={{ before: startOfDay(new Date()) }} />;
+  return <DateOpenRangePicker value={value} onChange={onChange} placeholder="Pick when the automation is active" disabledDays={{ before: startOfDay(new Date()) }} />;
 }
 
 /**

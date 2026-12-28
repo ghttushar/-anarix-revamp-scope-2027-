@@ -92,7 +92,7 @@ export function MatchTypePicker({ value, onChange: onChangeProp, part = "all", r
             key={mt}
             className={cn(
               "flex h-7 items-center overflow-hidden rounded-md border transition-colors",
-              state.selected ? "border-primary/40" : "border-border",
+              state.selected ? "border-primary" : "border-border",
             )}
           >
             <button
@@ -103,8 +103,9 @@ export function MatchTypePicker({ value, onChange: onChangeProp, part = "all", r
               title={readOnly ? "Click Edit on the table toolbar to change match types" : undefined}
               className={cn(
                 "h-full px-2 text-2xs font-semibold uppercase tracking-wide transition-colors",
-                state.selected ? "bg-primary/10 text-primary-text" : "bg-surface text-muted-foreground",
-                !state.selected && !readOnly && "hover:text-foreground",
+                state.selected ? "bg-primary text-primary-foreground" : "bg-surface text-muted-foreground",
+                !state.selected && !readOnly && "hover:bg-hover hover:text-foreground",
+                state.selected && !readOnly && "hover:bg-primary/90",
                 readOnly && "cursor-default",
               )}
             >

@@ -44,15 +44,15 @@ export interface AppliedRule {
  * a type with none starts from a blank form. Mirrors the live app's nine types.
  */
 export const ruleTypes: RuleTemplate[] = [
-  { id: "inventory", name: "Inventory Rule", description: "Rules based on inventory levels", category: "campaign" },
-  { id: "placement", name: "Placement Rule", description: "Rules based on placement-specific criteria", category: "campaign" },
-  { id: "state-change", name: "State Change Rule", description: "Rules for automatic state transitions", category: "campaign" },
-  { id: "budget", name: "Budget Rule", description: "Rules based on budget allocation and spending", category: "campaign" },
-  { id: "bidding-strategy", name: "Bidding Strategy Rule", description: "Rules for automated bidding strategy adjustments", category: "campaign" },
-  { id: "bidder", name: "Bidder Rule", description: "Rules for bid management and optimization", category: "campaign" },
-  { id: "keyword-harvesting", name: "Keyword Harvesting Rule", description: "Rules for keyword harvesting and optimization", category: "campaign" },
-  { id: "keyword", name: "Keyword Rule", description: "Rules for keyword-level targeting and optimization", category: "targeting" },
-  { id: "target", name: "Target Rule", description: "Rules for target-level optimization", category: "targeting" },
+  { id: "inventory", name: "Inventory", description: "Automations based on inventory levels", category: "campaign" },
+  { id: "placement", name: "Placement", description: "Automations based on placement-specific criteria", category: "campaign" },
+  { id: "state-change", name: "State Change", description: "Automations that pause and enable campaigns", category: "campaign" },
+  { id: "budget", name: "Budget", description: "Automations based on budget allocation and spending", category: "campaign" },
+  { id: "bidding-strategy", name: "Bidding Strategy", description: "Automations for bidding strategy adjustments", category: "campaign" },
+  { id: "bidder", name: "Bidder", description: "Automations for bid management and optimization", category: "campaign" },
+  { id: "keyword-harvesting", name: "Keyword Harvesting", description: "Automations for keyword harvesting and optimization", category: "campaign" },
+  { id: "keyword", name: "Keyword", description: "Automations for keyword-level targeting and optimization", category: "targeting" },
+  { id: "target", name: "Target", description: "Automations for target-level optimization", category: "targeting" },
 ];
 /** The rule types, under their older name (the rule canvas keys its presets by type id). */
 export const ruleTemplates = ruleTypes;
@@ -260,16 +260,16 @@ export const suggestionChips = [
 export const ruleById = (id: string | undefined) => appliedRules.find((r) => r.id === id);
 
 export const appliedRules: AppliedRule[] = [
-  { id: "ar-1", name: "High ACOS Bid Reducer", ruleType: "Keyword Rule", entitiesCount: 142, entityLabel: "keywords", frequency: "Daily", lastRun: "2026-03-08 14:30", status: "active" },
-  { id: "ar-2", name: "Low ROAS Pauser", ruleType: "Campaign Rule", entitiesCount: 8, entityLabel: "campaigns", frequency: "Daily", lastRun: "2026-03-08 14:30", status: "active" },
-  { id: "ar-3", name: "Search Term Harvester", ruleType: "Keyword Harvesting Rule", entitiesCount: 24, entityLabel: "campaigns", frequency: "Weekly", lastRun: "2026-03-07 08:00", status: "active" },
-  { id: "ar-4", name: "Budget Cap Protection", ruleType: "Budget Rule", entitiesCount: 15, entityLabel: "campaigns", frequency: "Hourly", lastRun: "2026-03-08 15:00", status: "active" },
-  { id: "ar-5", name: "Zero Converter Pauser", ruleType: "Target Rule", entitiesCount: 312, entityLabel: "targets", frequency: "Daily", lastRun: "2026-03-08 14:30", status: "paused" },
-  { id: "ar-6", name: "Winner Bid Booster", ruleType: "Bidder Rule", entitiesCount: 67, entityLabel: "keywords", frequency: "Daily", lastRun: "2026-03-08 14:30", status: "draft" },
-  { id: "ar-7", name: "Placement Bid Modifier", ruleType: "Placement Rule", entitiesCount: 5, entityLabel: "campaigns", frequency: "Weekly", lastRun: "2026-03-04 08:00", status: "active" },
-  { id: "ar-8", name: "Inventory Sync Rule", ruleType: "Inventory Rule", entitiesCount: 189, entityLabel: "products", frequency: "Daily", lastRun: "2026-03-08 06:00", status: "active" },
-  { id: "ar-9", name: "SOV Threshold Alert", ruleType: "Share of Voice Rule", entitiesCount: 12, entityLabel: "brands", frequency: "Daily", lastRun: "", status: "draft" },
-  { id: "ar-10", name: "Auto-Pause Low CTR", ruleType: "Campaign Rule", entitiesCount: 22, entityLabel: "campaigns", frequency: "Daily", lastRun: "", status: "draft" },
-  { id: "ar-11", name: "Holiday Promo Bidder", ruleType: "Bidder Rule", entitiesCount: 18, entityLabel: "campaigns", frequency: "Daily", lastRun: "2025-12-26 09:00", status: "ended" },
-  { id: "ar-12", name: "Black Friday Budget Boost", ruleType: "Budget Rule", entitiesCount: 9, entityLabel: "campaigns", frequency: "Hourly", lastRun: "2025-11-30 23:00", status: "ended" },
+  { id: "ar-1", name: "High ACOS Bid Reducer", ruleType: "Keyword", entitiesCount: 142, entityLabel: "keywords", frequency: "Daily", lastRun: "2026-03-08 14:30", status: "active" },
+  { id: "ar-2", name: "Low ROAS Pauser", ruleType: "Campaign", entitiesCount: 8, entityLabel: "campaigns", frequency: "Daily", lastRun: "2026-03-08 14:30", status: "active" },
+  { id: "ar-3", name: "Search Term Harvester", ruleType: "Keyword Harvesting", entitiesCount: 24, entityLabel: "campaigns", frequency: "Weekly", lastRun: "2026-03-07 08:00", status: "active" },
+  { id: "ar-4", name: "Budget Cap Protection", ruleType: "Budget", entitiesCount: 15, entityLabel: "campaigns", frequency: "Hourly", lastRun: "2026-03-08 15:00", status: "active" },
+  { id: "ar-5", name: "Zero Converter Pauser", ruleType: "Target", entitiesCount: 312, entityLabel: "targets", frequency: "Daily", lastRun: "2026-03-08 14:30", status: "paused" },
+  { id: "ar-6", name: "Winner Bid Booster", ruleType: "Bidder", entitiesCount: 67, entityLabel: "keywords", frequency: "Daily", lastRun: "2026-03-08 14:30", status: "draft" },
+  { id: "ar-7", name: "Placement Bid Modifier", ruleType: "Placement", entitiesCount: 5, entityLabel: "campaigns", frequency: "Weekly", lastRun: "2026-03-04 08:00", status: "active" },
+  { id: "ar-8", name: "Inventory Sync", ruleType: "Inventory", entitiesCount: 189, entityLabel: "products", frequency: "Daily", lastRun: "2026-03-08 06:00", status: "active" },
+  { id: "ar-9", name: "SOV Threshold Alert", ruleType: "Share of Voice", entitiesCount: 12, entityLabel: "brands", frequency: "Daily", lastRun: "", status: "draft" },
+  { id: "ar-10", name: "Auto-Pause Low CTR", ruleType: "Campaign", entitiesCount: 22, entityLabel: "campaigns", frequency: "Daily", lastRun: "", status: "draft" },
+  { id: "ar-11", name: "Holiday Promo Bidder", ruleType: "Bidder", entitiesCount: 18, entityLabel: "campaigns", frequency: "Daily", lastRun: "2025-12-26 09:00", status: "ended" },
+  { id: "ar-12", name: "Black Friday Budget Boost", ruleType: "Budget", entitiesCount: 9, entityLabel: "campaigns", frequency: "Hourly", lastRun: "2025-11-30 23:00", status: "ended" },
 ];

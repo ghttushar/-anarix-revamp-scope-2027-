@@ -6,7 +6,7 @@ import scrollStyles from './alerts-scroll.module.scss';
 import motion from './motion.module.scss';
 import { SearchField } from '@/components/bars';
 import { BackButton } from '@/components/kit/BackButton';
-import { HoldButton } from '@/components/motion/HoldButton';
+import { SaveButton } from '@/components/motion/SaveButton';
 import { DateField } from '@/components/kit/DatePicker';
 
 interface Props {
@@ -131,7 +131,7 @@ export function ActionPicker({ alert, initialSearch, variant = 'overlay', onClos
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginTop: 18 }}>
-            <HoldButton tone="primary" onConfirm={() => onSave(picked, note, dueDate, assignee)}>Save action</HoldButton>
+            <SaveButton onSave={() => onSave(picked, note, dueDate, assignee)}>Save action</SaveButton>
             <BackButton onClick={() => setPicked(null)} />
             <span onClick={() => onRequestEmail(picked)} className={motion.pressable} style={{ marginLeft: 'auto', font: '600 11px/1 Noto Sans,sans-serif', color: 'hsl(var(--primary-ink, var(--primary)))', cursor: 'pointer' }}>Send as email instead →</span>
           </div>

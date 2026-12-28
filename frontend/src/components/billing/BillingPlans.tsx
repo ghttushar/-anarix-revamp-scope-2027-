@@ -18,7 +18,7 @@ const COMPARE: { label: string; values: (string | boolean)[] }[] = [
   { label: "Team members", values: ["3", "10", "Unlimited", "Unlimited"] },
   { label: "Glance, Signals, Profitability", values: [true, true, true, true] },
   { label: "Campaign Manager", values: [true, true, true, true] },
-  { label: "Rules, Day Parting, Campaign Creator", values: [false, true, true, true] },
+  { label: "Automations, Day Parting, Campaign Creator", values: [false, true, true, true] },
   { label: "Business Intelligence, COGS", values: [false, false, true, true] },
   { label: `Ann credits included / month`, values: [String(INCLUDED_CREDITS), String(INCLUDED_CREDITS), String(INCLUDED_CREDITS), "Custom"] },
   { label: "SSO, audit logs", values: [false, false, false, true] },

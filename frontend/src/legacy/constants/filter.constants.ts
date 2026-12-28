@@ -168,17 +168,17 @@ export const APPLIED_RULES_FILTER_CONFIG: IFilterSetting[] = [
   },
   {
     filterKey: Filters.RULE_ID,
-    filterLabel: 'Rule ID',
+    filterLabel: 'Automation ID',
     filterValueType: FilterValueType.TEXT,
   },
   {
     filterKey: Filters.RULE_NAME,
-    filterLabel: 'Rule Name',
+    filterLabel: 'Automation Name',
     filterValueType: FilterValueType.TEXT,
   },
   {
     filterKey: Filters.RULE_TYPE,
-    filterLabel: 'Rule Type',
+    filterLabel: 'Automation Type',
     filterValueType: FilterValueType.DROPDOWN,
     filterDropdownValue: [
       FilterDropdownValue.BIDDER_RULE,
@@ -1537,17 +1537,17 @@ export const FILTER_CONFIG: IFilterSetting[] = [
   },
   {
     filterKey: Filters.RULE_ID,
-    filterLabel: 'Rule ID',
+    filterLabel: 'Automation ID',
     filterValueType: FilterValueType.TEXT,
   },
   {
     filterKey: Filters.RULE_NAME,
-    filterLabel: 'Rule Name',
+    filterLabel: 'Automation Name',
     filterValueType: FilterValueType.TEXT,
   },
   {
     filterKey: Filters.RULE_TYPE,
-    filterLabel: 'Rule Type',
+    filterLabel: 'Automation Type',
     filterValueType: FilterValueType.DROPDOWN,
     filterDropdownValue: [
       FilterDropdownValue.BIDDER_RULE,

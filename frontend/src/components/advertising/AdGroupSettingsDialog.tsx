@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { HoldButton } from "@/components/motion/HoldButton";
+import { SaveButton } from "@/components/motion/SaveButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -88,7 +88,7 @@ export function AdGroupSettingsDialog({ adGroup, open, onOpenChange, onSave }: A
 
         <DialogFooter>
           <Button variant="text" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <HoldButton tone="primary" size="sm" onConfirm={handleSave}>Save</HoldButton>
+          <SaveButton size="sm" onSave={handleSave}>Save</SaveButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

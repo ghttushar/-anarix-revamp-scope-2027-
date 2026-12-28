@@ -138,7 +138,7 @@ function seedUsage(days = 30): UsageDay[] {
     const weekday = dow !== 0 && dow !== 6 ? 1 : 0.45;
     const wave = 1 + 0.35 * Math.sin(i / 3.1);
     const r = (k: number) => Math.max(0, Math.round(k * weekday * wave + ((i * 7 + k) % 4) - 1));
-    out.push({ date: iso(t), byFeature: { "Ann chat": r(6), Signals: r(4), "Briefs & reports": r(3), "Rules & campaigns": r(2) } });
+    out.push({ date: iso(t), byFeature: { "Ann chat": r(6), Signals: r(4), "Briefs & reports": r(3), "Automations & campaigns": r(2) } });
   }
   return out;
 }

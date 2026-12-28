@@ -108,46 +108,7 @@ function useHold(onDone: () => void, ms = 900) {
   return { p, handlers };
 }
 
-const saved = () => toast.success("Saved");
 const deleted = () => toast.success("Deleted");
-
-/** E1: outline primary that fills from left to right. */
-function HoldSaveSweep() {
-  const { p, handlers } = useHold(saved);
-  return (
-    <button type="button" {...handlers} className={cn("relative isolate inline-flex h-9 select-none items-center gap-1.5 overflow-hidden rounded-md border border-primary/50 px-4 text-sm font-medium text-primary-text", p > 0.5 && "text-primary-foreground")}>
-      <span aria-hidden className="absolute inset-y-0 left-0 -z-10 bg-primary" style={{ width: `${p * 100}%` }} />
-      {p >= 1 ? <Check className="h-4 w-4" /> : null}
-      {p >= 1 ? "Saved" : "Save"}
-    </button>
-  );
-}
-
-/** E2: the normal solid Save, with a small ring that fills beside the label. */
-function HoldSaveRing() {
-  const { p, handlers } = useHold(saved);
-  const c = 2 * Math.PI * 7;
-  return (
-    <button type="button" {...handlers} className="k-primary inline-flex h-9 select-none items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground">
-      <svg viewBox="0 0 18 18" className="h-4 w-4 -rotate-90">
-        <circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" strokeOpacity={0.3} strokeWidth="2" />
-        <circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray={c} strokeDashoffset={c * (1 - p)} strokeLinecap="round" />
-      </svg>
-      {p >= 1 ? "Saved" : "Save"}
-    </button>
-  );
-}
-
-/** E3: the normal solid Save; a darker band sweeps under the label and the label says what's happening. */
-function HoldSaveLabel() {
-  const { p, handlers } = useHold(saved);
-  return (
-    <button type="button" {...handlers} className="k-primary relative isolate inline-flex h-9 min-w-[124px] select-none items-center justify-center overflow-hidden rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground">
-      <span aria-hidden className="absolute inset-y-0 left-0 -z-10 bg-black/20" style={{ width: `${p * 100}%` }} />
-      {p >= 1 ? "Saved" : p > 0 ? "Hold to save…" : "Save"}
-    </button>
-  );
-}
 
 /** F2: quiet red text with a thin bar that fills underneath. */
 function HoldDeleteUnderline() {
@@ -234,7 +195,6 @@ const SECTIONS = [
   ["single", "Single date"],
   ["footer", "Date picker footer"],
   ["compare", "Date comparison"],
-  ["save", "Hold to save"],
   ["delete", "Hold to delete / archive"],
   ["text", "Cancel & Back"],
 ] as const;
@@ -399,19 +359,7 @@ export default function SystemLab() {
             </Variant>
           </Section>
 
-          <Section id="save" n={6} title="Hold to save" note="Every Save button (Save, Save changes, Save draft, Save COGS, Save card, Save targeting, Save action). Press and hold; let go early and nothing happens.">
-            <Variant code="E1" name="Outline that fills" where="Primary edge; the fill sweeps across">
-              <HoldSaveSweep />
-            </Variant>
-            <Variant code="E2" name="Solid with a ring" where="Looks like today's Save; a ring fills beside the label">
-              <HoldSaveRing />
-            </Variant>
-            <Variant code="E3" name="Solid, label guides you" where="Looks like today's Save; says “Hold to save…” while held">
-              <HoldSaveLabel />
-            </Variant>
-          </Section>
-
-          <Section id="delete" n={7} title="Hold to delete / archive" note="Every Delete, Remove (of saved things), Disconnect and Archive. Chip and unsaved-row “×” stay one click.">
+          <Section id="delete" n={6} title="Hold to delete / archive" note="Every Delete, Remove (of saved things), Disconnect and Archive. Chip and unsaved-row “×” stay one click.">
             <Variant code="F1" name="Red outline that fills + burst" where="Today: Targeting Actions archive, Rule campaigns remove" current>
               <HoldButton onConfirm={deleted}>
                 <Trash2 /> Delete
@@ -427,7 +375,7 @@ export default function SystemLab() {
             </Variant>
           </Section>
 
-          <Section id="text" n={8} title="Cancel & Back" note="All Cancel and Back are text buttons. Pick the ink for Cancel and the shape of Back.">
+          <Section id="text" n={7} title="Cancel & Back" note="All Cancel and Back are text buttons. Pick the ink for Cancel and the shape of Back.">
             <Variant code="G1" name="Cancel in grey ink" where="Today, app-wide" current>
               <div className="flex items-center gap-2">
                 <Button variant="text" size="sm">Cancel</Button>

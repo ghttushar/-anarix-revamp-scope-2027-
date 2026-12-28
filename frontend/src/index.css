@@ -2031,20 +2031,20 @@ html[data-soft-page] [data-table-toolbar] + [data-table-frame] { border-top-colo
 /* Page-level metric bar and chart bars (Metrics, Daily, Area): every outlined control wears the search box's outline (2px secondary line, primary on
    focus), so the date, period, compare and store controls read as one family with the search. */
 /* [data-bar-outline]: a bar chip used on its own outside a bar (e.g. Notifications' day chip) wears the same outline. */
-:is([data-app-taskbar], [data-chart-bar]) :is([data-bar-seg], [class~="border"]):not([data-bar-search], [data-bar-search] *, [data-bar-seg] > *),
+:is([data-app-taskbar], [data-chart-bar], [data-table-footer]) :is([data-bar-seg], [class~="border"]):not([data-bar-search], [data-bar-search] *, [data-bar-seg] > *),
 [data-bar-outline] {
   border-width: 2px !important;
   border-color: hsl(var(--secondary-line)) !important;
 }
-:is([data-app-taskbar], [data-chart-bar]) :is([data-bar-seg], [class~="border"]):not([data-bar-search], [data-bar-search] *, [data-bar-seg] > *):focus-within,
+:is([data-app-taskbar], [data-chart-bar], [data-table-footer]) :is([data-bar-seg], [class~="border"]):not([data-bar-search], [data-bar-search] *, [data-bar-seg] > *):focus-within,
 [data-bar-outline]:focus-visible, [data-bar-outline][data-state="open"] {
   border-color: hsl(var(--primary) / 0.5) !important;
   box-shadow: 0 0 0 2px hsl(var(--primary) / 0.15);
 }
 /* Inside a segmented group only the group carries the 2px outline; its segments sit flush (2px shorter to fit) and are
    split by 2px dividers in the same colour, so every line in the bar is the same weight. */
-:is([data-app-taskbar], [data-chart-bar]) [data-bar-seg] > * { height: calc(var(--k-control-h) - 4px) !important; }
-:is([data-app-taskbar], [data-chart-bar]) [data-bar-seg] > * + * { box-shadow: inset 2px 0 0 hsl(var(--secondary-line)) !important; }
+:is([data-app-taskbar], [data-chart-bar], [data-table-footer]) [data-bar-seg] > * { height: calc(var(--k-control-h) - 4px) !important; }
+:is([data-app-taskbar], [data-chart-bar], [data-table-footer]) [data-bar-seg] > * + * { box-shadow: inset 2px 0 0 hsl(var(--secondary-line)) !important; }
 
 /* One row height means the cell's content must fit it: rows keep 4px top/bottom, and pictures in a cell (product
    thumbnails, logos) cap at 36px, so nothing pushes a row past 48px. */
@@ -2297,19 +2297,25 @@ html.dark :has(> svg[data-notch-frame]):is([role="dialog"], [role="alertdialog"]
 html[data-row-sweep] { user-select: none; cursor: ns-resize; }
 html[data-row-sweep] .pulse-table, html[data-row-sweep] tbody { cursor: ns-resize; }
 
-/* The step footer (components/kit/StepFooter): boxed like the page bar. Pinned over a long page it sits on a ring of
-   page background with the bar's soft shadow, mirrored upward. */
-[data-step-footer] {
+/* Table and step footers are the page bar's twins: its white, outlined 30px controls. */
+:is([data-table-footer], [data-step-footer], .ccd-footer) { --control: var(--grey-0); --control-border-alpha: 1; --radius-md: 10px; --radius-sm: 7px; }
+.dark :is([data-table-footer], [data-step-footer], .ccd-footer) { --control: var(--field); }
+:is([data-step-footer], .ccd-footer) button[class~="border"] { border-width: 2px !important; border-color: hsl(var(--secondary-line)) !important; }
+/* The step footer (components/kit/StepFooter) and the Campaign Creator's: the pinned page bar, mirrored. The same border,
+   and a ring of page background reaching past the bottom of the screen, so nothing scrolls into view around or under it.
+   !important for the same reason as the pinned bar: the floating-card rule above would otherwise drop both. */
+:root :is([data-step-footer], .ccd-footer)[class], :root main [data-app-taskbar][data-stuck][data-stuck] { border: 1px solid hsl(var(--border)) !important; }
+:root [data-step-footer], :root .ccd-footer {
   box-shadow:
     0 0 0 10px hsl(var(--background)),
     0 40px 0 10px hsl(var(--background)),
-    0 -18px 26px -22px rgb(16 20 60 / 0.3);
+    0 -22px 26px -20px rgb(16 20 60 / 0.38) !important;
 }
-.dark [data-step-footer] {
+:root.dark [data-step-footer], :root.dark .ccd-footer {
   box-shadow:
     0 0 0 10px hsl(var(--background)),
     0 40px 0 10px hsl(var(--background)),
-    0 -18px 28px -18px rgb(0 0 0 / 0.85);
+    0 -16px 22px -18px rgb(0 0 0 / 0.35) !important;
 }
 
 /* A column is being dragged in the Columns menu (bars/ColumnList): one grabbing hand everywhere, nothing selects. */

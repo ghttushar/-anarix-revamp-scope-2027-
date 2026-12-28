@@ -11,7 +11,7 @@ import { SIGNALS_WIDGETS } from './widgets/signals';
 
 export const CATEGORIES: CategoryMeta[] = [
   { id: 'Signals', label: 'Signals', icon: BroadcastIcon, description: 'Alerts, the money they carry, the messages that come with them, and your own tasks and meetings.' },
-  { id: 'Rules', label: 'Rules', icon: LightningIcon, description: 'What your automation rules change, measured against a baseline or against each other, and the rules that need a look.' },
+  { id: 'Automations', label: 'Automations', icon: LightningIcon, description: 'What your automations change, measured against a baseline or against each other, and the automations that need a look.' },
   { id: 'Campaign Manager', label: 'Campaign Manager', icon: MegaphoneSimpleIcon, description: 'Your campaigns and keywords ranked on a metric, budgets, placements and hours, the keywords to review or add, and the items worth advertising.' },
   { id: 'Catalog', label: 'Catalog', icon: PackageIcon, description: 'Listings that can’t sell, weak content, unexpected edits, rank movers and other sellers on your listings.' },
   { id: 'Inventory', label: 'Inventory', icon: WarehouseIcon, description: 'Who runs out first, stock that can’t sell, aged units, inbound shipments and what to send next.' },

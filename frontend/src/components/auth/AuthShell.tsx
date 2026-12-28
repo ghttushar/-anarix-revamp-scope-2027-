@@ -14,7 +14,7 @@ const PROOF = [
   "Ads, sales and fees for Amazon and Walmart, in one place.",
   "Ann watches your accounts overnight and tells you what changed.",
   "Profit per ASIN, after fees, ads and cost of goods.",
-  "Rules that move bids while you sleep, with a full history.",
+  "Automations that move bids while you sleep, with a full history.",
 ];
 
 /**

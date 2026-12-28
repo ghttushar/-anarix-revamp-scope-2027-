@@ -36,7 +36,7 @@ const STATUS_LABEL: Record<string, string> = { success: "Success", partial: "Par
 type GroupBy = "none" | "rule" | "status";
 const GROUP_OPTIONS = [
   { value: "none", label: "No grouping", short: "None" },
-  { value: "rule", label: "Rule" },
+  { value: "rule", label: "Automation" },
   { value: "status", label: "Status" },
 ];
 
@@ -120,14 +120,14 @@ export default function RulesHistory() {
   const exportRuns = () =>
     downloadCsv(
       "rules-history.csv",
-      ["Run date & time", "Status", "Rule", "Rule type", "Entities processed", "Entities actioned", "Failed", "Duration"],
+      ["Run date & time", "Status", "Automation", "Automation type", "Entities processed", "Entities actioned", "Failed", "Duration"],
       runs.map((r) => [format(r.executedAt, "yyyy-MM-dd HH:mm"), r.status, r.rule.name, r.rule.ruleType, r.processed, r.actioned, r.failed, formatDuration(r.durationMs)]),
     );
 
   return (
     <AppLayout>
       <div className="space-y-6">
-        <PageHeader title="Rules History" subtitle="Every time a rule ran, and what it changed" />
+        <PageHeader title="Automation History" subtitle="Every time an automation ran, and what it changed" />
 
         <AppTaskbar
           showDateRange
@@ -146,9 +146,9 @@ export default function RulesHistory() {
             },
             {
               key: "ruleType",
-              label: "Rule type",
+              label: "Automation type",
               value: ruleType,
-              options: [{ value: "all", label: "All rule types", short: "All" }, ...RULE_TYPES.map((t) => ({ value: t, label: t }))],
+              options: [{ value: "all", label: "All automation types", short: "All" }, ...RULE_TYPES.map((t) => ({ value: t, label: t }))],
               onChange: (v: string) => { setRuleType(v); setPage(1); },
             },
             { key: "group", label: "Group by", value: groupBy, options: GROUP_OPTIONS, onChange: (v: string) => { setGroupBy(v as GroupBy); setPage(1); } },
@@ -158,8 +158,8 @@ export default function RulesHistory() {
               items={RULES_WITH_RUNS.map((r) => ({ id: r.id, name: r.name, meta: [{ value: r.ruleType }, { value: `${runsForRule(r).length} runs` }] }))}
               selected={picked}
               onChange={setPicked}
-              noun="rules"
-              placeholder="Search rules…"
+              noun="automations"
+              placeholder="Search automations…"
             />
           }
         />
@@ -170,8 +170,8 @@ export default function RulesHistory() {
             <TableHeader>
               <TableRow>
                 <SortableTableHead field="executedAt" {...sp} {...pin("executedAt", "min-w-[190px]", true)}>Run date &amp; time</SortableTableHead>
-                <SortableTableHead field="rule" {...sp} {...pin("rule", undefined, true)}>Rule name</SortableTableHead>
-                <SortableTableHead field="ruleType" {...sp} {...pin("ruleType", undefined, true)}>Rule type</SortableTableHead>
+                <SortableTableHead field="rule" {...sp} {...pin("rule", undefined, true)}>Automation name</SortableTableHead>
+                <SortableTableHead field="ruleType" {...sp} {...pin("ruleType", undefined, true)}>Automation type</SortableTableHead>
                 <SortableTableHead field="processed" {...sp} align="right" {...pin("processed", "text-right", true)}>Entities processed</SortableTableHead>
                 <SortableTableHead field="actioned" {...sp} align="right" {...pin("actioned", "text-right", true)}>Entities actioned</SortableTableHead>
                 <SortableTableHead field="durationMs" {...sp} align="right" {...pin("durationMs", "text-right", true)}>Duration</SortableTableHead>
@@ -186,7 +186,7 @@ export default function RulesHistory() {
                   colSpan={COLUMNS}
                   kind={filtered ? "filtered" : "empty"}
                   title={filtered ? "No runs match these filters" : "No runs in these dates"}
-                  tip={filtered ? "Try another date range, or clear the filters." : "Try a wider date range. Runs show up here as soon as a rule runs."}
+                  tip={filtered ? "Try another date range, or clear the filters." : "Try a wider date range. Runs show up here as soon as an automation runs."}
                   action={filtered ? { label: "Clear filters", onClick: clearFilters } : undefined}
                 />
               ) : (
@@ -207,7 +207,7 @@ export default function RulesHistory() {
                       <button
                         type="button"
                         className="font-medium text-primary-text hover:underline"
-                        title="Open this rule"
+                        title="Open this automation"
                         onClick={(e) => { e.stopPropagation(); navigate(`/advertising/rules/edit/${r.rule.id}`); }}
                       >
                         {r.rule.name}

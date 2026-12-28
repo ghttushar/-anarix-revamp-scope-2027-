@@ -63,7 +63,7 @@ export function stockFor(p: ProductDetailsInfo) {
  *   Product name (opens the marketplace listing)   [actions]
  *   ASIN B0… · SKU 601BKB
  *   $29.95 · COGS $7.00 · FBA: 31 · FBM: 0      ← hover FBA for the stock panel
- * `actions` are ProductAction icons (Edit COGS, Trends), each named by its tooltip, so the name keeps the room.
+ * `actions` are ProductAction buttons: Trends shows its text, Edit COGS is an icon named by its tooltip, so the name keeps the room.
  */
 export function ProductDetails({ product, actions, className }: { product: ProductDetailsInfo; actions?: ReactNode; className?: string }) {
   const { marketplace } = useMarketplace();
@@ -127,17 +127,18 @@ export function ProductDetails({ product, actions, className }: { product: Produ
   );
 }
 
-/** A small icon action beside a product's name. */
-export function ProductAction({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string; onClick: () => void }) {
+/** A small action beside a product's name: its icon and its text, or `iconOnly` with the text as its tooltip. */
+export function ProductAction({ icon: Icon, label, iconOnly, onClick }: { icon: LucideIcon; label: string; iconOnly?: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
-      aria-label={label}
-      data-glide-tip={label}
+      aria-label={iconOnly ? label : undefined}
+      data-glide-tip={iconOnly ? label : undefined}
       onClick={(e) => { e.stopPropagation(); onClick(); }}
-      className="flex h-5 w-5 items-center justify-center rounded text-primary-text transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex h-5 items-center gap-1 rounded px-1 text-2xs font-medium text-primary-text transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <Icon className="h-3.5 w-3.5" />
+      <Icon aria-hidden className="h-3.5 w-3.5" />
+      {!iconOnly && label}
     </button>
   );
 }

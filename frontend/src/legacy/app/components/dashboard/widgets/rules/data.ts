@@ -51,7 +51,7 @@ export interface RuleDef {
   id: string;
   type: RuleType;
   name: string;
-  kind: 'Rule' | 'Template';
+  kind: 'Automation' | 'Template';
   detail: string;
   /** How the rule bends the drivers against an account without it. */
   profile: Lift;
@@ -61,15 +61,15 @@ export const RULES: RuleDef[] = [
   { id: 'bid-conservative', type: 'bidding', name: 'Conservative', kind: 'Template', detail: 'Bids down 8% when ACOS is above 20%', profile: { imp: 0.94, ctr: 1, cpc: 0.91, cvr: 0.97 } },
   { id: 'bid-aggressive', type: 'bidding', name: 'Aggressive', kind: 'Template', detail: 'Bids up 15% on any converting target', profile: { imp: 1.3, ctr: 1.04, cpc: 1.19, cvr: 1.1 } },
   { id: 'bid-balanced', type: 'bidding', name: 'Balanced', kind: 'Template', detail: 'Moves bids 5% toward a 22% ACOS', profile: { imp: 1.08, ctr: 1.02, cpc: 1.01, cvr: 1.03 } },
-  { id: 'bid-target-acos', type: 'bidding', name: 'Target ACOS 22%', kind: 'Rule', detail: 'Applied to 14 campaigns', profile: { imp: 1.02, ctr: 1.01, cpc: 0.96, cvr: 1.02 } },
+  { id: 'bid-target-acos', type: 'bidding', name: 'Target ACOS 22%', kind: 'Automation', detail: 'Applied to 14 campaigns', profile: { imp: 1.02, ctr: 1.01, cpc: 0.96, cvr: 1.02 } },
   { id: 'bud-even', type: 'budget', name: 'Even pacing', kind: 'Template', detail: 'Spreads the daily budget across 24 hours', profile: { imp: 0.98, ctr: 1, cpc: 0.97, cvr: 1.01 } },
   { id: 'bud-frontload', type: 'budget', name: 'Front-load mornings', kind: 'Template', detail: '60% of budget before 2 PM', profile: { imp: 1.1, ctr: 1.02, cpc: 1.06, cvr: 1.04 } },
-  { id: 'bud-pause-90', type: 'budget', name: 'Pause at 90% spend', kind: 'Rule', detail: 'Applied to 9 campaigns', profile: { imp: 0.9, ctr: 1, cpc: 0.98, cvr: 1.02 } },
-  { id: 'dp-boost', type: 'daypart', name: 'Daypart Bid Boost', kind: 'Rule', detail: '+20% bids from 6 to 11 PM', profile: { imp: 1.12, ctr: 1.05, cpc: 0.95, cvr: 1.14 } },
+  { id: 'bud-pause-90', type: 'budget', name: 'Pause at 90% spend', kind: 'Automation', detail: 'Applied to 9 campaigns', profile: { imp: 0.9, ctr: 1, cpc: 0.98, cvr: 1.02 } },
+  { id: 'dp-boost', type: 'daypart', name: 'Daypart Bid Boost', kind: 'Automation', detail: '+20% bids from 6 to 11 PM', profile: { imp: 1.12, ctr: 1.05, cpc: 0.95, cvr: 1.14 } },
   { id: 'dp-weekend', type: 'daypart', name: 'Weekend lift', kind: 'Template', detail: '+12% bids on Saturday and Sunday', profile: { imp: 1.07, ctr: 1.02, cpc: 1.03, cvr: 1.05 } },
-  { id: 'dp-overnight', type: 'daypart', name: 'Overnight pullback', kind: 'Rule', detail: '−30% bids from 1 to 6 AM', profile: { imp: 0.93, ctr: 1.01, cpc: 0.92, cvr: 1.03 } },
-  { id: 'hv-converting', type: 'harvest', name: 'Harvest converting terms', kind: 'Rule', detail: '2+ orders moves a term to Exact', profile: { imp: 1.05, ctr: 1.06, cpc: 0.97, cvr: 1.12 } },
-  { id: 'hv-negate', type: 'harvest', name: 'Negate zero-sale terms', kind: 'Rule', detail: '15 clicks and no sale negates the term', profile: { imp: 0.95, ctr: 1.03, cpc: 0.99, cvr: 1.09 } },
+  { id: 'dp-overnight', type: 'daypart', name: 'Overnight pullback', kind: 'Automation', detail: '−30% bids from 1 to 6 AM', profile: { imp: 0.93, ctr: 1.01, cpc: 0.92, cvr: 1.03 } },
+  { id: 'hv-converting', type: 'harvest', name: 'Harvest converting terms', kind: 'Automation', detail: '2+ orders moves a term to Exact', profile: { imp: 1.05, ctr: 1.06, cpc: 0.97, cvr: 1.12 } },
+  { id: 'hv-negate', type: 'harvest', name: 'Negate zero-sale terms', kind: 'Automation', detail: '15 clicks and no sale negates the term', profile: { imp: 0.95, ctr: 1.03, cpc: 0.99, cvr: 1.09 } },
   { id: 'hv-strict', type: 'harvest', name: 'Strict negation', kind: 'Template', detail: '8 clicks and no sale negates the term', profile: { imp: 0.88, ctr: 1.04, cpc: 1, cvr: 1.11 } },
 ];
 

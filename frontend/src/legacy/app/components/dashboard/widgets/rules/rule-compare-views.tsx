@@ -266,8 +266,8 @@ function LiftView(p: CompareProps) {
     return { id, pct: changePct(av, bv), v: verdict(av, bv, id) };
   });
   const max = Math.max(5, ...rows.map((r) => Math.abs(r.pct)));
-  const goodSide = p.tone === 'impact' ? 'Better with the rule' : `${p.a.label} ahead`;
-  const badSide = p.tone === 'impact' ? 'Worse with the rule' : `${p.b.label} ahead`;
+  const goodSide = p.tone === 'impact' ? 'Better with the automation' : `${p.a.label} ahead`;
+  const badSide = p.tone === 'impact' ? 'Worse with the automation' : `${p.b.label} ahead`;
   return (
     <div className={styles.rcLine}>
       <div className={styles.rcLiftAxis} aria-hidden><span>{badSide}</span><span>{goodSide}</span></div>

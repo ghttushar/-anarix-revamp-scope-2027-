@@ -9,7 +9,6 @@ import { EVENT_LABEL, METHOD_LABEL, batchesOf, fmtDate, settingsOf, unitCost, ty
 import { metricHeadClass } from "@/lib/metricTone";
 import { ui } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import type { CogsFlag } from "@/types/cogs";
 import { useCogs } from "./CogsStore";
 import { SkuCostEditor } from "./SkuCostEditor";
 import { CostMethodChip, FlagTag, RecalcMark, skuOf, useUnitMoney } from "./shared";
@@ -21,7 +20,6 @@ import { CostMethodChip, FlagTag, RecalcMark, skuOf, useUnitMoney } from "./shar
 
 const num = "text-right tabular-nums";
 
-export const FLAG_ORDER: CogsFlag[] = ["NO_COST", "OVERSOLD", "UNMATCHED_RETURN"];
 
 function SkuCell({ sku }: { sku: string }) {
   const s = skuOf(sku);
@@ -97,7 +95,7 @@ export function NeedsAttentionTable({ rows, openSku, onOpenSku, onClearSearch, f
         <TableBody>
           {rows.length === 0 ? (
             filtered
-              ? <TableEmpty colSpan={COLS} kind="filtered" title="Nothing flagged matches" tip="Clear the search or pick All flags." action={{ label: "Clear search", onClick: onClearSearch }} />
+              ? <TableEmpty colSpan={COLS} kind="filtered" title="Nothing flagged matches" tip="Clear the search to see every flag." action={{ label: "Clear search", onClick: onClearSearch }} />
               : <TableEmpty colSpan={COLS} title="Every sale has a cost" tip="Nothing needs attention in this date range." />
           ) : (
             <AnimatePresence initial={false}>

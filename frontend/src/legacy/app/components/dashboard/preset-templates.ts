@@ -63,15 +63,15 @@ export const PRESET_TEMPLATES: PresetTemplate[] = [
       { kind: 'while-away', x: 5, y: 17, w: 7, h: 9 },
     ]),
   preset('ppc', 'PPC & advertising', 'For PPC managers',
-    'Best and worst keywords side by side, the keywords to add across the middle, and what rules and spend are doing.', TargetIcon, [
+    'Best and worst keywords side by side, the keywords to add across the middle, and what automations and spend are doing.', TargetIcon, [
       { kind: 'top-performers', x: 0, y: 0, w: 7, h: 10, config: top('keyword', 'roas', 'bars', '10') },
       { kind: 'poor-keywords', x: 7, y: 0, w: 5, h: 10 },
       { kind: 'new-keywords', x: 0, y: 10, w: 12, h: 6 },
       { kind: 'rule-impact', x: 0, y: 16, w: 6, h: 10 },
       { kind: 'top-performers', x: 6, y: 16, w: 6, h: 10, config: top('campaign', 'spend', 'table') },
     ]),
-  preset('automation', 'Automation & rules', 'For ad operations',
-    'One rule\u2019s impact across the full width, two rules compared, and the money and messages beside them.', LightningIcon, [
+  preset('automation', 'Automation', 'For ad operations',
+    'One automation\u2019s impact across the full width, two automations compared, and the money and messages beside them.', LightningIcon, [
       { kind: 'rule-impact', x: 0, y: 0, w: 12, h: 10 },
       { kind: 'rule-compare', x: 0, y: 10, w: 8, h: 11 },
       { kind: 'value-at-risk', x: 8, y: 10, w: 4, h: 5 },

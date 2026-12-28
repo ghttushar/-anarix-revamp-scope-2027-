@@ -126,10 +126,10 @@ export const ADS_WIDGETS: WidgetDefinition[] = [
   }),
   defineInsight({
     kind: 'ads-bid-impact', title: 'Bid changes impact', category: 'Campaign Manager', icon: SlidersHorizontalIcon, art: 'list', availability: 'A·W', cta: { label: 'Open Analysis', to: '/advertising/impact' },
-    summary: 'Bid changes made by the bidder and rules in 7 days, and ROAS before and after each.',
+    summary: 'Bid changes made by the bidder and automations in 7 days, and ROAS before and after each.',
     description: 'Shows whether automated bid changes are paying off, so you can trust them or step in.',
     logic: 'For each keyword whose bid changed in the last 7 days: the bid before → after, and ROAS for the 7 days before the change against the days since. Improved = ROAS after is higher.',
-    sources: ['Anarix bidder log', 'Rules log', 'Impact analysis'],
+    sources: ['Anarix bidder log', 'Automation log', 'Impact analysis'],
     build: (m) => {
       const changes = keywordsIn(m).filter((k) => unit(k.id, 'bid-changed') > 0.35).map((k) => {
         const bid = Math.round(between(k.id, 'bid', 0.55, 2.4) * 100) / 100;
@@ -137,7 +137,7 @@ export const ADS_WIDGETS: WidgetDefinition[] = [
         const after = Math.round(bid * (up ? between(k.id, 'bid-up', 1.06, 1.3) : between(k.id, 'bid-down', 0.72, 0.94)) * 100) / 100;
         const before = roas(k.totals);
         const now = before * between(k.id, 'bid-effect', up ? 0.88 : 0.95, up ? 1.32 : 1.38);
-        return { k, bid, after, before, now, by: unit(k.id, 'bid-by') > 0.4 ? 'Bidder' : 'Rule' };
+        return { k, bid, after, before, now, by: unit(k.id, 'bid-by') > 0.4 ? 'Bidder' : 'Automation' };
       }).sort((a, b) => (b.now - b.before) - (a.now - a.before));
       const better = changes.filter((c) => c.now > c.before).length;
       return {

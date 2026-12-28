@@ -109,3 +109,84 @@
 @media (prefers-reduced-motion: no-preference) {
   .k-squish { animation: k-squish 420ms cubic-bezier(0.34, 1.4, 0.64, 1); transform-origin: 50% 80%; }
 }
+
+/* ---------------------------------------------------------------- wallet */
+/* The Profitability dashboard's periods: one or two open cards in front, the others tucked behind them, each a
+   step narrower the further away it is (--far). All closed, they share the graph's height. ProfitabilityPeriodBoard slides them when another card opens. */
+/* --drop: one short, sharp shadow under every card, open or closed */
+.pf-wallet { --tuck: 14px; --drop: 0 1px 0 rgb(30 40 80 / 0.10), 0 2px 3px rgb(30 40 80 / 0.20); container-type: inline-size; display: flex; min-width: 0; min-height: 36rem; flex-direction: column; isolation: isolate; font-variant-numeric: tabular-nums; }
+/* One height, whatever is open and with Compare on or off, so the page below never moves: room for two open cards with
+   Compare on. The cards share what is left over. */
+.pf-wallet-card { position: relative; flex: 1 0 auto; min-width: 0; margin-inline: calc(var(--far) * 4px); border: 1px solid hsl(var(--border)); border-radius: 20px; box-shadow: var(--drop); outline: none; cursor: pointer; }
+.pf-wallet-card:focus-visible { z-index: 101 !important; box-shadow: 0 0 0 2px hsl(var(--ring)), var(--drop); }
+.pf-wallet-card[data-open="false"] {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; align-content: space-evenly;
+  padding: 12px calc(14px - var(--far) * 4px + 1px) 12px calc(21px - var(--far) * 4px);
+  background: hsl(var(--card));
+}
+.pf-wallet-card[data-tuck-bottom="true"] { margin-bottom: calc(var(--tuck) * -1); padding-bottom: calc(12px + var(--tuck)); }
+.pf-wallet-card[data-tuck-top="true"] { margin-top: calc(var(--tuck) * -1); padding-top: calc(12px + var(--tuck)); }
+.pf-wallet-card[data-open="false"]:hover { background: hsl(var(--selected)); border-color: color-mix(in srgb, hsl(var(--primary)) 38%, hsl(var(--border))); }
+.pf-wallet-card[data-open="true"] {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px 21px 14px; cursor: default;
+  background: hsl(var(--card)); border-color: color-mix(in srgb, hsl(var(--primary)) 34%, hsl(var(--border)));
+}
+.dark .pf-wallet { --drop: 0 1px 0 rgb(0 0 0 / 0.55), 0 2px 3px rgb(0 0 0 / 0.6); }
+/* Name and dates always share one row; the compared dates follow (closed) or go under them (open, narrow). */
+.pf-who { display: flex; min-width: 0; align-items: center; gap: 2px 8px; }
+.pf-who-name { display: grid; flex: none; align-items: center; }
+.pf-who-name > * { grid-area: 1 / 1; }
+.pf-who-size { visibility: hidden; height: 0; overflow: hidden; white-space: nowrap; font-size: 0.9778rem; font-weight: 600; }
+.pf-who-size[data-mark="true"] { padding-left: 24px; }
+.pf-who-vs { min-width: 0; }
+/* The four figures always sit on their own line under the name, with Compare on or off, so nothing moves between them. */
+.pf-wallet-peek { display: grid; grid-row: 2; grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 10px; }
+.pf-fig { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; }
+.pf-fig-label { display: flex; max-width: 100%; align-items: center; gap: 6px; color: hsl(var(--muted-foreground)); font-size: 0.7333rem; line-height: 1.0556rem; }
+.pf-fig-value { max-width: 100%; white-space: nowrap; font-weight: 600; font-size: 0.7944rem; line-height: 1.35; }
+.pf-fig-line { display: flex; max-width: 100%; align-items: baseline; gap: 6px; white-space: nowrap; }
+.pf-fig-was { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: hsl(var(--muted-foreground)); font-size: 0.7333rem; line-height: 1.0556rem; }
+.pf-wallet-money { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 10px; }
+.pf-wallet-money .pf-fig-value { font-size: 0.9778rem; }
+.pf-wallet-money .pf-fig-line { gap: 4px; }
+/* Two open cards side by side in the stack: a small gap, not a tuck. */
+.pf-wallet-card[data-open="true"] + .pf-wallet-card[data-open="true"] { margin-top: 8px; }
+/* Every card closed: the one in the chart keeps a primary edge. */
+.pf-wallet[data-stacked="true"] .pf-wallet-card[data-shown="true"] { border-color: color-mix(in srgb, hsl(var(--primary)) 45%, hsl(var(--border))); }
+/* The forecast is Ann's: its edge is always the accent coral, open, closed or hovered. */
+.pf-wallet .pf-wallet-card[data-period="forecast"][data-open] { border-color: hsl(var(--accent)); }
+.pf-wallet .pf-wallet-card[data-period="forecast"][data-tuck-top="true"] { margin-top: 6px; padding-top: 12px; }
+.pf-wallet-card[data-open="false"] .pf-fig-label { font-size: 0.6111rem; line-height: 0.8889rem; }
+.pf-wallet-low { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; border-top: 1px solid hsl(var(--border)); padding-top: 9px; }
+.pf-wallet-low .pf-fig-label { font-size: 0.6722rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .pf-wallet-card { transition: translate 200ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms, border-color 150ms; }
+  .pf-wallet-card[data-tuck-bottom="true"][data-tuck-top="false"]:hover { translate: 0 -4px; }
+  .pf-wallet-card[data-tuck-top="true"][data-tuck-bottom="false"]:hover { translate: 0 4px; }
+}
+@media (max-width: 1279px) { .pf-wallet { min-height: 0; } }
+/* Beside the graph the cards share the fixed height, so these are only the tightest they get (two open cards). */
+@media (min-width: 1280px) {
+  /* padding = row gap, and spare room is spread evenly: the same space above, between and below a card's rows */
+  .pf-wallet { --pad: 5px; }
+  .pf-wallet-card[data-open="false"] { padding-block: var(--pad); row-gap: var(--pad); }
+  .pf-wallet-card[data-tuck-bottom="true"] { padding-bottom: calc(var(--pad) + var(--tuck)); }
+  .pf-wallet-card[data-tuck-top="true"] { padding-top: calc(var(--pad) + var(--tuck)); }
+  .pf-wallet .pf-wallet-card[data-period="forecast"][data-tuck-top="true"] { padding-top: var(--pad); }
+  .pf-wallet-card[data-open="true"] { padding-block: 7px; gap: 7px; justify-content: space-evenly; }
+  .pf-wallet-low { padding-top: 6px; }
+}
+@container (max-width: 600px) {
+  .pf-wallet-card[data-open="true"] { padding-right: 16px; }
+  .pf-wallet-money { column-gap: 6px; }
+  .pf-wallet-money .pf-fig-value { font-size: 0.8556rem; }
+  .pf-wallet-money .pf-fig-line { gap: 3px; }
+}
+@container (max-width: 460px) {
+  .pf-wallet-card { margin-inline: calc(var(--far) * 2px); }
+  .pf-wallet-card[data-open="false"] { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; padding-left: calc(14px - var(--far) * 2px); padding-right: calc(8px - var(--far) * 2px); }
+  .pf-wallet-card[data-open="true"] { padding: 14px; }
+  .pf-wallet-money { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pf-who { flex-wrap: wrap; }
+  .pf-fig-line { flex-wrap: wrap; gap: 0 5px; }
+}

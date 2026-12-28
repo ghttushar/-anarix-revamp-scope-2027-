@@ -20,7 +20,8 @@ import type { CatalogProduct } from "@/types/catalog";
 import { FilterButton, MultiSearchPicker } from "@/components/bars";
 import { matchesFilters, type FilterGetters, type FilterRule } from "@/lib/tableFilters";
 const COLUMN_DEFS = [
-  { id: "reviews", label: "Reviews", visible: true },
+  { id: "rating", label: "Rating", visible: true },
+  { id: "reviewCount", label: "Reviews", visible: true },
   { id: "inventoryCount", label: "Inventory", visible: true },
   { id: "inventoryValueCogs", label: "Value (COGS)", visible: true },
   { id: "inventoryValueRetail", label: "Value (Retail)", visible: true },
@@ -37,6 +38,8 @@ const COLUMN_DEFS = [
 
 const SORTABLE_FIELDS = [
   { id: "name", label: "Product Name" },
+  { id: "rating", label: "Rating" },
+  { id: "reviewCount", label: "Reviews" },
   { id: "inventoryCount", label: "Inventory" },
   { id: "price", label: "Price" },
   { id: "cogs", label: "COGS" },
@@ -52,6 +55,8 @@ const CATALOG_FILTERS: FilterGetters<CatalogProduct> = {
   "Item ID": (p) => p.itemId,
   SKU: (p) => p.sku,
   Status: (p) => p.status,
+  Rating: (p) => p.rating,
+  Reviews: (p) => p.reviewCount,
   Price: (p) => p.price,
   COGS: (p) => p.cogs,
   Inventory: (p) => p.inventoryCount,

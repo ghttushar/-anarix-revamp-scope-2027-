@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { BarSegmented, FilterButton, FilterFacet, FilterOption } from "@/components/bars";
 import { DateField } from "@/components/kit/DatePicker";
-import { HoldButton } from "@/components/motion/HoldButton";
+import { SaveButton } from "@/components/motion/SaveButton";
 import { useMarketplace } from "@/contexts/MarketplaceContext";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { AMAZON_COUNTRIES } from "@/data/mockCogs";
@@ -226,7 +226,7 @@ export function SkuCostEditor({ sku, onlyBatch, onClose, onSaved, onDirtyChange,
         <div className="flex-1" />
         {tried && errorCount > 0 && <span className="shrink-0 text-2xs text-destructive" role="alert">Fix {errorCount} field{errorCount === 1 ? "" : "s"} to save</span>}
         <Button type="button" variant="text" size="sm" onClick={onClose} disabled={saving}>Cancel</Button>
-        <HoldButton tone="primary" size="sm" disabled={!dirty} className="min-w-16" onConfirm={save}>Save</HoldButton>
+        <SaveButton size="sm" disabled={!dirty} className="min-w-16" onSave={save}>Save</SaveButton>
       </div>
 
       {/* Body: how cost is worked out | the method's own rows */}

@@ -69,12 +69,12 @@ export default function RuleCanvas() {
   // The Ann side panel drives the canvas while this page is open: every message builds or edits the flow.
   const onChat = (text: string): string => {
     if (/^choose campaigns$/i.test(text)) {
-      if (!isReady(draftRef.current)) return "The rule needs a condition and an action before you choose campaigns.";
+      if (!isReady(draftRef.current)) return "The automation needs a condition and an action before you choose campaigns.";
       setStep("campaigns");
-      return "Pick the campaigns this rule should run on — they're on the page now.";
+      return "Pick the campaigns this automation should run on — they're on the page now.";
     }
     if (/^preview( the)? impact$/i.test(text)) {
-      if (!isReady(draftRef.current)) return "Finish the rule first (a condition and an action), then I can preview its impact.";
+      if (!isReady(draftRef.current)) return "Finish the automation first (a condition and an action), then I can preview its impact.";
       return previewReply();
     }
     if (/^make it gentler$/i.test(text)) {
@@ -88,9 +88,9 @@ export default function RuleCanvas() {
 
   const welcome = templateId
     ? `I've set up a ${draftFromTemplate(templateId).name}: ${oneLiner(draftFromTemplate(templateId))}.\n\nChange anything by telling me, or click a block on the canvas. Try: "Make it 15%" · "Only on weekdays" · "Never go below $0.20"`
-    : `Hi! What should this rule do? Describe it the way you'd tell a colleague — I'll build it on the canvas as we go.\n\nTry: ${suggestionChips.slice(0, 4).map((c) => `"${c}"`).join(" · ")}`;
+    : `Hi! What should this automation do? Describe it the way you'd tell a colleague — I'll build it on the canvas as we go.\n\nTry: ${suggestionChips.slice(0, 4).map((c) => `"${c}"`).join(" · ")}`;
   const askAan = (prompt?: string) =>
-    openAan({ context: { page: "Rule builder", detail: draftRef.current.name }, welcome, prompt, autoSend: !!prompt });
+    openAan({ context: { page: "Automation builder", detail: draftRef.current.name }, welcome, prompt, autoSend: !!prompt });
 
   // Open Ann beside the canvas once (with the prompt from the Rules home, sent straight away).
   const opened = useRef(false);
@@ -132,7 +132,7 @@ export default function RuleCanvas() {
   };
   const activate = () => {
     setSaved(true);
-    toast.success("Rule is live", { description: `${draft.name} — first run ${draft.schedule.frequency === "hourly" ? "within the hour" : `at ${draft.schedule.time ?? "09:00"}`}` });
+    toast.success("Automation is live", { description: `${draft.name} — first run ${draft.schedule.frequency === "hourly" ? "within the hour" : `at ${draft.schedule.time ?? "09:00"}`}` });
     navigate("/advertising/rules/applied");
   };
 
@@ -140,8 +140,8 @@ export default function RuleCanvas() {
   const empty = !draft.conditions.length && !draft.actions.length && !draft.schedule.frequency && !draft.scope.entity;
   // Leaving a half-built rule asks first (§12.3); saving or activating clears it.
   const [saved, setSaved] = useState(false);
-  const guard = useLeaveGuard(!empty && !saved, "This rule isn't saved yet — the canvas and your chat with Ann will be lost if you leave.");
-  const continueWhy = !draft.conditions.length ? "Add a condition to continue" : !draft.actions.length ? "Add an action to continue" : "Finish the rule to continue";
+  const guard = useLeaveGuard(!empty && !saved, "This automation isn't saved yet — the canvas and your chat with Ann will be lost if you leave.");
+  const continueWhy = !draft.conditions.length ? "Add a condition to continue" : !draft.actions.length ? "Add an action to continue" : "Finish the automation to continue";
 
   return (
     <AppLayout fullBleed>
@@ -151,7 +151,7 @@ export default function RuleCanvas() {
           {/* Top bar */}
           <div className="flex flex-wrap items-center gap-3 border-b border-border bg-card px-5 py-2.5">
             <BackButton size="xs" onClick={() => (step === "campaigns" ? setStep("build") : guard(() => navigate("/advertising/rules/agents")))}>
-              {step === "campaigns" ? "Back to rule" : "Automation"}
+              {step === "campaigns" ? "Back to automation" : "Automation"}
             </BackButton>
             <span className="h-4 w-px bg-border" aria-hidden />
             {editingName ? (
@@ -162,7 +162,7 @@ export default function RuleCanvas() {
                 onBlur={() => setEditingName(false)}
                 onKeyDown={(e) => e.key === "Enter" && setEditingName(false)}
                 className="h-7 min-w-[220px] rounded-md border border-primary/40 bg-card px-2 text-sm font-semibold outline-none ring-2 ring-primary/15"
-                aria-label="Rule name"
+                aria-label="Automation name"
               />
             ) : (
               <button type="button" onClick={() => setEditingName(true)} className="rounded-md px-1.5 py-0.5 text-sm font-semibold text-foreground hover:bg-hover" title="Rename">
@@ -186,9 +186,9 @@ export default function RuleCanvas() {
               <div className="flex min-h-full flex-col px-6 py-8">
                 {/* the rule in one line */}
                 <div className="mx-auto mb-6 max-w-3xl text-center">
-                  <p className="text-2xs font-semibold uppercase tracking-wider text-faint">The rule</p>
+                  <p className="text-2xs font-semibold uppercase tracking-wider text-faint">The automation</p>
                   <p className={cn("mt-1 text-sm", ready ? "text-foreground" : "text-muted-foreground")}>
-                    {empty ? <>Describe your rule to <AanWord /> in the side panel, or click a block to start by hand.</> : oneLiner(draft)}
+                    {empty ? <>Describe your automation to <AanWord /> in the side panel, or click a block to start by hand.</> : oneLiner(draft)}
                   </p>
                 </div>
 
@@ -207,12 +207,12 @@ export default function RuleCanvas() {
               <StepFooter
                 onBack={() => guard(() => navigate("/advertising/rules/agents"))}
                 backLabel="Automation"
-                step={{ current: 1, total: 2, label: "Build the rule" }}
-                draft={{ onSave: () => mockRequest().then(saveDraft), disabled: empty, hold: false }}
+                step={{ current: 1, total: 2, label: "Build the automation" }}
+                draft={{ onSave: () => mockRequest().then(saveDraft), disabled: empty }}
                 onNext={() => setStep("campaigns")}
                 nextLabel="Choose campaigns"
                 nextDisabled={!ready}
-                reason={empty ? "Describe the rule to Ann, or click a block to start" : continueWhy}
+                reason={empty ? "Describe the automation to Ann, or click a block to start" : continueWhy}
               />
             </div>
           </>

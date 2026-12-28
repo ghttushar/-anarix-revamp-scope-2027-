@@ -35,21 +35,21 @@ export function CampaignAutomation() {
 
   return (
     <div>
-      <DataTableToolbar searchValue="" onSearchChange={() => {}} hideSearch primaryAction={{ label: "Add rule", write: true, onClick: () => navigate("/advertising/rules/agents") }} />
+      <DataTableToolbar searchValue="" onSearchChange={() => {}} hideSearch primaryAction={{ label: "Add automation", write: true, onClick: () => navigate("/advertising/rules/agents") }} />
       <div data-table-frame className="rounded-lg border border-border bg-card">
         <Table>
           <TableHeader>
             <TableRow className="bg-card hover:bg-card">
               <TableHead className="w-40">Automation Status</TableHead>
-              <TableHead>Rule Name</TableHead>
-              <TableHead>Rule Type</TableHead>
+              <TableHead>Automation Name</TableHead>
+              <TableHead>Automation Type</TableHead>
               <TableHead>Schedule</TableHead>
               <TableHead>Next Execution</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rules.length === 0 ? (
-              <TableEmpty colSpan={5} title="No rules on this campaign" tip="Rules watch the campaign and adjust bids and budgets for you." action={{ label: "Add rule", onClick: () => navigate("/advertising/rules/agents") }} />
+              <TableEmpty colSpan={5} title="No automations on this campaign" tip="Automations watch the campaign and adjust bids and budgets for you." action={{ label: "Add automation", onClick: () => navigate("/advertising/rules/agents") }} />
             ) : rules.map((r) => (
               <TableRow key={r.id}>
                 <TableCell>

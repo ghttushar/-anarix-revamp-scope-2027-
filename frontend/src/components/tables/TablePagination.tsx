@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { BarChip } from "@/components/bars";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -23,16 +23,17 @@ function pageList(page: number, total: number): (number | "gap")[] {
 
 /**
  * The one table footer, app-wide. Left: ‹ page numbers › and "1 of 10". Right: rows per page.
- * Sits inside the table's frame, right under the rows.
+ * Sits inside the table's frame, right under the rows, with the page level metric bar's height, padding and outlined controls.
  */
 export function TablePagination({ page, pageSize, totalItems, onPageChange, onPageSizeChange, className }: TablePaginationProps) {
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const current = Math.min(Math.max(1, page), totalPages);
 
   return (
-    <div data-table-footer className={cn("flex items-center justify-between gap-4 border-t border-border px-3 py-2 text-xs text-muted-foreground", className)}>
-      <nav className="flex items-center gap-1" aria-label="Pages">
-        <Button variant="ghost" size="icon" className="h-7 w-7" disabled={current <= 1} onClick={() => onPageChange(current - 1)} aria-label="Previous page" title="Previous page">
+    <div data-table-footer className={cn("flex min-h-12 items-center justify-between gap-2 border-t border-border bg-card px-2 py-2 text-xs text-muted-foreground", className)}>
+      <nav className="flex items-center gap-2" aria-label="Pages">
+        <div data-bar-seg>
+        <Button variant="ghost" size="icon" className="w-8 shrink-0" disabled={current <= 1} onClick={() => onPageChange(current - 1)} aria-label="Previous page" title="Previous page">
           <ChevronLeft className="h-3.5 w-3.5" />
         </Button>
         {pageList(current, totalPages).map((n, i) =>
@@ -46,43 +47,33 @@ export function TablePagination({ page, pageSize, totalItems, onPageChange, onPa
               aria-current={n === current ? "page" : undefined}
               aria-label={`Page ${n}`}
               className={cn(
-                "h-7 min-w-7 rounded-md px-1.5 tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                n === current ? "bg-selected font-medium text-foreground" : "hover:bg-hover hover:text-foreground",
+                "min-w-8 px-2 tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                n === current ? "!bg-selected font-medium text-primary-text" : "hover:bg-hover hover:text-foreground",
               )}
             >
               {n}
             </button>
           ),
         )}
-        <Button variant="ghost" size="icon" className="h-7 w-7" disabled={current >= totalPages} onClick={() => onPageChange(current + 1)} aria-label="Next page" title="Next page">
+        <Button variant="ghost" size="icon" className="w-8 shrink-0" disabled={current >= totalPages} onClick={() => onPageChange(current + 1)} aria-label="Next page" title="Next page">
           <ChevronRight className="h-3.5 w-3.5" />
         </Button>
-        <span className="ml-2 tabular-nums">
+        </div>
+        <span className="tabular-nums">
           <span className="font-medium text-foreground">{current}</span> of {totalPages}
         </span>
       </nav>
 
-      <div className="flex items-center gap-2">
-        <span>Rows per page</span>
-        <Select
-          value={String(pageSize)}
-          onValueChange={(value) => {
-            onPageSizeChange(Number(value));
-            onPageChange(1);
-          }}
-        >
-          <SelectTrigger className="h-7 w-[64px] text-xs" aria-label="Rows per page">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {PAGE_SIZE_OPTIONS.map((size) => (
-              <SelectItem key={size} value={String(size)} className="text-xs">
-                {size}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <BarChip
+        label="Rows per page"
+        align="end"
+        value={String(pageSize)}
+        options={PAGE_SIZE_OPTIONS.map((size) => ({ value: String(size), label: String(size) }))}
+        onChange={(value) => {
+          onPageSizeChange(Number(value));
+          onPageChange(1);
+        }}
+      />
     </div>
   );
 }

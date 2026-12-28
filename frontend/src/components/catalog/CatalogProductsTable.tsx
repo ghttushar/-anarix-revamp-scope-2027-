@@ -42,7 +42,7 @@ interface CatalogProductsTableProps {
 
 const formatNumber = (value: number) => new Intl.NumberFormat("en-US").format(value);
 
-const PINNABLE = ["reviews", "inventoryCount", "inventoryValueCogs", "inventoryValueRetail", "price", "cogs", "totalSales", "gmv", "totalUnits", "refundSales", "cancelledSales", "advertised", "adSpend"];
+const PINNABLE = ["rating", "reviewCount", "inventoryCount", "inventoryValueCogs", "inventoryValueRetail", "price", "cogs", "totalSales", "gmv", "totalUnits", "refundSales", "cancelledSales", "advertised", "adSpend"];
 const FIXED_OFFSET = 350;
 
 export function CatalogProductsTable({ products, visibleColumns, searchQuery = "", showDeltas = false, sortField: extSortField = null, sortDirection: extSortDir = "asc", editing = false, ticked, onTick }: CatalogProductsTableProps) {
@@ -90,12 +90,13 @@ export function CatalogProductsTable({ products, visibleColumns, searchQuery = "
     filtered,
     sortField ?? extSortField,
     sortField ? sortDirection : extSortDir,
-    (p, f) => (f === "reviews" ? p.rating * 1e6 + p.reviewCount : (p as unknown as Record<string, unknown>)[f]),
+    (p, f) => (p as unknown as Record<string, unknown>)[f],
   );
   const paginated = sorted.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const totals = filtered.reduce(
     (acc, p) => ({
+      reviewCount: acc.reviewCount + p.reviewCount,
       inventoryCount: acc.inventoryCount + p.inventoryCount,
       inventoryValueCogs: acc.inventoryValueCogs + p.inventoryValueCogs,
       inventoryValueRetail: acc.inventoryValueRetail + p.inventoryValueRetail,
@@ -106,7 +107,7 @@ export function CatalogProductsTable({ products, visibleColumns, searchQuery = "
       cancelledSales: acc.cancelledSales + p.cancelledSales,
       adSpend: acc.adSpend + p.adSpend,
     }),
-    { inventoryCount: 0, inventoryValueCogs: 0, inventoryValueRetail: 0, totalSales: 0, gmv: 0, totalUnits: 0, refundSales: 0, cancelledSales: 0, adSpend: 0 }
+    { reviewCount: 0, inventoryCount: 0, inventoryValueCogs: 0, inventoryValueRetail: 0, totalSales: 0, gmv: 0, totalUnits: 0, refundSales: 0, cancelledSales: 0, adSpend: 0 }
   );
 
   const NumCell = ({ formatted, id, metric }: { formatted: string; id: string; metric: string }) => (
@@ -135,7 +136,8 @@ export function CatalogProductsTable({ products, visibleColumns, searchQuery = "
                 </th>
               )}
               <SortableTableHead field="name" {...sp} isFixed className={cn("sticky z-10 bg-card min-w-[352px]", editing ? "left-10" : "left-0")}>Product Details</SortableTableHead>
-              <SortableTableHead field="reviews" {...sp} className={cn(pc("reviews", true))} style={ps("reviews")}>Reviews</SortableTableHead>
+              <SortableTableHead field="rating" {...sp} className={cn("text-right", pc("rating", true))} style={ps("rating")} align="right">Rating</SortableTableHead>
+              <SortableTableHead field="reviewCount" {...sp} className={cn("text-right", pc("reviewCount", true))} style={ps("reviewCount")} align="right">Reviews</SortableTableHead>
               <SortableTableHead field="inventoryCount" {...sp} className={cn("text-right", pc("inventoryCount", true))} style={ps("inventoryCount")} align="right">Inventory</SortableTableHead>
               <SortableTableHead field="inventoryValueCogs" {...sp} className={cn("text-right", pc("inventoryValueCogs", true))} style={ps("inventoryValueCogs")} align="right">Value (COGS)</SortableTableHead>
               <SortableTableHead field="inventoryValueRetail" {...sp} className={cn("text-right", pc("inventoryValueRetail", true))} style={ps("inventoryValueRetail")} align="right">Value (Retail)</SortableTableHead>
@@ -192,13 +194,10 @@ export function CatalogProductsTable({ products, visibleColumns, searchQuery = "
                     />
                   </div>
                 </TableCell>
-                <TableCell data-col="reviews" style={ps("reviews")} className={cn(pc("reviews"))}>
-                  <div className="flex items-center gap-1">
-                    <span className="text-sm">{formatNumber(product.reviewCount)}</span>
-                    <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                    <span className="text-sm">{product.rating.toFixed(1)}</span>
-                  </div>
+                <TableCell data-col="rating" style={ps("rating")} className={cn("text-right", pc("rating"))}>
+                  <span className="inline-flex items-center gap-1"><Star aria-hidden className="h-3 w-3 fill-yellow-400 text-yellow-400" />{product.rating.toFixed(1)}</span>
                 </TableCell>
+                <TableCell data-col="reviewCount" style={ps("reviewCount")} className={cn("text-right", pc("reviewCount"))}>{formatNumber(product.reviewCount)}</TableCell>
                 <TableCell data-col="inventoryCount" style={ps("inventoryCount")} className={cn("text-right", pc("inventoryCount"))}><NumCell formatted={formatNumber(product.inventoryCount)} id={product.id} metric="inventoryCount" /></TableCell>
                 <TableCell data-col="inventoryValueCogs" style={ps("inventoryValueCogs")} className={cn("text-right", pc("inventoryValueCogs"))}><NumCell formatted={formatCurrency(product.inventoryValueCogs)} id={product.id} metric="inventoryValueCogs" /></TableCell>
                 <TableCell data-col="inventoryValueRetail" style={ps("inventoryValueRetail")} className={cn("text-right", pc("inventoryValueRetail"))}><NumCell formatted={formatCurrency(product.inventoryValueRetail)} id={product.id} metric="inventoryValueRetail" /></TableCell>
@@ -234,7 +233,7 @@ export function CatalogProductsTable({ products, visibleColumns, searchQuery = "
               <AnimatePresence initial={false}>
                 {open && cs && (
                   <tr key="cost-editor" className="hover:bg-transparent">
-                    <td colSpan={editing ? 15 : 14} className="border-b border-border p-0">
+                    <td colSpan={editing ? 16 : 15} className="border-b border-border p-0">
                       <motion.div
                         className="sticky left-0 overflow-hidden"
                         style={{ width: viewW || undefined }}
@@ -259,7 +258,8 @@ export function CatalogProductsTable({ products, visibleColumns, searchQuery = "
               <TableTotalsRow columns={visibleColumns}>
                 {editing && <TableCell className="sticky left-0 z-20 w-10 bg-card" />}
                 <TableCell className={cn("sticky z-10 bg-card", editing ? "left-10" : "left-0")}>Total ({filtered.length} products)</TableCell>
-                <TableCell data-col="reviews">-</TableCell>
+                <TableCell data-col="rating" className="text-right">-</TableCell>
+                <TableCell data-col="reviewCount" className="text-right text-foreground">{formatNumber(totals.reviewCount)}</TableCell>
                 <TableCell data-col="inventoryCount" className="text-right text-foreground">{formatNumber(totals.inventoryCount)}</TableCell>
                 <TableCell data-col="inventoryValueCogs" className="text-right text-foreground">{formatCurrency(totals.inventoryValueCogs)}</TableCell>
                 <TableCell data-col="inventoryValueRetail" className="text-right text-foreground">{formatCurrency(totals.inventoryValueRetail)}</TableCell>

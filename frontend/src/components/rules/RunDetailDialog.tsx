@@ -168,7 +168,7 @@ export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {
                   <StatusPill status={run.status} />
                 </div>
                 <DialogDescription className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-                  <span className="font-medium uppercase tracking-wide text-faint">{ruleType.label} rule</span>
+                  <span className="font-medium uppercase tracking-wide text-faint">{ruleType.label} automation</span>
                   <span className="text-faint">·</span>
                   <span>{format(run.executedAt, "dd MMM yyyy, HH:mm")}</span>
                   <span className="text-faint">·</span>
@@ -250,7 +250,7 @@ export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {
             {/* Entities */}
             <div className="min-h-0 flex-1 overflow-auto">
               {entities.length === 0 ? (
-                <HistoryEmpty title="No entities in this run" hint="This run found nothing that matched the rule's conditions, so nothing was changed." />
+                <HistoryEmpty title="No entities in this run" hint="This run found nothing that matched the automation's conditions, so nothing was changed." />
               ) : filtered.length === 0 ? (
                 <HistoryEmpty
                   title="No entities match your filters"

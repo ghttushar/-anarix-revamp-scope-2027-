@@ -106,7 +106,7 @@ export function ScheduledJobsTable({ schedules, editing = false, ticked, onTick,
               </TableHead>
             )}
             <SortableTableHead field="statusRank" {...sp} className="w-[110px]">Job Status</SortableTableHead>
-            <SortableTableHead field="name" {...sp} className="min-w-[200px]">Rule Name</SortableTableHead>
+            <SortableTableHead field="name" {...sp} className="min-w-[200px]">Automation Name</SortableTableHead>
             <SortableTableHead field="campaigns" {...sp} className="min-w-[220px]">Selected Campaigns</SortableTableHead>
             <SortableTableHead field="createdAt" {...sp}>Date Created</SortableTableHead>
             <SortableTableHead field="dateRange" {...sp}>Date Range</SortableTableHead>

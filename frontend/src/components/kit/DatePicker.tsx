@@ -70,7 +70,18 @@ export const formatDay = (d: Date) => format(d, isSameYear(d, today()) ? "MMM d"
 
 const sameRange = (a: Range, b: Range) => isSameDay(a.from, b.from) && isSameDay(a.to, b.to);
 
-/** The range picker's body: presets on the left, one month on the right, the choice and Apply underneath. */
+/** The range panel's month: days share the pane's full width, so the pane never grows or shrinks. */
+const PANE_DAYS = {
+  month: "w-full space-y-1",
+  head_cell: "flex-1 text-muted-foreground font-medium text-2xs",
+  cell: "relative h-[30px] flex-1 p-0 text-center text-xs focus-within:z-20 [&:has([aria-selected])]:bg-primary/10 [&:has(>.day-range-start)]:rounded-l-md [&:has(>.day-range-end)]:rounded-r-md first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md",
+  day: "inline-flex h-[30px] w-full items-center justify-center rounded-md p-0 text-xs font-normal transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none",
+};
+
+/**
+ * The range picker's body, one fixed size whatever is picked: presets on the left; on the right the start and end date
+ * (the outlined one is what the next click sets), one month, and the length and Apply underneath.
+ */
 export function DateRangePanel({
   value,
   onApply,
@@ -100,7 +111,24 @@ export function DateRangePanel({
   const list = presets === true ? DATE_PRESETS : presets === false ? [] : presets;
   const [draft, setDraft] = useState<RDRange | undefined>({ from: value.from, to: value.to });
   const [month, setMonth] = useState<Date>(value.to);
+  // Which end the next click sets. A fresh start clears the end; picking Start yourself keeps it.
+  const [edge, setEdge] = useState<"from" | "to">("from");
+  const [keepEnd, setKeepEnd] = useState(false);
+  const aim = (e: "from" | "to", keep = false) => { setEdge(e); setKeepEnd(keep); };
+  const pickDay = (d: Date) => {
+    if (edge === "to" && draft?.from) {
+      if (d < draft.from && !isSameDay(d, draft.from)) { setDraft({ from: d, to: undefined }); return; }
+      setDraft({ from: draft.from, to: d });
+      aim("from");
+      return;
+    }
+    const keep = keepEnd && draft?.to && d <= draft.to;
+    setDraft({ from: d, to: keep ? draft.to : undefined });
+    aim(keep ? "from" : "to");
+  };
   useEffect(() => {
+    setEdge("from");
+    setKeepEnd(false);
     setDraft({ from: value.from, to: value.to });
     setMonth(value.to);
   }, [value.from, value.to]);
@@ -126,6 +154,7 @@ export function DateRangePanel({
                   onClick={() => {
                     const r = p.get();
                     setDraft(r);
+                    aim("from");
                     setMonth(r.to);
                   }}
                   title={p.label}
@@ -150,7 +179,7 @@ export function DateRangePanel({
                 type="button"
                 role="option"
                 aria-selected={on}
-                onClick={() => setDraft(undefined)}
+                onClick={() => { setDraft(undefined); aim("from"); }}
                 className={cn(
                   "flex h-6 w-full items-center whitespace-nowrap rounded px-2 text-left text-xs transition-colors duration-press",
                   on ? "bg-tint font-medium text-primary-text" : "text-foreground hover:bg-hover",
@@ -162,28 +191,50 @@ export function DateRangePanel({
           })()}
         </div>
       )}
-      <div className="flex shrink-0 flex-col">
+      <div className="flex w-[264px] shrink-0 flex-col">
+        <div className={cn("grid grid-cols-2 gap-1.5", snug ? "px-1.5 pt-1.5" : "px-2.5 pt-2.5")}>
+          {(["from", "to"] as const).map((e) => {
+            const d = draft?.[e];
+            return (
+              <button
+                key={e}
+                type="button"
+                aria-pressed={edge === e}
+                onClick={() => { aim(e, true); if (d) setMonth(d); }}
+                className={cn(
+                  "min-w-0 rounded-md border px-2 py-1 text-left transition-colors duration-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  edge === e ? "border-primary/60 bg-tint" : "border-border hover:bg-hover",
+                )}
+              >
+                <span className="block text-2xs leading-4 text-muted-foreground">{e === "from" ? "Start" : "End"}</span>
+                <span className={cn("block truncate text-xs font-medium leading-4 tabular-nums", d ? "text-foreground" : "text-muted-foreground")}>{d ? format(d, "MMM d, yyyy") : "Pick a date"}</span>
+              </button>
+            );
+          })}
+        </div>
         <Calendar
           mode="range"
+          fixedWeeks
+          classNames={PANE_DAYS}
           month={month}
           onMonthChange={setMonth}
           selected={draft}
-          onSelect={(r) => setDraft(r)}
+          onSelect={(_, day) => pickDay(day)}
           disabled={disabled}
           numberOfMonths={1}
-          className={cn("pointer-events-auto", snug && "p-1.5")}
+          className={cn("pointer-events-auto pb-2 pt-1.5", snug && "p-1.5")}
         />
         {/* Pinned to the bottom: the preset rail is often taller than the month. */}
         <div className="mt-auto flex items-center gap-2 border-t border-border px-2.5 py-2">
           <span className={cn("min-w-0 flex-1 truncate text-xs tabular-nums", tooLong ? "text-destructive" : "text-muted-foreground")} aria-live="polite">
-            {!complete ? "Pick a start date" : tooLong ? `${span} days · up to ${maxDays}` : formatRange(complete)}
+            {!complete ? "Pick a start date" : tooLong ? `${span} days, up to ${maxDays}` : `${span.toLocaleString()} day${span === 1 ? "" : "s"}`}
           </span>
           {onCancel && (
             <Button variant="text" size="xs" onClick={onCancel}>Cancel</Button>
           )}
           <Button size="xs" disabled={!complete || tooLong} onClick={() => complete && !tooLong && onApply(complete)}>Apply</Button>
         </div>
-        {hint && <p className="max-w-[252px] border-t border-border px-2.5 py-1.5 text-2xs leading-snug text-muted-foreground">{hint}</p>}
+        {hint && <p className="border-t border-border px-2.5 py-1.5 text-2xs leading-snug text-muted-foreground">{hint}</p>}
       </div>
     </div>
   );

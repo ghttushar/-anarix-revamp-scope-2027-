@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Pencil } from "lucide-react";
-import { HoldButton } from "@/components/motion/HoldButton";
+import { SaveButton } from "@/components/motion/SaveButton";
 import { StatusBadge } from "@/components/status/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -124,9 +124,9 @@ export function AdGroupInfoCard({ adGroup, onUpdate }: AdGroupInfoCardProps) {
       <Button type="button" variant="text" size="sm" onClick={() => setEditing(false)} disabled={saving}>
         Cancel
       </Button>
-      <HoldButton tone="primary" size="sm" disabled={!dirty} className="min-w-16" onConfirm={save}>
+      <SaveButton size="sm" disabled={!dirty} className="min-w-16" onSave={save}>
         Save
-      </HoldButton>
+      </SaveButton>
     </motion.div>
   );
 

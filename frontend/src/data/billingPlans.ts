@@ -36,11 +36,11 @@ export const APP_TIERS: AppTier[] = [
   {
     id: "growth",
     name: "Growth",
-    tagline: "For growing brands running ads and rules every day.",
+    tagline: "For growing brands running ads and automations every day.",
     monthly: 499,
     yearly: yearlyOf(499),
     popular: true,
-    features: ["Up to 5 marketplace accounts", "Up to $250K monthly ad spend", "Everything in Starter", "Rules, Day Parting and Campaign Creator", "10 team members", "Priority support"],
+    features: ["Up to 5 marketplace accounts", "Up to $250K monthly ad spend", "Everything in Starter", "Automations, Day Parting and Campaign Creator", "10 team members", "Priority support"],
   },
   {
     id: "pro",
@@ -102,11 +102,11 @@ export const CREDIT_COSTS = [
   { label: "Ann chat answer", credits: 1 },
   { label: "Signals action", credits: 2 },
   { label: "Brief or report", credits: 3 },
-  { label: "Rule or campaign built by Ann", credits: 5 },
+  { label: "Automation or campaign built by Ann", credits: 5 },
 ];
 
 /** The usage chart's series: what credits were spent on. */
-export const CREDIT_FEATURES = ["Ann chat", "Signals", "Briefs & reports", "Rules & campaigns"] as const;
+export const CREDIT_FEATURES = ["Ann chat", "Signals", "Briefs & reports", "Automations & campaigns"] as const;
 export type CreditFeature = (typeof CREDIT_FEATURES)[number];
 
 export const money = (n: number, cents = false) =>

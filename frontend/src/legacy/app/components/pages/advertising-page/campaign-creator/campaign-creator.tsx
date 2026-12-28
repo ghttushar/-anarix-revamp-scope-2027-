@@ -457,7 +457,7 @@ export default function CampaignCreator() {
       {footer && step !== 'creating' && (
         <footer className="ccd-footer">
           <div>
-            {footer.back && <BackButton onClick={footer.back}>{footer.backLabel ?? 'Back'}</BackButton>}
+            {footer.back && <BackButton size="xs" onClick={footer.back}>{footer.backLabel ?? 'Back'}</BackButton>}
           </div>
           <div>{numberedIndex >= 0 && <StepIndicator current={numberedIndex + 1} total={NUMBERED_STEPS.length} label={NUMBERED_STEPS[numberedIndex].label} />}</div>
           <div className="ccd-footer__end">

@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { usePreviewPages } from "@/lib/previewPages";
-import { FileText, Search, Palette, Bot, Plus, ChevronDown, ChevronRight, ChevronsUpDown, Check, PanelLeft } from "lucide-react";
+import { FileText, Search, Palette, Bot, Plus, ChevronDown, ChevronRight, ChevronsUpDown, Check } from "lucide-react";
+import { NavPin, useNavPeek } from "@/components/layout/navPeek";
 import { AanGlyph } from "./AanGlyph";
 import { cn } from "@/lib/utils";
 import { SearchField } from "@/components/bars";
@@ -26,6 +27,8 @@ const filterSections: FilterSection[] = [
   { id: "agent", label: "Agent", icon: Bot },
 ];
 
+const PIN_KEY = "anx:ann-nav-pinned";
+
 export function AanWorkspaceSidebar() {
   const {
     conversations, currentConversation, activeFilter, setActiveFilter,
@@ -39,7 +42,13 @@ export function AanWorkspaceSidebar() {
   const [isHistoryExpanded, setIsHistoryExpanded] = useState(true);
   // the history search lives behind an icon on the "Chat History" row; open, it takes the row's place
   const [searchOpen, setSearchOpen] = useState(false);
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  // pinned open or folded to the icon rail: the app nav's own pin and hover-open, remembered in this browser
+  const [pinned, setPinned] = useState(() => { try { return localStorage.getItem(PIN_KEY) !== "false"; } catch { return true; } });
+  const togglePin = () => {
+    try { localStorage.setItem(PIN_KEY, String(!pinned)); } catch { /* storage blocked: it just isn't remembered */ }
+    setPinned(!pinned);
+  };
+  const { peek, compact, hold, rail } = useNavPeek(!pinned, currentConversation?.id);
 
   const filteredConversations = useMemo(() => {
     let filtered = conversations;
@@ -70,22 +79,12 @@ export function AanWorkspaceSidebar() {
     today: "Today", yesterday: "Yesterday", thisWeek: "This Week", thisMonth: "This Month", older: "Older",
   };
 
-  if (isCollapsed) {
-    return (
-      <aside className="w-14 border-r border-sidebar-border bg-background flex flex-col h-full shrink-0">
-        {/* Collapsed header - centered symbol logo */}
-        <div className="flex items-center justify-center h-12 shrink-0">
-          <AanGlyph className="h-6 w-6 aan-gradient-text" staticEyes />
-        </div>
-
-        {/* Expand button */}
-        <div className="flex justify-center py-2">
-          <button
-            onClick={() => setIsCollapsed(false)}
-            className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors cursor-pointer"
-            title="Expand sidebar"
-          >
-            <PanelLeft className="h-4 w-4" />
+  const compactRail = (
+      <>
+        {/* The rail: hovering opens the nav, and the glyph pins it open. */}
+        <div className="flex h-14 shrink-0 items-center justify-center">
+          <button type="button" onClick={togglePin} aria-label="Expand sidebar" className="flex items-center justify-center rounded-md">
+            <AanGlyph className="h-6 w-6 aan-gradient-text" staticEyes />
           </button>
         </div>
 
@@ -121,33 +120,26 @@ export function AanWorkspaceSidebar() {
             );
           })}
         </div>
-      </aside>
-    );
-  }
+      </>
+  );
 
   // Same rows as the app's left nav: 14px text, 6px rows, the nav's hover wash, and its selected look (tint + primary bar).
   const row = "flex w-full items-center gap-2.5 rounded-md px-3 py-1.5 text-sm transition-colors cursor-pointer";
 
-  return (
-    <aside className="w-60 border-r border-sidebar-border bg-background flex flex-col h-full shrink-0">
-      {/* Header - Logo left, collapse right (matches AppSidebar) */}
-      <div className="flex items-center justify-between h-12 px-3 shrink-0">
+  const fullNav = (
+    <>
+      {/* Header: Ann left, pin right (matches AppSidebar) */}
+      <div className="flex h-14 shrink-0 items-center justify-between pl-4 pr-2.5">
         <div className="flex items-center gap-2">
           <AanGlyph className="h-5 w-5 aan-gradient-text" staticEyes />
           <span className="font-aan text-aan aan-gradient-text font-bold">Ann</span>
         </div>
-        <button
-          onClick={() => setIsCollapsed(true)}
-          className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors cursor-pointer"
-          title="Collapse sidebar"
-        >
-          <PanelLeft className="h-4 w-4" />
-        </button>
+        <NavPin peek={peek} onToggle={togglePin} />
       </div>
 
       {/* Sub-account: which store Ann answers about */}
       <div className="px-2 pb-1.5">
-        <StoreSwitcher />
+        <StoreSwitcher onOpenChange={hold} />
       </div>
 
       {/* New chat: a nav row, not a big button */}
@@ -189,10 +181,13 @@ export function AanWorkspaceSidebar() {
           <div
             className="flex h-9 items-center px-3"
             // clicking away from an empty search folds it back into the icon
+            onFocus={() => hold(true)}
             onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node | null) && !searchQuery) setSearchOpen(false);
+              if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+              hold(false);
+              if (!searchQuery) setSearchOpen(false);
             }}
-            onKeyDown={(e) => { if (e.key === "Escape") setSearchOpen(false); }}
+            onKeyDown={(e) => { if (e.key === "Escape") { hold(false); setSearchOpen(false); } }}
           >
             <SearchField size="fill" autoFocus ariaLabel="Search history" placeholder="Search history..." value={searchQuery} onChange={setSearchQuery} />
           </div>
@@ -261,19 +256,37 @@ export function AanWorkspaceSidebar() {
           </>
         )}
       </div>
-    </aside>
+    </>
+  );
+
+  // The outer box keeps the nav's place in the page; while peeking only the inner one widens, over the chat.
+  return (
+    <div className={cn("relative h-full shrink-0 transition-[width] duration-200", pinned ? "w-60" : "w-14")}>
+      <aside
+        data-ann-nav
+        data-peek={peek ? "" : undefined}
+        {...rail}
+        className={cn(
+          "absolute inset-y-0 left-0 flex flex-col overflow-hidden rounded-r-2xl border-r border-sidebar-border bg-background transition-all duration-200",
+          compact ? "w-14" : "w-60",
+          peek && "z-30 shadow-[var(--k-shadow-e3,0_12px_32px_rgba(0,0,0,0.12))]",
+        )}
+      >
+        {compact ? compactRail : fullNav}
+      </aside>
+    </div>
   );
 }
 
 /** The store (sub-account) Ann answers about: the same stores as the page bar's switcher, as a nav-width row. */
-function StoreSwitcher() {
+function StoreSwitcher({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
   const navigate = useNavigate();
   const { marketplace } = useMarketplace();
   const { currentAccount, stores, currentStore, setCurrentStore } = useAccounts();
   const accountName = currentAccount?.merchantName || "No account";
   const storeName = currentStore?.name || accountName;
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
         <button
           type="button"

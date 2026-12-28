@@ -204,7 +204,7 @@ export function ExecutionArtifact({ event, onClose, onAskAan }: Props) {
             <p className="text-caption text-muted-foreground mt-0.5">{s.marketplace}</p>
           </div>
           <div className="flex items-center gap-0.5 shrink-0">
-            <Button variant="ghost" size="icon" onClick={handleEditAlert} className="h-8 w-8 text-muted-foreground hover:text-primary-text" title="Edit alert rule">
+            <Button variant="ghost" size="icon" onClick={handleEditAlert} className="h-8 w-8 text-muted-foreground hover:text-primary-text" title="Edit alert automation">
               <Pencil className="h-3.5 w-3.5" />
             </Button>
             <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8">

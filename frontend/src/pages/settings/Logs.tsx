@@ -74,7 +74,7 @@ export default function Logs() {
         <AppTaskbar
           showDateRange
           filters={filters}
-          searchSlot={<MultiSearchPicker items={entities} selected={picked} onChange={setPicked} noun="entities" placeholder="Search campaigns, keywords, rules…" />}
+          searchSlot={<MultiSearchPicker items={entities} selected={picked} onChange={setPicked} noun="entities" placeholder="Search campaigns, keywords, automations…" />}
         />
         <div>
           <DataTableToolbar searchValue="" onSearchChange={() => {}} hideSearch onDownload={download} />
@@ -84,7 +84,7 @@ export default function Logs() {
               narrowed ? (
                 <TableEmpty colSpan={8} kind="filtered" title="No changes match" tip="Clear the search and filters in the page bar to see every change." action={{ label: "Clear all", onClick: clearAll }} />
               ) : (
-                <TableEmpty colSpan={8} title="No changes yet" tip="Edits to campaigns, bids, budgets and rules show up here as they happen." />
+                <TableEmpty colSpan={8} title="No changes yet" tip="Edits to campaigns, bids, budgets and automations show up here as they happen." />
               )
             }
           />

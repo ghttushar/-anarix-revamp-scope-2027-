@@ -43,7 +43,7 @@ const adsSelfManaged: PricingPlan[] = [
     features: [
       "Up to $50K monthly ad spend",
       "Amazon + Walmart Ads",
-      "Rule builder + automation",
+      "Automation builder",
       "Ann AI copilot (basic)",
       "Email support",
     ],
@@ -58,7 +58,7 @@ const adsSelfManaged: PricingPlan[] = [
     features: [
       "Up to $500K monthly ad spend",
       "All channels + Day Parting",
-      "Unlimited automation rules",
+      "Unlimited automations",
       "Ann AI copilot (full)",
       "Creative Analyzer",
       "Priority support",
@@ -77,7 +77,7 @@ const adsExpertManaged: PricingPlan[] = [
       "Dedicated strategist (shared)",
       "Up to $100K monthly ad spend",
       "Weekly reviews",
-      "Custom rule setup",
+      "Custom automation setup",
     ],
   },
   {
@@ -169,7 +169,7 @@ export const pricingMajors: PricingMajor[] = [
         comparison: [
           { feature: "Ad Spend Limit", values: ["$50K", "$500K"] },
           { feature: "Channels", values: ["Amazon + Walmart", "All"] },
-          { feature: "Automation Rules", values: ["Unlimited", "Unlimited"] },
+          { feature: "Automations", values: ["Unlimited", "Unlimited"] },
           { feature: "Ann AI Copilot", values: ["Basic", "Full"] },
           { feature: "Creative Analyzer", values: [false, true] },
           { feature: "Day Parting", values: [false, true] },
