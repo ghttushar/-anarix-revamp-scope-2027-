@@ -126,10 +126,10 @@
 }
 .pf-wallet-card[data-tuck-bottom="true"] { margin-bottom: calc(var(--tuck) * -1); padding-bottom: calc(12px + var(--tuck)); }
 .pf-wallet-card[data-tuck-top="true"] { margin-top: calc(var(--tuck) * -1); padding-top: calc(12px + var(--tuck)); }
-.pf-wallet-card[data-open="false"]:hover { background: hsl(var(--selected)); border-color: color-mix(in srgb, hsl(var(--primary)) 38%, hsl(var(--border))); }
+.pf-wallet-card[data-open="false"]:hover { background: hsl(var(--selected)); }
 .pf-wallet-card[data-open="true"] {
   display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px 14px 14px 21px;
-  background: hsl(var(--card)); border-color: hsl(var(--primary));
+  background: hsl(var(--card));
 }
 .dark .pf-wallet { --drop: 0 1px 0 rgb(0 0 0 / 0.55), 0 2px 3px rgb(0 0 0 / 0.6), 0 -1px 0 rgb(0 0 0 / 0.55), 0 -2px 3px rgb(0 0 0 / 0.6); }
 /* Name and dates always share one row; the compared dates follow (closed) or go under them (open, narrow). */
@@ -149,11 +149,13 @@
 .pf-wallet-money { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 10px; }
 .pf-wallet-money .pf-fig-value { font-size: 0.9778rem; }
 .pf-wallet-money .pf-fig-line { gap: 4px; }
-/* Every card closed: the one in the chart keeps a primary edge. */
-.pf-wallet[data-stacked="true"] .pf-wallet-card[data-shown="true"] { border-color: color-mix(in srgb, hsl(var(--primary)) 45%, hsl(var(--border))); }
-/* The forecast is Ann's, and an estimate: a dashed edge in the accent coral, primary like the others while it's open. */
+/* The card in the chart, open or closed, is marked by its left edge alone. The margin takes back the extra width, so the
+   content stays in line with the other cards. The forecast keeps its whole dashed edge instead. */
+.pf-wallet-card[data-shown="true"]:not([data-period="forecast"]) { border-left: 3px solid hsl(var(--primary)); margin-left: calc(var(--far) * 4px - 2px); }
+/* The forecast is Ann's, and an estimate: a dashed edge in the accent coral, primary while it's open. */
 .pf-wallet .pf-wallet-card[data-period="forecast"] { border-width: 1.5px; border-style: dashed; }
 .pf-wallet .pf-wallet-card[data-period="forecast"][data-open="false"] { border-color: hsl(var(--accent)); }
+.pf-wallet .pf-wallet-card[data-period="forecast"][data-open="true"] { border-color: hsl(var(--primary)); }
 .pf-wallet .pf-wallet-card[data-period="forecast"][data-tuck-top="true"] { margin-top: 6px; padding-top: 12px; }
 .pf-wallet-card[data-open="false"] .pf-fig-label { font-size: 0.6111rem; line-height: 0.8889rem; }
 .pf-wallet-low { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; border-top: 1px solid hsl(var(--border)); padding-top: 9px; }

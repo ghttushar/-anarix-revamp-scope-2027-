@@ -4,7 +4,6 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { useMarketplace, type Marketplace } from "@/contexts/MarketplaceContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import type { LucideIcon } from "lucide-react";
-import { GlideTooltipGroup } from "@/components/motion/GlideTooltip";
 import { cn } from "@/lib/utils";
 
 /** What a Profitability table knows about a product row. */
@@ -63,7 +62,7 @@ export function stockFor(p: ProductDetailsInfo) {
  *   Product name (opens the marketplace listing)   [actions]
  *   ASIN B0… · SKU 601BKB
  *   $29.95 · COGS $7.00 · FBA: 31 · FBM: 0      ← hover FBA for the stock panel
- * `actions` are ProductAction buttons: Trends shows its text, Edit COGS is an icon named by its tooltip, so the name keeps the room.
+ * `actions` are ProductAction buttons (Edit COGS, Trends): icon and text, alike.
  */
 export function ProductDetails({ product, actions, className }: { product: ProductDetailsInfo; actions?: ReactNode; className?: string }) {
   const { marketplace } = useMarketplace();
@@ -88,7 +87,7 @@ export function ProductDetails({ product, actions, className }: { product: Produ
         >
           {product.name}
         </a>
-        {actions && <GlideTooltipGroup side="top" className="flex shrink-0 items-center gap-0.5">{actions}</GlideTooltipGroup>}
+        {actions && <div className="flex shrink-0 items-center gap-0.5">{actions}</div>}
       </div>
       <div className="flex min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap text-2xs tabular-nums text-muted-foreground">
         <span className="shrink-0">{label(w.id)} {product.itemId}</span>
@@ -127,18 +126,16 @@ export function ProductDetails({ product, actions, className }: { product: Produ
   );
 }
 
-/** A small action beside a product's name: its icon and its text, or `iconOnly` with the text as its tooltip. */
-export function ProductAction({ icon: Icon, label, iconOnly, onClick }: { icon: LucideIcon; label: string; iconOnly?: boolean; onClick: () => void }) {
+/** A small action beside a product's name: its icon and its text. */
+export function ProductAction({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string; onClick: () => void }) {
   return (
     <button
       type="button"
-      aria-label={iconOnly ? label : undefined}
-      data-glide-tip={iconOnly ? label : undefined}
       onClick={(e) => { e.stopPropagation(); onClick(); }}
       className="flex h-5 items-center gap-1 rounded px-1 text-2xs font-medium text-primary-text transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <Icon aria-hidden className="h-3.5 w-3.5" />
-      {!iconOnly && label}
+      {label}
     </button>
   );
 }

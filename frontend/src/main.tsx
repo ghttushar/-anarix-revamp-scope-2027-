@@ -6,6 +6,7 @@ import { installIdleScrollbars } from "./lib/idleScrollbars";
 import { installDragSelectRows } from "./lib/dragSelectRows";
 import { installEditedFields } from "./lib/editedFields";
 import { installSurfaceShadows } from "./lib/surfaceShadows";
+import { installTableLines } from "./lib/tableLines";
 import { installSoftPage } from "./lib/softPage";
 import "./styles/colour-modes.css";
 import { installColourVision } from "./lib/cvd/install";
@@ -21,6 +22,7 @@ installIdleScrollbars();
 installDragSelectRows();
 installEditedFields();
 installSurfaceShadows();
+installTableLines();
 installSoftPage();
 
 createRoot(document.getElementById("root")!).render(<App />);

@@ -9,7 +9,7 @@ import { ShortcutEditor } from "@/features/shortcuts/ShortcutEditor";
 import { UnderlineTabs } from "@/components/advertising/UnderlineTabs";
 import { DeveloperMockControls } from "@/components/settings/DeveloperMockControls";
 import { BillingFlowControls, DisplayControls } from "@/components/settings/BillingFlowControls";
-import { ColourModeSetting, InterfaceSizeSetting } from "@/components/settings/DisplaySettings";
+import { ColourModeSetting, InterfaceSizeSetting, TableSetting } from "@/components/settings/DisplaySettings";
 import { ColourVisionPreview } from "@/components/settings/ColourVisionPreview";
 import { SecondaryColourSetting } from "@/components/settings/SecondaryColourPicker";
 import { AutomationSettings } from "@/components/settings/AutomationSettings";
@@ -72,6 +72,9 @@ export default function Preferences() {
 
             <Separator />
             <InterfaceSizeSetting />
+
+            <Separator />
+            <TableSetting />
 
             <Separator />
             <ColourModeSetting />

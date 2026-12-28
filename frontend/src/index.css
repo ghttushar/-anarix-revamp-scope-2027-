@@ -1264,7 +1264,7 @@ html[data-view="mobile"] [data-island] {
 [data-kit="pro"] .k-nav-active { box-shadow: inset 3px 0 0 hsl(var(--primary)); }
 
 /* ---- Pulse tables (components/ui/table.tsx) ----
-   No column dividers: tables carry horizontal row lines only. Any cell's own left/right border is dropped too. */
+   No column dividers by default: tables carry horizontal row lines only (Preferences › Vertical lines adds them, end of file). Any cell's own left/right border is dropped too. */
 .pulse-table :is(th, td) { border-left-width: 0 !important; border-right-width: 0 !important; }
 /* Row lines, the head's bottom line and the totals' top line: one grid colour, the same as the column dividers. */
 .pulse-table > :is(thead, tbody, tfoot) > tr,
@@ -2031,20 +2031,20 @@ html[data-soft-page] [data-table-toolbar] + [data-table-frame] { border-top-colo
 /* Page-level metric bar and chart bars (Metrics, Daily, Area): every outlined control wears the search box's outline (2px secondary line, primary on
    focus), so the date, period, compare and store controls read as one family with the search. */
 /* [data-bar-outline]: a bar chip used on its own outside a bar (e.g. Notifications' day chip) wears the same outline. */
-:is([data-app-taskbar], [data-chart-bar], [data-table-footer]) :is([data-bar-seg], [class~="border"]):not([data-bar-search], [data-bar-search] *, [data-bar-seg] > *),
+:is([data-app-taskbar], [data-chart-bar]) :is([data-bar-seg], [class~="border"]):not([data-bar-search], [data-bar-search] *, [data-bar-seg] > *),
 [data-bar-outline] {
   border-width: 2px !important;
   border-color: hsl(var(--secondary-line)) !important;
 }
-:is([data-app-taskbar], [data-chart-bar], [data-table-footer]) :is([data-bar-seg], [class~="border"]):not([data-bar-search], [data-bar-search] *, [data-bar-seg] > *):focus-within,
+:is([data-app-taskbar], [data-chart-bar]) :is([data-bar-seg], [class~="border"]):not([data-bar-search], [data-bar-search] *, [data-bar-seg] > *):focus-within,
 [data-bar-outline]:focus-visible, [data-bar-outline][data-state="open"] {
   border-color: hsl(var(--primary) / 0.5) !important;
   box-shadow: 0 0 0 2px hsl(var(--primary) / 0.15);
 }
 /* Inside a segmented group only the group carries the 2px outline; its segments sit flush (2px shorter to fit) and are
    split by 2px dividers in the same colour, so every line in the bar is the same weight. */
-:is([data-app-taskbar], [data-chart-bar], [data-table-footer]) [data-bar-seg] > * { height: calc(var(--k-control-h) - 4px) !important; }
-:is([data-app-taskbar], [data-chart-bar], [data-table-footer]) [data-bar-seg] > * + * { box-shadow: inset 2px 0 0 hsl(var(--secondary-line)) !important; }
+:is([data-app-taskbar], [data-chart-bar]) [data-bar-seg] > * { height: calc(var(--k-control-h) - 4px) !important; }
+:is([data-app-taskbar], [data-chart-bar]) [data-bar-seg] > * + * { box-shadow: inset 2px 0 0 hsl(var(--secondary-line)) !important; }
 
 /* One row height means the cell's content must fit it: rows keep 4px top/bottom, and pictures in a cell (product
    thumbnails, logos) cap at 36px, so nothing pushes a row past 48px. */
@@ -2297,9 +2297,9 @@ html.dark :has(> svg[data-notch-frame]):is([role="dialog"], [role="alertdialog"]
 html[data-row-sweep] { user-select: none; cursor: ns-resize; }
 html[data-row-sweep] .pulse-table, html[data-row-sweep] tbody { cursor: ns-resize; }
 
-/* Table and step footers are the page bar's twins: its white, outlined 30px controls. */
-:is([data-table-footer], [data-step-footer], .ccd-footer) { --control: var(--grey-0); --control-border-alpha: 1; --radius-md: 10px; --radius-sm: 7px; }
-.dark :is([data-table-footer], [data-step-footer], .ccd-footer) { --control: var(--field); }
+/* Step footers are the page bar's twins: its white, outlined 30px controls. */
+:is([data-step-footer], .ccd-footer) { --control: var(--grey-0); --control-border-alpha: 1; --radius-md: 10px; --radius-sm: 7px; }
+.dark :is([data-step-footer], .ccd-footer) { --control: var(--field); }
 :is([data-step-footer], .ccd-footer) button[class~="border"] { border-width: 2px !important; border-color: hsl(var(--secondary-line)) !important; }
 /* The step footer (components/kit/StepFooter) and the Campaign Creator's: the pinned page bar, mirrored. The same border,
    and a ring of page background reaching past the bottom of the screen, so nothing scrolls into view around or under it.
@@ -2337,3 +2337,15 @@ html:not([data-colour-mode]):not([data-contrast]) [class~="hover:bg-primary/15"]
 html:not([data-colour-mode]):not([data-contrast]) [class~="hover:bg-primary/20"]:hover,
 html:not([data-colour-mode]):not([data-contrast]) .group:hover [class~="group-hover:bg-primary/10"],
 html:not([data-colour-mode]):not([data-contrast]) [class~="data-[state=open]:bg-primary/15"][data-state="open"] { background-color: hsl(var(--wash-strong)); }
+
+/* ---- Preferences › General › Tables › Vertical lines (lib/tableLines.ts) ----
+   Drawn as an inset shadow on each cell's left edge, not a border: borders of a collapsed table stay behind when sticky
+   cells move. The first cell has none, so its selected / edited / error bar is untouched. --cell-edge keeps the
+   horizontal line a few cells already draw the same way. */
+:root[data-table-lines="on"] :is(.pulse-table[data-variant] > :is(thead, tbody, tfoot) > tr, [data-head-dock] tr, [data-totals-dock] tr) > :is(th, td):not(:first-child) {
+  box-shadow: inset 1px 0 0 hsl(var(--table-line)), var(--cell-edge, 0 0 #0000) !important;
+}
+:root[data-table-lines="on"] .pulse-table[data-variant="plain"] > thead > tr:first-child > th { --cell-edge: inset 0 -1px 0 hsl(var(--table-line)); }
+:root[data-table-lines="on"] .pulse-table > tfoot[data-totals-foot] > tr > td { --cell-edge: inset 0 1px 0 hsl(var(--border)); }
+/* the head's short resize dividers would double the line; the primary one on hover and while dragging stays */
+:root[data-table-lines="on"] :is(.pulse-table, [data-head-dock]) th > [data-col-resize]::after { border-left-color: transparent; }

@@ -12,6 +12,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { COLOUR_MODES, setColourMode, setHighContrast, setPatterns, useColourMode, useHighContrast, usePatterns, type ColourMode } from "@/lib/colourMode";
 import { METRIC_COLORS } from "@/lib/constants/metrics";
+import { setTableLines, useTableLines } from "@/lib/tableLines";
 import { DEFAULT_UI_SCALE, UI_SCALES, setUiScale, useUiScale } from "@/lib/uiScale";
 import { cn } from "@/lib/utils";
 
@@ -63,6 +64,22 @@ export function InterfaceSizeSetting() {
           </div>
           <span aria-hidden className="w-4 shrink-0 text-center text-xl font-medium text-muted-foreground">A</span>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** Preferences › General: how tables are drawn. */
+export function TableSetting() {
+  const lines = useTableLines();
+  return (
+    <section className="space-y-4" id="tables">
+      <div>
+        <h2 className="font-heading text-base font-medium text-foreground">Tables</h2>
+        <p className="text-sm text-muted-foreground">Applies to every table in the app</p>
+      </div>
+      <div className="overflow-hidden rounded-lg border border-border bg-card [&>label]:border-t-0">
+        <Option title="Vertical lines" hint="Draws a line between columns. Row lines always stay." checked={lines} onChange={setTableLines} />
       </div>
     </section>
   );

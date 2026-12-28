@@ -3,7 +3,7 @@ import { AnimatePresence } from "framer-motion";
 import { OrderCostRow } from "@/components/cogs/OrderCostRow";
 import { ProductAction, ProductDetails } from "./ProductDetails";
 import React, { Fragment, useState } from "react";
-import { ExternalLink, TrendingUp, ChevronRight } from "lucide-react";
+import { Pencil, TrendingUp, ChevronRight } from "lucide-react";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableTotalsRow, TableFooter } from "@/components/ui/table";
 import { DeltaBadge } from "@/components/ui/delta-badge";
@@ -232,7 +232,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                       }}
                     >
                       <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors border-r border-border/20">
-                        <div className="flex w-[396px] min-w-full items-center gap-3">
+                        <div className="flex w-[476px] min-w-full items-center gap-3">
                           {cat.standalone ? <span aria-hidden className="-ml-1 h-6 w-6 flex-shrink-0" /> : <button
                             type="button"
                             data-cat-toggle
@@ -281,13 +281,13 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                       <TableRow key={product.id} className="tree-child bg-card hover:bg-hover group" style={{ "--tree-i": ci } as React.CSSProperties}>
                         <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-hover transition-colors border-r border-border/20">
                           {/* Indented to the parent's name, with a tree line down from the centre of the parent's picture. */}
-                          <div className="relative flex w-[396px] min-w-full items-center gap-3 pl-16">
+                          <div className="relative flex w-[476px] min-w-full items-center gap-3 pl-16">
                             <TreeLine last={ci === cat.items.length - 1} />
                             <ProductThumb src={product.image} className="h-7 w-7 shrink-0 rounded" info={{ name: product.name, sku: product.sku, itemId: product.itemId, price: product.price }} />
                             <ProductDetails
                               product={product}
                               actions={(onCogsClick || onTrendsClick) && <>
-                                {onCogsClick && <ProductAction icon={ExternalLink} label="Edit COGS" iconOnly onClick={() => onCogsClick(product)} />}
+                                {onCogsClick && <ProductAction icon={Pencil} label="Edit COGS" onClick={() => onCogsClick(product)} />}
                                 {onTrendsClick && <ProductAction icon={TrendingUp} label="Trends" onClick={() => onTrendsClick(product)} />}
                               </>}
                             />
