@@ -111,12 +111,12 @@
 }
 
 /* ---------------------------------------------------------------- wallet */
-/* The Profitability dashboard's periods: one or two open cards in front, the others tucked behind them, each a
+/* The Profitability dashboard's periods: one open card in front, the others tucked behind it, each a
    step narrower the further away it is (--far). All closed, they share the graph's height. ProfitabilityPeriodBoard slides them when another card opens. */
 /* --drop: one short, sharp shadow under every card, open or closed */
 .pf-wallet { --tuck: 14px; --drop: 0 1px 0 rgb(30 40 80 / 0.10), 0 2px 3px rgb(30 40 80 / 0.20); container-type: inline-size; display: flex; min-width: 0; min-height: 36rem; flex-direction: column; isolation: isolate; font-variant-numeric: tabular-nums; }
-/* One height, whatever is open and with Compare on or off, so the page below never moves: room for two open cards with
-   Compare on. The cards share what is left over. */
+/* One height, whatever is open and with Compare on or off, so the page below never moves.
+   The cards share what is left over. */
 .pf-wallet-card { position: relative; flex: 1 0 auto; min-width: 0; margin-inline: calc(var(--far) * 4px); border: 1px solid hsl(var(--border)); border-radius: 20px; box-shadow: var(--drop); outline: none; cursor: pointer; }
 .pf-wallet-card:focus-visible { z-index: 101 !important; box-shadow: 0 0 0 2px hsl(var(--ring)), var(--drop); }
 .pf-wallet-card[data-open="false"] {
@@ -128,8 +128,8 @@
 .pf-wallet-card[data-tuck-top="true"] { margin-top: calc(var(--tuck) * -1); padding-top: calc(12px + var(--tuck)); }
 .pf-wallet-card[data-open="false"]:hover { background: hsl(var(--selected)); border-color: color-mix(in srgb, hsl(var(--primary)) 38%, hsl(var(--border))); }
 .pf-wallet-card[data-open="true"] {
-  display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px 21px 14px; cursor: default;
-  background: hsl(var(--card)); border-color: color-mix(in srgb, hsl(var(--primary)) 34%, hsl(var(--border)));
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px 14px 14px 21px;
+  background: hsl(var(--card)); border-color: hsl(var(--primary));
 }
 .dark .pf-wallet { --drop: 0 1px 0 rgb(0 0 0 / 0.55), 0 2px 3px rgb(0 0 0 / 0.6); }
 /* Name and dates always share one row; the compared dates follow (closed) or go under them (open, narrow). */
@@ -149,12 +149,11 @@
 .pf-wallet-money { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 10px; }
 .pf-wallet-money .pf-fig-value { font-size: 0.9778rem; }
 .pf-wallet-money .pf-fig-line { gap: 4px; }
-/* Two open cards side by side in the stack: a small gap, not a tuck. */
-.pf-wallet-card[data-open="true"] + .pf-wallet-card[data-open="true"] { margin-top: 8px; }
 /* Every card closed: the one in the chart keeps a primary edge. */
 .pf-wallet[data-stacked="true"] .pf-wallet-card[data-shown="true"] { border-color: color-mix(in srgb, hsl(var(--primary)) 45%, hsl(var(--border))); }
-/* The forecast is Ann's: its edge is always the accent coral, open, closed or hovered. */
-.pf-wallet .pf-wallet-card[data-period="forecast"][data-open] { border-color: hsl(var(--accent)); }
+/* The forecast is Ann's, and an estimate: a dashed edge in the accent coral, primary like the others while it's open. */
+.pf-wallet .pf-wallet-card[data-period="forecast"] { border-width: 1.5px; border-style: dashed; }
+.pf-wallet .pf-wallet-card[data-period="forecast"][data-open="false"] { border-color: hsl(var(--accent)); }
 .pf-wallet .pf-wallet-card[data-period="forecast"][data-tuck-top="true"] { margin-top: 6px; padding-top: 12px; }
 .pf-wallet-card[data-open="false"] .pf-fig-label { font-size: 0.6111rem; line-height: 0.8889rem; }
 .pf-wallet-low { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; border-top: 1px solid hsl(var(--border)); padding-top: 9px; }
@@ -165,7 +164,7 @@
   .pf-wallet-card[data-tuck-top="true"][data-tuck-bottom="false"]:hover { translate: 0 4px; }
 }
 @media (max-width: 1279px) { .pf-wallet { min-height: 0; } }
-/* Beside the graph the cards share the fixed height, so these are only the tightest they get (two open cards). */
+/* Beside the graph the cards share the fixed height, so these are only the tightest they get. */
 @media (min-width: 1280px) {
   /* padding = row gap, and spare room is spread evenly: the same space above, between and below a card's rows */
   .pf-wallet { --pad: 5px; }
@@ -177,7 +176,6 @@
   .pf-wallet-low { padding-top: 6px; }
 }
 @container (max-width: 600px) {
-  .pf-wallet-card[data-open="true"] { padding-right: 16px; }
   .pf-wallet-money { column-gap: 6px; }
   .pf-wallet-money .pf-fig-value { font-size: 0.8556rem; }
   .pf-wallet-money .pf-fig-line { gap: 3px; }

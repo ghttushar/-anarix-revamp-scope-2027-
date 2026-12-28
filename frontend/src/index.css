@@ -1279,7 +1279,7 @@ html[data-view="mobile"] [data-island] {
 [data-kit="pro"] .pulse-table tbody tr:not([data-state="selected"]):not([data-totals]):hover > td:is(.bg-hover, .hover\:bg-hover, .group-hover\:bg-hover):not([data-total-col]) { background-color: hsl(var(--card)); }
 [data-kit="pro"] .pulse-table tbody tr[data-state="selected"] > td:is(.bg-card, .group-hover\:bg-hover):not([data-total-col]) { background-color: hsl(var(--selected)); }
 /* A vertical Total column wears the head and totals fill (bg-hover), and keeps it while its row is hovered. */
-[data-kit="pro"] .pulse-table tbody tr:not([data-totals]):not([data-empty-row]):not([data-group-row]):hover > td { background-image: linear-gradient(hsl(var(--primary) / 0.05), hsl(var(--primary) / 0.05)); }
+[data-kit="pro"] .pulse-table tbody tr:not([data-totals]):not([data-empty-row]):not([data-group-row]):hover > td { background-image: linear-gradient(hsl(var(--row-hover, var(--primary) / 0.05)), hsl(var(--row-hover, var(--primary) / 0.05))); }
 .pulse-table tbody tr[data-totals] td, .pulse-table thead tr[data-totals] td { background-image: none; }
 
 /* ---- Theme switch: the "ink" reveal (lib/theme-transition) ----

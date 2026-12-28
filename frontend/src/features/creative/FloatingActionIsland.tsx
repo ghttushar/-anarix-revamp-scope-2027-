@@ -24,6 +24,9 @@ import { GlideTooltipGroup } from "@/components/motion/GlideTooltip";
 
 import { AanWord } from "@/components/aan/AanWord";
 import { SimulationChip } from "@/components/settings/SimulationChip";
+import { SecondaryColourButton } from "@/components/settings/SecondaryColourPicker";
+import { useColourVision } from "@/lib/cvd/store";
+import { useSecondary } from "@/lib/secondaryColour";
 interface ActionItem {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
@@ -36,6 +39,8 @@ interface ActionItem {
 const hiddenRoutes = ["/login", "/signup", "/verify-email", "/forgot-password", "/onboarding", "/settings", "/advertising/campaign-creator", "/advertising/rules/new"];
 
 export function FloatingActionIsland() {
+  const { onIsland: secondaryOnIsland } = useSecondary();
+  const { profile: simulating } = useColourVision();
   const isTabletView = false;
   const [isExpanded, setIsExpanded] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -105,8 +110,20 @@ export function FloatingActionIsland() {
 
   // Preferences keeps the island: its Developer tab fires toasts and notifications, which come out of the island.
   const shouldHide = location.pathname !== "/settings/appearance" && hiddenRoutes.some((route) => location.pathname.startsWith(route));
-  // a colour vision simulation follows the person everywhere, so its switch does too
-  if (shouldHide) return <SimulationChip standalone aboveFooter={location.pathname.startsWith("/advertising/")} />;
+  // the developer tools (secondary colour, colour vision simulation) follow the person everywhere, so they get a small pill of their own
+  if (shouldHide) {
+    if (!secondaryOnIsland && !simulating) return null;
+    return (
+      <div className="fixed left-1/2 z-[60] -translate-x-1/2" style={{ bottom: location.pathname.startsWith("/advertising/") ? "80px" : "var(--island-bottom, 24px)" }}>
+        {/* data-island: toasts rise from behind this pill, as they do from the action island. On an inner element, because
+            the toaster animates its transform. */}
+        <div data-island className="flex items-center rounded-full border-2 border-primary/40 bg-card px-1.5 py-1 shadow-lg">
+          {secondaryOnIsland && <GlideTooltipGroup side="top" className="flex items-center"><SecondaryColourButton island /></GlideTooltipGroup>}
+          <SimulationChip />
+        </div>
+      </div>
+    );
+  }
 
 
   const toggleTabletExpand = () => {
@@ -238,6 +255,7 @@ export function FloatingActionIsland() {
               })}
             </GlideTooltipGroup>
 
+            {secondaryOnIsland && <GlideTooltipGroup side="top" className="flex items-center"><SecondaryColourButton island /></GlideTooltipGroup>}
             <SimulationChip />
 
             {/* shortcuts stay on the island at all times */}

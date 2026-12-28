@@ -10,10 +10,12 @@ import { installSoftPage } from "./lib/softPage";
 import "./styles/colour-modes.css";
 import { installColourVision } from "./lib/cvd/install";
 import { installColourMode } from "./lib/colourMode";
+import { installSecondaryColour } from "./lib/secondaryColour";
 import { installUiScale } from "./lib/uiScale";
 
 installUiScale();
 installColourMode();
+installSecondaryColour();
 installColourVision();
 installIdleScrollbars();
 installDragSelectRows();

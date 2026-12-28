@@ -38,5 +38,5 @@
 .ccd-jb--compact .ccd-jb-active { height: 42px; gap: 8px; padding: 0 12px 0 8px; border-radius: 12px; }
 .ccd-jb--compact .ccd-jb-rail { flex: 0 0 18px; }
 .ccd-jb--compact .ccd-jb-node { width: 22px; height: 22px; }
-.ccd-jb-mark { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 8px; background: hsl(var(--primary) / 0.1); color: hsl(var(--primary-text, var(--primary))); }
+.ccd-jb-mark { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 8px; background: hsl(var(--wash, var(--primary) / 0.1)); color: hsl(var(--primary-text, var(--primary))); }
 .ccd-jb-tile .ccd-jb-mark { width: 24px; height: 24px; background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }

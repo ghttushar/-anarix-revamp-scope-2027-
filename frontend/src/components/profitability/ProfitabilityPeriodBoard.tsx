@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { BreakdownCard, BreakdownShare } from "@/components/kit/BreakdownPanel";
 import { addDays, differenceInCalendarDays, endOfMonth, format, isSameDay, startOfMonth, startOfWeek, subDays, subMonths, subWeeks, subYears } from "date-fns";
 import { AanOutlineIcon } from "@/components/aan/AanOutlineIcon";
-import { ChevronsDown, ChevronsRight, X } from "lucide-react";
+import { ChevronsDown, ChevronsRight } from "lucide-react";
 import { DatePicker, DateRangePicker, type Range } from "@/components/kit/DatePicker";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { usePersistentState } from "@/hooks/usePersistentState";
@@ -94,12 +94,12 @@ function slideCards(root: HTMLElement | null, was: Boxes) {
 }
 
 /**
- * One period in the wallet. Open (up to two at a time; the chart shows the latest): the money figures in one row, the
+ * One period in the wallet. Open (one at a time; the chart shows it): the money figures in one row, the
  * counts in the next. Closed: its name, dates and four figures (GMV, Net Profit, Ad Cost, Orders),
- * tucked behind the nearest open card and narrower the further away it is (profit-kit.css .pf-wallet).
+ * tucked behind the open card and narrower the further away it is (profit-kit.css .pf-wallet).
  */
 function WalletCard({
-  row, names, index, depth, tuckTop, tuckBottom, open, shown, expanded, onSelect, onCollapse, onViewMore, formatCurrency, onPick, onCustom,
+  row, names, index, depth, tuckTop, tuckBottom, open, shown, expanded, onToggle, onViewMore, formatCurrency, onPick, onCustom,
 }: {
   row: Row;
   /** Every card's name (the forecast's comes with its mark). */
@@ -114,8 +114,8 @@ function WalletCard({
   /** The chart shows this period (true of one card even when every card is closed). */
   shown: boolean;
   expanded: boolean;
-  onSelect: () => void;
-  onCollapse: () => void;
+  /** Opens the card, or closes it when it's the open one. */
+  onToggle: () => void;
   onViewMore: () => void;
   formatCurrency: (v: number, o?: { minimumFractionDigits?: number; maximumFractionDigits?: number }) => string;
   onPick: (d: Date) => void;
@@ -209,10 +209,13 @@ function WalletCard({
       data-shown={shown}
       data-tuck-top={tuckTop}
       data-tuck-bottom={tuckBottom}
-      onClick={onSelect}
+      onClick={() => {
+        // dragging over an open card's figures to copy them isn't a click
+        if (!open || !window.getSelection()?.toString()) onToggle();
+      }}
       onKeyDown={(e) => {
         // the date picker and View More inside the card keep their own keys
-        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onSelect(); }
+        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onToggle(); }
       }}
       style={{ ["--far" as string]: far, zIndex: 100 - depth * 10 - index }}
       className="pf-wallet-card"
@@ -221,18 +224,7 @@ function WalletCard({
         <>
           <header className="flex items-start justify-between gap-2">
             {who}
-            <span className="-mr-1.5 flex shrink-0 items-center gap-0.5">
-              {viewMore}
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); onCollapse(); }}
-                title="Collapse"
-                aria-label={`Collapse ${period.label}`}
-                className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-hover hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </span>
+            {viewMore}
           </header>
           <div className="pf-wallet-money">{(["gmv", "netProfit", "authSales", "adCost", "estPayout"] as const).map(figure)}</div>
           <div className="pf-wallet-low">{(["orders", "units", "returns", "cancelled"] as const).map(figure)}</div>
@@ -322,8 +314,6 @@ interface Props {
 export function ProfitabilityPeriodBoard({ periodSet, compare, customRange, onCustomRangeChange, onPeriodChange }: Props) {
   const { formatCurrency } = useCurrency();
   const [selected, setSelected] = useState<string>("");
-  // The other open card, when two are open: `selected` is the latest one, which the chart shows.
-  const [second, setSecond] = useState<string | null>(null);
   // View More: the breakdown takes the chart's place and follows whichever card is open.
   const [expanded, setExpanded] = useState(false);
   const [chartMetrics, setChartMetrics] = useState<MetricKey[]>(["gmv", "netProfit"]);
@@ -336,7 +326,6 @@ export function ProfitabilityPeriodBoard({ periodSet, compare, customRange, onCu
     setPicked({});
     setExpanded(false);
     setSelected("");
-    setSecond(null);
   }, [periodSet]);
 
   const rows: Row[] = useMemo(() => {
@@ -411,34 +400,26 @@ export function ProfitabilityPeriodBoard({ periodSet, compare, customRange, onCu
   // Every card can be closed; the chart keeps showing the last one opened. Remembered for the next visit.
   const [collapsed, setCollapsed] = usePersistentState("profitability-dashboard:cardsCollapsed", false);
   const shownKey = selectedRow.period.key;
-  const secondKey = second !== shownKey && rows.some((r) => r.period.key === second) ? second : null;
-  const isOpen = (k: string) => !collapsed && (k === shownKey || k === secondKey);
-  const openKey = rows.filter((r) => isOpen(r.period.key)).map((r) => r.period.key).join();
+  const isOpen = (k: string) => !collapsed && k === shownKey;
+  const openKey = collapsed ? "" : shownKey;
   useLayoutEffect(() => {
     if (before.current) slideCards(wallet.current, before.current);
     before.current = null;
   }, [openKey]);
-  const show = (k: string) => {
+  /** Opens a card and shows it in the chart; the one that was open closes. */
+  const select = (k: string) => {
+    if (!isOpen(k)) before.current = measureCards(wallet.current);
+    setCollapsed(false);
     setSelected(k);
     if (k !== "forecast") onPeriodChange?.(k);
   };
-  /** Opens a card beside the one already open (a third takes the older one's place), or points the chart at an open one. */
-  const select = (k: string) => {
-    if (!isOpen(k)) before.current = measureCards(wallet.current);
-    if (collapsed) setSecond(null);
-    else if (k !== shownKey) setSecond(shownKey);
-    setCollapsed(false);
-    show(k);
-  };
-  const collapse = (k: string) => {
+  const collapse = () => {
     before.current = measureCards(wallet.current);
-    if (!secondKey) setCollapsed(true);
-    else if (k === shownKey) show(secondKey);
-    setSecond(null);
+    setCollapsed(true);
   };
-  const openAt = rows.flatMap((r, i) => (isOpen(r.period.key) ? [i] : []));
+  const openAt = collapsed ? -1 : rows.indexOf(selectedRow);
   const names = rows.map((r) => ({ label: r.period.label, mark: !!r.forecast }));
-  const depths = rows.map((_, i) => (openAt.length ? Math.min(...openAt.map((o) => Math.abs(o - i))) : 0));
+  const depths = rows.map((_, i) => (openAt < 0 ? 0 : Math.abs(openAt - i)));
 
   return (
     <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-2">
@@ -450,14 +431,13 @@ export function ProfitabilityPeriodBoard({ periodSet, compare, customRange, onCu
             names={names}
             index={i}
             depth={depths[i]}
-            // of two neighbours the one nearer an open card is in front; the upper one when they tie
+            // of two neighbours the one nearer the open card is in front; the upper one when they tie
             tuckTop={i > 0 && !isOpen(r.period.key) && depths[i - 1] <= depths[i]}
             tuckBottom={i < rows.length - 1 && depths[i + 1] < depths[i]}
             open={isOpen(r.period.key)}
             shown={r === selectedRow}
-            onCollapse={() => collapse(r.period.key)}
             expanded={expanded && r === selectedRow}
-            onSelect={() => select(r.period.key)}
+            onToggle={() => (isOpen(r.period.key) ? collapse() : select(r.period.key))}
             onViewMore={() => {
               select(r.period.key);
               setExpanded(r === selectedRow ? !expanded : true);

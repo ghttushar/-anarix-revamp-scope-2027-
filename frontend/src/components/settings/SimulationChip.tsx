@@ -8,10 +8,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * On the action island while a colour vision simulation is on: which one, a menu to change or end it, and an eye to
- * hold for normal vision. Renders nothing in normal vision. `standalone` is for pages without the island;
- * `aboveFooter` clears the action bar those flows keep at the bottom.
+ * hold for normal vision. Renders nothing in normal vision.
  */
-export function SimulationChip({ standalone, aboveFooter }: { standalone?: boolean; aboveFooter?: boolean }) {
+export function SimulationChip() {
   const { profile } = useColourVision();
   const navigate = useNavigate();
   const [held, setHeld] = useState(false);
@@ -33,7 +32,7 @@ export function SimulationChip({ standalone, aboveFooter }: { standalone?: boole
   }, [held]);
 
   if (!profile) return null;
-  const chip = (
+  return (
     <div className="flex items-center" data-simulation-chip>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -76,14 +75,6 @@ export function SimulationChip({ standalone, aboveFooter }: { standalone?: boole
       >
         <Eye className="h-4 w-4" />
       </button>
-    </div>
-  );
-  if (!standalone) return chip;
-  return (
-    <div className="fixed left-1/2 z-[60] -translate-x-1/2" style={{ bottom: aboveFooter ? "80px" : "var(--island-bottom, 24px)" }}>
-      {/* data-island: toasts rise from behind this pill, as they do from the action island. On an inner element, because
-          the toaster animates its transform. */}
-      <div data-island className="rounded-full border-2 border-primary/40 bg-card px-1.5 py-1 shadow-lg">{chip}</div>
     </div>
   );
 }

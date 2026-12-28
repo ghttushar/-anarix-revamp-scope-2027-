@@ -11,6 +11,7 @@ import { DeveloperMockControls } from "@/components/settings/DeveloperMockContro
 import { BillingFlowControls, DisplayControls } from "@/components/settings/BillingFlowControls";
 import { ColourModeSetting, InterfaceSizeSetting } from "@/components/settings/DisplaySettings";
 import { ColourVisionPreview } from "@/components/settings/ColourVisionPreview";
+import { SecondaryColourSetting } from "@/components/settings/SecondaryColourPicker";
 import { AutomationSettings } from "@/components/settings/AutomationSettings";
 import { usePersistentState } from "@/hooks/usePersistentState";
 
@@ -48,6 +49,7 @@ export default function Preferences() {
 
         {tab === "developer" && (
           <div className="space-y-4">
+            <SecondaryColourSetting />
             <DisplayControls />
             <ColourVisionPreview />
             <BillingFlowControls />
