@@ -10,10 +10,10 @@ import { hslToRgb, hslTriplet, parseColour, quantise, rgbToHsl, toHex, type RGB 
  * steps and takes the hue. It is one <style> tag, so "Default" removes it and the app is exactly as designed.
  * High contrast and the colour vision modes own their colours, so it waits while one of them is on.
  */
-/** The designed periwinkle, then ten relatives of it: paler, greyer, deeper, bluer or more violet. No other hues. */
+/** Frost, the app's own (index.css), then ten relatives of it: paler, greyer, deeper, bluer or more violet. No other hues. */
 export const SECONDARY_OPTIONS = [
-  { id: "default", label: "Periwinkle", hex: "#E7EBFA" },
-  { id: "frost", label: "Frost", hex: "#F2F5FE" },
+  { id: "default", label: "Frost", hex: "#F2F5FE" },
+  { id: "periwinkle", label: "Periwinkle", hex: "#E7EBFA" },
   { id: "pearl", label: "Pearl", hex: "#ECEEF4" },
   { id: "powder", label: "Powder", hex: "#DDE9FB" },
   { id: "cornflower", label: "Cornflower", hex: "#D0DFFD" },
@@ -30,7 +30,7 @@ interface State {
   id: SecondaryId;
   /** The last colour typed or picked, kept while another option is on. */
   custom: string | null;
-  /** The button on the action island: on until switched off in Preferences › Developer. */
+  /** The button on the action island: off until switched on in Preferences › Developer. */
   onIsland: boolean;
 }
 
@@ -53,7 +53,7 @@ export function secondaryTokens(hex: string) {
   const [h, s, l] = rgbToHsl(base);
   const halfway = quantise(base.map((v) => (v + 1) / 2) as RGB);
   const line = hslToRgb(h, s, Math.max(0.12, l - 0.123));
-  // How colourful it is next to the default, so a grey stays grey in the dark and a strong colour isn't garish.
+  // How colourful it is next to Periwinkle, so a grey stays grey in the dark and a strong colour isn't garish.
   const amount = Math.min(1.5, (Math.max(...base) - Math.min(...base)) / (19 / 255));
   // A deeper colour stands out more from the page in light mode, so it is a step lighter in the dark, and a tint a step darker.
   const step = Math.max(-4, Math.min(7, ((1 - l) / 0.057 - 1) * 6));
@@ -69,15 +69,6 @@ const block = (scope: string, tokens: Record<string, string>) => {
   return `${own}, ${own} [data-kit="pro"] {${Object.entries(tokens).map(([k, v]) => `--${k}:${v} !important`).join(";")}}`;
 };
 const spread = (names: string[], value: string) => Object.fromEntries(names.map((n) => [n, value]));
-
-/** Soft marks are written as a pale primary (bg-primary/10): they follow the secondary while one is picked. */
-const on = "html:not([data-colour-mode]):not([data-contrast])";
-const each = (steps: number[], cls: (n: number) => string) => steps.map((n) => `${on} ${cls(n)}`).join(",");
-const WASHES = `
-${each([5, 10, 15, 20], (n) => `[class~="bg-primary/${n}"]`)}, ${on} [class~="bg-primary/[0.08]"] {background-color:hsl(var(--wash))}
-${each([5, 10, 15, 20], (n) => `[class~="hover:bg-primary/${n}"]:hover`)},
-${each([10], (n) => `.group:hover [class~="group-hover:bg-primary/${n}"]`)},
-${each([15], (n) => `[class~="data-[state=open]:bg-primary/${n}"][data-state="open"]`)} {background-color:hsl(var(--wash-strong))}`;
 
 export function secondaryCss(hex: string): string {
   const { light, dark } = secondaryTokens(hex);
@@ -100,7 +91,6 @@ export function secondaryCss(hex: string): string {
       wash: `${dark.line} / 0.45`,
       "wash-strong": `${dark.line} / 0.7`,
     }),
-    WASHES,
   ].join("\n");
 }
 
@@ -123,7 +113,7 @@ export function readableTint(hex: string): string {
 function load(): State {
   let id: SecondaryId = "default";
   let custom: string | null = null;
-  let onIsland = true;
+  let onIsland = false;
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") as { id?: string; custom?: string };
     custom = readHex(saved.custom ?? "");

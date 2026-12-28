@@ -113,8 +113,8 @@
 /* ---------------------------------------------------------------- wallet */
 /* The Profitability dashboard's periods: one open card in front, the others tucked behind it, each a
    step narrower the further away it is (--far). All closed, they share the graph's height. ProfitabilityPeriodBoard slides them when another card opens. */
-/* --drop: one short, sharp shadow under every card, open or closed */
-.pf-wallet { --tuck: 14px; --drop: 0 1px 0 rgb(30 40 80 / 0.10), 0 2px 3px rgb(30 40 80 / 0.20); container-type: inline-size; display: flex; min-width: 0; min-height: 36rem; flex-direction: column; isolation: isolate; font-variant-numeric: tabular-nums; }
+/* --drop: one short, sharp shadow above and below every card, open or closed */
+.pf-wallet { --tuck: 14px; --drop: 0 1px 0 rgb(30 40 80 / 0.10), 0 2px 3px rgb(30 40 80 / 0.20), 0 -1px 0 rgb(30 40 80 / 0.10), 0 -2px 3px rgb(30 40 80 / 0.20); container-type: inline-size; display: flex; min-width: 0; min-height: 36rem; flex-direction: column; isolation: isolate; font-variant-numeric: tabular-nums; }
 /* One height, whatever is open and with Compare on or off, so the page below never moves.
    The cards share what is left over. */
 .pf-wallet-card { position: relative; flex: 1 0 auto; min-width: 0; margin-inline: calc(var(--far) * 4px); border: 1px solid hsl(var(--border)); border-radius: 20px; box-shadow: var(--drop); outline: none; cursor: pointer; }
@@ -131,7 +131,7 @@
   display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px 14px 14px 21px;
   background: hsl(var(--card)); border-color: hsl(var(--primary));
 }
-.dark .pf-wallet { --drop: 0 1px 0 rgb(0 0 0 / 0.55), 0 2px 3px rgb(0 0 0 / 0.6); }
+.dark .pf-wallet { --drop: 0 1px 0 rgb(0 0 0 / 0.55), 0 2px 3px rgb(0 0 0 / 0.6), 0 -1px 0 rgb(0 0 0 / 0.55), 0 -2px 3px rgb(0 0 0 / 0.6); }
 /* Name and dates always share one row; the compared dates follow (closed) or go under them (open, narrow). */
 .pf-who { display: flex; min-width: 0; align-items: center; gap: 2px 8px; }
 .pf-who-name { display: grid; flex: none; align-items: center; }

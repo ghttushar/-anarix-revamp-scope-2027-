@@ -119,8 +119,8 @@
     --surface: 0 0% 100%; /* #FFFFFF */
     /* Interaction states get their own periwinkle tints, so nothing interactive reads as a patch of page background
        (which made hover / selected / open states look disabled). Dark mode keeps its old values. */
-    --hover: 228 71.4% 97.3%; /* #F3F5FD · option 4 */
-    --selected: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
+    --hover: 230 100% 98.8%; /* #F9FAFF · Frost, halfway to white */
+    --selected: 225 85.7% 97.3%; /* #F2F5FE · Frost */
     --control: 0 0% 100%;          /* #FFFFFF */
     --control-border: 240 3.8% 46.1%; /* #71717A · Zinc */
     --card-foreground: 240 5.9% 10%; /* #18181B · Zinc */
@@ -155,9 +155,9 @@
     --secondary: 234 30% 24%; /* #2A2D4F - Ink Blue */
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
-    --table-head: 227.4 65.5% 94.3%; /* #E7EBFA · halo + vivid */
-    --secondary-line: 230 65.2% 82%; /* #B3BDEF · option 4 */
+    --muted: 225 85.7% 97.3%; /* #F2F5FE · Frost */
+    --table-head: 225 85.7% 97.3%; /* #F2F5FE · Frost */
+    --secondary-line: 225 85.7% 85%; /* #B7C7FA · Frost */
     --muted-foreground: 240 5% 39.2%; /* #5F5F69 · Zinc */
 
     --accent: 355.9 83.5% 69%; /* #F26E77 · option 4 */
@@ -193,7 +193,7 @@
     --sidebar-foreground: 240 5% 39.2%; /* #5F5F69 · Zinc */
     --sidebar-primary: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
     --sidebar-primary-foreground: 0 0% 100%; /* #FFFFFF · option 4 */
-    --sidebar-accent: 228 71.4% 97.3%; /* #F3F5FD · option 4 */
+    --sidebar-accent: 230 100% 98.8%; /* #F9FAFF · Frost, halfway to white */
     --sidebar-accent-foreground: 240 5.9% 10%; /* #18181B · Zinc */
     --sidebar-border: 240 5.9% 90%; /* #E4E4E7 · Zinc */
     --sidebar-ring: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
@@ -210,7 +210,7 @@
     /* Contrast system (WCAG 2.2 AA): roles added for the retune */
     --primary-hover: 230.5 56.3% 51.6%; /* #3E54C9 · option 4 */
     --primary-text: 230.9 54.3% 49.8%; /* #3A4FC4 */
-    --primary-tint: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
+    --primary-tint: 225 85.7% 97.3%; /* #F2F5FE · Frost */
     --highlight-text: 354.7 53.4% 49.6%; /* #C23B47 */
     --destructive-text: 357.8 63% 49.8%; /* #CF2F35 · halo + vivid */
     --destructive-tint: 357 71.4% 94.5%; /* #FBE7E8 · halo + vivid */
@@ -218,12 +218,12 @@
     --warning-graphic: 36.5 90.2% 48.2%; /* #EA930C · halo + vivid */
     --warning-tint: 36.9 81.3% 93.7%; /* #FCF2E2 · halo + vivid */
     --line-strong: 240 3.8% 46.1%; /* #71717A · Zinc */
-    --field: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
-    --track: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
+    --field: 225 85.7% 97.3%; /* #F2F5FE · Frost */
+    --track: 225 85.7% 97.3%; /* #F2F5FE · Frost */
     --text-body: 240 5.3% 26.1%; /* #3F3F46 · Zinc */
     --text-faint: 240 3.8% 46.1%; /* #71717A · Zinc */
     --line-2: 240 6.7% 94.1%; /* #EFEFF1 · Zinc */
-    --tint: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
+    --tint: 225 85.7% 97.3%; /* #F2F5FE · Frost */
     --tint-line: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
     --chart-6: 240 3.8% 46.1%; /* #71717A · Zinc */
     --chart-good: 149.6 75.8% 35.7%; /* #16A05A · halo + vivid */
@@ -349,7 +349,7 @@
     --text-body: 240 5.3% 26.1%; /* #3F3F46 · Zinc */
     --text-faint: 240 3.8% 46.1%; /* #71717A · Zinc */
     --line-2: 240 6.7% 94.1%; /* #EFEFF1 · Zinc */
-    --tint: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
+    --tint: 225 85.7% 97.3%; /* #F2F5FE · Frost */
     --tint-line: 229.9 65.3% 57.1%; /* #4A62D9 · option 4 */
     --k-shadow-card: 0 0 2px rgb(30 40 80 / 0.10), 0 0 8px rgb(30 40 80 / 0.05), 0 1px 1px rgb(30 40 80 / 0.05), 0 2px 2px rgb(30 40 80 / 0.05), 0 4px 4px rgb(30 40 80 / 0.05), 0 6px 6px rgb(30 40 80 / 0.05), 0 8px 8px rgb(30 40 80 / 0.05); /* halo edge + layered drop: page and card share one colour, depth alone separates them */
     /* Motion */
@@ -357,12 +357,12 @@
     --dur-ui: 320ms;
     --ease-arrive: var(--motion-ease);   /* was its own curve; every UI transition shares --motion-ease now */
     --ease-out-soft: var(--motion-ease);
-    --field: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
+    --field: 225 85.7% 97.3%; /* #F2F5FE · Frost */
     --input: 240 3.8% 46.1%; /* #71717A · Zinc */
-    --track: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
-    --hover: 228 71.4% 97.3%; /* #F3F5FD · option 4 */
-    --selected: 227.4 65.5% 94.3%; /* #E7EBFA · option 4 */
-    --sidebar-accent: 228 71.4% 97.3%; /* #F3F5FD · option 4 */
+    --track: 225 85.7% 97.3%; /* #F2F5FE · Frost */
+    --hover: 230 100% 98.8%; /* #F9FAFF · Frost, halfway to white */
+    --selected: 225 85.7% 97.3%; /* #F2F5FE · Frost */
+    --sidebar-accent: 230 100% 98.8%; /* #F9FAFF · Frost, halfway to white */
     --control: 0 0% 100%;            /* #FFFFFF */
     --control-border: 240 3.8% 46.1%; /* #71717A · Zinc */
     --border: 240 5.9% 90%; /* #E4E4E7 · Zinc */
@@ -2107,7 +2107,7 @@ html[data-soft-page].dark[data-kit="pro"] {
   --popover-foreground: 240 100% 97%;
   --sidebar-background: 240 12% 12%;
   --sidebar-foreground: 230 22% 73%; /* lifted from 64%: grey text read too dull on dark */
-  --sidebar-accent: 232 18% 17%;
+  --sidebar-accent: 225 11% 15.4%;
   --sidebar-accent-foreground: 240 100% 97%;
   --sidebar-border: 240 12% 18%;
   --sidebar-primary: 229.9 65.3% 57.1%;
@@ -2115,16 +2115,16 @@ html[data-soft-page].dark[data-kit="pro"] {
   --sidebar-ring: 229.9 65.3% 57.1%;
   --muted: 240 12% 12%;
   --muted-foreground: 230 22% 73%;
-  --field: 240 12% 16%;
+  --field: 225 10% 14.1%;
   --control: 240 12% 12%;
   --control-border: 240 12% 22%;
   --input: 240 12% 16%;
-  --hover: 232 18% 17%;
-  --selected: 232 28% 22%;
-  --tint: 231 30% 18%;
+  --hover: 225 11% 15.4%;
+  --selected: 225 18% 18.9%;
+  --tint: 225 19% 15.8%;
   --tint-line: 231 40% 32%;
-  --track: 240 12% 16%;
-  --table-head: 240 12% 14%;
+  --track: 225 10% 14.1%;
+  --table-head: 225 10% 14.1%;
 
   --foreground: 240 100% 97%;
   --text-body: 233 28% 87%;
@@ -2134,11 +2134,11 @@ html[data-soft-page].dark[data-kit="pro"] {
   --primary-foreground: 0 0% 100%;
   --primary-hover: 230.5 56.3% 51.6%;
   --primary-text: 229.9 65.3% 57.1%; /* same as --primary: text, icons and links match light mode's primary */
-  --primary-tint: 231 30% 18%;
+  --primary-tint: 225 19% 15.8%;
   --ring: 229.9 65.3% 57.1%;
   --secondary: 234 30% 28%;
   --secondary-foreground: 240 100% 97%;
-  --secondary-line: 234 25% 36%;
+  --secondary-line: 225 16% 32.9%;
   --accent: 355.9 83.5% 69%;
   --accent-foreground: 236.5 36.2% 9.2%;
   --highlight: 355.9 83.5% 69%;
@@ -2320,3 +2320,20 @@ html[data-row-sweep] .pulse-table, html[data-row-sweep] tbody { cursor: ns-resiz
 
 /* A column is being dragged in the Columns menu (bars/ColumnList): one grabbing hand everywhere, nothing selects. */
 html[data-column-drag], html[data-column-drag] * { cursor: grabbing !important; user-select: none; }
+
+/* ==== Soft marks follow the secondary colour. They are written as a pale primary (bg-primary/10); here they take a wash of
+   the secondary's line colour instead, so they match the table heads, fields and selection. High contrast and the colour
+   vision modes own their colours, so they keep the primary. test/secondaryColour.test.ts checks the numbers. ==== */
+html:not([data-colour-mode]):not([data-contrast]):not(.dark) { --row-hover: 225 85.7% 85% / 0.22; --wash: 225 85.7% 85% / 0.35; --wash-strong: 225 85.7% 85% / 0.55; }
+html:not([data-colour-mode]):not([data-contrast]).dark { --row-hover: 225 16% 32.9% / 0.25; --wash: 225 16% 32.9% / 0.45; --wash-strong: 225 16% 32.9% / 0.7; }
+html:not([data-colour-mode]):not([data-contrast]) [class~="bg-primary/5"],
+html:not([data-colour-mode]):not([data-contrast]) [class~="bg-primary/10"],
+html:not([data-colour-mode]):not([data-contrast]) [class~="bg-primary/15"],
+html:not([data-colour-mode]):not([data-contrast]) [class~="bg-primary/20"],
+html:not([data-colour-mode]):not([data-contrast]) [class~="bg-primary/[0.08]"] { background-color: hsl(var(--wash)); }
+html:not([data-colour-mode]):not([data-contrast]) [class~="hover:bg-primary/5"]:hover,
+html:not([data-colour-mode]):not([data-contrast]) [class~="hover:bg-primary/10"]:hover,
+html:not([data-colour-mode]):not([data-contrast]) [class~="hover:bg-primary/15"]:hover,
+html:not([data-colour-mode]):not([data-contrast]) [class~="hover:bg-primary/20"]:hover,
+html:not([data-colour-mode]):not([data-contrast]) .group:hover [class~="group-hover:bg-primary/10"],
+html:not([data-colour-mode]):not([data-contrast]) [class~="data-[state=open]:bg-primary/15"][data-state="open"] { background-color: hsl(var(--wash-strong)); }
