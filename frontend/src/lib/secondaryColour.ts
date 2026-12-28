@@ -30,7 +30,7 @@ interface State {
   id: SecondaryId;
   /** The last colour typed or picked, kept while another option is on. */
   custom: string | null;
-  /** The button on the action island: on in a development build, off elsewhere, until switched. */
+  /** The button on the action island: on until switched off in Preferences › Developer. */
   onIsland: boolean;
 }
 
@@ -123,7 +123,7 @@ export function readableTint(hex: string): string {
 function load(): State {
   let id: SecondaryId = "default";
   let custom: string | null = null;
-  let onIsland: boolean = import.meta.env.DEV;
+  let onIsland = true;
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") as { id?: string; custom?: string };
     custom = readHex(saved.custom ?? "");
