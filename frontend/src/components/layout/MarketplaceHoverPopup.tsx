@@ -113,7 +113,7 @@ export function MarketplaceHoverPopup({
       <div className="border-t border-border p-1.5">
         <NavLink
           to={connectUrl}
-          className="flex items-center gap-2 rounded-md px-3 py-2 text-xs text-muted-foreground hover:text-foreground hover:bg-hover transition-colors"
+          className="flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium text-primary-text hover:bg-hover transition-colors"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Connect Account</span>

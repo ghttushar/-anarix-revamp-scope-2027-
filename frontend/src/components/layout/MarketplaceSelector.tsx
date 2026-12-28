@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
+import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useMarketplace, Marketplace } from "@/contexts/MarketplaceContext";
 import { useAccounts } from "@/contexts/AccountContext";
@@ -247,6 +248,45 @@ export function MarketplaceSelector({ compact }: { compact?: boolean } = {}) {
             </div>
           );
         })}
+
+        {/* Last in the list. It has no destination yet, so a click does nothing. */}
+        <div
+          aria-hidden={!listOpen || undefined}
+          style={{ transitionDelay: listOpen ? `${marketplaceOptions.length * 30}ms` : "0ms" }}
+          className={cn(
+            "grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            listOpen ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0",
+          )}
+        >
+          <div className="min-h-0 overflow-hidden">
+            {collapsed ? (
+              <div className="py-0.5">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label="Connect marketplace"
+                      tabIndex={listOpen ? undefined : -1}
+                      className="flex h-8 w-8 items-center justify-center rounded-md text-primary-text transition-colors hover:bg-sidebar-accent"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="right">Connect marketplace</TooltipContent>
+                </Tooltip>
+              </div>
+            ) : (
+              <button
+                type="button"
+                tabIndex={listOpen ? undefined : -1}
+                className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-md px-2 py-1.5 text-sm font-medium text-primary-text transition-colors hover:bg-sidebar-accent"
+              >
+                <Plus className="h-4 w-4 shrink-0" />
+                <span>Connect marketplace</span>
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

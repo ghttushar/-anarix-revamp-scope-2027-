@@ -347,7 +347,7 @@ export function AppSidebar() {
                     <span className="text-sm font-medium text-foreground truncate">{fullName}</span>
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent side="top" align="start" className="w-[220px]">
+                <DropdownMenuContent side="right" align="end" sideOffset={4} className="w-[220px]">
                   <DropdownMenuItem className="flex items-center gap-2 cursor-pointer" onClick={() => navigate("/settings/appearance")}>
                     <Settings className="h-4 w-4" /><span>Preferences</span>
                   </DropdownMenuItem>
