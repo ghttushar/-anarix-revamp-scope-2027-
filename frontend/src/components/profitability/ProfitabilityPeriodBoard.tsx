@@ -6,6 +6,7 @@ import { ChevronsDown, ChevronsRight } from "lucide-react";
 import { DatePicker, DateRangePicker, type Range } from "@/components/kit/DatePicker";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { usePersistentState } from "@/hooks/usePersistentState";
+import { EASE, PANEL } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { ProfitabilitySummary, TrendDataPoint } from "@/types/profitability";
 import { METRIC_DEFS, MetricFrequencyChart, MetricKey, Frequency } from "./MetricFrequencyChart";
@@ -86,7 +87,7 @@ function slideCards(root: HTMLElement | null, was: Boxes) {
     if (!before || !after) return;
     const { open: wasOpen, ...from } = before;
     const { open, ...to } = after;
-    n.animate([{ ...from, flexGrow: 0, overflow: "hidden" }, { ...to, flexGrow: 0, overflow: "hidden" }], { duration: 300, easing: "cubic-bezier(.2,0,0,1)" });
+    n.animate([{ ...from, flexGrow: 0, overflow: "hidden" }, { ...to, flexGrow: 0, overflow: "hidden" }], { duration: PANEL * 1000, easing: `cubic-bezier(${EASE.join(",")})` });
     if (wasOpen !== open) {
       [...n.children].forEach((c, i) => c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, delay: open ? 50 + i * 30 : 60, fill: "backwards", easing: "ease-out" }));
     }

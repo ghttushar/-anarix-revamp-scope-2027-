@@ -112,7 +112,7 @@ $warn-tint: var(--nt-warn-tint);
   box-shadow: 0 1px 2px rgba(31, 31, 39, 0.06);
   color: $body;
   cursor: var(--cur-pointer, pointer);
-  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+  transition: border-color var(--motion-press) var(--motion-ease), box-shadow var(--motion-press) var(--motion-ease);
 
   &:hover,
   &[aria-expanded='true'] {
@@ -247,7 +247,7 @@ $warn-tint: var(--nt-warn-tint);
   background: transparent;
   color: $muted;
   cursor: var(--cur-pointer, pointer);
-  transition: background-color 150ms ease-out, color 150ms ease-out;
+  transition: background-color var(--motion-press) var(--motion-ease), color var(--motion-press) var(--motion-ease);
 
   &:hover {
     background: $tile;
@@ -283,7 +283,7 @@ $warn-tint: var(--nt-warn-tint);
   font-size: 13px;
   font-weight: 500;
   cursor: var(--cur-pointer, pointer);
-  transition: color 150ms ease-out;
+  transition: color var(--motion-press) var(--motion-ease);
 
   &:hover {
     color: $ink;
@@ -554,7 +554,7 @@ button.meta {
   display: grid;
   place-items: center;
   color: $faint;
-  transition: transform 200ms ease-out;
+  transition: transform 200ms var(--motion-ease);
 }
 
 .chevronOpen {
@@ -687,7 +687,7 @@ button.meta {
   cursor: var(--cur-pointer, pointer);
 
   svg {
-    transition: transform 150ms ease-out;
+    transition: transform var(--motion-press) var(--motion-ease);
   }
 
   &:hover {
@@ -782,7 +782,7 @@ button.meta {
     color: $ink;
     font-size: 13px;
     outline: none;
-    transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+    transition: border-color var(--motion-press) var(--motion-ease), box-shadow var(--motion-press) var(--motion-ease);
 
     &::placeholder {
       color: $faint;
@@ -844,7 +844,7 @@ button.meta {
   font-weight: 500;
   white-space: nowrap;
   cursor: var(--cur-pointer, pointer);
-  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+  transition: background-color var(--motion-press) var(--motion-ease), color var(--motion-press) var(--motion-ease), border-color var(--motion-press) var(--motion-ease);
 
   &:hover,
   &[aria-expanded='true'] {
@@ -977,7 +977,7 @@ button.meta {
   font-size: 13px;
   font-weight: 600;
   cursor: var(--cur-pointer, pointer);
-  transition: border-color 150ms ease-out;
+  transition: border-color var(--motion-press) var(--motion-ease);
 
   &:hover {
     border-color: $primary-color;
@@ -1092,7 +1092,7 @@ button.meta {
   font-size: 12px;
   font-weight: 500;
   cursor: var(--cur-pointer, pointer);
-  transition: color 150ms ease-out;
+  transition: color var(--motion-press) var(--motion-ease);
 
   &[aria-checked='true'] {
     color: $ink;

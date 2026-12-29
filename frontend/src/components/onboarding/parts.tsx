@@ -5,6 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { KIND_LABEL, type AccountKind, type ConnLink } from "@/contexts/AccountContext";
 import { countryName } from "@/lib/onboarding/regions";
 import { cn } from "@/lib/utils";
+import { PRESS_SCALE } from "@/lib/motion";
 
 /** A country as a small mono code chip (flag emoji don't render on Windows, so the code is the mark). */
 export function CountryCode({ code, className }: { code: string; className?: string }) {
@@ -99,7 +100,7 @@ export function ChoiceTile({
       disabled={disabled}
       onClick={onClick}
       aria-pressed={selected}
-      whileTap={disabled || reduce ? undefined : { scale: 0.985 }}
+      whileTap={disabled || reduce ? undefined : { scale: PRESS_SCALE }}
       className={cn(
         "relative flex w-full flex-col items-start gap-2 rounded-xl border bg-card p-4 text-left transition-[border-color,box-shadow,background-color] duration-200",
         selected ? "border-primary/60 shadow-[0_0_0_3px_hsl(var(--primary)/0.12)]" : "border-border hover:border-primary/30 hover:bg-hover/40",

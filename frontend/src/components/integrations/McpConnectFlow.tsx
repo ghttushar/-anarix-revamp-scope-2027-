@@ -86,7 +86,7 @@ function Section({ title, icon, open, onToggle, children }: { title: string; ico
       <CollapsibleTrigger className="flex w-full items-center gap-2 px-4 py-3 text-sm font-medium text-foreground">
         <span className="text-primary-text">{icon}</span>
         <span className="flex-1 text-left">{title}</span>
-        <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")} />
+        <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform duration-turn", open && "rotate-180")} />
       </CollapsibleTrigger>
       <CollapsibleContent className="border-t border-border px-4 py-4">{children}</CollapsibleContent>
     </Collapsible>

@@ -161,7 +161,7 @@
 .pf-wallet-low { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; border-top: 1px solid hsl(var(--border)); padding-top: 9px; }
 .pf-wallet-low .pf-fig-label { font-size: 0.6722rem; }
 @media (prefers-reduced-motion: no-preference) {
-  .pf-wallet-card { transition: translate 200ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms, border-color 150ms; }
+  .pf-wallet-card { transition: translate 200ms cubic-bezier(0.2, 0, 0, 1), background-color var(--motion-press) var(--motion-ease), border-color var(--motion-press) var(--motion-ease); }
   .pf-wallet-card[data-tuck-bottom="true"][data-tuck-top="false"]:hover { translate: 0 -4px; }
   .pf-wallet-card[data-tuck-top="true"][data-tuck-bottom="false"]:hover { translate: 0 4px; }
 }

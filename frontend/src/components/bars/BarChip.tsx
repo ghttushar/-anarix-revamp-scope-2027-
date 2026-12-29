@@ -60,7 +60,7 @@ interface BaseProps<V extends string> {
   className?: string;
   /** Shown at the top of the menu, e.g. "Up to 4 metrics". */
   heading?: string;
-  /** Widens the menu for long option labels (default caps it at 280px). */
+  /** Widens the menu for long option labels (default caps it at 320px). */
   menuWidth?: number;
 }
 
@@ -123,6 +123,9 @@ export function BarChip<V extends string = string>(props: BarChipProps<V>) {
   // In a page bar group the menu runs from this segment to the group's end (groupFit).
   const { ref: triggerRef, fit, measure } = useGroupFit();
 
+  // The longest name keeps the menu's width while a search shortens the list.
+  const longest = options.reduce((a, o) => (o.label.length > a.label.length ? o : a), options[0]);
+
   const headingText = heading ?? (props.multiple && props.max ? `Up to ${props.max}` : undefined);
 
   return (
@@ -133,8 +136,9 @@ export function BarChip<V extends string = string>(props: BarChipProps<V>) {
       <PopoverContent
         align={fit ? "start" : align}
         alignOffset={fit?.offset}
-        className={cn("p-1", !fit && "w-auto min-w-[180px] max-w-[280px]")}
-        style={fit ? { width: fit.width } : menuWidth ? { maxWidth: menuWidth, minWidth: Math.min(menuWidth, 320) } : undefined}
+        className={cn("p-1", !fit && "w-auto min-w-[180px] max-w-[320px]")}
+        // In a page bar group: at least as wide as its share of the group, and wider when a name needs it.
+        style={fit ? { width: "max-content", minWidth: fit.width, maxWidth: Math.max(fit.width, menuWidth ?? 320) } : menuWidth ? { maxWidth: menuWidth, minWidth: Math.min(menuWidth, 320) } : undefined}
       >
         {headingText && (
           <p className="px-2 pb-1 pt-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">{headingText}</p>
@@ -145,6 +149,14 @@ export function BarChip<V extends string = string>(props: BarChipProps<V>) {
           </div>
         )}
         <div className="max-h-[300px] overflow-auto">
+          {searchable && longest && (
+            <div aria-hidden className="flex h-0 items-center gap-2 overflow-hidden pl-2 pr-4 text-xs">
+              {props.multiple && <span className="w-3.5 shrink-0" />}
+              {longest.color && <span className="w-2 shrink-0" />}
+              {longest.icon && <span className="w-3.5 shrink-0" />}
+              <span className="whitespace-nowrap font-medium">{longest.label}</span>
+            </div>
+          )}
           {shown.map((o) => {
             const selected = props.multiple ? props.value.includes(o.value) : props.value === o.value;
             const capped = props.multiple && !selected && !!props.max && props.value.length >= props.max;
@@ -174,7 +186,7 @@ export function BarChip<V extends string = string>(props: BarChipProps<V>) {
                 {o.color && <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: o.color }} />}
                 {o.icon && <span className="flex shrink-0 text-muted-foreground [&_svg]:h-3.5 [&_svg]:w-3.5">{o.icon}</span>}
                 <span className="min-w-0 flex-1">
-                  <span className={cn("block truncate", selected && "font-medium")}>{o.label}</span>
+                  <span className={cn("block truncate", selected && "font-medium")} title={o.label}>{o.label}</span>
                   {o.description && <span className="block text-2xs text-muted-foreground">{o.description}</span>}
                 </span>
               </button>

@@ -93,7 +93,7 @@ function KeyRecorder({
       aria-label={recording ? `Recording a new shortcut for ${label}. Press Escape to cancel.` : `Change shortcut for ${label}`}
       title={recording ? undefined : "Click to change"}
       className={cn(
-        "flex h-8 min-w-[88px] shrink-0 items-center justify-end rounded-md border px-1.5 transition-[border-color,box-shadow,background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "flex h-8 min-w-[88px] shrink-0 items-center justify-end rounded-md border px-1.5 transition-[border-color,box-shadow,background-color] duration-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         recording ? "border-primary bg-surface ring-2 ring-primary/20" : "border-transparent hover:border-peri-150 hover:bg-hover",
       )}
     >

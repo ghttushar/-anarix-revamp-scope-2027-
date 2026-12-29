@@ -80,7 +80,7 @@ export function CostMethodChip({ method, value, open, onClick, label, alert }: {
       <span className={cn("flex w-[58px] shrink-0 items-center justify-center text-2xs font-semibold uppercase tracking-wide", alert ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary-text")}>{METHOD_LABEL[method]}</span>
       <span className={cn("flex w-[112px] shrink-0 items-center justify-end gap-1 whitespace-nowrap border-l bg-surface px-2", alert ? "border-destructive/40 text-destructive" : cn("text-foreground", onClick ? "border-primary/30" : "border-border"))}>
         {value}
-        {onClick && <ChevronDown aria-hidden className={cn("h-3.5 w-3.5 transition-transform duration-200", alert ? "text-destructive/70" : "text-muted-foreground", open && "rotate-180")} />}
+        {onClick && <ChevronDown aria-hidden className={cn("h-3.5 w-3.5 transition-transform duration-turn", alert ? "text-destructive/70" : "text-muted-foreground", open && "rotate-180")} />}
       </span>
     </>
   );

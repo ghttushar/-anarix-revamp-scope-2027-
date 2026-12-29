@@ -61,7 +61,7 @@ function read(): Session {
   }
 }
 
-const SessionContext = createContext<SessionContextType | null>(null);
+export const SessionContext = createContext<SessionContextType | null>(null);
 
 export function useSession() {
   const ctx = useContext(SessionContext);

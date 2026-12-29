@@ -1,3 +1,4 @@
+import { drawing } from "./drawing";
 import type { ReactNode } from "react";
 import { VIZ } from "@/lib/constants/metrics";
 import { CueSwatch, dashOf, markerDot, texturedBar, type SeriesCue } from "@/components/charts/cues";
@@ -37,7 +38,7 @@ export const CURSOR_LINE = { stroke: VIZ.slate, strokeOpacity: 0.45, strokeWidth
 export const CURSOR_BAND = { fill: VIZ.slate, fillOpacity: 0.07 };
 
 /** Every series draws in the same way. */
-const DRAW_IN = { isAnimationActive: true, animationDuration: 900, animationEasing: "ease-out" as const };
+const DRAW_IN = { get isAnimationActive() { return drawing.on; }, animationDuration: 900, animationEasing: "ease-out" as const };
 
 /** `cue` (useSeriesCues) adds the series' marker and dash; without it the line is plain. */
 export const lineSeries = (color: string, cue?: SeriesCue) => ({

@@ -4,6 +4,7 @@ import { RollingNumber } from "@/components/motion/RollingNumber";
 import type { LucideIcon } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { PRESS_SCALE } from "@/lib/motion";
 
 export interface SegmentItem<V extends string> {
   value: V;
@@ -41,7 +42,7 @@ export function BarSegmented<V extends string>({ value, onChange, items, iconOnl
         const Icon = it.icon;
         const button: ReactNode = (
           <motion.button
-            whileTap={reduce ? undefined : { scale: 0.94 }}
+            whileTap={reduce ? undefined : { scale: PRESS_SCALE }}
             key={it.value}
             type="button"
             role="radio"

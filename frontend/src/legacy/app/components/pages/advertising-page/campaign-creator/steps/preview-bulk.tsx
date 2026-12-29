@@ -108,7 +108,7 @@ export function PreviewBulkActions({ ticked, total, marketplace, onApply }: {
               <label className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span className="w-16 shrink-0">Each gets</span>
                 <span className="relative flex-1">
-                  <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">$</span>
+                  <span className="pointer-events-none absolute left-2.5 top-1/2 z-10 -translate-y-1/2 text-xs text-muted-foreground">$</span>
                   <Input type="number" min={1} step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-8 pl-5 text-xs" aria-label="Daily budget per campaign" autoFocus />
                 </span>
               </label>

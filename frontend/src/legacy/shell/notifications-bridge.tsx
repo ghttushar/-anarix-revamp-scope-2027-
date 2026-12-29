@@ -10,6 +10,7 @@ import { addNotification, seedNotification, setNotificationPreview } from '@lega
 import type { INotificationItem } from '@legacy/interfaces/notifications/notification.interface';
 import { WHATS_NEW, type WhatsNewItem } from '@/components/whats-new/WhatsNew';
 import { LegacyMuiTheme } from './legacy-mui-theme';
+import { useSpecimen } from '@/components/design-system/specimen-context';
 
 /**
  * anarix-ui's notification centre (its drawer and notifications), opened from this app's action island instead of
@@ -30,11 +31,11 @@ export function useLegacyUnreadNotifications(): number {
  * While the drawer's Incoming preview is on, a new notification arrives every few seconds (anarix-ui ran this from its
  * header bell).
  */
-function useIncomingArrivals() {
+function useIncomingArrivals(on: boolean) {
   const preview = useSyncExternalStore(legacyStore.subscribe, selectPreview);
   const next = useRef(0);
   useEffect(() => {
-    if (preview !== 'incoming') return undefined;
+    if (preview !== 'incoming' || !on) return undefined;
     const push = () => {
       const template = SIMULATED_NOTIFICATIONS[next.current % SIMULATED_NOTIFICATIONS.length];
       next.current += 1;
@@ -44,13 +45,14 @@ function useIncomingArrivals() {
     push();
     const interval = window.setInterval(push, INCOMING_INTERVAL_MS);
     return () => window.clearInterval(interval);
-  }, [preview]);
+  }, [preview, on]);
 }
 
 /** The notification drawer. While it is open the page behind it can't scroll or be clicked, as in anarix-ui. */
 export function LegacyNotificationsDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  useModalLock(open);
-  useIncomingArrivals();
+  const sample = !!useSpecimen(); // shown in place on the design system page: nothing behind it is frozen
+  useModalLock(open && !sample);
+  useIncomingArrivals(!sample);
   return (
     <Provider store={legacyStore}>
       <LegacyMuiTheme>
@@ -75,7 +77,9 @@ export function useLegacyNotificationArrival() {
  * the app first opens in a session.
  */
 export function useDemoNotificationArrival(delayMs = 8000) {
+  const sample = !!useSpecimen();
   useEffect(() => {
+    if (sample) return undefined;
     try {
       if (sessionStorage.getItem("anx-demo-arrival")) return undefined;
     } catch {
@@ -92,7 +96,7 @@ export function useDemoNotificationArrival(delayMs = 8000) {
       legacyStore.dispatch(addNotification({ ...template, id: `live-${createdAt}`, createdAt, read: false }));
     }, delayMs);
     return () => window.clearTimeout(t);
-  }, [delayMs]);
+  }, [delayMs, sample]);
 }
 
 const whatsNewNotification = (w: WhatsNewItem, createdAt: number): INotificationItem => ({
@@ -114,7 +118,9 @@ const whatsNewNotification = (w: WhatsNewItem, createdAt: number): INotification
  */
 let whatsNewStarted = false;
 export function useWhatsNewArrivals(firstDelayMs = 3000, gapMs = 9000) {
+  const sample = !!useSpecimen();
   useEffect(() => {
+    if (sample) return;
     // Once per page load: the island remounts on page changes, and a removed announcement mustn't come back.
     if (whatsNewStarted) return;
     whatsNewStarted = true;
@@ -133,7 +139,7 @@ export function useWhatsNewArrivals(firstDelayMs = 3000, gapMs = 9000) {
     WHATS_NEW.forEach((w, i) =>
       window.setTimeout(() => legacyStore.dispatch(addNotification(whatsNewNotification(w, Date.now()))), firstDelayMs + i * gapMs)
     );
-  }, [firstDelayMs, gapMs]);
+  }, [firstDelayMs, gapMs, sample]);
 }
 
 /* ---- Developer mock controls (Preferences › Developer) ---- */

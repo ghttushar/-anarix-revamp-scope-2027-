@@ -1,7 +1,8 @@
 /*
   The app's motion tokens (UI/UX guidelines §16–17, §24). One curve for every related UI transition, a 160ms press,
   a short decreasing stagger for first-mount lists, and toast durations that leave time to read.
-  CSS twins: --motion-ease / --motion-press in index.css, `ease-ui` / `duration-press` in Tailwind.
+  CSS twins: --motion-ease / --motion-press in index.css, `ease-ui` / `duration-press`, `-close`, `-turn`, `-unfold`,
+  `-panel` in Tailwind.
   The few signature springs the user asked for (elastic switch, segmented pill, bell toast, hold-to-delete, upload
   morph) keep their own physics on purpose.
 */
@@ -10,6 +11,17 @@
 export const EASE = [0.65, 0, 0.35, 1] as const;
 /** Press feedback, seconds (160ms). */
 export const PRESS = 0.16;
+/** How far anything shrinks while pressed: buttons, chips, tiles, pictures. */
+export const PRESS_SCALE = 0.97;
+/** A menu, tooltip, dialog or panel opening over the page, and closing again, seconds. */
+export const OPEN = 0.16;
+export const CLOSE = 0.12;
+/** A list or a strip opening in place (nav groups, the filters row, a toast's details), the same both ways, seconds. */
+export const UNFOLD = 0.24;
+/** An editor or a card opening in place (campaign settings, a cost editor, a period card), the same both ways, seconds. */
+export const PANEL = 0.32;
+/** How long a "Saved ✓" / "Copied ✓" stays before the control goes back to rest, ms. */
+export const DONE_MS = 900;
 /** Default UI transition (menus, panels, list moves), seconds. An implementation choice, not a reference value. */
 export const UI = 0.24;
 

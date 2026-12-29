@@ -214,7 +214,7 @@ export function HourlyHeatmap({ data, metric, onCellClick, selectedCells, action
                   <TooltipTrigger asChild>
                     <button
                       className={cn(
-                        "relative h-8 rounded transition-all duration-150 flex items-center justify-center",
+                        "relative h-8 rounded transition-all duration-press flex items-center justify-center",
                         point ? getColor(intensity, isHigherBetter) : "bg-muted/30",
                         onCellClick ? "cursor-pointer hover:opacity-80" : "cursor-default"
                       )}

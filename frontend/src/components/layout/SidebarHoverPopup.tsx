@@ -44,7 +44,7 @@ export function SidebarHoverPopup({
     }
   }, [isVisible, triggerRect]);
 
-  const isActive = (path: string) => currentPath.startsWith(path);
+  const isActive = (path: string) => currentPath.startsWith(path) && !items.some((i) => i.url.length > path.length && i.url.startsWith(path) && currentPath.startsWith(i.url)); // the closest page only: "/dayparting/scheduled" isn't also "/dayparting"
 
   if (!isVisible || !triggerRect) return null;
 
@@ -54,7 +54,7 @@ export function SidebarHoverPopup({
       className={cn(
         "fixed z-[9999]",
         "min-w-[220px] rounded-lg border border-border bg-popover shadow-xl",
-        "animate-in fade-in-0 slide-in-from-left-2 duration-150"
+        "animate-in fade-in-0 slide-in-from-left-2 duration-press ease-ui"
       )}
       style={{
         left: `${triggerRect.right + 8}px`,

@@ -104,7 +104,7 @@ export function UnderlineTabs({ tabs, value, onChange, sticky }: UnderlineTabsPr
             {/* The hover wash sits inside the tab, so the underline below stays crisp. */}
             <span
               className={cn(
-                "flex items-center gap-2 rounded-md px-2.5 py-1 transition-colors duration-150",
+                "flex items-center gap-2 rounded-md px-2.5 py-1 transition-colors duration-press",
                 !active && "group-hover:bg-sidebar-accent",
                 "group-focus-visible:ring-2 group-focus-visible:ring-ring",
               )}

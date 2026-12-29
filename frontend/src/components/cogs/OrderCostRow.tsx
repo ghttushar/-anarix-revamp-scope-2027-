@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { cogsSkus } from "@/data/mockCogs";
 import { CLASS_LABEL, EVENT_LABEL, METHOD_LABEL, fmtDate } from "@/lib/cogs";
-import { ui } from "@/lib/motion";
+import { PANEL, ui } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import type { PricedLine, SkuPricing } from "@/types/cogs";
 import { useCogs } from "./CogsStore";
@@ -52,11 +52,11 @@ export function OrderCostRow({ orderId, returned, colSpan, onClose }: { orderId:
     <tr className="hover:bg-transparent">
       <td colSpan={colSpan} className="border-b border-border p-0">
         <motion.div
-          className="sticky left-0 w-[min(920px,calc(100vw-140px))] overflow-hidden"
+          className="sticky left-0 w-[min(1040px,calc(100vw-140px))] overflow-hidden"
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: "auto", opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
-          transition={reduce ? { duration: 0 } : { height: ui(0.32), opacity: ui(0.24, 0.06) }}
+          transition={reduce ? { duration: 0 } : { height: ui(PANEL), opacity: ui(0.24, 0.06) }}
         >
           <div className="bg-muted/40 px-3 py-3">
             <div data-table-panel className="rounded-lg border border-primary/30 bg-card ring-2 ring-primary/10" data-order-cost={orderId}>

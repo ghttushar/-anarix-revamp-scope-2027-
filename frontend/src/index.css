@@ -847,14 +847,10 @@ html[data-view="tablet"][data-orientation="portrait"] [data-sidebar="sidebar"] {
   pointer-events: auto;
 }
 
-/* --- 7. Floating Action Island: hide when a panel drawer is open;
-       reposition to safe-area corner; enforce 44px hit targets --- */
+/* --- 7. Floating Action Island: reposition to safe-area corner; enforce 44px hit targets --- */
 html[data-view="tablet"][data-orientation="portrait"] [data-island] {
   bottom: max(1rem, env(safe-area-inset-bottom, 1rem)) !important;
   right: max(1rem, env(safe-area-inset-right, 1rem)) !important;
-}
-html[data-view="tablet"][data-orientation="portrait"]:has([data-app-panel]) [data-island] {
-  display: none;
 }
 
 /* --- 8. Charts: tighter axes / legends / tooltip clamps --- */
@@ -1463,12 +1459,13 @@ html.theme-switching *::after { transition: none !important; }
 }
 /* Edit mode: the table's frame takes the brand edge. Red/coral is kept for mistakes only; a change isn't one, so
    every row with unsaved changes is green (a green bar and tint), and each field changed in it has a green border
-   until it's saved (lib/editedFields.ts marks them, in every table). */
+   until it's saved (lib/editedFields.ts marks them, in every table). It marks the rows too (data-row-edited,
+   data-row-invalid): `tr:has(…) > td` here makes the browser recheck every cell whenever a chart measures a label. */
 [data-table-frame][data-edit-mode] { border-color: hsl(var(--primary) / 0.4); box-shadow: 0 0 0 3px hsl(var(--primary) / 0.08); }
 [data-table-toolbar]:has(+ [data-table-frame][data-edit-mode]) { border-color: hsl(var(--primary) / 0.4) !important; }
-.pulse-table > tbody > tr:is([data-edited], :has([data-field-edited])) > td { background-color: color-mix(in srgb, hsl(var(--success)) 7%, hsl(var(--card))); }
-.pulse-table > tbody > tr:is([data-edited], :has([data-field-edited])) > td:first-child { box-shadow: inset 3px 0 0 hsl(var(--success)); }
-.dark .pulse-table > tbody > tr:is([data-edited], :has([data-field-edited])) > td { background-color: color-mix(in srgb, hsl(var(--success)) 11%, hsl(var(--card))); }
+.pulse-table > tbody > tr:is([data-edited], [data-row-edited]) > td { background-color: color-mix(in srgb, hsl(var(--success)) 7%, hsl(var(--card))); }
+.pulse-table > tbody > tr:is([data-edited], [data-row-edited]) > td:first-child { box-shadow: inset 3px 0 0 hsl(var(--success)); }
+.dark .pulse-table > tbody > tr:is([data-edited], [data-row-edited]) > td { background-color: color-mix(in srgb, hsl(var(--success)) 11%, hsl(var(--card))); }
 .pulse-table [data-field-edited] {
   border-color: hsl(var(--success)) !important;
   box-shadow: 0 0 0 1px hsl(var(--success)) !important;
@@ -1480,9 +1477,9 @@ html.theme-switching *::after { transition: none !important; }
 /* Over a limit (aria-invalid, e.g. a budget past the account's cap): red wins over green. The field goes red and
    shakes once as it tips over, and its whole row turns red until the value is back within the limit. Fields that
    run their own shake (data-shakes) skip the CSS one. */
-.pulse-table > tbody > tr:has([aria-invalid="true"]) > td { background-color: color-mix(in srgb, hsl(var(--destructive)) 7%, hsl(var(--card))) !important; }
-.pulse-table > tbody > tr:has([aria-invalid="true"]) > td:first-child { box-shadow: inset 3px 0 0 hsl(var(--destructive)) !important; }
-.dark .pulse-table > tbody > tr:has([aria-invalid="true"]) > td { background-color: color-mix(in srgb, hsl(var(--destructive)) 12%, hsl(var(--card))) !important; }
+.pulse-table > tbody > tr[data-row-invalid] > td { background-color: color-mix(in srgb, hsl(var(--destructive)) 7%, hsl(var(--card))) !important; }
+.pulse-table > tbody > tr[data-row-invalid] > td:first-child { box-shadow: inset 3px 0 0 hsl(var(--destructive)) !important; }
+.dark .pulse-table > tbody > tr[data-row-invalid] > td { background-color: color-mix(in srgb, hsl(var(--destructive)) 12%, hsl(var(--card))) !important; }
 .pulse-table [aria-invalid="true"][aria-invalid] {
   border-color: hsl(var(--destructive)) !important;
   box-shadow: 0 0 0 1px hsl(var(--destructive)) !important;
@@ -1673,7 +1670,7 @@ html[data-dragging], html[data-dragging] * { cursor: var(--cur-grabbing) !import
 /* A tool group strip: controls (10px) + its 2px padding → 12px around them. */
 [data-kit="pro"] .k-group { border-radius: calc(var(--radius-md) + 2px); }
 /* Popovers and menus: 20px panel; menu rows 10px. Tooltips 8px. */
-[data-radix-popper-content-wrapper] > :is([role="menu"], [role="dialog"], [role="listbox"], div):not([role="tooltip"]) { border-radius: var(--radius-panel); }
+[data-radix-popper-content-wrapper] > :is([role="menu"], [role="dialog"], [role="listbox"], div):not([role="tooltip"], .k-tooltip) { border-radius: var(--radius-panel); }
 [data-radix-popper-content-wrapper] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"]) { border-radius: 10px; }
 [data-radix-popper-content-wrapper] > [role="tooltip"], .k-tooltip { border-radius: 8px; }
 
@@ -2113,7 +2110,7 @@ html[data-soft-page].dark[data-kit="pro"] {
   --sidebar-primary: 229.9 65.3% 57.1%;
   --sidebar-primary-foreground: 0 0% 100%;
   --sidebar-ring: 229.9 65.3% 57.1%;
-  --muted: 240 12% 12%;
+  --muted: 225 11% 17%; /* a step above the card, as in light: it was the card's own color, so loading bars, empty pictures and chips on a card couldn't be seen */
   --muted-foreground: 230 22% 73%;
   --field: 225 10% 14.1%;
   --control: 240 12% 12%;
@@ -2271,10 +2268,10 @@ html.dark { --pop-rim: 0 0 0 1px hsl(var(--primary) / 0.6); --pop-lift: 0 26px 5
   box-shadow: var(--pop-rim), var(--pop-lift) !important;
 }
 /* Notched popups draw their outline with an SVG: the rim goes on its stroke and the lift on the drop-shadow filter. */
-:is(html, html.dark) :is(*):has(> svg[data-notch-frame]) > svg[data-notch-frame] path {
+:is(html, html.dark) svg[data-notch-frame]:is(svg[data-notch-frame]) path {
   stroke: hsl(var(--primary) / 0.55) !important;
 }
-html.dark :has(> svg[data-notch-frame]) > svg[data-notch-frame] path { stroke: hsl(var(--primary) / 0.6) !important; }
+html.dark svg[data-notch-frame]:is(svg[data-notch-frame]) path { stroke: hsl(var(--primary) / 0.6) !important; }
 :is(*):has(> svg[data-notch-frame]):is([role="dialog"], [role="alertdialog"], [data-floating-panel], [data-radix-popper-content-wrapper] > *) {
   filter: drop-shadow(0 22px 34px rgb(16 20 60 / 0.26)) drop-shadow(0 4px 8px rgb(16 20 60 / 0.14)) !important;
 }
@@ -2342,10 +2339,10 @@ html:not([data-colour-mode]):not([data-contrast]) [class~="data-[state=open]:bg-
    Drawn as an inset shadow on each cell's left edge, not a border: borders of a collapsed table stay behind when sticky
    cells move. The first cell has none, so its selected / edited / error bar is untouched. --cell-edge keeps the
    horizontal line a few cells already draw the same way. */
-:root[data-table-lines="on"] :is(.pulse-table[data-variant] > :is(thead, tbody, tfoot) > tr, [data-head-dock] tr, [data-totals-dock] tr) > :is(th, td):not(:first-child) {
+:is(:root, div)[data-table-lines="on"] :is(.pulse-table[data-variant] > :is(thead, tbody, tfoot) > tr, [data-head-dock] tr, [data-totals-dock] tr) > :is(th, td):not(:first-child) {
   box-shadow: inset 1px 0 0 hsl(var(--table-line)), var(--cell-edge, 0 0 #0000) !important;
 }
-:root[data-table-lines="on"] .pulse-table[data-variant="plain"] > thead > tr:first-child > th { --cell-edge: inset 0 -1px 0 hsl(var(--table-line)); }
-:root[data-table-lines="on"] .pulse-table > tfoot[data-totals-foot] > tr > td { --cell-edge: inset 0 1px 0 hsl(var(--border)); }
+:is(:root, div)[data-table-lines="on"] .pulse-table[data-variant="plain"] > thead > tr:first-child > th { --cell-edge: inset 0 -1px 0 hsl(var(--table-line)); }
+:is(:root, div)[data-table-lines="on"] .pulse-table > tfoot[data-totals-foot] > tr > td { --cell-edge: inset 0 1px 0 hsl(var(--border)); }
 /* the head's short resize dividers would double the line; the primary one on hover and while dragging stays */
-:root[data-table-lines="on"] :is(.pulse-table, [data-head-dock]) th > [data-col-resize]::after { border-left-color: transparent; }
+:is(:root, div)[data-table-lines="on"] :is(.pulse-table, [data-head-dock]) th > [data-col-resize]::after { border-left-color: transparent; }

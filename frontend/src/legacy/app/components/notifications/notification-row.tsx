@@ -7,6 +7,7 @@ import { HoldButton } from '@/components/motion/HoldButton';
 import { AnxCampaignManager, AnxDashboard, AnxIntegrations, AnxRules, AnxSettings, type AnxIcon } from '@/components/icons';
 import { WhatsNewStage } from '@/components/whats-new/WhatsNew';
 import { NotificationCategory } from '@legacy/interfaces/notifications/notification.interface';
+import { UNFOLD, ui } from '@/lib/motion';
 import styles from './notifications.module.scss';
 
 // The same icons as the left navigation: Campaign Manager, Rules, Dashboard (reports), Settings, and Integrations for
@@ -119,7 +120,7 @@ export default function NotificationRow({ item, now, isNew, onRead, onDismiss, o
             initial={reduceMotion ? false : { height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
+            transition={ui(reduceMotion ? 0 : UNFOLD)}
           >
             <div className={styles.expandInner}>
               {item.whatsNew ? (

@@ -1,6 +1,6 @@
 import { CheckCircle2, Download } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/kit/DatePicker";
 import { toast } from "@/lib/toast";
 import type { CatalogProduct } from "@/types/catalog";
 import { MEASURE_DAYS, todayIso, type LabState } from "./useLabState";
@@ -61,7 +61,7 @@ export function GoLivePhase({ lab, product, isWalmart }: { lab: LabState; produc
             <label htmlFor="cl-live-date" className="text-xs font-semibold text-foreground">Live since</label>
             <div className="mt-0.5 text-2xs text-muted-foreground">Measure compares the {MEASURE_DAYS} days before this date with the {MEASURE_DAYS} after.</div>
           </div>
-          <Input id="cl-live-date" type="date" value={lab.liveDraft} max={todayIso()} onChange={(e) => lab.setLiveDraft(e.target.value)} className="h-8 w-[150px] text-xs" />
+          <DateField id="cl-live-date" value={lab.liveDraft} onChange={lab.setLiveDraft} disabledDays={{ after: new Date() }} align="end" className="w-[150px]" />
         </li>
       </ol>
     </section>

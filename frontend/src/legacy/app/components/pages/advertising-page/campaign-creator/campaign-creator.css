@@ -954,7 +954,7 @@ button.ccd-option-row:focus-visible { outline: 2px solid var(--ccd-brand); outli
 .ccd-act-made { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; color: hsl(var(--muted-foreground)); font: 400 calc(12.5px + var(--table-bump, 0px))/1.35 Noto Sans, sans-serif; }
 .ccd-act-made b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .ccd-act-live { display: inline-flex; align-items: center; gap: 7px; }
-.ccd-act-live::before { content: ''; width: 12px; height: 12px; border: 2px solid var(--ccd-brand-tint); border-top-color: var(--ccd-brand); border-radius: 50%; animation: ccd-act-spin 900ms linear infinite; }
+.ccd-act-live::before { content: ''; width: 12px; height: 12px; border: 2px solid var(--ccd-brand-tint); border-top-color: var(--ccd-brand); border-radius: 50%; animation: ccd-act-spin 1s linear infinite; }
 @keyframes ccd-act-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ccd-act-live::before { animation: none; } .ccd-act-btn { transition: none; } }
 
@@ -1162,8 +1162,10 @@ button.ccd-option-row:focus-visible { outline: 2px solid var(--ccd-brand); outli
 @media (prefers-reduced-motion: reduce) { .ccd-rl-flash { animation: none; box-shadow: 0 0 0 3px hsl(var(--primary) / .35); } }
 
 /* The shared table toolbar (Filter editor, its selects) opens Radix menus from inside the creator's own popups
-   (Rules attach z 240, targeting / keyword popups z 1300): lift those menus above them while a popup is open. */
-body:has(.ccd-tm-back, .ccd-rl-pop) [data-radix-popper-content-wrapper] { z-index: 1310 !important; }
+   (Rules attach z 240, targeting / keyword popups z 1300): lift those menus above them while a popup is open.
+   Both sit side by side in <body> (legacy-portal.ts draws the popups). Not `body:has(…) menu`: with that, every
+   label a chart measures makes the browser search the whole page. */
+.np-portal-root:has(> :is(.ccd-tm-back, .ccd-rl-pop)) ~ [data-radix-popper-content-wrapper] { z-index: 1310 !important; }
 
 /* Creation activity — retry popup (config fix · access · failed list › one campaign) */
 .ccd-cm.ccd-rd { width: min(720px, 100%); max-height: calc(100vh - 48px); overflow: hidden; border-radius: 22px; }

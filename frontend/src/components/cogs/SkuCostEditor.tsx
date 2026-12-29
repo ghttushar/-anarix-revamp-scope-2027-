@@ -168,9 +168,12 @@ export function SkuCostEditor({ sku, onlyBatch, onClose, onSaved, onDirtyChange,
     (method === "FIFO" ? liveBatches : []).reduce((n, r) => n + Object.keys(batchErrors(r)).length, 0) +
     (method === "FIFO" && fixedErr ? 1 : 0);
 
-  const save = async () => {
+  /** False when a field still needs fixing: nothing is saved. */
+  const save = () => {
     setTried(true);
-    if (errorCount > 0) return;
+    return errorCount > 0 ? false : send();
+  };
+  const send = async () => {
     setSaving(true);
     const settings: SkuSettings = {
       sku: sku.sku,

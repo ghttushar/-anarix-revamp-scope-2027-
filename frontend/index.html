@@ -10,9 +10,14 @@
       (function () {
         try {
           var t = localStorage.getItem("anarix-theme") || "light";
+          // the design system page can ask for a theme in its address (components/design-system/theme.ts)
+          var onDs = /^\/design-system(\/|$)/.test(location.pathname);
+          var ds = onDs && new URLSearchParams(location.search).get("theme");
+          if (ds === "light" || ds === "dark") t = ds;
           if (t === "system") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
           document.documentElement.classList.add(t);
           document.documentElement.style.colorScheme = t;
+          if (onDs) return; // it shows the app as it ships, without personal display settings
           var m = localStorage.getItem("anx:colour-mode");
           if (m) document.documentElement.setAttribute("data-colour-mode", m);
           if (localStorage.getItem("anx:contrast") === "high") document.documentElement.setAttribute("data-contrast", "high");

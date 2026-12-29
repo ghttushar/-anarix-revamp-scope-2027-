@@ -1,6 +1,6 @@
 /**
  * Edited fields, app-wide: in any table (.pulse-table), a field the user has changed and not yet saved gets a green
- * border (data-field-edited), and its row turns green (index.css). Green, because a change isn't a mistake: red is
+ * border (data-field-edited), and its row turns green (data-row-edited, index.css). Green, because a change isn't a mistake: red is
  * kept for errors.
  *
  * It works from the table itself, so every table gets it without wiring:
@@ -15,7 +15,7 @@
  *
  * Fields: text/number inputs, textareas, selects, dropdown triggers (role=combobox), date fields, switches and toggle
  * buttons (aria-pressed). Row-selection checkboxes don't count. A field over its limit (aria-invalid) is red instead,
- * shakes, and turns its whole row red (index.css).
+ * shakes, and turns its whole row red (data-row-invalid, index.css).
  */
 const FIELDS = 'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), textarea, select, button[role="combobox"], button[role="switch"], button[aria-pressed], button[data-date-field]';
 /** Per row: each field's starting value, keyed by "cell:position". */
@@ -32,6 +32,12 @@ function valueOf(el: Element): string {
 function editable(el: Element) {
   if ((el as HTMLInputElement).disabled || el.hasAttribute("readonly") || el.getAttribute("aria-readonly") === "true") return false;
   return true;
+}
+
+/** Flags the row while something in it matches, so index.css can color the row without a slow :has(). */
+function mark(row: Element, flag: string, selector: string) {
+  const on = !!row.querySelector(selector);
+  if (on !== row.hasAttribute(flag)) row.toggleAttribute(flag, on);
 }
 
 function scan() {
@@ -62,6 +68,8 @@ function scan() {
       const changed = map!.get(key) !== v;
       if (changed !== el.hasAttribute("data-field-edited")) el.toggleAttribute("data-field-edited", changed);
     });
+    mark(row, "data-row-edited", "[data-field-edited]");
+    mark(row, "data-row-invalid", '[aria-invalid="true"]');
   });
 }
 
@@ -83,7 +91,7 @@ export function installEditedFields() {
     childList: true,
     characterData: true,
     attributes: true,
-    attributeFilter: ["value", "aria-checked", "aria-pressed", "data-state", "disabled", "readonly", "data-edited"],
+    attributeFilter: ["value", "aria-checked", "aria-pressed", "data-state", "disabled", "readonly", "data-edited", "aria-invalid"],
   });
   queue();
 }

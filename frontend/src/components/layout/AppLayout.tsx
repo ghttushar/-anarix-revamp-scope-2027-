@@ -6,6 +6,7 @@ import { AanInboxPanel } from "@/components/aan/autonomous/AanInboxPanel";
 import { useActivePanel } from "@/contexts/ActivePanelContext";
 import { cn } from "@/lib/utils";
 import { StateGate } from "@/components/states/StateGate";
+import { useSpecimen } from "@/components/design-system/specimen-context";
 
 
 /** The nav takes no props: memo keeps a page's own state changes (a KPI pick, ticking rows) from re-rendering the whole
@@ -124,6 +125,8 @@ interface AppLayoutProps {
 const sidebarStartsOpen = () => typeof document === "undefined" || !document.cookie.includes("sidebar:state=false");
 
 export function AppLayout({ children, fullBleed, showWhenLapsed }: AppLayoutProps) {
+  // on the design system page a page is shown on its own, without the app around it
+  if (useSpecimen()) return <>{children}</>;
   return (
     <SidebarProvider defaultOpen={sidebarStartsOpen()}>
       <LayoutInner fullBleed={fullBleed} showWhenLapsed={showWhenLapsed}>{children}</LayoutInner>

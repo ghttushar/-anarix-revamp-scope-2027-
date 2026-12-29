@@ -2,15 +2,22 @@ import * as React from "react";
 import * as HoverCardPrimitive from "@radix-ui/react-hover-card";
 
 import { cn } from "@/lib/utils";
+import { useSpecimen } from "@/components/design-system/specimen-context";
 
-const HoverCard = HoverCardPrimitive.Root;
+/** On the design system page a hover card can be shown open, without a pointer. */
+const HoverCard = (props: React.ComponentPropsWithoutRef<typeof HoverCardPrimitive.Root>) => {
+  const specimen = useSpecimen();
+  return <HoverCardPrimitive.Root {...props} {...(specimen?.tips && { open: true })} />;
+};
 
 const HoverCardTrigger = HoverCardPrimitive.Trigger;
 
 const HoverCardContent = React.forwardRef<
   React.ElementRef<typeof HoverCardPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof HoverCardPrimitive.Content>
->(({ className, align = "center", sideOffset = 4, ...props }, ref) => (
+>(({ className, align = "center", sideOffset = 4, ...props }, ref) => {
+  const specimen = useSpecimen();
+  const content = (
   <HoverCardPrimitive.Content
     ref={ref}
     align={align}
@@ -21,7 +28,9 @@ const HoverCardContent = React.forwardRef<
     )}
     {...props}
   />
-));
+  );
+  return specimen ? <HoverCardPrimitive.Portal container={specimen.host}>{content}</HoverCardPrimitive.Portal> : content;
+});
 HoverCardContent.displayName = HoverCardPrimitive.Content.displayName;
 
 export { HoverCard, HoverCardTrigger, HoverCardContent };

@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 import { ColumnList, type MenuColumn } from "@/components/bars/ColumnList";
 import { GlideTooltipGroup } from "@/components/motion/GlideTooltip";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { EASE } from "@/lib/motion";
+import { EASE, UNFOLD, ui } from "@/lib/motion";
 import { MagnifyDock } from "@/components/motion/MagnifyDock";
 import { SaveButton } from "@/components/motion/SaveButton";
 import { RollingNumber } from "@/components/motion/RollingNumber";
@@ -463,7 +463,8 @@ export function DataTableToolbar({
         )}
         {twoRows && <div className="order-2 h-0 basis-full" aria-hidden />}
 
-        <div className={editing ? "contents" : "flex min-w-0 max-w-full flex-wrap items-center gap-x-0.5 gap-y-1.5"} data-tb-actions>
+        {/* ml-auto: the tools stay on the right even when the left zone is empty (no search, no view switch). */}
+        <div className={editing ? "contents" : "ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-x-0.5 gap-y-1.5"} data-tb-actions>
           {/* Edit mode: the bulk actions slide out of the tool dock's left edge, as an extension of the toolbar. */}
           <AnimatePresence initial={false}>
             {bulkStrip && (
@@ -649,7 +650,7 @@ export function DataTableToolbar({
             initial={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
             animate={reduceMotion ? { opacity: 1 } : { height: "auto", opacity: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-            transition={{ duration: 0.25, ease: EASE }}
+            transition={ui(UNFOLD)}
             className="overflow-hidden"
           >
             <AppliedRow
@@ -698,19 +699,7 @@ export function DataTableToolbar({
       {/* Clicked outside the table with unsaved edits */}
       <AlertDialog open={awayOpen} onOpenChange={(o) => { if (!o) { awayRef.current = null; setAwayOpen(false); } }}>
         <AlertDialogContent className="max-w-sm" onCloseAutoFocus={(e) => { const go = replayRef.current; replayRef.current = null; if (go) { e.preventDefault(); setTimeout(go, 0); } }}>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Save your changes?</AlertDialogTitle>
-            <AlertDialogDescription>
-              You have unsaved edits in this table. Save them before you move on, or discard them.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="sm:justify-between">
-            <AlertDialogCancel autoFocus className="border-0 shadow-none">Keep editing</AlertDialogCancel>
-            <div className="flex gap-2">
-              <AlertDialogCancel onClick={awayDiscard}>Discard</AlertDialogCancel>
-              <SaveButton size="default" onSave={awaySave}>Save</SaveButton>
-            </div>
-          </AlertDialogFooter>
+          <UnsavedEditsQuestion onDiscard={awayDiscard} onSave={awaySave} />
         </AlertDialogContent>
       </AlertDialog>
 
@@ -734,4 +723,23 @@ export function DataTableToolbar({
   );
 }
 
-
+/** The alert's words and buttons when someone clicks away from a table with unsaved edits. */
+export function UnsavedEditsQuestion({ onDiscard, onSave }: { onDiscard: () => void; onSave: () => void | Promise<void> }) {
+  return (
+    <>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Save your changes?</AlertDialogTitle>
+        <AlertDialogDescription>
+          You have unsaved edits in this table. Save them before you move on, or discard them.
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter className="sm:justify-between">
+        <AlertDialogCancel autoFocus className="border-0 shadow-none">Keep editing</AlertDialogCancel>
+        <div className="flex gap-2">
+          <AlertDialogCancel onClick={onDiscard}>Discard</AlertDialogCancel>
+          <SaveButton size="default" onSave={onSave}>Save</SaveButton>
+        </div>
+      </AlertDialogFooter>
+    </>
+  );
+}

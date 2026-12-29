@@ -3,8 +3,10 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, stagger, useAnimate, usePresence, useReducedMotion } from "framer-motion";
 import { AlertCircle, ArrowRight, Check, ChevronDown, Info, Loader2, TriangleAlert, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useSpecimen } from "@/components/design-system/specimen-context";
 import { NotchFrame, NOTCH_TOAST, NOTCH_DISC_CLASS, notchDisc } from "@/components/kit/NotchFrame";
 import { dismiss, expire, subscribe, type ToastItem, type ToastKind } from "@/lib/toast/store";
+import { UNFOLD, ui } from "@/lib/motion";
 
 /*
   Liquid toasts. Every toast in the app comes out of the action island like a drop of liquid and goes back into it:
@@ -176,8 +178,11 @@ const ICONS: Record<ToastKind, ReactNode> = {
   ),
 };
 
-function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: number; anchor: Anchor; onHeight: (h: number) => void }) {
-  const reduce = useReducedMotion();
+/** One toast. On the design system page it is a still card, laid out in place. */
+export function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: number; anchor: Anchor; onHeight: (h: number) => void }) {
+  const still = !!useSpecimen();
+  const reducedMotion = useReducedMotion();
+  const reduce = still || reducedMotion;
   const [isPresent, safeToRemove] = usePresence();
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -396,10 +401,10 @@ function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: nu
 
       {/* the card */}
       <motion.div
-        className="fixed"
-        style={{ left, width: w, bottom: baseBottom, zIndex: 10 }}
+        className={still ? "relative" : "fixed"}
+        style={still ? { width: W } : { left, width: w, bottom: baseBottom, zIndex: 10 }}
         initial={false}
-        animate={{ y: -offset }}
+        animate={{ y: still ? 0 : -offset }}
         transition={{ duration: 0.26, ease: [0.65, 0, 0.35, 1] }}
       >
         <div
@@ -448,7 +453,7 @@ function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: nu
                       className="inline-flex cursor-pointer items-center gap-1 rounded text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {open ? "Hide details" : "Show details"}
-                      <ChevronDown className={cn("h-3 w-3 transition-transform duration-200", open && "rotate-180")} />
+                      <ChevronDown className={cn("h-3 w-3 transition-transform duration-turn", open && "rotate-180")} />
                     </span>
                   )}
                   {t.link && (
@@ -473,7 +478,7 @@ function LiquidToast({ t, offset, anchor, onHeight }: { t: ToastItem; offset: nu
                       initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
                       animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
                       exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                      transition={{ duration: 0.22, ease: [0.65, 0, 0.35, 1] }}
+                      transition={ui(UNFOLD)}
                     >
                       <span className="mt-2 block max-h-48 overflow-auto whitespace-pre-line rounded-md bg-muted/70 px-2.5 py-2 text-xs leading-relaxed text-body">
                         {t.details}

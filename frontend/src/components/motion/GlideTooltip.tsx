@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useSpecimen } from "@/components/design-system/specimen-context";
 
 /**
  * One tooltip for a whole group of buttons that glides from button to button (like the "Move to trash" toolbar), rather
@@ -20,6 +21,7 @@ interface Tip {
 
 export function GlideTooltipGroup({ children, side = "bottom", className }: { children: ReactNode; side?: "top" | "bottom"; className?: string }) {
   const reduce = useReducedMotion();
+  const specimen = useSpecimen();
   const ref = useRef<HTMLDivElement>(null);
   const [tip, setTip] = useState<Tip | null>(null);
   const hideTimer = useRef<number>();
@@ -85,7 +87,7 @@ export function GlideTooltipGroup({ children, side = "bottom", className }: { ch
             </motion.div>
           )}
         </AnimatePresence>,
-        document.body
+        specimen?.host ?? document.body
       )}
     </Ctx.Provider>
   );

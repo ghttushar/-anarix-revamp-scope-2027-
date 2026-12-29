@@ -105,7 +105,7 @@ export default function AanFeedPage() {
                     onClick={() => setShowAmbient((v) => !v)}
                     className="inline-flex items-center gap-1 text-2xs text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    <ChevronDown className={cn("h-3 w-3 transition-transform", showAmbient && "rotate-180")} />
+                    <ChevronDown className={cn("h-3 w-3 transition-transform duration-turn", showAmbient && "rotate-180")} />
                     {showAmbient
                       ? `Hide ${ambientCount} ambient event${ambientCount === 1 ? "" : "s"}`
                       : `Show activity log (${ambientCount} ambient event${ambientCount === 1 ? "" : "s"})`}

@@ -5,6 +5,7 @@ import { createPortal } from '@legacy/shell/legacy-portal';
 import useModalLock from '@legacy/app/components/notifications/use-modal-lock';
 import { MARKETPLACE_CAPABILITY, objectivesBlocked, todayIso, type CcDraft } from '../campaign-creator.types';
 import type { CreationRun } from './creation-runs.mock';
+import { useSpecimen } from '@/components/design-system/specimen-context';
 
 // The popup behind Reconnect: the account could not be authorized, so it has to be reconnected before the job runs
 // again. Rejected settings and failed campaigns have no popup: Edit opens the job on the creator's Preview step.
@@ -59,7 +60,7 @@ interface DialogProps {
 function Dialog({ run, onClose, onReconnect }: DialogProps) {
   const reduce = useReducedMotion();
   const panelRef = useRef<HTMLDivElement>(null);
-  useModalLock(true);
+  useModalLock(!useSpecimen()); // the design system page shows it in place, so nothing behind it is frozen
   useEffect(() => { panelRef.current?.focus(); }, []);
 
   return (
@@ -103,8 +104,9 @@ function Dialog({ run, onClose, onReconnect }: DialogProps) {
 }
 
 export default function RetryDialog({ run, ...rest }: Omit<DialogProps, 'run'> & { run: CreationRun | null }) {
+  const specimen = useSpecimen();
   return createPortal(
     <AnimatePresence>{run && <Dialog key={run.id} run={run} {...rest} />}</AnimatePresence>,
-    document.body,
+    specimen?.host ?? document.body,
   );
 }

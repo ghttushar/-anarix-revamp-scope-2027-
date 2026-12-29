@@ -163,7 +163,7 @@ export function PnLParameterTable({ data, weeks, showDeltas = false, compare }: 
                   aria-label={isExpanded ? `Collapse ${row.parameter}` : `Expand ${row.parameter}`}
                   className="flex h-5 w-5 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  <ChevronRight className={cn("h-3 w-3 transition-transform duration-200", isExpanded && "rotate-90")} />
+                  <ChevronRight className={cn("h-3 w-3 transition-transform duration-turn", isExpanded && "rotate-90")} />
                 </button>
               ) : (
                 <span className="w-5 shrink-0" />
@@ -220,7 +220,7 @@ export function PnLParameterTable({ data, weeks, showDeltas = false, compare }: 
                         aria-label={allExpanded ? "Collapse all" : "Expand all"}
                         className="flex h-5 w-5 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                       >
-                        <ChevronsUpDown className={cn("h-3 w-3 transition-transform duration-300", allExpanded && "rotate-180")} />
+                        <ChevronsUpDown className={cn("h-3 w-3 transition-transform duration-turn", allExpanded && "rotate-180")} />
                       </button>
                     </TooltipTrigger>
                     <TooltipContent>{allExpanded ? "Collapse all" : "Expand all"}</TooltipContent>

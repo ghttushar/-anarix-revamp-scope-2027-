@@ -243,7 +243,7 @@ export function GeographyMap({ selectedRegion, onRegionSelect }: GeographyMapPro
                     fill={fill}
                     stroke={isSelected ? "hsl(var(--highlight))" : "none"}
                     strokeWidth={isSelected ? 0.8 : 0}
-                    className={isActive ? "pf-fade transition-colors duration-150" : undefined}
+                    className={isActive ? "pf-fade transition-colors duration-press" : undefined}
                     style={{ cursor: isActive ? "pointer" : "default", ["--pf-i" as string]: col }}
                     onMouseEnter={() => isActive && setHoveredCountry(country)}
                     onMouseLeave={() => setHoveredCountry(null)}
@@ -270,7 +270,7 @@ export function GeographyMap({ selectedRegion, onRegionSelect }: GeographyMapPro
               return (
                 <div
                   key={code}
-                  className={`pf-glass pf-rise absolute rounded-lg px-2.5 py-1.5 transition-all duration-150 ${
+                  className={`pf-glass pf-rise absolute rounded-lg px-2.5 py-1.5 transition-all duration-press ${
                     selectedRegion === code ? "ring-2 ring-highlight/40" : ""
                   } ${hoveredCountry === code ? "scale-105" : ""}`}
                   style={{ left: pos.left, top: pos.top, pointerEvents: "none", ["--pf-i" as string]: 6 }}

@@ -141,7 +141,10 @@ export default {
         out: "var(--motion-ease)",
         "in-out": "var(--motion-ease)",
       },
-      transitionDuration: { press: "160ms" },
+      // One time per kind of movement (lib/motion.ts has the same values for scripts):
+      // press = press, hover, and anything opening over the page · close = it closing · turn = arrows ·
+      // unfold = a list or a strip opening in place · panel = an editor or a card opening in place
+      transitionDuration: { DEFAULT: "160ms", press: "160ms", close: "120ms", turn: "200ms", unfold: "240ms", panel: "320ms" },
       // Squircle-sized scale: lg = cards / panels, md = controls, sm = small parts. Nested pieces follow the
       // concentric rule (inner = outer − padding) in index.css.
       borderRadius: {
@@ -182,10 +185,10 @@ export default {
         },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "collapsible-down": "collapsible-down 0.32s cubic-bezier(0.22, 1, 0.36, 1)",
-        "collapsible-up": "collapsible-up 0.24s cubic-bezier(0.4, 0, 0.2, 1)",
-        "accordion-up": "accordion-up 0.2s ease-out",
+        "accordion-down": "accordion-down 0.24s var(--motion-ease)",
+        "collapsible-down": "collapsible-down 0.24s var(--motion-ease)",
+        "collapsible-up": "collapsible-up 0.24s var(--motion-ease)",
+        "accordion-up": "accordion-up 0.24s var(--motion-ease)",
       },
     },
   },

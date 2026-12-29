@@ -61,7 +61,7 @@ export function AddKeywordTargetModal({ isOpen, onClose, onAdd }: AddKeywordTarg
 
   const handleAdd = () => {
     const valid = keywords.filter((k) => k.keyword.trim() && (k.broad || k.exact || k.phrase));
-    if (valid.length === 0 || !campaignId || !adGroupId) return;
+    if (valid.length === 0 || !campaignId || !adGroupId) return false;
     onAdd(valid, campaignId, adGroupId);
     setKeywords([{ id: crypto.randomUUID(), keyword: "", broad: false, exact: true, phrase: false, bid: "" }]);
     setCampaignId("");

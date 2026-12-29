@@ -12,7 +12,7 @@ export function SortGlyph({ active, dir, className }: { active: boolean; dir?: "
       aria-hidden
       viewBox="0 0 8 8"
       className={cn(
-        "h-2.5 w-2.5 shrink-0 transition-transform duration-press ease-ui",
+        "h-2.5 w-2.5 shrink-0 transition-transform duration-turn ease-ui",
         on ? "text-primary-text" : "text-muted-foreground/60",
         on && dir === "desc" && "rotate-180",
         className,

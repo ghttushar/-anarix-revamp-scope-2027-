@@ -7,7 +7,7 @@ import { TableEmpty } from "@/components/kit/EmptyState";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { EVENT_LABEL, METHOD_LABEL, batchesOf, fmtDate, settingsOf, unitCost, type AttentionRow, type DailyRow } from "@/lib/cogs";
 import { metricHeadClass } from "@/lib/metricTone";
-import { ui } from "@/lib/motion";
+import { PANEL, ui } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { useCogs } from "./CogsStore";
 import { SkuCostEditor } from "./SkuCostEditor";
@@ -53,7 +53,7 @@ function Unfold({ colSpan, children }: { colSpan: number; children: React.ReactN
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: "auto", opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
-          transition={reduce ? { duration: 0 } : { height: ui(0.32), opacity: ui(0.24, 0.06) }}
+          transition={reduce ? { duration: 0 } : { height: ui(PANEL), opacity: ui(0.24, 0.06) }}
         >
           <div className="bg-muted/40 px-3 py-3">{children}</div>
         </motion.div>
@@ -212,7 +212,7 @@ export function InventoryValueTable({ rows, filtered, onClearSearch }: { rows: V
                   <TableCell>
                     <div className="flex items-center gap-1.5">
                       <button type="button" aria-expanded={open} aria-label={open ? "Collapse batches" : "Expand batches"} className="rounded p-0.5 text-muted-foreground hover:bg-hover" onClick={(e) => { e.stopPropagation(); toggle(r.sku); }}>
-                        <ChevronRight className={cn("h-4 w-4 transition-transform duration-200 ease-out", open && "rotate-90")} />
+                        <ChevronRight className={cn("h-4 w-4 transition-transform duration-turn", open && "rotate-90")} />
                       </button>
                       <SkuCell sku={r.sku} />
                     </div>

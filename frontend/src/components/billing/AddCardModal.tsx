@@ -35,7 +35,7 @@ export function AddCardModal({ open, onClose, onSave }: AddCardModalProps) {
   const v = useFieldValidation(cardRules);
 
   const handleSave = async () => {
-    if (!v.validateAll({ number, name, exp, cvc })) return;
+    if (!v.validateAll({ number, name, exp, cvc })) return false;
     setSaving(true);
     try {
       await mockRequest();
@@ -48,6 +48,7 @@ export function AddCardModal({ open, onClose, onSave }: AddCardModalProps) {
       onClose();
     } catch {
       toast.error("Card wasn't saved", { description: "Your details are still here — try again." });
+      return false;
     } finally {
       setSaving(false);
     }

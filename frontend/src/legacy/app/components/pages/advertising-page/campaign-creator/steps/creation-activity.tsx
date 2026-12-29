@@ -66,7 +66,7 @@ function Status({ run }: { run: CreationRun }) {
   );
 }
 
-const actionBtn = 'inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 text-caption font-semibold text-foreground transition-colors hover:bg-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-surface';
+const actionBtn = 'inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 text-caption font-semibold text-foreground transition-[color,background-color,transform] hover:bg-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-surface';
 
 function Action({ run, now, onRetry }: { run: CreationRun; now: number; onRetry: (run: CreationRun) => void }) {
   if (run.status === 'processing' || run.category === 'skip') return <span className="text-faint">—</span>;

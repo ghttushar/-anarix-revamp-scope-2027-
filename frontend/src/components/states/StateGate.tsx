@@ -10,7 +10,7 @@ import { toast } from "@/lib/toast";
 import { AanMascot } from "@/components/aan/AanMascot";
 import { BrandBadge, ShopifyIcon } from "@/components/layout/MarketplaceMark";
 import { cn } from "@/lib/utils";
-import { EASE } from "@/lib/motion";
+import { EASE, PRESS_SCALE } from "@/lib/motion";
 import { SyncingStage, TikTokMark } from "./SyncingStage";
 import { PlanExpiredStage } from "./PlanExpiredStage";
 import { MaintenanceStage } from "./MaintenanceStage";
@@ -18,6 +18,7 @@ import { NotFoundStage } from "./NotFoundStage";
 import { DataVeil } from "./DataVeil";
 import { DotCanvas } from "./DotCanvas";
 import { Ink } from "./parts";
+import { useSpecimen } from "@/components/design-system/specimen-context";
 
 const LOADING_TOAST = "page-mock-loading";
 
@@ -34,7 +35,15 @@ export function useOnPreferences() {
  *  - loading, empty: the page renders and works; only its data regions are veiled (DataVeil). Loading also plays for a
  *    moment on every full page load (see lib/mockStates boot), then the data rises in.
  */
-export function StateGate({ children, fullBleed = false, lapsedOk = false }: { children: ReactNode; fullBleed?: boolean; lapsedOk?: boolean }) {
+export function StateGate(props: StateGateProps) {
+  // on the design system page the page is always shown as it is; its states have samples of their own
+  if (useSpecimen()) return <>{props.children}</>;
+  return <Gate {...props} />;
+}
+
+interface StateGateProps { children: ReactNode; fullBleed?: boolean; lapsedOk?: boolean }
+
+function Gate({ children, fullBleed = false, lapsedOk = false }: StateGateProps) {
   const { trial } = useTrial();
   const { billingFlowEnabled } = useBillingFlow();
   const { maintenanceMode } = useMaintenance();
@@ -95,7 +104,7 @@ const MARKETS = [
 ];
 
 /** Empty: one hero strip at the top of every page, with a tile per marketplace. */
-function EmptyBanner() {
+export function EmptyBanner() {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
   return (
@@ -139,7 +148,7 @@ function EmptyBanner() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.15 + i * 0.06, ease: EASE }}
             whileHover={reduce ? undefined : { y: -3 }}
-            whileTap={{ scale: 0.98 }}
+            whileTap={{ scale: PRESS_SCALE }}
             className="group flex w-[118px] flex-col items-start gap-3 rounded-xl border border-border bg-background/70 p-3 text-left shadow-sm backdrop-blur transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-[0_10px_24px_-14px_hsl(var(--primary)/0.5)]"
           >
             <span className="flex w-full items-center justify-between">

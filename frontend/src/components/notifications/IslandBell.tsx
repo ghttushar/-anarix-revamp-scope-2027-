@@ -7,6 +7,7 @@ import { NOTIFICATION_PEEK_MS } from "@legacy/constants/notifications/notificati
 import { useDemoNotificationArrival, useLegacyNotificationArrival, useWhatsNewArrivals } from "@legacy/shell/notifications-bridge";
 import { toast } from "@/lib/toast";
 import { WhatsNewStage } from "@/components/whats-new/WhatsNew";
+import { useSpecimen } from "@/components/design-system/specimen-context";
 
 interface Props {
   unread: number;
@@ -24,6 +25,7 @@ interface Props {
  */
 export function IslandBell({ unread, open, onToggle, onOpen, showLabel }: Props) {
   const reduce = useReducedMotion();
+  const sample = !!useSpecimen();
   const { arrival, item } = useLegacyNotificationArrival();
   useDemoNotificationArrival();
   useWhatsNewArrivals();
@@ -34,7 +36,7 @@ export function IslandBell({ unread, open, onToggle, onOpen, showLabel }: Props)
 
   // Only a fresh arrival counts, so remounting on another page doesn't replay it.
   useEffect(() => {
-    if (!arrival || Date.now() - arrival.at > 2500) return;
+    if (sample || !arrival || Date.now() - arrival.at > 2500) return;
     setRing((r) => r + 1);
     if (item && !open) {
       setAnnounce(`New notification: ${item.title}`);

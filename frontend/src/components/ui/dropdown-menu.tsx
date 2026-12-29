@@ -3,8 +3,13 @@ import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { STAY_OPEN, useSpecimen } from "@/components/design-system/specimen-context";
 
-const DropdownMenu = DropdownMenuPrimitive.Root;
+/** On the design system page a menu never goes modal, so many can be open side by side. */
+const DropdownMenu = (props: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Root>) => {
+  const specimen = useSpecimen();
+  return <DropdownMenuPrimitive.Root {...props} {...(specimen && { modal: false })} />;
+};
 
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 
@@ -55,8 +60,10 @@ DropdownMenuSubContent.displayName = DropdownMenuPrimitive.SubContent.displayNam
 const DropdownMenuContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
->(({ className, sideOffset = 4, ...props }, ref) => (
-  <DropdownMenuPrimitive.Portal>
+>(({ className, sideOffset = 4, ...props }, ref) => {
+  const specimen = useSpecimen();
+  return (
+  <DropdownMenuPrimitive.Portal container={specimen?.host}>
     <DropdownMenuPrimitive.Content
       ref={ref}
       sideOffset={sideOffset}
@@ -65,9 +72,11 @@ const DropdownMenuContent = React.forwardRef<
         className,
       )}
       {...props}
+      {...(specimen && STAY_OPEN)}
     />
   </DropdownMenuPrimitive.Portal>
-));
+  );
+});
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 
 const DropdownMenuItem = React.forwardRef<

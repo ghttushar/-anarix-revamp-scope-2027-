@@ -10,7 +10,7 @@ import { SkuCostEditor } from "@/components/cogs/SkuCostEditor";
 import { CostMethodChip, RecalcMark, skuOf, useUnitMoney } from "@/components/cogs/shared";
 import { cogsSkuOfProduct } from "@/data/mockCogs";
 import { FLAG_LABEL, flagsOf, settingsOf } from "@/lib/cogs";
-import { ui } from "@/lib/motion";
+import { PANEL, ui } from "@/lib/motion";
 import { Sparkles, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
@@ -240,7 +240,7 @@ export function CatalogProductsTable({ products, visibleColumns, searchQuery = "
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={reduce ? { duration: 0 } : { height: ui(0.32), opacity: ui(0.24, 0.06) }}
+                        transition={reduce ? { duration: 0 } : { height: ui(PANEL), opacity: ui(0.24, 0.06) }}
                       >
                         <div className="bg-muted/40 px-3 py-3">
                           <SkuCostEditor sku={cs} onClose={() => { setOpenDirty(false); setOpenId(null); }} onDirtyChange={setOpenDirty} />

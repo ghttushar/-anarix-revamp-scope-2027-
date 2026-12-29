@@ -107,7 +107,7 @@ export function LogsTable({ rows, isLoading = false, empty }: LogsTableProps) {
                     <NameCell
                       className="w-[260px]"
                       name={<span className="font-medium text-foreground" title={name ?? undefined}>{dash(name)}</span>}
-                      extra={[typeOf(r), r.entityId && r.entityId !== name ? <span title={r.entityId}>{r.entityId}</span> : null]}
+                      extra={[typeOf(r), r.entityId && r.entityId !== name ? r.entityId : null]}
                     />
                   </TableCell>
                   <TableCell {...pin("service", "text-muted-foreground")}>{r.service ? getTitleCaseString(r.service) : "-"}</TableCell>

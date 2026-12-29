@@ -289,7 +289,7 @@ export function RunDetailDialog({ run, ruleType, onOpenChange }: Props) {
                             >
                               <TableCell colSpan={5}>
                                 <div className="flex items-center gap-2">
-                                  <ChevronRight className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform duration-200", open && "rotate-90")} />
+                                  <ChevronRight className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform duration-turn", open && "rotate-90")} />
                                   <span className="font-medium text-foreground">{campaign}</span>
                                   <span className="ml-auto text-2xs text-muted-foreground">
                                     {rows.length} entit{rows.length === 1 ? "y" : "ies"} · <span className="text-success">{applied} applied</span> · {skipped} skipped

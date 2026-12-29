@@ -16,7 +16,7 @@ import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { dayPartingCampaigns } from "@/data/mockDayParting";
 import { hourRuns, hoursLabel } from "@/data/mockDaypartingJobs";
 import { mockRequest } from "@/lib/mockApi";
-import { ui } from "@/lib/motion";
+import { PANEL, ui } from "@/lib/motion";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { DayPartingSchedule } from "@/types/dayparting";
@@ -179,12 +179,14 @@ export function ScheduleSection({ open, schedule, onClose, onCoverageChange }: {
   const show = (e: string | null) => (tried ? e : null);
   const err = (e: string | null) => e && <p className="mt-1 text-2xs text-destructive">{e}</p>;
 
-  const save = async () => {
+  /** False when a field still needs fixing: nothing is saved. */
+  const save = () => {
     setTried(true);
-    if (Object.values(errors).some(Boolean)) {
-      toast.error("Check the highlighted fields", { id: "schedule-invalid" });
-      return;
-    }
+    if (!Object.values(errors).some(Boolean)) return send();
+    toast.error("Check the highlighted fields", { id: "schedule-invalid" });
+    return false;
+  };
+  const send = async () => {
     await mockRequest();
     toast.success(schedule ? `"${draft.name.trim()}" updated` : `"${draft.name.trim()}" scheduled`, {
       description: `${draft.campaigns.length} campaign${draft.campaigns.length === 1 ? "" : "s"} · bids change from the next hour window.`,
@@ -207,7 +209,7 @@ export function ScheduleSection({ open, schedule, onClose, onCoverageChange }: {
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: "auto", opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
-          transition={reduce ? { duration: 0 } : { height: ui(0.32), opacity: ui(0.24, 0.06) }}
+          transition={reduce ? { duration: 0 } : { height: ui(PANEL), opacity: ui(0.24, 0.06) }}
           onSubmit={(e) => {
             e.preventDefault();
             void save();

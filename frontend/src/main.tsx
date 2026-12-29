@@ -13,16 +13,20 @@ import { installColourVision } from "./lib/cvd/install";
 import { installColourMode } from "./lib/colourMode";
 import { installSecondaryColour } from "./lib/secondaryColour";
 import { installUiScale } from "./lib/uiScale";
+import { onDesignSystemPage } from "./components/design-system/theme";
 
-installUiScale();
-installColourMode();
-installSecondaryColour();
-installColourVision();
+// The design system page shows the app as it ships, whatever this person set for themselves in Preferences.
+if (!onDesignSystemPage()) {
+  installUiScale();
+  installColourMode();
+  installSecondaryColour();
+  installColourVision();
+  installTableLines();
+}
 installIdleScrollbars();
 installDragSelectRows();
 installEditedFields();
 installSurfaceShadows();
-installTableLines();
 installSoftPage();
 
 createRoot(document.getElementById("root")!).render(<App />);

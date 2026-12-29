@@ -2,16 +2,23 @@ import * as React from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 
 import { cn } from "@/lib/utils";
+import { STAY_OPEN, useSpecimen } from "@/components/design-system/specimen-context";
 
-const Popover = PopoverPrimitive.Root;
+/** On the design system page a popover never goes modal, so many can be open side by side. */
+const Popover = (props: React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Root>) => {
+  const specimen = useSpecimen();
+  return <PopoverPrimitive.Root {...props} {...(specimen && { modal: false })} />;
+};
 
 const PopoverTrigger = PopoverPrimitive.Trigger;
 
 const PopoverContent = React.forwardRef<
   React.ElementRef<typeof PopoverPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
->(({ className, align = "center", sideOffset = 4, ...props }, ref) => (
-  <PopoverPrimitive.Portal>
+>(({ className, align = "center", sideOffset = 4, ...props }, ref) => {
+  const specimen = useSpecimen();
+  return (
+  <PopoverPrimitive.Portal container={specimen?.host}>
     <PopoverPrimitive.Content
       ref={ref}
       align={align}
@@ -21,9 +28,11 @@ const PopoverContent = React.forwardRef<
         className,
       )}
       {...props}
+      {...(specimen && STAY_OPEN)}
     />
   </PopoverPrimitive.Portal>
-));
+  );
+});
 PopoverContent.displayName = PopoverPrimitive.Content.displayName;
 
 export { Popover, PopoverTrigger, PopoverContent };

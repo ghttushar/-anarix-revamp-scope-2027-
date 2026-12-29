@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { SearchX } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useSpecimen } from "@/components/design-system/specimen-context";
 import { metricHeadClass } from "@/lib/metricTone";
 import { createHeadDock, createTotalsDock, layoutPinnedOrder, layoutStickyColumns, setupResizableColumns } from "./table-columns";
 import { orderCells } from "@/components/tables/columnOrder";
@@ -58,6 +59,8 @@ function besideChart(box: HTMLElement): boolean {
   const page = box.closest("main") ?? document.body;
   return [...page.querySelectorAll(CHARTS)].some((c) => !frame.contains(c) && (c as HTMLElement).offsetHeight > 0);
 }
+/** A sample on the design system page: there's no screen for it to fill, so it shows the short count. */
+const isSample = (box: HTMLElement) => !!box.closest("[data-ds-specimen]");
 /** What sits under the box inside the page, in px: the later siblings of the box and of everything around it. */
 function heightBelow(box: HTMLElement, main: HTMLElement): number {
   const bottom = box.getBoundingClientRect().bottom;
@@ -80,7 +83,7 @@ function heightBelow(box: HTMLElement, main: HTMLElement): number {
 /** The height that makes the page end exactly at the bottom of the screen, or null when the page isn't just the table. */
 function fitHeight(box: HTMLElement): number | null {
   const main = box.closest("main");
-  if (!main || ownCount(box) > 0 || besideChart(box)) return null;
+  if (!main || ownCount(box) > 0 || besideChart(box) || isSample(box)) return null;
   const below = heightBelow(box, main);
   if (below - (parseFloat(getComputedStyle(main).paddingBottom) || 0) > FOOTER_MAX) return null;
   const start = box.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
@@ -92,7 +95,7 @@ function rowCount(box: HTMLElement): number {
   const frame = frameOf(box);
   const own = ownCount(box);
   if (own > 0) return own;
-  if (besideChart(box)) return CHART_ROWS;
+  if (besideChart(box) || isSample(box)) return CHART_ROWS;
   const hasFooter = !!box.querySelector("table")?.tFoot;
   const hasPages = !!(frame.querySelector("[data-table-footer]") || frame.nextElementSibling?.matches("[data-table-footer]") || frame.nextElementSibling?.querySelector(":scope > [data-table-footer]"));
   return FULL_ROWS - (hasFooter ? 1 : 0) - (hasPages ? 1 : 0);
@@ -134,6 +137,8 @@ export const useTableVariant = () => React.useContext(TableVariantContext);
 
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement> & { variant?: TableVariant }>(
   ({ className, variant = "primary", ...props }, ref) => {
+    // On the design system page a table stands still: no copies of its heads and totals follow the screen.
+    const still = !!useSpecimen();
     const innerRef = React.useRef<HTMLTableElement | null>(null);
     const setRef = (node: HTMLTableElement | null) => {
       innerRef.current = node;
@@ -157,7 +162,7 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
     const headDock = React.useRef<ReturnType<typeof createHeadDock> | null>(null);
     React.useEffect(() => {
       const table = innerRef.current;
-      if (!table || variant !== "primary") return;
+      if (!table || variant !== "primary" || still) return;
       const d = createTotalsDock(table);
       const hd = createHeadDock(table);
       dock.current = d;
@@ -175,7 +180,7 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
         dock.current = null;
         headDock.current = null;
       };
-    }, [variant]);
+    }, [variant, still]);
     // Re-measure after every render (rows, pinning, edit mode) and whenever the table resizes.
     React.useLayoutEffect(() => {
       const table = innerRef.current;
@@ -216,7 +221,7 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
         <div className="pulse-scroll relative w-full overflow-auto" data-table-scroll data-variant={variant}>
           <table ref={setRef} data-variant={variant} className={cn("pulse-table w-full caption-bottom border-collapse text-xs", className)} {...props} />
         </div>
-        {(variant === "primary" || variant === "compact") && <OutsideScrollRail tableRef={innerRef} />}
+        {!still && (variant === "primary" || variant === "compact") && <OutsideScrollRail tableRef={innerRef} />}
       </TableVariantContext.Provider>
     );
   },

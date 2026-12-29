@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command";
 import { LayoutDashboard, TrendingUp, FileText, MapPin, Megaphone, Target, Package, Brain, Search, Clock, Settings, Sparkles, Plus, RefreshCw, Download, BellRing, Wand2, ScanEye } from "lucide-react";
 import { useAan } from "@/components/aan";
+import { useSpecimen } from "@/components/design-system/specimen-context";
 import { aanShortcutKeys, formatKeyCombo } from "@/features/shortcuts/shortcutRegistry";
 
 interface CommandPaletteContextType {
@@ -59,11 +60,13 @@ export function CommandPalette({ children }: { children: React.ReactNode }) {
   const openAanRef = useRef(openAan);
   openAanRef.current = openAan;
 
+  const sample = !!useSpecimen(); // a sample of the menu leaves the shortcuts to the real one
   const open = useCallback(() => setIsOpen(true), []);
   const close = useCallback(() => setIsOpen(false), []);
 
   // Listen for Cmd+K or Ctrl+K
   useEffect(() => {
+    if (sample) return;
     const down = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
@@ -73,10 +76,11 @@ export function CommandPalette({ children }: { children: React.ReactNode }) {
 
     document.addEventListener("keydown", down);
     return () => document.removeEventListener("keydown", down);
-  }, []);
+  }, [sample]);
 
   // ⌘J (Ctrl+J on Windows), or the user's own binding: open the Ann side panel from anywhere.
   useEffect(() => {
+    if (sample) return;
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey)) return;
       const want = aanShortcutKeys().join("+").toLowerCase();
@@ -87,7 +91,7 @@ export function CommandPalette({ children }: { children: React.ReactNode }) {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, []);
+  }, [sample]);
 
   const handleSelect = (value: string) => {
     // Check if it's a page
@@ -153,7 +157,7 @@ export function CommandPalette({ children }: { children: React.ReactNode }) {
             <CommandGroup heading="Pages">
               {shownPages.map((page) => (
                 <CommandItem
-                  key={page.url}
+                  key={page.name}
                   value={page.url}
                   onSelect={handleSelect}
                   keywords={page.keywords}

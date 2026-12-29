@@ -3,7 +3,9 @@ import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { GripHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useSpecimen } from "@/components/design-system/specimen-context";
 import { NotchFrame, NOTCH_POPUP, NOTCH_DISC_CLASS, notchDisc } from "@/components/kit/NotchFrame";
+import { OPEN, ui } from "@/lib/motion";
 
 /*
   In-screen popups (more info, details, breakdowns). App rule:
@@ -68,6 +70,7 @@ export interface FloatingPanelProps {
 export function FloatingPanel({ title, subtitle, leading, actions, onClose, anchorKey, width = 420, maxHeight = 560, children, footer, className, label, name }: FloatingPanelProps) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  const specimen = useSpecimen();
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
 
@@ -125,7 +128,7 @@ export function FloatingPanel({ title, subtitle, leading, actions, onClose, anch
       aria-label={label}
       initial={reduce ? false : { opacity: 0, y: 6, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+      transition={ui(OPEN)}
       onClick={(e) => e.stopPropagation()}
       className={cn("fixed z-40 isolate flex flex-col overflow-hidden [filter:drop-shadow(0_10px_24px_rgb(16_20_60/0.14))_drop-shadow(0_1px_3px_rgb(16_20_60/0.08))]", className)}
       style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, width: `min(${width}px, calc(100vw / var(--ui-scale, 1) - ${EDGE * 2}px))`, maxHeight: `min(${maxHeight}px, calc(100vh / var(--ui-scale, 1) - ${EDGE * 2}px))` }}
@@ -154,6 +157,7 @@ export function FloatingPanel({ title, subtitle, leading, actions, onClose, anch
       <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
       {footer && <div className="shrink-0 border-t border-border">{footer}</div>}
     </motion.div>,
-    document.body,
+    // On the design system page it is laid out in place (design-system.css) instead of floating.
+    specimen?.host ?? document.body,
   );
 }

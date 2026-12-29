@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { mockRequest } from "@/lib/mockApi";
-import { ui } from "@/lib/motion";
+import { PANEL, ui } from "@/lib/motion";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { AdGroup } from "@/types/advertising";
@@ -66,9 +66,12 @@ export function AdGroupInfoCard({ adGroup, onUpdate }: AdGroupInfoCardProps) {
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => ({ ...d, [k]: v }));
   const fade = reduce ? { duration: 0 } : ui(0.18);
 
-  const save = async () => {
+  /** False when a field still needs fixing: nothing is saved. */
+  const save = () => {
     setTried(true);
-    if (Object.values(errors).some(Boolean)) return;
+    return Object.values(errors).some(Boolean) ? false : send();
+  };
+  const send = async () => {
     setSaving(true);
     await mockRequest();
     setSaving(false);
@@ -134,7 +137,7 @@ export function AdGroupInfoCard({ adGroup, onUpdate }: AdGroupInfoCardProps) {
     <div>
       <Label htmlFor={`ag-${k}`} tip={tip}>{label}</Label>
       <div className="relative">
-        <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">$</span>
+        <span className="pointer-events-none absolute left-2.5 top-1/2 z-10 -translate-y-1/2 text-sm text-muted-foreground">$</span>
         <Input id={`ag-${k}`} type="number" inputMode="decimal" min="0.02" step="0.01" value={draft[k]} onChange={(e) => set(k, e.target.value)} className="h-8 pl-6 text-sm tabular-nums" aria-invalid={!!show(errors[k])} />
       </div>
       {err(show(errors[k]))}
@@ -167,7 +170,7 @@ export function AdGroupInfoCard({ adGroup, onUpdate }: AdGroupInfoCardProps) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={reduce ? { duration: 0 } : { height: ui(0.32), opacity: ui(0.24, 0.06) }}
+            transition={reduce ? { duration: 0 } : { height: ui(PANEL), opacity: ui(0.24, 0.06) }}
           >
             <div className="grid border-t border-border lg:grid-cols-2 lg:divide-x lg:divide-border">
               <Group title="Ad group">

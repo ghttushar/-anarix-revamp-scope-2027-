@@ -66,7 +66,7 @@ export function AppliedChip({ field, operator, value, onEdit, onRemove }: {
   onRemove: () => void;
 }) {
   return (
-    <span className="group/chip flex h-6 max-w-[280px] shrink-0 items-center rounded-md border border-primary/25 bg-primary/[0.06] text-2xs animate-in fade-in-0 zoom-in-95 duration-150">
+    <span className="group/chip flex h-6 max-w-[280px] shrink-0 items-center rounded-md border border-primary/25 bg-primary/[0.06] text-2xs animate-in fade-in-0 zoom-in-95 duration-press ease-ui">
       <button
         type="button"
         onClick={onEdit}

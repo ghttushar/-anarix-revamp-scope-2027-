@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -85,7 +85,6 @@ import HourlyData from "./pages/dayparting/HourlyData";
 import ScheduleJobs from "./pages/dayparting/ScheduleJobs";
 import ScheduledJobs from "./pages/dayparting/ScheduledJobs";
 import Glance from "./pages/glance/Glance";
-import Kit from "./pages/kit/Kit";
 import TabsLab from "./pages/lab/TabsLab";
 import TabsLab2 from "./pages/lab/TabsLab2";
 import FiltersLab from "./pages/lab/FiltersLab";
@@ -120,6 +119,9 @@ import CancelPlan from "./pages/settings/CancelPlan";
 
 // Brand
 
+
+/** Loaded only when it is opened: it draws every component in the app. */
+const DesignSystem = lazy(() => import("./pages/design-system/DesignSystem"));
 
 /** A rule's runs used to be a page under Applied Rules; old links open Rules History with that rule picked. */
 function RuleRunsRedirect() {
@@ -156,7 +158,7 @@ function WelcomeToasts() {
 }
 
 /** Screens that work signed out; everything else sends you to /login. */
-const PUBLIC = ["/login", "/signup", "/verify-email", "/forgot-password", "/maintenance", "/kit", "/lab"];
+const PUBLIC = ["/login", "/signup", "/verify-email", "/forgot-password", "/maintenance", "/design-system", "/kit", "/lab"];
 
 function SessionGate() {
   const { signedIn } = useSession();
@@ -201,8 +203,10 @@ function AppRoutes() {
       <Route path="/workspace" element={<Navigate to="/glance" replace />} />
       <Route path="/workspace/*" element={<Navigate to="/glance" replace />} />
       <Route path="/dashboard" element={<Navigate to="/glance" replace />} />
-      {/* The "pro" UI kit showcase (pilot) */}
-      <Route path="/kit" element={<Kit />} />
+      {/* Every component and its states, on one public page (Figma imports read it). /kit was its first version. */}
+      <Route path="/design-system" element={<Suspense fallback={null}><DesignSystem /></Suspense>} />
+      <Route path="/design-system/:section" element={<Suspense fallback={null}><DesignSystem /></Suspense>} />
+      <Route path="/kit" element={<Navigate to="/design-system" replace />} />
       <Route path="/lab/tabs" element={<TabsLab />} />
       <Route path="/lab/tabs-2" element={<TabsLab2 />} />
       <Route path="/lab/filters" element={<FiltersLab />} />

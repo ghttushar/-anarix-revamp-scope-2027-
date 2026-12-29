@@ -5,6 +5,7 @@ import { useAccounts, ConnectedAccount, storesOf } from "@/contexts/AccountConte
 import { Marketplace } from "@/contexts/MarketplaceContext";
 import { NavLink } from "react-router-dom";
 import { Plus } from "lucide-react";
+import { useSpecimen } from "@/components/design-system/specimen-context";
 
 function StatusDot({ status }: { status: ConnectedAccount["status"] }) {
   const colors = { connected: "bg-success", syncing: "bg-amber-500", error: "bg-destructive" };
@@ -34,6 +35,7 @@ export function MarketplaceHoverPopup({
 }: MarketplaceHoverPopupProps) {
   const popupRef = useRef<HTMLDivElement>(null);
   const { accounts } = useAccounts();
+  const specimen = useSpecimen();
 
   const filtered = accounts.filter((a) => a.marketplace === marketplace);
 
@@ -62,7 +64,7 @@ export function MarketplaceHoverPopup({
       className={cn(
         "fixed z-[9999]",
         "min-w-[220px] rounded-lg border border-border bg-popover shadow-xl",
-        "animate-in fade-in-0 slide-in-from-left-2 duration-150"
+        "animate-in fade-in-0 slide-in-from-left-2 duration-press ease-ui"
       )}
       style={{
         left: `${triggerRect.right + 8}px`,
@@ -120,6 +122,6 @@ export function MarketplaceHoverPopup({
         </NavLink>
       </div>
     </div>,
-    document.body
+    specimen?.host ?? document.body
   );
 }

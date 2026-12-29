@@ -111,7 +111,7 @@ interface AccountContextType {
   setCurrentStore: (id: string) => void;
 }
 
-const AccountContext = createContext<AccountContextType | null>(null);
+export const AccountContext = createContext<AccountContextType | null>(null);
 
 export function useAccounts() {
   const context = useContext(AccountContext);

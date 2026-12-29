@@ -166,7 +166,7 @@ export function ChartLegend({ items, onToggle, className }: { items: LegendItem[
               className="flex h-3 w-3 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors"
               style={{ borderColor: on ? it.color : "hsl(var(--muted-foreground) / 0.45)" }}
             >
-              <span className={cn("h-1.5 w-1.5 rounded-full transition-transform duration-150", on ? "scale-100" : "scale-0")} style={{ background: it.color }} />
+              <span className={cn("h-1.5 w-1.5 rounded-full transition-transform duration-press", on ? "scale-100" : "scale-0")} style={{ background: it.color }} />
             </span>}
             {it.label}
           </Comp>

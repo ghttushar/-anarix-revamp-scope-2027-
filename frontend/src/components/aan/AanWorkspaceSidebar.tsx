@@ -12,6 +12,7 @@ import { MarketplaceMark } from "@/components/layout/MarketplaceMark";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAan, FilterType } from "./AanContext";
+import { useSpecimen } from "@/components/design-system/specimen-context";
 import { format, isToday, isYesterday, isThisWeek, isThisMonth } from "date-fns";
 
 interface FilterSection {
@@ -43,9 +44,10 @@ export function AanWorkspaceSidebar() {
   // the history search lives behind an icon on the "Chat History" row; open, it takes the row's place
   const [searchOpen, setSearchOpen] = useState(false);
   // pinned open or folded to the icon rail: the app nav's own pin and hover-open, remembered in this browser
-  const [pinned, setPinned] = useState(() => { try { return localStorage.getItem(PIN_KEY) !== "false"; } catch { return true; } });
+  const sample = !!useSpecimen(); // the design system page neither reads nor changes what this browser remembers
+  const [pinned, setPinned] = useState(() => { if (sample) return true; try { return localStorage.getItem(PIN_KEY) !== "false"; } catch { return true; } });
   const togglePin = () => {
-    try { localStorage.setItem(PIN_KEY, String(!pinned)); } catch { /* storage blocked: it just isn't remembered */ }
+    if (!sample) try { localStorage.setItem(PIN_KEY, String(!pinned)); } catch { /* storage blocked: it just isn't remembered */ }
     setPinned(!pinned);
   };
   const { peek, compact, hold, rail } = useNavPeek(!pinned, currentConversation?.id);

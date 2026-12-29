@@ -10,6 +10,7 @@ import { Send, Square, X, Paperclip, ChevronDown, Check, Zap, Brain, Cpu, Gauge 
 import { AanMascot } from "./AanMascot";
 import { useAanPresence } from "./AanPresenceContext";
 import { cn } from "@/lib/utils";
+import { useSpecimen } from "@/components/design-system/specimen-context";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 import { AanWord } from "@/components/aan/AanWord";
@@ -112,12 +113,13 @@ export function AanInput({ compact = false, hero = false }: { compact?: boolean;
   const { user } = useSession();
   const { currentStore, currentAccount } = useAccounts();
   const storeName = currentStore?.name || currentAccount?.merchantName || "your store";
-  const { addMessage, setGenerationState, messages, selectedModel, setSelectedModel, pendingPrompt, setPendingPrompt, pendingAutoSend, getResponder, isGenerating, generationType, setInputFocused, setReplyPhase } = useAan();
+  const { addMessage, setGenerationState, messages, selectedModel, setSelectedModel, pendingPrompt, setPendingPrompt, pendingAutoSend, getResponder, isGenerating, generationType, setInputFocused, replyPhase, setReplyPhase } = useAan();
   const { fireScenario } = useAanEvents();
   const { setDataPanel } = useActivePanel();
   const { registerAnchor } = useAanPresence();
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const sample = !!useSpecimen();
   const [isFocused, setIsFocused] = useState(false);
   const [showSuggestion, setShowSuggestion] = useState(false);
   const [suggestionVisible, setSuggestionVisible] = useState(false);
@@ -343,6 +345,8 @@ export function AanInput({ compact = false, hero = false }: { compact?: boolean;
     setAttachedFiles(prev => prev.filter((_, i) => i !== index));
   };
 
+  // on the design system page a reply phase alone puts the input in its answering state
+  const busy = isLoading || (sample && !!replyPhase);
   const currentModel = AI_MODELS.find(m => m.id === selectedModel) || AI_MODELS[0];
   const modelPicker = (
     <Popover open={modelOpen} onOpenChange={setModelOpen}>
@@ -479,12 +483,12 @@ export function AanInput({ compact = false, hero = false }: { compact?: boolean;
               placeholder={compact ? "Ask Ann…" : "Ask Ann anything..."}
               className={cn("min-h-[44px] max-h-[120px] resize-none border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 pl-0", hero ? "pr-44 text-sm" : "pr-12")}
               rows={1}
-              disabled={isLoading}
+              disabled={busy}
             />
             {/* centred on the single-line field (44px), pinned to the bottom when the field grows */}
             <div className={cn("absolute right-1 flex items-center gap-1.5", hero ? "bottom-2.5 right-2.5" : "bottom-1")}>
               {hero && modelPicker}
-              {isLoading ? (
+              {busy ? (
                 <Button size="icon" variant="destructive" onClick={handleStop} className="h-8 w-8 rounded-lg" title="Stop generation">
                   <Square className="h-3.5 w-3.5" />
                 </Button>

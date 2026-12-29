@@ -11,7 +11,7 @@ interface MarketplaceContextType {
   isTikTok: boolean;
 }
 
-const MarketplaceContext = createContext<MarketplaceContextType | undefined>(undefined);
+export const MarketplaceContext = createContext<MarketplaceContextType | undefined>(undefined);
 
 const STORAGE_KEY = "anarix_marketplace";
 

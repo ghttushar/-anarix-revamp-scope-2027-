@@ -43,7 +43,7 @@ export function AmbientBackground({ intensity = "low", className }: AmbientBackg
       {dots.map((dot) => (
         <div
           key={dot.id}
-          className="absolute rounded-full bg-primary"
+          className="ambient-float absolute rounded-full bg-primary"
           style={{
             left: `${dot.x}%`,
             top: `${dot.y}%`,

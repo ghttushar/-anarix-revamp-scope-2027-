@@ -170,7 +170,7 @@ export function AutomationSettings() {
                   >
                     <div className="flex items-center gap-1.5">
                       <span className={cn("text-caption font-medium", p.enabled ? "text-foreground" : "text-muted-foreground")}>{p.name}</span>
-                      <ChevronDown className={cn("h-3 w-3 text-muted-foreground transition-transform group-hover:text-foreground", open && "rotate-180")} />
+                      <ChevronDown className={cn("h-3 w-3 text-muted-foreground transition-transform duration-turn group-hover:text-foreground", open && "rotate-180")} />
                     </div>
                     <div className="mt-0.5 text-2xs leading-snug text-muted-foreground">
                       {p.description}

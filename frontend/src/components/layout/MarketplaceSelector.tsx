@@ -122,7 +122,7 @@ export function MarketplaceSelector({ compact }: { compact?: boolean } = {}) {
           <svg
             aria-hidden
             viewBox="0 0 16 16"
-            className={cn("h-3 w-3 text-faint transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]", listOpen && "rotate-180")}
+            className={cn("h-3 w-3 text-faint transition-transform duration-turn", listOpen && "rotate-180")}
             fill="none"
             stroke="currentColor"
             strokeWidth={1.6}
@@ -158,7 +158,7 @@ export function MarketplaceSelector({ compact }: { compact?: boolean } = {}) {
                 aria-hidden={!shownCollapsed || undefined}
                 style={cascade}
                 className={cn(
-                  "grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  "grid transition-[grid-template-rows,opacity] duration-unfold ease-ui",
                   shownCollapsed ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0",
                 )}
               >
@@ -209,7 +209,7 @@ export function MarketplaceSelector({ compact }: { compact?: boolean } = {}) {
               aria-hidden={!shown || undefined}
               style={cascade}
               className={cn(
-                "grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                "grid transition-[grid-template-rows,opacity] duration-unfold ease-ui",
                 shown ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
               )}
             >
@@ -254,7 +254,7 @@ export function MarketplaceSelector({ compact }: { compact?: boolean } = {}) {
           aria-hidden={!listOpen || undefined}
           style={{ transitionDelay: listOpen ? `${marketplaceOptions.length * 30}ms` : "0ms" }}
           className={cn(
-            "grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            "grid transition-[grid-template-rows,opacity] duration-unfold ease-ui",
             listOpen ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0",
           )}
         >

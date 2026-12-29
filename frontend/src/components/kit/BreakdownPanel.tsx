@@ -96,7 +96,7 @@ function Groups({ groups, state, compare, scroll = true }: { groups: BreakdownGr
             <>
               <span className="flex min-w-0 items-center gap-1.5 font-semibold text-foreground" title={g.label}>
                 <span className="truncate">{g.label}</span>
-                {kids && <ChevronRight aria-hidden className={cn("h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200", open && "rotate-90")} />}
+                {kids && <ChevronRight aria-hidden className={cn("h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-turn", open && "rotate-90")} />}
               </span>
               <Cells line={g} compare={!!compare} strong />
             </>

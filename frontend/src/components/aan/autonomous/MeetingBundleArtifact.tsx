@@ -55,7 +55,7 @@ function CollapseSection({ label, defaultOpen = false, badge, children }: { labe
           <div className="text-2xs uppercase tracking-wider font-semibold text-primary-text">{label}</div>
           {badge}
         </div>
-        <ChevronDown className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform", open && "rotate-180")} />
+        <ChevronDown className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform duration-turn", open && "rotate-180")} />
       </CollapsibleTrigger>
       <CollapsibleContent className="pt-2.5">{children}</CollapsibleContent>
     </Collapsible>

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSpecimen } from "@/components/design-system/specimen-context";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -76,28 +77,35 @@ export function LeaveGuardProvider({ children }: { children: ReactNode }) {
     <LeaveCtx.Provider value={{ register, confirm }}>
       {children}
       <AlertDialog open={!!pending} onOpenChange={(o) => !o && setPending(null)}>
-        <AlertDialogContent className="max-w-sm">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Leave without saving?</AlertDialogTitle>
-            <AlertDialogDescription>{pending?.message ?? "Your unsaved changes will be lost if you leave this page."}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="sm:justify-between">
-            <AlertDialogAction
-              className="bg-transparent text-destructive shadow-none hover:bg-destructive/10"
-              onClick={() => {
-                const go = pending?.go;
-                dirty.current.clear();
-                setPending(null);
-                go?.();
-              }}
-            >
-              Leave
-            </AlertDialogAction>
-            <AlertDialogCancel autoFocus>Stay</AlertDialogCancel>
-          </AlertDialogFooter>
-        </AlertDialogContent>
+        <LeaveQuestion
+          message={pending?.message}
+          onLeave={() => {
+            const go = pending?.go;
+            dirty.current.clear();
+            setPending(null);
+            go?.();
+          }}
+        />
       </AlertDialog>
     </LeaveCtx.Provider>
+  );
+}
+
+/** The question itself, inside an AlertDialog. */
+export function LeaveQuestion({ message, onLeave }: { message?: string; onLeave: () => void }) {
+  return (
+    <AlertDialogContent className="max-w-sm">
+      <AlertDialogHeader>
+        <AlertDialogTitle>Leave without saving?</AlertDialogTitle>
+        <AlertDialogDescription>{message ?? "Your unsaved changes will be lost if you leave this page."}</AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter className="sm:justify-between">
+        <AlertDialogAction className="bg-transparent text-destructive shadow-none hover:bg-destructive/10" onClick={onLeave}>
+          Leave
+        </AlertDialogAction>
+        <AlertDialogCancel autoFocus>Stay</AlertDialogCancel>
+      </AlertDialogFooter>
+    </AlertDialogContent>
   );
 }
 
@@ -106,7 +114,8 @@ export function LeaveGuardProvider({ children }: { children: ReactNode }) {
  * `message` replaces the default dialog line (e.g. "Your edits to 4 campaigns will be lost.").
  */
 export function useLeaveGuard(dirty: boolean, message?: string) {
-  const ctx = useContext(LeaveCtx);
+  const guard = useContext(LeaveCtx);
+  const ctx = useSpecimen() ? null : guard; // samples on the design system page never hold anyone back
   const id = useRef(`g${Math.random().toString(36).slice(2)}`).current;
   useEffect(() => {
     ctx?.register(id, dirty, message);

@@ -15,7 +15,7 @@ import { DateField } from "@/components/kit/DatePicker";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { mockRequest } from "@/lib/mockApi";
-import { ui } from "@/lib/motion";
+import { PANEL, ui } from "@/lib/motion";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { BiddingStrategy, Campaign, CampaignStatus } from "@/types/campaign";
@@ -132,9 +132,12 @@ export function CampaignInfoCard({ campaign, onUpdate }: CampaignInfoCardProps) 
   const noEndDate = !draft.endDate;
   const lastEndDate = useRef(campaign.endDate ?? "");
 
-  const save = async () => {
+  /** False when a field still needs fixing: nothing is saved. */
+  const save = () => {
     setTried(true);
-    if (Object.values(errors).some(Boolean)) return;
+    return Object.values(errors).some(Boolean) ? false : send();
+  };
+  const send = async () => {
     setSaving(true);
     await mockRequest();
     setSaving(false);
@@ -251,7 +254,7 @@ export function CampaignInfoCard({ campaign, onUpdate }: CampaignInfoCardProps) 
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={reduce ? { duration: 0 } : { height: ui(0.32), opacity: ui(0.24, 0.06) }}
+            transition={reduce ? { duration: 0 } : { height: ui(PANEL), opacity: ui(0.24, 0.06) }}
           >
             {/* Four groups, two per row: what it is, when it runs, what it spends, where it bids more. */}
             <div className="grid border-t border-border lg:grid-cols-2 lg:[&>:nth-child(even)]:border-l lg:[&>:nth-child(even)]:border-border">
@@ -335,7 +338,7 @@ export function CampaignInfoCard({ campaign, onUpdate }: CampaignInfoCardProps) 
                   <div>
                     <Label htmlFor="cs-budget" tip="The most this campaign spends per day, at least $1.00.">Daily budget</Label>
                     <div className="relative">
-                      <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">$</span>
+                      <span className="pointer-events-none absolute left-2.5 top-1/2 z-10 -translate-y-1/2 text-sm text-muted-foreground">$</span>
                       <Input
                         id="cs-budget"
                         type="number"

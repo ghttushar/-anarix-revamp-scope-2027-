@@ -99,6 +99,8 @@ export interface UploadFlowDialogProps {
   rowNoun?: string;
   /** Rows shown on first open (to preview the states). */
   seed?: UploadItem[];
+  /** Opens with the upload already at this moment (the design system page shows each one). */
+  seedRun?: { phase: UploadPhase; percent: number };
   /** Turns one uploaded file into its result. Default: every row applied. */
   process?: (item: UploadItem) => UploadResult | Promise<UploadResult>;
   /** Called with the files once they're applied. */
@@ -123,13 +125,16 @@ export function UploadFlowDialog({
   doneNote,
   rowNoun = "row",
   seed = [],
+  seedRun,
   process,
   onUploaded,
   onDownloadReport,
 }: UploadFlowDialogProps) {
   const [items, setItems] = useState<UploadItem[]>(seed);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const [run, setRun] = useState<{ phase: UploadPhase; ids: string[]; names: string[]; percent: number } | null>(null);
+  const [run, setRun] = useState<{ phase: UploadPhase; ids: string[]; names: string[]; percent: number } | null>(
+    seedRun ? { ...seedRun, ids: seed.map((i) => i.id), names: seed.map((i) => i.name) } : null,
+  );
   const [simulate, setSimulate] = useState<Simulate>("auto");
   const timer = useRef<number>();
   const stop = () => {
@@ -259,7 +264,8 @@ export function UploadFlowDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => (o ? onOpenChange(true) : close())}>
-      <DialogContent className="flex max-h-[85vh] max-w-2xl flex-col gap-0 p-0" data-upload-flow>
+      {/* focus starts on the dialog, not on its first button: that's the "i", whose tooltip would open by itself */}
+      <DialogContent className="flex max-h-[85vh] max-w-2xl flex-col gap-0 p-0 outline-none" data-upload-flow onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement | null)?.focus(); }}>
         <DialogHeader className="space-y-1 border-b border-border px-6 pb-4 pt-5 text-left">
           <DialogTitle className="flex items-center gap-1.5 text-base">
             {title}
@@ -366,7 +372,7 @@ export function UploadFlowDialog({
                         {item.errors.length > 3 && (
                           <button type="button" onClick={() => toggle(item.id)} className="mt-1 inline-flex items-center gap-1 text-2xs font-medium text-primary-text">
                             {open ? "Show less" : `Show all ${item.errors.length} issues`}
-                            <ChevronDown className={cn("h-3 w-3 transition-transform", open && "rotate-180")} />
+                            <ChevronDown className={cn("h-3 w-3 transition-transform duration-turn", open && "rotate-180")} />
                           </button>
                         )}
                       </div>
@@ -417,7 +423,7 @@ export function UploadFlowDialog({
                         {conflicts.rows.length > 3 && (
                           <button type="button" onClick={() => toggle(item.id)} className="mt-1 inline-flex items-center gap-1 text-2xs font-medium text-primary-text">
                             {open ? "Show less" : `Show all ${conflicts.rows.length} conflicts`}
-                            <ChevronDown className={cn("h-3 w-3 transition-transform", open && "rotate-180")} />
+                            <ChevronDown className={cn("h-3 w-3 transition-transform duration-turn", open && "rotate-180")} />
                           </button>
                         )}
                       </div>

@@ -27,7 +27,7 @@ interface StepFooterProps {
   status?: ReactNode;
   /** Where you are in the flow. Every flow shows it here, centred in the footer, so it never moves between steps. */
   step?: { current: number; total: number; label?: string };
-  /** Save as draft: a quiet button before Next (a draft isn't a final action, so it's never primary). */
+  /** Save draft: a quiet button before Next (a draft isn't a final action, so it's never primary). */
   draft?: { onSave: () => unknown; disabled?: boolean; reason?: string; };
   /** Next finishes the job (Apply Rule, Save settings), so its label has no arrow. */
   nextFinal?: boolean;
@@ -98,7 +98,7 @@ export function StepFooter({ onBack, backLabel = "Back", onNext, nextLabel, next
         {onNext && (
           <WithReason reason={why} onPoint={onPointReason}>
         {nextMorph && (
-          <MorphButton size="xs" className="gap-1.5" label={<><ReasonMark show={Boolean(why)} />{nextLabel}{!nextFinal && <ArrowRight className="h-3.5 w-3.5" />}</>} workingLabel={nextMorph.working} doneLabel={nextMorph.done} doneMs={900} disabled={nextDisabled} onAction={nextAction ?? (() => undefined)} onDone={onNext} />
+          <MorphButton size="xs" className="gap-1.5" label={<><ReasonMark show={Boolean(why)} />{nextLabel}{!nextFinal && <ArrowRight className="h-3.5 w-3.5" />}</>} workingLabel={nextMorph.working} doneLabel={nextMorph.done} disabled={nextDisabled} onAction={nextAction ?? (() => undefined)} onDone={onNext} />
         )}
         {!nextMorph && (
           <Button size="xs" onClick={onNext} disabled={nextDisabled} className="gap-1.5">

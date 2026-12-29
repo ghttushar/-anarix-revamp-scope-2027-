@@ -9,6 +9,7 @@ import { METRIC_COLORS } from "@/lib/constants/metrics";
 import { BarChip } from "@/components/bars";
 import { useSeriesCues } from "@/components/charts/cues";
 import { ChartCard, ChartLegend } from "@/components/charts/ChartCard";
+import { drawing } from "@/components/charts/drawing";
 import { AXIS, CURSOR_BAND, CURSOR_LINE, ChartTooltip, GRID, seriesGradients, VALUE_AXIS, areaSeries, barSeries, compactCurrency, compactNumber, gradientId, lineSeries } from "@/components/charts/theme";
 
 export type MetricKey =
@@ -33,7 +34,7 @@ export const METRIC_DEFS: { key: MetricKey; label: string; format: "currency" | 
 const PF_COLORS: Record<MetricKey, string> = Object.fromEntries(METRIC_DEFS.map((d) => [d.key, d.color])) as Record<MetricKey, string>;
 const colorOf = (m: MetricKey) => PF_COLORS[m];
 /** Series draw in one after another. */
-const drawIn = (i: number) => ({ isAnimationActive: true, animationDuration: 900, animationBegin: i * 140, animationEasing: "ease-out" as const });
+const drawIn = (i: number) => ({ isAnimationActive: drawing.on, animationDuration: 900, animationBegin: i * 140, animationEasing: "ease-out" as const });
 
 export type Frequency = "daily" | "weekly" | "monthly";
 
@@ -214,7 +215,7 @@ export function MetricFrequencyChart({
                   className={cn("inline-flex items-center gap-1.5 rounded px-1 py-0.5 text-2xs transition-colors hover:bg-hover", periods[k] ? "text-primary-text" : "text-primary-text/45")}
                 >
                   <span aria-hidden className={cn("flex h-3 w-3 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors", periods[k] ? "border-current" : "border-current opacity-70")}>
-                    <span className={cn("h-1.5 w-1.5 rounded-full bg-current transition-transform duration-150", periods[k] ? "scale-100" : "scale-0")} />
+                    <span className={cn("h-1.5 w-1.5 rounded-full bg-current transition-transform duration-press", periods[k] ? "scale-100" : "scale-0")} />
                   </span>
                   <svg width="16" height="3" aria-hidden><line x1="1" y1="1.5" x2="15" y2="1.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray={dash} /></svg>
                   {label}

@@ -23,6 +23,7 @@ import NotificationRow from './notification-row';
 import { WHATS_NEW, WhatsNewCard } from '@/components/whats-new/WhatsNew';
 import styles from './notifications.module.scss';
 import useNotificationFeed from './use-notification-feed';
+import { useSpecimen } from '@/components/design-system/specimen-context';
 
 interface INotificationDrawerProps {
   open: boolean;
@@ -199,8 +200,7 @@ function DrawerBody({ onClose }: { onClose: () => void }) {
 
 /** The right-hand panel: full height, over a blurred page. Mounted only while open so its state resets each time. */
 export default function NotificationDrawer({ open, onClose }: INotificationDrawerProps) {
-  return createPortal(
-    <AnimatePresence>{open ? <DrawerBody key="notification-drawer" onClose={onClose} /> : null}</AnimatePresence>,
-    document.body
-  );
+  const specimen = useSpecimen();
+  const drawer = <AnimatePresence>{open ? <DrawerBody key="notification-drawer" onClose={onClose} /> : null}</AnimatePresence>;
+  return createPortal(specimen ? <div className="np-scope">{drawer}</div> : drawer, specimen?.host ?? document.body);
 }

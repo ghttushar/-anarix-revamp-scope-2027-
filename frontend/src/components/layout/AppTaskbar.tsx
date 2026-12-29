@@ -30,6 +30,7 @@ import { BarChip, BarDivider, BarIconButton, type BarChipProps, BarSearch } from
 import { DateRangePicker, type DatePreset } from "@/components/kit/DatePicker";
 
 import { AanWord } from "@/components/aan/AanWord";
+import { useSpecimen } from "@/components/design-system/specimen-context";
 // Date presets live in kit/DatePicker (DATE_PRESETS).
 
 const MARKETPLACE_LOGOS: Record<string, string | null> = {
@@ -154,16 +155,17 @@ export function AppTaskbar({ breadcrumbs, squircle, showAdType = false, showFreq
   };
 
   const barRef = useRef<HTMLDivElement>(null);
+  const sample = !!useSpecimen();
   const [stuck, setStuck] = useState(false);
   // The bar's height, for the page tabs that pin right under it ([data-sticky-tabs] in index.css).
   useEffect(() => {
     const bar = barRef.current;
-    if (!bar) return;
+    if (!bar || sample) return;
     const root = document.documentElement;
     const ro = new ResizeObserver(() => root.style.setProperty("--page-bar-h", `${bar.offsetHeight}px`));
     ro.observe(bar);
     return () => { ro.disconnect(); root.style.removeProperty("--page-bar-h"); };
-  }, []);
+  }, [sample]);
   // "Stuck" = the page has scrolled and the bar is pinned at the top of its scroller.
   useEffect(() => {
     const bar = barRef.current;

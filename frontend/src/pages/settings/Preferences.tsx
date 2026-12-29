@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { ThemeSwitcher } from "@/components/settings/ThemeSwitcher";
 import { Separator } from "@/components/ui/separator";
@@ -14,12 +15,17 @@ import { ColourVisionPreview } from "@/components/settings/ColourVisionPreview";
 import { SecondaryColourSetting } from "@/components/settings/SecondaryColourPicker";
 import { AutomationSettings } from "@/components/settings/AutomationSettings";
 import { usePersistentState } from "@/hooks/usePersistentState";
+import { cn } from "@/lib/utils";
 
-type PrefsTab = "general" | "automation" | "developer";
+// every component in the app: loaded only when its tab is opened
+const DesignSystemTab = lazy(() => import("@/components/settings/DesignSystemTab"));
+
+type PrefsTab = "general" | "automation" | "developer" | "design-system";
 const TABS: { value: PrefsTab; label: string }[] = [
   { value: "general", label: "General" },
   { value: "automation", label: "Automation" },
   { value: "developer", label: "Developer" },
+  { value: "design-system", label: "Design system" },
 ];
 
 /** ?tab=… or the old #edit-alerts deep link picks the tab on arrival. */
@@ -32,6 +38,7 @@ function tabFromUrl(): PrefsTab | null {
 
 export default function Preferences() {
   const [tab, setTab] = usePersistentState<PrefsTab>("prefs:tab", tabFromUrl() ?? "general");
+  const [, setParams] = useSearchParams();
   const { displayCurrency, setDisplayCurrency, exchangeRate, lastUpdated } = useCurrency();
   const currencyList = Object.values(CURRENCIES);
 
@@ -41,11 +48,17 @@ export default function Preferences() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // each tab has its own address, so it can be linked to
+  const pickTab = (v: string) => {
+    setTab(v as PrefsTab);
+    setParams({ tab: v }, { replace: true });
+  };
+
   return (
     <AppLayout>
-      <div className="mx-auto max-w-3xl space-y-8">
+      <div className={cn("mx-auto space-y-8", tab !== "design-system" && "max-w-3xl")}>
 
-        <UnderlineTabs sticky tabs={TABS} value={tab} onChange={(v) => setTab(v as PrefsTab)} />
+        <UnderlineTabs sticky tabs={TABS} value={tab} onChange={pickTab} />
 
         {tab === "developer" && (
           <div className="space-y-4">
@@ -58,6 +71,8 @@ export default function Preferences() {
         )}
 
         {tab === "automation" && <AutomationSettings />}
+
+        {tab === "design-system" && <Suspense fallback={null}><DesignSystemTab /></Suspense>}
 
         {tab === "general" && (
           <>

@@ -240,7 +240,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                             className="-ml-1 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
                             aria-label={isExpanded ? "Collapse category" : "Expand category"}
                           >
-                            <ChevronRight className={cn("h-4 w-4 transition-transform duration-200 ease-out", isExpanded && "rotate-90")} />
+                            <ChevronRight className={cn("h-4 w-4 transition-transform duration-turn", isExpanded && "rotate-90")} />
                           </button>}
                           {cat.image && (
                             <img src={cat.image} alt={cat.key} className="h-9 w-9 flex-shrink-0 rounded-md object-cover" />
@@ -403,7 +403,7 @@ export function ProductsPnLTable({ products, orders = [], mode = "products", vis
                           className="-ml-1 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
                           aria-label={isExpanded ? "Collapse order" : "Expand order"}
                         >
-                          <ChevronRight className={cn("h-4 w-4 transition-transform duration-200 ease-out", isExpanded && "rotate-90")} />
+                          <ChevronRight className={cn("h-4 w-4 transition-transform duration-turn", isExpanded && "rotate-90")} />
                         </button>
                         <div className="flex flex-col min-w-0">
                           <span className="font-medium text-foreground">{order.orderId}</span>

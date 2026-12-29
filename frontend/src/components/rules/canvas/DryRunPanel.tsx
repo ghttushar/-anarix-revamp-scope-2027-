@@ -8,7 +8,7 @@ import type { DryRun } from "@/data/ruleDraft";
 export function DryRunPanel({ result, onClose, onContinue }: { result: DryRun; onClose: () => void; onContinue: () => void }) {
   const pct = Math.round((result.wouldChange / result.evaluated) * 100);
   return (
-    <div className="rounded-xl border border-border bg-card shadow-[0_-12px_32px_-24px_rgb(16_20_40/0.45)] animate-in fade-in-0 slide-in-from-bottom-4 duration-300" data-dry-run>
+    <div className="rounded-xl border border-border bg-card shadow-[0_-12px_32px_-24px_rgb(16_20_40/0.45)] animate-in fade-in-0 slide-in-from-bottom-4 duration-panel ease-ui" data-dry-run>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border px-4 py-3">
         <div>
           <p className="text-2xs font-semibold uppercase tracking-wider text-faint">If this ran now</p>

@@ -124,7 +124,7 @@ export function BillingPlans({ a }: { a: BillingActions }) {
         <Collapsible>
           <CollapsibleTrigger asChild>
             <Button variant="text" size="sm" className="group">
-              Compare plans <ChevronDown className="ml-1 h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-180" />
+              Compare plans <ChevronDown className="ml-1 h-3.5 w-3.5 transition-transform duration-turn group-data-[state=open]:rotate-180" />
             </Button>
           </CollapsibleTrigger>
           <CollapsibleContent>

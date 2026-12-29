@@ -113,7 +113,7 @@ export function PlanPhase({ lab, product }: { lab: LabState; product: CatalogPro
                     </div>
                     <div className="mt-0.5 truncate text-2xs text-faint">{s.question || "Which shopper question does it answer?"}</div>
                   </div>
-                  <ChevronDown className={cn("mt-1 h-3.5 w-3.5 shrink-0 text-faint transition-transform", open && "rotate-180")} aria-hidden />
+                  <ChevronDown className={cn("mt-1 h-3.5 w-3.5 shrink-0 text-faint transition-transform duration-turn", open && "rotate-180")} aria-hidden />
                 </div>
                 {open && (
                   <div className={cn(motion.contentFadeIn, "space-y-2 px-3.5 pb-3.5 pl-[148px]")}>
@@ -174,7 +174,7 @@ export function PlanPhase({ lab, product }: { lab: LabState; product: CatalogPro
             <span className="text-xs font-semibold text-foreground">Evidence</span>
             <span className="flex items-center gap-2 text-2xs text-muted-foreground">
               {res.themes.length} themes · {res.reviewCount} reviews
-              <ChevronDown className={cn("h-3.5 w-3.5 text-faint transition-transform", evidenceOpen && "rotate-180")} aria-hidden />
+              <ChevronDown className={cn("h-3.5 w-3.5 text-faint transition-transform duration-turn", evidenceOpen && "rotate-180")} aria-hidden />
             </span>
           </button>
           {evidenceOpen && (

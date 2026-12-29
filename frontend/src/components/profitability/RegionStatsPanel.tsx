@@ -5,7 +5,7 @@ import { useCountUp } from "@/hooks/useCountUp";
 
 /** A figure that counts up when the region changes. */
 function Count({ value, format }: { value: number; format: (v: number) => string }) {
-  return <>{format(useCountUp(value, 700))}</>;
+  return <>{format(useCountUp(value))}</>;
 }
 
 interface RegionStatsPanelProps {

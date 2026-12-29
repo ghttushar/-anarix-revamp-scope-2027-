@@ -1,0 +1,41 @@
+/* Design system page only. Surfaces that normally float (menus, dialogs, tooltips) are laid out on the page instead. */
+/* what opened a surface, when only the surface is shown: still there (at a page's width), just out of sight */
+.ds-trigger-hidden { position: fixed; left: 0; top: 0; width: 1400px; height: 0; overflow: hidden; visibility: hidden; }
+[data-ds-host] { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+[data-ds-host]:empty { display: none; }
+.ds-host-under:not(:empty) { margin-top: 8px; }
+[data-ds-host] [data-radix-popper-content-wrapper] { position: static !important; transform: none !important; min-width: 0 !important; z-index: auto !important; max-width: 100%; }
+[data-ds-host] [data-radix-popper-content-wrapper] > * { max-height: none; animation: none !important; transform: none; }
+[data-ds-host] > [role="dialog"],
+[data-ds-host] > [role="alertdialog"] {
+  position: relative !important; inset: auto !important; left: auto !important; top: auto !important;
+  transform: none !important; translate: none !important; animation: none !important; max-height: none !important; z-index: 0 !important;
+}
+[data-ds-host] [data-state] { animation: none !important; }
+/* chart popups are sized to the screen (80% of its height); on the page they get one fixed height */
+[data-ds-host] > [role="dialog"].h-\[80vh\], [data-ds-host] > [role="dialog"].h-\[85vh\] { height: 640px; }
+/* One half of the dashboard's board (the period cards, or what opens beside them) */
+.ds-only-first > .grid { grid-template-columns: minmax(0, 1fr); }
+.ds-only-first > .grid > :nth-child(2), .ds-only-second > .grid > :nth-child(1) { display: none; }
+.ds-only-second > .grid { grid-template-columns: minmax(0, 1fr); }
+.ds-only-second > .grid > :nth-child(2) { height: 440px; }
+.ds-tall .ds-only-second > .grid > :nth-child(2) { height: 640px; }
+/* a popover opened from inside a dialog: show the popover alone */
+.ds-popover-only > [data-ds-host] > [role="dialog"] { display: none; }
+/* the Campaign Creator's own popup: its dark backdrop and fixed place fall away */
+[data-ds-host] > .ccd-cm-back { position: static; padding: 0; background: none; backdrop-filter: none; display: block; }
+/* the marketplace's accounts popup, placed beside the nav by hand in the app */
+[data-ds-host] > [data-mp-popup] { position: relative !important; left: 0 !important; top: 0 !important; z-index: 0; animation: none; }
+/* the automation home without Ann's composer, when only what's under it matters */
+.ds-hide-composer section[data-building], .ds-hide-composer .space-y-5 > section:first-of-type { display: none; }
+/* page bars pin to the top of a page as it scrolls; a sample of one stays in its place */
+[data-ds-specimen] [data-app-taskbar] { position: relative; top: 0; }
+/* inside a frame, "the height of the window" is the height of the frame */
+[data-ds-frame] .h-svh, [data-ds-frame] .h-screen { height: 100%; }
+[data-ds-frame] .min-h-svh, [data-ds-frame] .min-h-screen { min-height: 100%; }
+/* the notifications drawer: its backdrop falls away and it stands on the page at a window's height */
+[data-ds-host] > .np-scope > [aria-hidden]:first-child { display: none; }
+[data-ds-host] > .np-scope > [role="dialog"] { position: relative; inset: auto; height: 820px; transform: none !important; }
+/* the action island's tooltip, placed at the pointer by hand in the app */
+[data-ds-host] > [role="tooltip"] { position: relative; transform: none !important; }
+[data-ds-host] > [role="tooltip"] > * { transform: none !important; }

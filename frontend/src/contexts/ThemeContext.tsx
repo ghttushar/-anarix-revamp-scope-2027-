@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { onDesignSystemPage, themeFromAddress } from "@/components/design-system/theme";
 import { runThemeTransition, type ThemeOrigin } from "@/lib/theme-transition";
 
 type Theme = "light" | "dark" | "system";
@@ -26,7 +27,7 @@ function applyRootClass(next: "light" | "dark") {
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
     if (typeof window !== "undefined") {
-      return (localStorage.getItem(STORAGE_KEY) as Theme) || "light";
+      return themeFromAddress() ?? ((localStorage.getItem(STORAGE_KEY) as Theme) || "light");
     }
     return "light";
   });
@@ -66,7 +67,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [theme]);
 
   const setTheme = (newTheme: Theme, origin?: ThemeOrigin) => {
-    localStorage.setItem(STORAGE_KEY, newTheme); // night stays night
+    // the design system page keeps its theme in its address, so looking at it never changes the saved one
+    if (!onDesignSystemPage()) localStorage.setItem(STORAGE_KEY, newTheme); // night stays night
     switchTo(newTheme, origin);
   };
 

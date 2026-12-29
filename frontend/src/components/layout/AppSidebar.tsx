@@ -154,7 +154,7 @@ export function AppSidebar() {
   const toggleSection = (label: string) => setOpenSections(prev => (prev.includes(label) ? prev.filter(l => l !== label) : withOpen(prev, label)));
   const isOpen = (label: string) => openSections.includes(label);
 
-  const isActive = (path: string) => currentPath.startsWith(path);
+  const isActive = (path: string) => currentPath.startsWith(path) && !navigationGroups.some((g) => g.items.some((i) => i.url.length > path.length && i.url.startsWith(path) && currentPath.startsWith(i.url))); // the closest page only: "/dayparting/scheduled" isn't also "/dayparting"
 
   // Geographical Data and Creative Lab only show while preview pages are on (Preferences › Developer).
   const previewPages = usePreviewPages();
@@ -282,7 +282,7 @@ export function AppSidebar() {
                       group.items.some((item) => isActive(item.url)) && !isOpen(group.label) && "text-primary-text",
                     )}>
                       <span className="flex items-center gap-2.5"><group.icon className="h-4 w-4 shrink-0" />{group.label}</span>
-                      <ChevronRight className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]", isOpen(group.label) && "rotate-90")} />
+                      <ChevronRight className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform duration-turn", isOpen(group.label) && "rotate-90")} />
                     </SidebarGroupLabel>
                   </CollapsibleTrigger>
                   <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">

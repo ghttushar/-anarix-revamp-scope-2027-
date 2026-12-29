@@ -4,6 +4,7 @@ import { AlertCircle, Check, Loader2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { DONE_MS } from "@/lib/motion";
 
 type Phase = "idle" | "working" | "done" | "error";
 
@@ -18,6 +19,7 @@ interface Props extends Omit<ComponentProps<typeof Button>, "onClick" | "childre
   /**
    * The real operation. Return its promise: the button stays "working" until it resolves, shows "done ✓" only on
    * success, and on rejection shows "Try again" and toasts the error (the click can be retried).
+   * Return (or resolve to) `false` when nothing ran, e.g. a field still needs fixing: the button just goes back.
    */
   onAction: () => unknown | Promise<unknown>;
   /** Shortest time the spinner shows so it doesn't flicker on very fast work (ms). Not a fake delay: done still waits for the promise. */
@@ -35,7 +37,7 @@ interface Props extends Omit<ComponentProps<typeof Button>, "onClick" | "childre
  * the labels and the labels slide in and out, so nothing jumps. Instant with reduced motion.
  */
 export const MorphButton = forwardRef<HTMLButtonElement, Props>(function MorphButton(
-  { label, workingLabel, doneLabel, errorLabel = "Try again", icon, onAction, onDone, minWorkMs = 350, doneMs = 1500, className, disabled, ...rest },
+  { label, workingLabel, doneLabel, errorLabel = "Try again", icon, onAction, onDone, minWorkMs = 350, doneMs = DONE_MS, className, disabled, ...rest },
   ref,
 ) {
   const reduce = useReducedMotion();
@@ -45,13 +47,19 @@ export const MorphButton = forwardRef<HTMLButtonElement, Props>(function MorphBu
 
   const run = async () => {
     if (phase === "working" || phase === "done") return; // one press, one request
-    setPhase("working");
     const started = Date.now();
     let failed: unknown = null;
+    let result: unknown;
     try {
-      await onAction();
+      const running = onAction();
+      if (running !== false) setPhase("working");
+      result = await running;
     } catch (e) {
       failed = e ?? new Error("Something went wrong");
+    }
+    if (result === false) {
+      if (alive.current) setPhase("idle");
+      return;
     }
     const wait = Math.max(0, minWorkMs - (Date.now() - started));
     await new Promise((r) => setTimeout(r, reduce ? 0 : wait));

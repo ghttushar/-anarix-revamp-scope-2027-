@@ -260,7 +260,7 @@ function doesWhat(t: RuleTypeTemplate): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function TypeSection({ title, aside, types, onTemplate, onCustom }: {
+export function TypeSection({ title, aside, types, onTemplate, onCustom }: {
   title: string; aside?: ReactNode; types: RuleTemplate[]; onTemplate: (t: RuleTypeTemplate) => void; onCustom: (typeId: string) => void;
 }) {
   return (
